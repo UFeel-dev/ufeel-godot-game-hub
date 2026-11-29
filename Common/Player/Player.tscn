@@ -31,6 +31,7 @@ near = 0.3
 far = 1000.0
 
 [node name="FlashLight" type="SpotLight3D" parent="CameraRoot"]
+layers = 3
 light_energy = 100.0
 spot_range = 20.0
 spot_attenuation = 2.0
