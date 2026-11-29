@@ -9,7 +9,7 @@
 ![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white)
 ![Espressif](https://img.shields.io/badge/espressif-E7352C.svg?style=for-the-badge&logo=espressif&logoColor=white)
 
-A Godot project demonstrating the [UFeel](addons/ufeel) library - emotion detection, eye tracking, speech recognition, and heart rate sensing as gameplay inputs. It is the Godot port of the [Unity game hub](https://github.com/UFeel-dev/ufeel-unity-game-hub).
+A Godot project demonstrating the [UFeel](addons/ufeel) library - emotion detection, eye tracking, speech recognition, and heart rate sensing as gameplay inputs.
 
 You can find the website [here](https://ufeel.guitt.re).
 
