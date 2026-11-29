@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Tables and Chairs/Models/Table4.res" id="1"]
+[ext_resource type="Material" path="res://ThirdParty/Tables and Chairs/Materials/table4mat.tres" id="2"]
+[ext_resource type="Script" path="res://Common/Scripts/Physics/MeshCollider.cs" id="3"]
+
+[node name="Table4" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+mesh = ExtResource("1")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="MeshShape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("3")
+mesh = ExtResource("1")

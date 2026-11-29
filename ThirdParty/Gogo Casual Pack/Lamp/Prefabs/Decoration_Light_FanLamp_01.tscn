@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://ThirdParty/Gogo Casual Pack/Lamp/Materials/New Material.tres" id="1"]
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Gogo Casual Pack/Lamp/FBX/Decoration_Light_FanLamp_01.res" id="2"]
+
+[node name="Decoration_Light_FanLamp_01" type="Node3D"]
+
+[node name="Decoration_Light_FanLamp_01" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+mesh = ExtResource("2")
+material_override = ExtResource("1")
