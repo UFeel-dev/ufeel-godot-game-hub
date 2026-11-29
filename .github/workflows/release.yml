@@ -64,14 +64,10 @@ jobs:
       - name: Install Godot
         if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
-          base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable"
-          mkdir -p ~/godot ~/.local/share/godot/export_templates
-          curl -fsSL -o godot.zip "$base/Godot_v$GODOT_VERSION-stable_mono_linux_x86_64.zip"
+          mkdir -p ~/godot
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable/Godot_v$GODOT_VERSION-stable_mono_linux_x86_64.zip"
           unzip -q godot.zip -d ~/godot
-          curl -fsSL -o templates.tpz "$base/Godot_v$GODOT_VERSION-stable_mono_export_templates.tpz"
-          unzip -q templates.tpz -d ~/godot
-          mv ~/godot/templates ~/.local/share/godot/export_templates/$GODOT_VERSION.stable.mono
-          rm godot.zip templates.tpz
+          rm godot.zip
 
       - name: Locate Godot
         run: echo "GODOT=$(find ~/godot -name "Godot_v$GODOT_VERSION-stable_mono_linux.x86_64" -type f)" >> "$GITHUB_ENV"
@@ -84,21 +80,13 @@ jobs:
           echo "archive=GameHub-$version-linux-x86_64" >> "$GITHUB_OUTPUT"
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
 
-      - name: Import the project
-        run: |
-          "$GODOT" --headless --path . --import
-
       - name: Build with Godot
-        run: |
-          mkdir -p build
-          "$GODOT" --headless --path . --export-release "Linux" build/GameHub.x86_64
+        run: tools/export-linux.sh
 
       - name: Create ZIP archive
         env:
           ARCHIVE: ${{ steps.version.outputs.archive }}
         run: |
-          test -x build/GameHub.x86_64
-          test -f build/ufeel/libufeel_wrapper.so
           rm -rf "dist/$ARCHIVE"
           mkdir -p "dist/$ARCHIVE"
           cp -a build/. "dist/$ARCHIVE/"

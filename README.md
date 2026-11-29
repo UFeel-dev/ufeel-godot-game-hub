@@ -36,6 +36,14 @@ Needs Linux x86_64, Godot 4.7.2 .NET, the .NET 8 SDK, Git LFS (native libraries 
 
 The UFeel addon is in `addons/ufeel`. `tools/update-ufeel.sh` updates it from a ufeel build.
 
+## Export
+
+```sh
+GODOT=/path/to/Godot_v4.7.2-stable_mono_linux.x86_64 tools/export-linux.sh
+```
+
+The script installs the matching export templates if needed and exports to `build/`: `GameHub.x86_64`, `GameHub.pck`, the .NET assemblies and `ufeel/` (native library, dependencies and models). Ship the whole folder. Pushing to the `release` branch builds and publishes it through GitHub Actions.
+
 ## License
 
 Apache 2.0 License - see [LICENSE](LICENSE).
