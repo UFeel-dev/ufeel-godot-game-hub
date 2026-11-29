@@ -35,7 +35,7 @@ namespace GameHub.Common
         public void Set(string text, Color color)
         {
             value.Text = text;
-            value.SelfModulate = color;
+            UiKit.SetColor(value, color);
         }
     }
 }

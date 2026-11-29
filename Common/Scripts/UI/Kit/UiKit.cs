@@ -124,7 +124,6 @@ namespace GameHub.Common
             RichTextLabel text = new()
             {
                 Name = name,
-                SelfModulate = color,
                 BbcodeEnabled = true,
                 FitContent = true,
                 ScrollActive = false,
@@ -132,6 +131,7 @@ namespace GameHub.Common
                 MouseFilter = Control.MouseFilterEnum.Ignore,
                 FocusMode = Control.FocusModeEnum.None,
             };
+            SetColor(text, color);
             text.AddThemeFontOverride("normal_font", isBold ? Bold : Regular);
             text.AddThemeFontOverride("bold_font", Bold);
             int fontSize = Mathf.RoundToInt(size);
@@ -141,6 +141,11 @@ namespace GameHub.Common
             text.HorizontalAlignment = horizontal;
             text.VerticalAlignment = vertical;
             return Attach(text, parent);
+        }
+
+        public static void SetColor(RichTextLabel text, Color color)
+        {
+            text.AddThemeColorOverride("default_color", color);
         }
 
         public void ApplyFont(Label text, bool isBold)

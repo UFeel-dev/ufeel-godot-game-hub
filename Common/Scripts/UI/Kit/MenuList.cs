@@ -219,7 +219,7 @@ namespace GameHub.Common
             private readonly TextureRect bar;
             private readonly Label label;
             private readonly Label caption;
-            private readonly Label detail;
+            private readonly RichTextLabel detail;
             private readonly TextureRect icon;
             private readonly float height;
             private readonly float labelSize;
@@ -247,7 +247,7 @@ namespace GameHub.Common
                 label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
                 caption = kit.NewText("Caption", content, UiTheme.Small, false, TextAlign.TopLeft, UiTheme.TextFaint);
                 caption.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-                detail = kit.NewText("Detail", content, UiTheme.Body, true, TextAlign.Right, UiTheme.TextDim);
+                detail = kit.NewRichText("Detail", content, UiTheme.Body, true, TextAlign.Right, UiTheme.TextDim);
                 UiLayout.Stretch(detail);
                 icon = UiKit.NewImage("Icon", content, kit.Sprites.Solid, UiTheme.TextDim);
                 UiLayout.Place(icon, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.Zero, new Vector2(IconSize, IconSize));
