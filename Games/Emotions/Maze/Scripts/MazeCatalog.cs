@@ -4,6 +4,7 @@ using Godot.Collections;
 
 namespace GameHub.Maze
 {
+    [Tool]
     [GlobalClass]
     public partial class MazeCatalog : Resource
     {
@@ -12,6 +13,9 @@ namespace GameHub.Maze
         [Export] private MazeLevelDefinition unlimited = null!;
         [Export(PropertyHint.Range, "2,12")] private int unlimitedStartSize = 5;
         [Export(PropertyHint.Range, "2,12")] private int unlimitedMaxSize = 10;
+
+        [ExportToolButton("Reset saved progress")]
+        public Callable ResetProgress => Callable.From(ResetSavedProgress);
 
         public IReadOnlyList<MazeLevelDefinition> Levels => levels;
 
@@ -40,6 +44,12 @@ namespace GameHub.Maze
             }
 
             return result;
+        }
+
+        private void ResetSavedProgress()
+        {
+            MazeSave.Reset();
+            NotifyPropertyListChanged();
         }
     }
 }
