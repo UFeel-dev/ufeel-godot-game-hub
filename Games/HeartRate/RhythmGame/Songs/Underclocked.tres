@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RhythmSong" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Games/HeartRate/RhythmGame/Scripts/Songs/RhythmSong.cs" id="1"]
+[ext_resource type="AudioStream" path="res://Games/HeartRate/RhythmGame/Audio/Underclocked (underunderclocked mix).mp3" id="2"]
+
+[resource]
+script = ExtResource("1")
+Clip = ExtResource("2")
+SongTitle = "Underclocked (underunderclocked mix)"
+Artist = "Eric Skiff"
+Bpm = 178.85
+FirstBeatOffset = 0.27
+PreviewStart = 104.0

@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ddf74jr7sv5oa"
+path="res://.godot/imported/carrelloforsketchfab.obj-de80db52aa09d798ad7c2910c20a5b45.mesh"
+
+[deps]
+
+files=["res://.godot/imported/carrelloforsketchfab.obj-de80db52aa09d798ad7c2910c20a5b45.mesh"]
+
+source_file="res://ThirdParty/Sketchfab/Balcony/source/carrelloforsketchfab.obj"
+dest_files=["res://.godot/imported/carrelloforsketchfab.obj-de80db52aa09d798ad7c2910c20a5b45.mesh", "res://.godot/imported/carrelloforsketchfab.obj-de80db52aa09d798ad7c2910c20a5b45.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

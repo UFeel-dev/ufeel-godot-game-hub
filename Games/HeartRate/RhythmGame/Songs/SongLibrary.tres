@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RhythmSongLibrary" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Games/HeartRate/RhythmGame/Scripts/Songs/RhythmSongLibrary.cs" id="1"]
+[ext_resource type="Script" path="res://Games/HeartRate/RhythmGame/Scripts/Songs/RhythmSong.cs" id="2"]
+[ext_resource type="Resource" path="res://Games/HeartRate/RhythmGame/Songs/Underclocked.tres" id="3"]
+[ext_resource type="Resource" path="res://Games/HeartRate/RhythmGame/Songs/Wolves.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+Songs = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])

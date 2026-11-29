@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RhythmSong" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Games/HeartRate/RhythmGame/Scripts/Songs/RhythmSong.cs" id="1"]
+[ext_resource type="AudioStream" path="res://Games/HeartRate/RhythmGame/Audio/yt1s.com - Galshi Revolution Wolves No copyright.mp3" id="2"]
+
+[resource]
+script = ExtResource("1")
+Clip = ExtResource("2")
+SongTitle = "Wolves"
+Artist = "Galshi Revolution"
+Bpm = 125.02
+FirstBeatOffset = 0.264
+PreviewStart = 57.9
