@@ -1,6 +1,5 @@
 # This file uses centimeters as units for non-parametric coordinates.
 
-mtllib carrelloforsketchfab.mtl
 g default
 v 0.064708 131.202682 -25.390484
 v 0.064726 130.817184 -25.397356

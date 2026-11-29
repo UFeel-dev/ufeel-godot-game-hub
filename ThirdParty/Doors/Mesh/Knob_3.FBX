@@ -99,7 +99,7 @@ References:  {
 
 Definitions:  {
 	Version: 100
-	Count: 8
+	Count: 6
 	ObjectType: "GlobalSettings" {
 		Count: 1
 	}
@@ -248,51 +248,6 @@ Definitions:  {
 				P: "ShininessExponent", "Number", "", "A",20
 				P: "ReflectionColor", "Color", "", "A",0,0,0
 				P: "ReflectionFactor", "Number", "", "A",1
-			}
-		}
-	}
-	ObjectType: "Texture" {
-		Count: 1
-		PropertyTemplate: "FbxFileTexture" {
-			Properties70:  {
-				P: "TextureTypeUse", "enum", "", "",0
-				P: "Texture alpha", "Number", "", "A",1
-				P: "CurrentMappingType", "enum", "", "",0
-				P: "WrapModeU", "enum", "", "",0
-				P: "WrapModeV", "enum", "", "",0
-				P: "UVSwap", "bool", "", "",0
-				P: "PremultiplyAlpha", "bool", "", "",1
-				P: "Translation", "Vector", "", "A",0,0,0
-				P: "Rotation", "Vector", "", "A",0,0,0
-				P: "Scaling", "Vector", "", "A",1,1,1
-				P: "TextureRotationPivot", "Vector3D", "Vector", "",0,0,0
-				P: "TextureScalingPivot", "Vector3D", "Vector", "",0,0,0
-				P: "CurrentTextureBlendMode", "enum", "", "",1
-				P: "UVSet", "KString", "", "", "default"
-				P: "UseMaterial", "bool", "", "",0
-				P: "UseMipMap", "bool", "", "",0
-			}
-		}
-	}
-	ObjectType: "Video" {
-		Count: 1
-		PropertyTemplate: "FbxVideo" {
-			Properties70:  {
-				P: "ImageSequence", "bool", "", "",0
-				P: "ImageSequenceOffset", "int", "Integer", "",0
-				P: "FrameRate", "double", "Number", "",0
-				P: "LastFrame", "int", "Integer", "",0
-				P: "Width", "int", "Integer", "",0
-				P: "Height", "int", "Integer", "",0
-				P: "Path", "KString", "XRefUrl", "", ""
-				P: "StartFrame", "int", "Integer", "",0
-				P: "StopFrame", "int", "Integer", "",0
-				P: "PlaySpeed", "double", "Number", "",0
-				P: "Offset", "KTime", "Time", "",0
-				P: "InterlaceMode", "enum", "", "",0
-				P: "FreeRunning", "bool", "", "",0
-				P: "Loop", "bool", "", "",0
-				P: "AccessMode", "enum", "", "",0
 			}
 		}
 	}
@@ -499,31 +454,6 @@ Objects:  {
 			P: "Reflectivity", "double", "Number", "",0
 		}
 	}
-	Video: 2072322592, "Video::Map #158", "Clip" {
-		Type: "Clip"
-		Properties70:  {
-			P: "Path", "KString", "XRefUrl", "", "F:\Asset Store\Standard Assets Example Project\Assets\PBR_DOOR\Texture\Door_Knob\ru4ki_Material _2606_AlbedoTransparency.tga"
-		}
-		UseMipMap: 0
-		Filename: "F:\Asset Store\Standard Assets Example Project\Assets\PBR_DOOR\Texture\Door_Knob\ru4ki_Material _2606_AlbedoTransparency.tga"
-		RelativeFilename: "..\Texture\Door_Knob\ru4ki_Material _2606_AlbedoTransparency.tga"
-	}
-	Texture: 2012095728, "Texture::Map #158", "" {
-		Type: "TextureVideoClip"
-		Version: 202
-		TextureName: "Texture::Map #158"
-		Properties70:  {
-			P: "UVSet", "KString", "", "", "UVChannel_1"
-			P: "UseMaterial", "bool", "", "",1
-		}
-		Media: "Video::Map #158"
-		FileName: "F:\Asset Store\Standard Assets Example Project\Assets\PBR_DOOR\Texture\Door_Knob\ru4ki_Material _2606_AlbedoTransparency.tga"
-		RelativeFilename: "..\Texture\Door_Knob\ru4ki_Material _2606_AlbedoTransparency.tga"
-		ModelUVTranslation: 0,0
-		ModelUVScaling: 1,1
-		Texture_Alpha_Source: "Alpha_Black"
-		Cropping: 0,0,0,0
-	}
 }
 
 ; Object connections
@@ -542,10 +472,4 @@ Connections:  {
 	
 	;Material::Material #2608, Model::Knob
 	C: "OO",2012093808,2240338592
-	
-	;Texture::Map #158, Material::Material #2608
-	C: "OP",2012095728,2012093808, "DiffuseColor"
-	
-	;Video::Map #158, Texture::Map #158
-	C: "OO",2072322592,2012095728
 }
