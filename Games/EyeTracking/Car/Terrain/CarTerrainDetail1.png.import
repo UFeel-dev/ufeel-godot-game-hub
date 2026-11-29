@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://fymqdq80vulo"
+path="res://.godot/imported/CarTerrainDetail1.png-ddde1f7d176bcb22d2e1dda92fb3d220.image"
+
+[deps]
+
+source_file="res://Games/EyeTracking/Car/Terrain/CarTerrainDetail1.png"
+dest_files=["res://.godot/imported/CarTerrainDetail1.png-ddde1f7d176bcb22d2e1dda92fb3d220.image"]
+
+[params]
+

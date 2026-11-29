@@ -1,0 +1,41 @@
+[gd_resource type="ShaderMaterial" load_steps=26 format=3]
+
+[ext_resource type="Shader" path="res://Games/EyeTracking/Car/Shaders/CarTerrain.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://Games/EyeTracking/Car/Terrain/CarTerrainSplat0.png" id="2"]
+[ext_resource type="Texture2D" path="res://Games/EyeTracking/Car/Terrain/CarTerrainSplat1.png" id="3"]
+[ext_resource type="Texture2D" path="res://ThirdParty/GrassFlowers/Textures/Ground/Grass01_BigUV.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Grass_A_BaseColor.png" id="5"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Heather_BaseColor.png" id="6"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Grass_Soil_BaseColor.png" id="7"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Muddy_BaseColor.png" id="8"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Pebbles_C_BaseColor.png" id="9"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Rock_BaseColor.png" id="10"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Snow_BaseColor.png" id="11"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Grass_A_Normal.png" id="12"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Heather_Normal.png" id="13"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Grass_Soil_Normal.png" id="14"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Muddy_Normal.png" id="15"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Pebbles_C_Normal.png" id="16"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Rock_Normal.png" id="17"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Snow_Normal.png" id="18"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Grass_A_MaskMap.png" id="19"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Heather_MaskMap.png" id="20"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Grass_Soil_MaskMap.png" id="21"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Muddy_MaskMap.png" id="22"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Pebbles_C_MaskMap.png" id="23"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Rock_MaskMap.png" id="24"]
+[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Snow_MaskMap.png" id="25"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/splat_0 = ExtResource("2")
+shader_parameter/splat_1 = ExtResource("3")
+shader_parameter/splat_size = Vector2(512, 512)
+shader_parameter/albedo = [ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11")]
+shader_parameter/normal = [null, ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18")]
+shader_parameter/mask = [null, ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25")]
+shader_parameter/tile_size = PackedFloat32Array(20, 1, 1, 4, 1, 1, 4, 1)
+shader_parameter/diffuse_scale = PackedVector3Array(1, 1, 1, 0.9433962, 0.9433962, 0.9433962, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.745283, 0.745283, 0.745283, 1, 1, 1)
+shader_parameter/normal_scale = PackedFloat32Array(0, 2, 1, 1, 1, 1, 1.5, 1)
+shader_parameter/mask_min = PackedVector4Array(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.09046951, 0, 0, 0, 0)
+shader_parameter/mask_max = PackedVector4Array(0, 1, 0, 0, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
