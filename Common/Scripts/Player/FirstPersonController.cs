@@ -6,6 +6,9 @@ namespace GameHub.Common
     {
         private const float MaxPitch = 89f;
         private const float MouseScale = 0.1f;
+        private const float StepHeight = 0.3f;
+        private const float StepProbe = 0.05f;
+        private const float StepClearance = 0.01f;
 
         [Export] private float moveSpeed = 5f;
         [Export] private float gravity = -9.81f;
@@ -13,6 +16,8 @@ namespace GameHub.Common
         [Export] private float mouseSensitivity = 2f;
 
         private Footsteps footsteps = null!;
+        private float footOffset;
+        private float footRadius;
         private SpotLight3D? flashlight;
         private float flashlightIntensity;
         private float pitch;
@@ -22,6 +27,10 @@ namespace GameHub.Common
         public override void _Ready()
         {
             footsteps = new Footsteps(this);
+            FloorSnapLength = StepHeight;
+            CapsuleShape3D capsule = (CapsuleShape3D)GetNode<CollisionShape3D>("Collision").Shape;
+            footOffset = capsule.Height / 2f;
+            footRadius = capsule.Radius;
             flashlight = cameraRoot.GetNodeOrNull<SpotLight3D>("FlashLight");
             if (flashlight != null)
                 flashlightIntensity = flashlight.LightEnergy;
@@ -80,10 +89,33 @@ namespace GameHub.Common
             move.Y = verticalVelocity;
 
             Velocity = moveSpeed * move;
+            if (IsOnFloor())
+                StepUp(new Vector3(Velocity.X, 0f, Velocity.Z) * deltaTime);
             MoveAndSlide();
             if (IsOnFloor())
                 verticalVelocity = gravity * deltaTime;
             footsteps.Tick(GlobalPosition, IsOnFloor());
+        }
+
+        private void StepUp(Vector3 motion)
+        {
+            Transform3D start = GlobalTransform;
+            if (motion == Vector3.Zero || !TestMove(start, motion))
+                return;
+
+            float feet = GlobalPosition.Y - footOffset;
+            Vector3 probe = GlobalPosition + (motion.Normalized() * (footRadius + StepProbe));
+            PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(
+                new Vector3(probe.X, feet + StepHeight, probe.Z), new Vector3(probe.X, feet, probe.Z), CollisionMask, new Godot.Collections.Array<Rid> { GetRid() });
+            Godot.Collections.Dictionary hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+            if (hit.Count == 0)
+                return;
+
+            float rise = ((Vector3)hit["position"]).Y - feet + StepClearance;
+            if (rise <= StepClearance * 2f || TestMove(start, Vector3.Up * rise) || TestMove(start.Translated(Vector3.Up * rise), motion))
+                return;
+
+            GlobalPosition += Vector3.Up * rise;
         }
 
         private void Look()
