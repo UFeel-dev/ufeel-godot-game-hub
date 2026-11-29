@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Games/HeartRate/RhythmGame/Scripts/RhythmGameManager.cs" id="1"]
 [ext_resource type="Resource" path="res://Games/HeartRate/RhythmGame/Songs/SongLibrary.tres" id="2"]
-[ext_resource type="AudioStream" path="res://Games/HeartRate/RhythmGame/Audio/EcgBeep.mp3" id="3"]
+[ext_resource type="AudioStream" path="res://Games/HeartRate/RhythmGame/Audio/EcgBeep.wav" id="3"]
 [ext_resource type="PackedScene" path="res://ThirdParty/Sketchfab/EcgMonitor/source/sketchfab.fbx" id="4"]
 [ext_resource type="PackedScene" path="res://ThirdParty/Sketchfab/Wheelchair/source/WheelChair_exp.fbx" id="5"]
 [ext_resource type="PackedScene" path="res://ThirdParty/Sketchfab/Balcony/source/balcony.fbx" id="6"]

@@ -18,6 +18,7 @@
 - Car eye driving: the car cruises toward where the player looks, the bottom of the screen brakes then reverses, and closing the eyes stops it. Gaze steering is smoothed.
 - Door numbers in the room menu start at 1. The pause menu's Quit entry is now Exit.
 - Emotion calibration, eye-tracking calibration and the microphone selector default to **F2**, **F3** and **F4**. The editor's run shortcuts (F5 to F10) also act on a game embedded in the editor, where F8 stops it.
+- The rhythm beep, the Escape Room radio and wind and the hub door sounds are WAV files normalized on import, as Unity normalizes them.
 - Rhythm Game songs start on the next audio mix, since Godot has no scheduled playback. Charts come from the MP3 decoded by Godot, so they can differ slightly from Unity.
 
 ### Removed
