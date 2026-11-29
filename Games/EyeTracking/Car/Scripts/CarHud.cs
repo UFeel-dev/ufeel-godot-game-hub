@@ -16,7 +16,10 @@ namespace GameHub.Car
         private const float MarkerOpacity = 0.5f;
         private const float MarkerFollow = 8f;
         private const string DirectionInstructions = "Look up or down to shift, left or right to steer";
-        private const string ScreenInstructions = "Look where you want to go: higher is faster, lower reverses";
+        private const string ScreenInstructions = "Look where you want to go, close your eyes to stop";
+        private const string BrakeLabel = "Look here to brake, keep looking to reverse";
+        private const float BrakeLabelInset = 10f;
+        private const float BrakeLineOpacity = 0.35f;
 
         private static readonly string[] GearLabels = { "Drive", "Stop", "Reverse" };
 
@@ -28,6 +31,7 @@ namespace GameHub.Car
         private readonly TextureRect right;
         private readonly Label caption;
         private readonly TextureRect marker;
+        private readonly Control brakeZone;
         private Vector2 markerAnchor = new(0.5f, 0.5f);
 
         public CarHud(UiKit kit, Node owner)
@@ -55,6 +59,16 @@ namespace GameHub.Car
             caption = kit.NewText("Caption", pad, UiTheme.Tiny, false, TextAlign.Center, UiTheme.TextDim);
             UiLayout.Row(caption, height, RowHeight);
 
+            brakeZone = UiKit.NewRect("BrakeZone", canvas);
+            UiLayout.SetAnchors(brakeZone, Vector2.Zero, new Vector2(1f, (1f - VehicleController.BrakeLine) / 2f));
+            UiLayout.SetOffsets(brakeZone, Vector2.Zero, Vector2.Zero);
+            TextureRect brakeLine = kit.NewSolid("Line", brakeZone, UiTheme.Fade(UiTheme.Warning, BrakeLineOpacity));
+            UiLayout.SetAnchors(brakeLine, new Vector2(0f, 1f), Vector2.One);
+            UiLayout.SetOffsets(brakeLine, new Vector2(0f, -2f), Vector2.Zero);
+            Label brakeText = kit.NewText("Label", brakeZone, UiTheme.Small, true, TextAlign.TopLeft, UiTheme.Fade(UiTheme.Warning, MarkerOpacity));
+            UiLayout.Place(brakeText, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(UiTheme.Margin, -BrakeLabelInset), new Vector2(Width * 2f, RowHeight));
+            brakeText.Text = BrakeLabel;
+
             marker = UiKit.NewImage("Gaze", canvas, kit.Sprites.Ring, UiTheme.Fade(UiTheme.Accent, MarkerOpacity));
             UiLayout.SetSize(marker, Vector2.One * MarkerSize);
 
@@ -69,6 +83,7 @@ namespace GameHub.Car
         public void SetMode(bool directions)
         {
             caption.Text = directions ? DirectionInstructions : ScreenInstructions;
+            brakeZone.Visible = !directions;
         }
 
         public void Set(Gear gear, int shiftDirection, float shiftProgress, int steering, Vector2? gaze, float deltaTime)

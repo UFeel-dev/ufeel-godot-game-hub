@@ -7,6 +7,8 @@ namespace GameHub.Car
 {
     public partial class VehicleController : RigidBody3D
     {
+        public const float BrakeLine = 0.5f;
+
         private const float SteeringScale = 0.3f;
         private const float ReverseSpeedShare = 0.5f;
         private const float BrakeStrength = 2f;
@@ -16,6 +18,10 @@ namespace GameHub.Car
         private const float RevPitch = 0.9f;
         private const float GazeDeadZone = 0.15f;
         private const float GazeFullAt = 0.7f;
+        private const float CruiseShare = 0.6f;
+        private const float ReverseDelay = 1.2f;
+        private const float ClosedEyesStop = 0.5f;
+        private const float SteeringFollow = 6f;
 
         [ExportGroup("Movement")]
         [Export] private float accelerationForce = 800f;
@@ -38,6 +44,9 @@ namespace GameHub.Car
         private float gazeSteering;
         private float throttleInput;
         private float steeringInput;
+        private float lookDownTime;
+        private Vector2? trackedGaze;
+        private float closedTime;
 
         public bool Driving
         {
@@ -81,7 +90,7 @@ namespace GameHub.Car
             if (directionMode)
                 ReadDirections(deltaTime);
             else
-                ReadScreenPosition();
+                ReadScreenPosition(deltaTime);
 
             float keySteering = KeyBinds.HorizontalAxis();
             steeringInput = (keySteering != 0f ? keySteering : gazeSteering) * SteeringScale;
@@ -92,7 +101,7 @@ namespace GameHub.Car
             if (directionMode)
                 hud.Set(gear, shift.Direction, shift.Progress, Math.Sign(steeringInput), null, deltaTime);
             else
-                hud.Set((Gear)Math.Sign(throttleInput), Math.Sign(throttleInput), Mathf.Abs(throttleInput), Math.Sign(steeringInput), UFeelAPI.EyeTracking.Gaze, deltaTime);
+                hud.Set((Gear)Math.Sign(throttleInput), Math.Sign(throttleInput), Mathf.Abs(throttleInput), Math.Sign(steeringInput), trackedGaze, deltaTime);
 
             model.Steer(steeringInput / SteeringScale);
             float revs = Mathf.Clamp(LinearVelocity.Length() / maxSpeed, 0f, 1f);
@@ -111,7 +120,7 @@ namespace GameHub.Car
             float speed = velocity.Dot(forward);
             if (throttleInput == 0f)
                 state.ApplyCentralForce(-BrakeStrength * Mass * new Vector3(velocity.X, 0f, velocity.Z));
-            else if (throttleInput > 0f ? speed < maxSpeed : speed > -maxSpeed * ReverseSpeedShare)
+            else if (throttleInput > 0f ? speed < maxSpeed * throttleInput : speed > maxSpeed * ReverseSpeedShare * throttleInput)
                 state.ApplyCentralForce(accelerationForce * throttleInput * step * forward);
 
             Basis turn = new(Vector3.Up, -Mathf.DegToRad(steeringInput * steeringTorque * step));
@@ -128,6 +137,9 @@ namespace GameHub.Car
             gear = Gear.Stop;
             gazeThrottle = 0f;
             gazeSteering = 0f;
+            lookDownTime = 0f;
+            closedTime = 0f;
+            trackedGaze = null;
             shift.Reset();
             hud.SetMode(directionMode);
             hud.SetVisible(true);
@@ -155,14 +167,32 @@ namespace GameHub.Car
             gazeSteering = GazeInput.HorizontalDirection();
         }
 
-        private void ReadScreenPosition()
+        private void ReadScreenPosition(float deltaTime)
         {
-            if (UFeelAPI.EyeTracking.IsBlinking)
-                return;
+            EyeTrackingResult eyes = UFeelAPI.EyeTracking.Current;
+            if (!eyes.IsTracked || eyes.AreEyesClosed)
+            {
+                closedTime += deltaTime;
+                if (closedTime >= ClosedEyesStop)
+                {
+                    trackedGaze = null;
+                    gazeThrottle = 0f;
+                    gazeSteering = 0f;
+                    lookDownTime = 0f;
+                }
 
-            Vector2 gaze = UFeelAPI.EyeTracking.Gaze;
-            gazeSteering = Zone(gaze.X);
-            gazeThrottle = Zone(-gaze.Y);
+                return;
+            }
+
+            closedTime = 0f;
+            Vector2 gaze = new(eyes.GazeX, eyes.GazeY);
+            trackedGaze = gaze;
+            gazeSteering = Mathf.Lerp(gazeSteering, Zone(gaze.X), 1f - Mathf.Exp(-SteeringFollow * deltaTime));
+            lookDownTime = gaze.Y > BrakeLine ? lookDownTime + deltaTime : 0f;
+            if (lookDownTime <= 0f)
+                gazeThrottle = CruiseShare;
+            else
+                gazeThrottle = lookDownTime >= ReverseDelay ? -CruiseShare : 0f;
         }
     }
 }
