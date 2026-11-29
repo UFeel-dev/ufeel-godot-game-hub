@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="ArrayMesh" path="res://ThirdParty/Doors/Mesh/Door.res" id="1"]
 [ext_resource type="Material" path="res://ThirdParty/Doors/Materials/Door_2_White.tres" id="2"]
@@ -15,14 +15,18 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1, 2.1, 4)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(1, 2.1, 0.035)
+
 [node name="DoorContainer" type="Node3D"]
 
-[node name="Door" type="Node3D" parent="." node_paths=PackedStringArray("audioSource")]
+[node name="Door" type="Node3D" parent="." node_paths=PackedStringArray("audioSource", "leafShape")]
 transform = Transform3D(1, 0, 0, 0, 1, 4.371139e-08, 0, -4.371139e-08, 1, 0.5000001, 7.510185e-08, -0.004844999)
 script = ExtResource("9")
 openClip = ExtResource("7")
 closeClip = ExtResource("8")
 audioSource = NodePath("Audio")
+leafShape = NodePath("Body/Shape")
 
 [node name="Mesh" type="MeshInstance3D" parent="Door"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
@@ -48,6 +52,12 @@ transform = Transform3D(-1, 0, 0, 0, 1, -4.371139e-08, 0, -4.371139e-08, -1, 0, 
 [node name="MeshShape" type="CollisionShape3D" parent="Frame/Body"]
 script = ExtResource("6")
 mesh = ExtResource("5")
+
+[node name="Body" type="StaticBody3D" parent="Door"]
+
+[node name="Shape" type="CollisionShape3D" parent="Door/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.05, -0.0175)
+shape = SubResource("BoxShape3D_2")
 
 [node name="Trigger" type="Area3D" parent="Door" node_paths=PackedStringArray("doorController")]
 script = ExtResource("10")
