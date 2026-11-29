@@ -43,28 +43,28 @@ namespace GameHub.Common
             Control root = UiKit.NewRect("EmotionCalibration", parent);
             UiLayout.Stretch(root);
 
-            TextureRect scrim = kit.NewSolid("Scrim", root, Theme.Fade(Theme.Backdrop, ScrimOpacity));
+            TextureRect scrim = kit.NewSolid("Scrim", root, UiTheme.Fade(UiTheme.Backdrop, ScrimOpacity));
             UiLayout.Stretch(scrim);
 
             Vector2 top = new(0.5f, 1f);
             Vector2 center = new(0.5f, 0.5f);
-            Label title = kit.NewText("Title", root, Theme.Title, true, TextAlign.Center, Theme.Text);
-            UiLayout.Place(title, top, top, new Vector2(0f, -Theme.Margin), new Vector2(1200f, 60f));
+            Label title = kit.NewText("Title", root, UiTheme.Title, true, TextAlign.Center, UiTheme.Text);
+            UiLayout.Place(title, top, top, new Vector2(0f, -UiTheme.Margin), new Vector2(1200f, 60f));
             title.Text = "Emotion calibration";
 
             frame = UiKit.NewImage("Frame", root, kit.Sprites.Solid, Colors.White);
 
-            emotion = kit.NewText("Emotion", root, Theme.Display, true, TextAlign.Center, Theme.Accent);
+            emotion = kit.NewText("Emotion", root, UiTheme.Display, true, TextAlign.Center, UiTheme.Accent);
             UiLayout.Place(emotion, center, new Vector2(0f, -150f), new Vector2(1200f, 90f));
-            instruction = kit.NewText("Instruction", root, Theme.Body, false, TextAlign.Center, Theme.Text);
+            instruction = kit.NewText("Instruction", root, UiTheme.Body, false, TextAlign.Center, UiTheme.Text);
             UiLayout.Place(instruction, center, new Vector2(0f, -225f), new Vector2(1400f, 40f));
 
-            TextureRect track = kit.NewSolid("Progress", root, Theme.Line);
+            TextureRect track = kit.NewSolid("Progress", root, UiTheme.Line);
             UiLayout.Place(track, center, new Vector2(0f, -280f), new Vector2(ProgressWidth, ProgressHeight));
-            progressFill = kit.NewSolid("Fill", track, Theme.Accent);
+            progressFill = kit.NewSolid("Fill", track, UiTheme.Accent);
             UiLayout.Stretch(progressFill);
 
-            status = kit.NewText("Status", root, Theme.Small, false, TextAlign.Center, Theme.TextDim);
+            status = kit.NewText("Status", root, UiTheme.Small, false, TextAlign.Center, UiTheme.TextDim);
             UiLayout.Place(status, center, new Vector2(0f, -320f), new Vector2(1400f, 32f));
 
             KeyBar keys = new(kit, root);

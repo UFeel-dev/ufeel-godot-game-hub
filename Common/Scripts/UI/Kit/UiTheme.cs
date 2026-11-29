@@ -2,7 +2,7 @@ using Godot;
 
 namespace GameHub.Common
 {
-    public static class Theme
+    public static class UiTheme
     {
         public const float Display = 72f;
         public const float Title = 44f;

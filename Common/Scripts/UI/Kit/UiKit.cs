@@ -96,7 +96,7 @@ namespace GameHub.Common
                 _ => (new Vector2(1f, 0.5f), 90f),
             };
 
-            TextureRect image = NewImage(name, parent, Sprites.Fade, Theme.Fade(Theme.Backdrop, opacity));
+            TextureRect image = NewImage(name, parent, Sprites.Fade, UiTheme.Fade(UiTheme.Backdrop, opacity));
             Vector2 inward = (new Vector2(0.5f, 0.5f) - anchor).Normalized();
             UiLayout.Place(image, anchor, new Vector2(0.5f, 0.5f), inward * (depth / 2f), new Vector2(ShadeLength, depth));
             UiLayout.SetRotation(image, angle);

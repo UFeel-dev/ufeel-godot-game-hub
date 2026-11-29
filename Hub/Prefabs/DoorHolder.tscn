@@ -1,0 +1,40 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://Hub/Prefabs/Door.tscn" id="1"]
+[ext_resource type="Script" path="res://Hub/Scripts/Doors/DoorChainController.cs" id="2"]
+[ext_resource type="Script" path="res://Hub/Scripts/Doors/DoorIdentifier.cs" id="3"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 2.0
+
+[node name="DoorHolder" type="Node3D" groups=["DoorHolder"] node_paths=PackedStringArray("trigger", "controller", "chain", "doorLight")]
+script = ExtResource("3")
+trigger = NodePath("DoorContainer/Door/Trigger")
+controller = NodePath("DoorContainer/Controller")
+chain = NodePath("ChainController")
+doorLight = NodePath("DoorLight")
+
+[node name="Chain" type="MeshInstance3D" parent="."]
+mesh = SubResource("CylinderMesh_1")
+transform = Transform3D(0.1, 0, 0, 0, 0.3, 0, 0, 0, 0.1, 0, -0.55, 0)
+
+[node name="DoorLight" type="OmniLight3D" parent="."]
+light_color = Color(1, 1, 1, 1)
+light_energy = 8
+omni_range = 5
+omni_attenuation = 2.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, 3)
+visible = false
+process_mode = 4
+
+[node name="DoorContainer" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 0)
+
+[node name="ChainController" type="Node" parent="." node_paths=PackedStringArray("chain", "door")]
+script = ExtResource("2")
+maxChainLength = 3.1
+chainExtensionSpeed = 5.0
+chain = NodePath("../Chain")
+door = NodePath("../DoorContainer")

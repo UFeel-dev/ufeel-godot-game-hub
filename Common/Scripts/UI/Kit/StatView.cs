@@ -9,17 +9,17 @@ namespace GameHub.Common
 
         private readonly Label value;
 
-        public StatView(UiKit kit, Node parent, string caption, bool alignRight, float valueSize = Theme.Heading)
+        public StatView(UiKit kit, Node parent, string caption, bool alignRight, float valueSize = UiTheme.Heading)
         {
             Root = UiKit.NewRect(caption, parent);
             float valueHeight = valueSize * 1.3f;
             UiLayout.SetSize(Root, new Vector2(UiLayout.GetSize(Root).X, valueHeight + CaptionGap + CaptionHeight));
 
-            value = kit.NewText("Value", Root, valueSize, true, alignRight ? TextAlign.BottomRight : TextAlign.BottomLeft, Theme.Text);
+            value = kit.NewText("Value", Root, valueSize, true, alignRight ? TextAlign.BottomRight : TextAlign.BottomLeft, UiTheme.Text);
             value.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             UiLayout.Row(value, 0f, valueHeight);
 
-            Label label = kit.NewText("Caption", Root, Theme.Tiny, false, alignRight ? TextAlign.TopRight : TextAlign.TopLeft, Theme.TextDim);
+            Label label = kit.NewText("Caption", Root, UiTheme.Tiny, false, alignRight ? TextAlign.TopRight : TextAlign.TopLeft, UiTheme.TextDim);
             UiLayout.Row(label, valueHeight + CaptionGap, CaptionHeight);
             label.Text = caption;
         }

@@ -16,7 +16,7 @@ namespace GameHub.Common
 
         private readonly Control root;
         private readonly Label title;
-        private readonly Label footer;
+        private readonly RichTextLabel footer;
 
         public ListScreen(UiKit kit, Node parent, string name, int rows)
             : this(kit, parent, name, rows, new Vector2(0.5f, 0.5f), Vector2.Zero, DefaultWidth, DefaultRowHeight)
@@ -32,15 +32,15 @@ namespace GameHub.Common
             float listHeight = rows * rowHeight;
             UiLayout.Place(Column, anchor, anchor, position, new Vector2(width, TitleHeight + listHeight));
 
-            title = kit.NewText("Title", Column, Theme.Title, true, TextAlign.BottomLeft, Theme.Text);
+            title = kit.NewText("Title", Column, UiTheme.Title, true, TextAlign.BottomLeft, UiTheme.Text);
             UiLayout.Row(title, 0f, TitleHeight - 20f);
             title.OffsetLeft += TextInset;
 
             Control list = UiKit.NewRect("List", Column);
             UiLayout.Row(list, TitleHeight, listHeight);
-            List = new MenuList(kit, list, rows, rowHeight, Theme.Heading);
+            List = new MenuList(kit, list, rows, rowHeight, UiTheme.Heading);
 
-            footer = kit.NewText("Footer", Column, Theme.Small, false, TextAlign.TopLeft, Theme.TextDim);
+            footer = kit.NewRichText("Footer", Column, UiTheme.Small, false, TextAlign.TopLeft, UiTheme.TextDim);
             UiLayout.Row(footer, TitleHeight + listHeight + FooterGap, FooterHeight);
             footer.OffsetLeft += TextInset;
 

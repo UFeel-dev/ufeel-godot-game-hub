@@ -18,17 +18,17 @@ namespace GameHub.Common
             root = UiKit.NewRect("TitleCard", parent);
             UiLayout.Stretch(root);
 
-            TextureRect scrim = kit.NewSolid("Scrim", root, Theme.Fade(Theme.Backdrop, scrimOpacity));
+            TextureRect scrim = kit.NewSolid("Scrim", root, UiTheme.Fade(UiTheme.Backdrop, scrimOpacity));
             UiLayout.Stretch(scrim);
 
             Vector2 center = new(0.5f, 0.5f);
-            accent = kit.NewSolid("Accent", root, Theme.Accent);
+            accent = kit.NewSolid("Accent", root, UiTheme.Accent);
             UiLayout.Place(accent, center, new Vector2(0f, 76f), AccentSize);
 
-            title = kit.NewText("Title", root, Theme.Display, true, TextAlign.Center, Theme.Text);
+            title = kit.NewText("Title", root, UiTheme.Display, true, TextAlign.Center, UiTheme.Text);
             UiLayout.Place(title, center, new Vector2(0f, 12f), new Vector2(Width, 96f));
 
-            subtitle = kit.NewText("Subtitle", root, Theme.Heading, false, TextAlign.Top, Theme.TextDim);
+            subtitle = kit.NewText("Subtitle", root, UiTheme.Heading, false, TextAlign.Top, UiTheme.TextDim);
             subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             UiLayout.Place(subtitle, center, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(Width, 200f));
 
@@ -58,7 +58,7 @@ namespace GameHub.Common
 
         private void Apply()
         {
-            root.Modulate = Theme.Fade(Colors.White, fader.Value);
+            root.Modulate = UiTheme.Fade(Colors.White, fader.Value);
             root.Visible = fader.Value > 0f;
         }
     }

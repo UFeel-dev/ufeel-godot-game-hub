@@ -234,22 +234,22 @@ namespace GameHub.Common
                 Rect = UiKit.NewRect("Row", parent);
                 UiLayout.Row(Rect, index * height, height);
 
-                highlight = kit.NewSolid("Highlight", Rect, Theme.Clear);
+                highlight = kit.NewSolid("Highlight", Rect, UiTheme.Clear);
                 UiLayout.Stretch(highlight);
-                bar = kit.NewSolid("Bar", Rect, Theme.Accent);
+                bar = kit.NewSolid("Bar", Rect, UiTheme.Accent);
                 UiLayout.Place(bar, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.Zero, new Vector2(BarWidth, height - 16f));
 
                 content = UiKit.NewRect("Content", Rect);
                 UiLayout.Stretch(content);
                 UiLayout.SetOffsets(content, new Vector2(TextInset, 0f), new Vector2(-TextInset, 0f));
 
-                label = kit.NewText("Label", content, labelSize, true, TextAlign.Left, Theme.Text);
+                label = kit.NewText("Label", content, labelSize, true, TextAlign.Left, UiTheme.Text);
                 label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-                caption = kit.NewText("Caption", content, Theme.Small, false, TextAlign.TopLeft, Theme.TextFaint);
+                caption = kit.NewText("Caption", content, UiTheme.Small, false, TextAlign.TopLeft, UiTheme.TextFaint);
                 caption.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-                detail = kit.NewText("Detail", content, Theme.Body, true, TextAlign.Right, Theme.TextDim);
+                detail = kit.NewText("Detail", content, UiTheme.Body, true, TextAlign.Right, UiTheme.TextDim);
                 UiLayout.Stretch(detail);
-                icon = UiKit.NewImage("Icon", content, kit.Sprites.Solid, Theme.TextDim);
+                icon = UiKit.NewImage("Icon", content, kit.Sprites.Solid, UiTheme.TextDim);
                 UiLayout.Place(icon, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.Zero, new Vector2(IconSize, IconSize));
                 icon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
             }
@@ -287,12 +287,12 @@ namespace GameHub.Common
             public void Animate(bool isSelected, float blend)
             {
                 selection = Mathf.Lerp(selection, isSelected ? 1f : 0f, blend);
-                Color accent = isEnabled ? Theme.Accent : Theme.TextFaint;
-                highlight.SelfModulate = Theme.Fade(accent, 0.06f * selection);
-                bar.SelfModulate = Theme.Fade(accent, selection);
-                label.SelfModulate = isEnabled ? Theme.TextDim.Lerp(Theme.Text, selection) : Theme.TextFaint.Lerp(Theme.TextDim, selection * 0.5f);
-                caption.SelfModulate = Theme.TextFaint.Lerp(Theme.TextDim, selection);
-                icon.SelfModulate = isEnabled ? Theme.TextDim : Theme.TextFaint;
+                Color accent = isEnabled ? UiTheme.Accent : UiTheme.TextFaint;
+                highlight.SelfModulate = UiTheme.Fade(accent, 0.06f * selection);
+                bar.SelfModulate = UiTheme.Fade(accent, selection);
+                label.SelfModulate = isEnabled ? UiTheme.TextDim.Lerp(UiTheme.Text, selection) : UiTheme.TextFaint.Lerp(UiTheme.TextDim, selection * 0.5f);
+                caption.SelfModulate = UiTheme.TextFaint.Lerp(UiTheme.TextDim, selection);
+                icon.SelfModulate = isEnabled ? UiTheme.TextDim : UiTheme.TextFaint;
                 UiLayout.SetPosition(content, new Vector2(SelectedShift * selection, 0f));
             }
         }

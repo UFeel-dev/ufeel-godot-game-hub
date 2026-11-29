@@ -27,12 +27,12 @@ namespace GameHub.Common
             left = Arrow(kit, "Left", 90f, new Vector2(-ArrowOffset, -IconY));
             right = Arrow(kit, "Right", -90f, new Vector2(ArrowOffset, -IconY));
 
-            ring = UiKit.NewImage("Ring", Root, kit.Sprites.Ring, Theme.TextFaint);
+            ring = UiKit.NewImage("Ring", Root, kit.Sprites.Ring, UiTheme.TextFaint);
             UiLayout.Place(ring, top, new Vector2(0.5f, 0.5f), new Vector2(0f, -IconY), Vector2.One * RingSize);
-            disc = UiKit.NewImage("Disc", ring, kit.Sprites.Circle, Theme.Accent);
+            disc = UiKit.NewImage("Disc", ring, kit.Sprites.Circle, UiTheme.Accent);
             UiLayout.Place(disc, new Vector2(0.5f, 0.5f), Vector2.Zero, Vector2.One * RingSize);
 
-            Label caption = kit.NewText("Caption", Root, Theme.Tiny, false, TextAlign.Top, Theme.TextDim);
+            Label caption = kit.NewText("Caption", Root, UiTheme.Tiny, false, TextAlign.Top, UiTheme.TextDim);
             UiLayout.Row(caption, (2f * IconY) + 8f, 28f);
             caption.Text = Instructions;
         }
@@ -43,18 +43,18 @@ namespace GameHub.Common
         {
             left.SelfModulate = ArrowColor(direction < 0, stepProgress);
             right.SelfModulate = ArrowColor(direction > 0, stepProgress);
-            ring.SelfModulate = confirmProgress > 0f ? Theme.Accent : Theme.TextFaint;
+            ring.SelfModulate = confirmProgress > 0f ? UiTheme.Accent : UiTheme.TextFaint;
             disc.Scale = Vector2.One * confirmProgress;
         }
 
         private static Color ArrowColor(bool active, float progress)
         {
-            return active ? Theme.Text.Lerp(Theme.Accent, progress) : Theme.TextFaint;
+            return active ? UiTheme.Text.Lerp(UiTheme.Accent, progress) : UiTheme.TextFaint;
         }
 
         private TextureRect Arrow(UiKit kit, string name, float angle, Vector2 position)
         {
-            TextureRect arrow = UiKit.NewImage(name, Root, kit.Sprites.Triangle, Theme.TextFaint);
+            TextureRect arrow = UiKit.NewImage(name, Root, kit.Sprites.Triangle, UiTheme.TextFaint);
             UiLayout.Place(arrow, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), position, Vector2.One * ArrowSize);
             UiLayout.SetRotation(arrow, angle);
             return arrow;

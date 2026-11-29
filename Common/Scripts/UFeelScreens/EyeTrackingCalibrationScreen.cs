@@ -36,26 +36,26 @@ namespace GameHub.Common
             Control root = UiKit.NewRect("EyeTrackingCalibration", parent);
             UiLayout.Stretch(root);
 
-            TextureRect scrim = kit.NewSolid("Scrim", root, Theme.Fade(Theme.Backdrop, ScrimOpacity));
+            TextureRect scrim = kit.NewSolid("Scrim", root, UiTheme.Fade(UiTheme.Backdrop, ScrimOpacity));
             UiLayout.Stretch(scrim);
 
             Vector2 center = new(0.5f, 0.5f);
-            Label title = kit.NewText("Title", root, Theme.Title, true, TextAlign.Center, Theme.Text);
-            UiLayout.Place(title, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -Theme.Margin), new Vector2(1200f, 60f));
+            Label title = kit.NewText("Title", root, UiTheme.Title, true, TextAlign.Center, UiTheme.Text);
+            UiLayout.Place(title, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -UiTheme.Margin), new Vector2(1200f, 60f));
             title.Text = "Eye-tracking calibration";
 
-            instruction = kit.NewText("Instruction", root, Theme.Body, false, TextAlign.Center, Theme.Text);
+            instruction = kit.NewText("Instruction", root, UiTheme.Body, false, TextAlign.Center, UiTheme.Text);
             UiLayout.Place(instruction, center, new Vector2(0f, -110f), new Vector2(1400f, 40f));
-            status = kit.NewText("Status", root, Theme.Small, false, TextAlign.Center, Theme.TextDim);
+            status = kit.NewText("Status", root, UiTheme.Small, false, TextAlign.Center, UiTheme.TextDim);
             UiLayout.Place(status, center, new Vector2(0f, -156f), new Vector2(1400f, 32f));
 
             target = UiKit.NewRect("Target", root);
             UiLayout.SetSize(target, Vector2.One * RingSize);
-            ring = UiKit.NewImage("Ring", target, kit.Sprites.Ring, Theme.Accent);
+            ring = UiKit.NewImage("Ring", target, kit.Sprites.Ring, UiTheme.Accent);
             UiLayout.Stretch(ring);
-            TextureRect disc = UiKit.NewImage("Disc", target, kit.Sprites.Circle, Theme.Fade(Theme.Accent, 0.3f));
+            TextureRect disc = UiKit.NewImage("Disc", target, kit.Sprites.Circle, UiTheme.Fade(UiTheme.Accent, 0.3f));
             UiLayout.Place(disc, center, Vector2.Zero, Vector2.One * DiscSize);
-            TextureRect core = UiKit.NewImage("Core", target, kit.Sprites.Circle, Theme.Text);
+            TextureRect core = UiKit.NewImage("Core", target, kit.Sprites.Circle, UiTheme.Text);
             UiLayout.Place(core, center, Vector2.Zero, Vector2.One * CoreSize);
 
             KeyBar keys = new(kit, root);
@@ -120,7 +120,7 @@ namespace GameHub.Common
             float pulse = 0.5f + (0.5f * Mathf.Sin(time * PulseSpeed));
             UiLayout.Place(target, new Vector2(targetPosition.X, 1f - targetPosition.Y), Vector2.Zero, Vector2.One * RingSize);
             target.Scale = Vector2.One * (1f + (0.12f * pulse));
-            ring.SelfModulate = Theme.Fade(Theme.Accent, 0.6f + (0.4f * pulse));
+            ring.SelfModulate = UiTheme.Fade(UiTheme.Accent, 0.6f + (0.4f * pulse));
             instruction.Text = instructionText;
             status.Text = statusText;
         }

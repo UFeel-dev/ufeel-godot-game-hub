@@ -26,7 +26,7 @@ namespace GameHub.Common
         {
             root = UiKit.NewRect("Camera", parent);
 
-            Panel panel = kit.NewRounded("Panel", root, Theme.Fade(Theme.Backdrop, PanelOpacity), 14f);
+            Panel panel = kit.NewRounded("Panel", root, UiTheme.Fade(UiTheme.Backdrop, PanelOpacity), 14f);
             UiLayout.Stretch(panel);
 
             image = UiKit.NewImage("Frame", root, kit.Sprites.Solid, Colors.White);
@@ -79,7 +79,7 @@ namespace GameHub.Common
 
         private StatView Stat(UiKit kit, string caption)
         {
-            StatView stat = new(kit, root, caption, false, Theme.Body);
+            StatView stat = new(kit, root, caption, false, UiTheme.Body);
             UiLayout.SetSize(stat.Root, new Vector2(Column, stat.Height));
             return stat;
         }

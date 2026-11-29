@@ -1,5 +1,6 @@
 #if TOOLS
 using GameHub.Common.Editor;
+using GameHub.Hub.Editor;
 using Godot;
 
 namespace GameHub.Tools
@@ -10,6 +11,7 @@ namespace GameHub.Tools
         private static readonly (string Name, System.Action Run)[] Items =
         {
             ("Bake Common Sounds", GameSoundBaker.Bake),
+            ("Bake Hub Sounds", HubSoundBaker.Bake),
         };
 
         public override void _EnterTree()

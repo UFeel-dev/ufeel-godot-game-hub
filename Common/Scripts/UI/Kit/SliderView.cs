@@ -28,17 +28,17 @@ namespace GameHub.Common
             root = UiKit.NewRect(name, parent);
             UiLayout.Place(root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -top), new Vector2(width, Height));
 
-            label = kit.NewText("Label", root, Theme.Body, false, TextAlign.Left, Theme.TextDim);
+            label = kit.NewText("Label", root, UiTheme.Body, false, TextAlign.Left, UiTheme.TextDim);
             UiLayout.Place(label, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.Zero, new Vector2(LabelWidth, Height));
             label.Text = name;
 
-            track = kit.NewSolid("Track", root, Theme.Line);
+            track = kit.NewSolid("Track", root, UiTheme.Line);
             UiLayout.Place(track, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(LabelWidth, 0f), new Vector2(width - LabelWidth - ValueWidth - 16f, TrackThickness));
-            fill = kit.NewSolid("Fill", track, Theme.Accent);
+            fill = kit.NewSolid("Fill", track, UiTheme.Accent);
             UiLayout.Stretch(fill);
-            knob = UiKit.NewImage("Knob", track, kit.Sprites.Circle, Theme.Text);
+            knob = UiKit.NewImage("Knob", track, kit.Sprites.Circle, UiTheme.Text);
 
-            value = kit.NewText("Value", root, Theme.Body, true, TextAlign.Right, Theme.Text);
+            value = kit.NewText("Value", root, UiTheme.Body, true, TextAlign.Right, UiTheme.Text);
             UiLayout.Place(value, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.Zero, new Vector2(ValueWidth, Height));
         }
 
@@ -72,9 +72,9 @@ namespace GameHub.Common
         public void Tick(float deltaTime)
         {
             focus = Mathf.Lerp(focus, focused ? 1f : 0f, 1f - Mathf.Exp(-AnimationSpeed * deltaTime));
-            label.SelfModulate = Theme.TextDim.Lerp(Theme.Text, focus);
+            label.SelfModulate = UiTheme.TextDim.Lerp(UiTheme.Text, focus);
             UiLayout.SetSize(knob, Vector2.One * Mathf.Lerp(KnobSize, FocusedKnobSize, focus));
-            knob.SelfModulate = Theme.TextDim.Lerp(Theme.Text, focus);
+            knob.SelfModulate = UiTheme.TextDim.Lerp(UiTheme.Text, focus);
         }
     }
 }

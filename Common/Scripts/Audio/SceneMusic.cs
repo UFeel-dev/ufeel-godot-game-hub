@@ -27,6 +27,12 @@ namespace GameHub.Common
             }
         }
 
+        public override void _ExitTree()
+        {
+            foreach (AudioStreamPlayer source in sources)
+                source.Stop();
+        }
+
         public override void _Process(double delta)
         {
             AudioStream? wanted = Track(PlayerScene.Name);

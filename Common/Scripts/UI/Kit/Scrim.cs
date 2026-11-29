@@ -11,7 +11,7 @@ namespace GameHub.Common
         public Scrim(UiKit kit, Node parent, float opacity)
         {
             this.opacity = opacity;
-            image = kit.NewSolid("Scrim", parent, Theme.Clear);
+            image = kit.NewSolid("Scrim", parent, UiTheme.Clear);
             UiLayout.Stretch(image);
             image.Visible = false;
         }
@@ -31,7 +31,7 @@ namespace GameHub.Common
         private void Apply()
         {
             image.Visible = fader.Value > 0f;
-            image.SelfModulate = Theme.Fade(Theme.Backdrop, opacity * fader.Value);
+            image.SelfModulate = UiTheme.Fade(UiTheme.Backdrop, opacity * fader.Value);
         }
     }
 }

@@ -20,18 +20,18 @@ namespace GameHub.Common
 
         private float remaining;
 
-        public Toast(UiKit kit, Node parent, Vector2 anchor, float edgeOffset, float size = Theme.Small)
+        public Toast(UiKit kit, Node parent, Vector2 anchor, float edgeOffset, float size = UiTheme.Small)
         {
             this.anchor = anchor;
             position = new Vector2(0f, anchor.Y > 0.5f ? -edgeOffset : edgeOffset);
 
             root = UiKit.NewRect("Toast", parent);
-            root.Modulate = Theme.Fade(Colors.White, 0f);
+            root.Modulate = UiTheme.Fade(Colors.White, 0f);
 
-            Panel chip = kit.NewRounded("Chip", root, Theme.Fade(Theme.Backdrop, ChipOpacity), ChipRadius);
+            Panel chip = kit.NewRounded("Chip", root, UiTheme.Fade(UiTheme.Backdrop, ChipOpacity), ChipRadius);
             UiLayout.Stretch(chip);
 
-            text = kit.NewRichText("Text", root, size, false, TextAlign.Center, Theme.Text);
+            text = kit.NewRichText("Text", root, size, false, TextAlign.Center, UiTheme.Text);
             UiLayout.Stretch(text);
             UiLayout.SetOffsets(text, new Vector2(PaddingX, PaddingY), new Vector2(-PaddingX, -PaddingY));
         }
@@ -64,7 +64,7 @@ namespace GameHub.Common
         public void Tick(float deltaTime)
         {
             remaining -= deltaTime;
-            root.Modulate = Theme.Fade(Colors.White, Mathf.Clamp(remaining / FadeSeconds, 0f, 1f));
+            root.Modulate = UiTheme.Fade(Colors.White, Mathf.Clamp(remaining / FadeSeconds, 0f, 1f));
         }
     }
 }

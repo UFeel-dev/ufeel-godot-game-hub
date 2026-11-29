@@ -22,7 +22,7 @@ namespace GameHub.Common
         {
             this.kit = kit;
             root = UiKit.NewRect("KeyBar", parent);
-            UiLayout.Place(root, Vector2.Zero, Vector2.Zero, new Vector2(Theme.Margin, BottomOffset), new Vector2(1600f, CapHeight));
+            UiLayout.Place(root, Vector2.Zero, Vector2.Zero, new Vector2(UiTheme.Margin, BottomOffset), new Vector2(1600f, CapHeight));
         }
 
         public void SetVisible(bool visible)
@@ -90,9 +90,9 @@ namespace GameHub.Common
                 x += BuildCap(item, key, x) + CapGap;
             }
 
-            Label label = kit.NewText("Label", item, Theme.Small, false, TextAlign.Left, Theme.TextDim);
+            RichTextLabel label = kit.NewRichText("Label", item, UiTheme.Small, false, TextAlign.Left, UiTheme.TextDim);
             label.Text = hint.Label;
-            float labelWidth = UiKit.Measure(label, hint.Label).X;
+            float labelWidth = label.GetContentWidth();
             float labelX = x - CapGap + LabelGap;
             UiLayout.Place(label, Vector2.Zero, Vector2.Zero, new Vector2(labelX, 0f), new Vector2(labelWidth + 4f, CapHeight));
             return labelX + labelWidth;
@@ -100,17 +100,17 @@ namespace GameHub.Common
 
         private float BuildCap(Control item, string key, float x)
         {
-            Panel cap = kit.NewRounded("Key", item, Theme.Fade(Theme.Text, 0.12f), 6f);
+            Panel cap = kit.NewRounded("Key", item, UiTheme.Fade(UiTheme.Text, 0.12f), 6f);
             float width = CapHeight;
             if (IsArrow(key))
             {
-                TextureRect arrow = UiKit.NewImage("Arrow", cap, kit.Sprites.Triangle, Theme.Text);
+                TextureRect arrow = UiKit.NewImage("Arrow", cap, kit.Sprites.Triangle, UiTheme.Text);
                 UiLayout.Place(arrow, new Vector2(0.5f, 0.5f), Vector2.Zero, new Vector2(ArrowSize, ArrowSize));
                 UiLayout.SetRotation(arrow, ArrowAngle(key));
             }
             else
             {
-                Label text = kit.NewText("Text", cap, Theme.Tiny, true, TextAlign.Center, Theme.Text);
+                Label text = kit.NewText("Text", cap, UiTheme.Tiny, true, TextAlign.Center, UiTheme.Text);
                 text.Text = key;
                 width = Mathf.Max(CapHeight, UiKit.Measure(text, key).X + (2f * CapPadding));
                 UiLayout.Stretch(text);

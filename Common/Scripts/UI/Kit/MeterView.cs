@@ -23,16 +23,16 @@ namespace GameHub.Common
             Root = UiKit.NewRect("Meter", parent);
             UiLayout.SetSize(Root, new Vector2(width, Height));
 
-            label = kit.NewText("Label", Root, Theme.Body, false, TextAlign.Left, Theme.TextDim);
+            label = kit.NewText("Label", Root, UiTheme.Body, false, TextAlign.Left, UiTheme.TextDim);
             label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             UiLayout.Place(label, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.Zero, new Vector2(labelWidth - Gap, Height));
 
-            TextureRect track = kit.NewSolid("Track", Root, Theme.Line);
+            TextureRect track = kit.NewSolid("Track", Root, UiTheme.Line);
             UiLayout.Place(track, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(labelWidth, 0f), new Vector2(width - labelWidth - valueWidth - Gap, TrackThickness));
-            fill = kit.NewSolid("Fill", track, Theme.Accent);
+            fill = kit.NewSolid("Fill", track, UiTheme.Accent);
             UiLayout.Stretch(fill);
 
-            value = kit.NewText("Value", Root, Theme.Body, true, TextAlign.Right, Theme.TextDim);
+            value = kit.NewText("Value", Root, UiTheme.Body, true, TextAlign.Right, UiTheme.TextDim);
             UiLayout.Place(value, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.Zero, new Vector2(valueWidth, Height));
 
             Apply();
@@ -71,8 +71,8 @@ namespace GameHub.Common
         {
             UiLayout.SetAnchors(fill, Vector2.Zero, new Vector2(shown, 1f));
             UiLayout.SetOffsetMax(fill, Vector2.Zero);
-            label.SelfModulate = emphasized ? Theme.Text : Theme.TextDim;
-            value.SelfModulate = emphasized ? Theme.Text : Theme.TextDim;
+            label.SelfModulate = emphasized ? UiTheme.Text : UiTheme.TextDim;
+            value.SelfModulate = emphasized ? UiTheme.Text : UiTheme.TextDim;
         }
     }
 }
