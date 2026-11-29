@@ -11,7 +11,6 @@ config_version=5
 [application]
 
 config/name="UFeelGameHub"
-config/version="2.0.0"
 run/main_scene="res://Hub/Scenes/GameHub.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 

@@ -23,6 +23,7 @@ You can find the website [here](https://ufeel.guitt.re).
 | [Scene Reference](Documentation/GameHub/Scenes.md) | Scene-by-scene breakdown |
 | [Testing & Debugging](Documentation/GameHub/TestingTips.md) | Testing and debugging guide |
 | [Changelog](CHANGELOG.md) | Release history |
+| [Versioning](VERSIONING.md) | Version numbers and publishing a release |
 | [Contributing](CONTRIBUTING.md) | Contribution guidelines |
 | [Disclaimer](DISCLAIMER.md) | Limitations and prohibited use |
 
@@ -42,7 +43,7 @@ The UFeel addon is in `addons/ufeel`. `tools/update-ufeel.sh` updates it from a 
 GODOT=/path/to/Godot_v4.7.2-stable_mono_linux.x86_64 tools/export-linux.sh
 ```
 
-The script installs the matching export templates if needed and exports to `build/`: `GameHub.x86_64`, `GameHub.pck`, the .NET assemblies and `ufeel/` (native library, dependencies and models). Ship the whole folder. Pushing to the `release` branch builds and publishes it through GitHub Actions.
+The script installs the matching export templates if needed and exports to `build/`: `GameHub.x86_64`, `GameHub.pck`, the .NET assemblies and `ufeel/` (native library, dependencies and models). Ship the whole folder. Releases are published from the `release` branch, see [Versioning](VERSIONING.md).
 
 ## License
 

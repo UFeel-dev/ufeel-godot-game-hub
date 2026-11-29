@@ -9,7 +9,7 @@
 - Godot 4.7.2 .NET port of the [Unity game hub](https://github.com/UFeel-dev/ufeel-unity-game-hub) 2.0.0, with the UFeel library of 2019a5a: the hub, Maze, Animals, Car, Rhythm Game and Escape Room, the UFeel screens, the pause menu and settings, and the sound bakers.
 - `addons/ufeel`: the UFeel host as an addon. Exports copy the native library, its dependencies and models to `ufeel/` next to the executable.
 - **Project > Tools**: Bake Common Sounds, Bake Hub Sounds, Bake Maze Sounds and Add Rhythm Song.
-- `tools/export-linux.sh` exports the Linux build. Pushing to `release` publishes it through GitHub Actions.
+- `tools/export-linux.sh` exports the Linux build. Pushing to `release` publishes the version in `VERSION` as a GitHub release ([Versioning](VERSIONING.md)).
 
 ### Changed
 
