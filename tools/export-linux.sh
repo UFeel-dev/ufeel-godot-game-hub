@@ -29,6 +29,7 @@ fi
 cd "$project_dir"
 rm -rf build
 mkdir -p build
+"$godot" --headless --path . --build-solutions --quit
 "$godot" --headless --path . --import
 "$godot" --headless --path . --export-release "Linux" build/GameHub.x86_64
 
