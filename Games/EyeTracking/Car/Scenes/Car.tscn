@@ -1,0 +1,207 @@
+[gd_scene load_steps=33 format=3]
+
+[ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/TerrainDetail.cs" id="1"]
+[ext_resource type="Material" path="res://Games/EyeTracking/Car/Terrain/DetailGrass.tres" id="2"]
+[ext_resource type="Image" path="res://Games/EyeTracking/Car/Terrain/CarTerrainDetail0.png" id="3"]
+[ext_resource type="ArrayMesh" path="res://ThirdParty/TerrainSampleAssets/Models/Bush_A.obj" id="4"]
+[ext_resource type="Material" path="res://Games/EyeTracking/Car/Terrain/Bush.tres" id="5"]
+[ext_resource type="Image" path="res://Games/EyeTracking/Car/Terrain/CarTerrainDetail1.png" id="6"]
+[ext_resource type="ArrayMesh" path="res://ThirdParty/TerrainSampleAssets/Models/Bush_B.obj" id="7"]
+[ext_resource type="Image" path="res://Games/EyeTracking/Car/Terrain/CarTerrainDetail2.png" id="8"]
+[ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/CarTerrain.cs" id="9"]
+[ext_resource type="Material" path="res://Games/EyeTracking/Car/Terrain/CarTerrainMaterial.tres" id="10"]
+[ext_resource type="Shape3D" path="res://Games/EyeTracking/Car/Terrain/CarTerrain.res" id="11"]
+[ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/FloatUpDown.cs" id="12"]
+[ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/VehicleController.cs" id="13"]
+[ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/VehicleEntryTrigger.cs" id="14"]
+[ext_resource type="Script" path="res://Common/Scripts/Physics/InterpolatedVisual.cs" id="15"]
+[ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/FinishLine.cs" id="16"]
+[ext_resource type="PackedScene" path="res://Games/EyeTracking/Car/Models/RightArrow.fbx" id="17"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
+sky_top_color = Color(0.318, 0.404, 0.537, 1)
+sky_horizon_color = Color(0.75, 0.8, 0.88, 1)
+sky_curve = 0.08
+ground_bottom_color = Color(0.6, 0.57, 0.55, 1)
+ground_horizon_color = Color(0.6, 0.57, 0.55, 1)
+
+[sub_resource type="Sky" id="Sky_2"]
+sky_material = SubResource("ProceduralSkyMaterial_1")
+
+[sub_resource type="Environment" id="Environment_3"]
+background_mode = 2
+sky = SubResource("Sky_2")
+ambient_light_source = 3
+reflected_light_source = 2
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_4"]
+friction = 0.6
+
+[sub_resource type="QuadMesh" id="QuadMesh_5"]
+center_offset = Vector3(0, 0.5, 0)
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("1")
+Mesh = SubResource("QuadMesh_5")
+Material = ExtResource("2")
+Coverage = ExtResource("3")
+WidthRange = Vector2(0.85, 1.5)
+HeightRange = Vector2(1.25, 1.65)
+TargetCoverage = 0.1
+NoiseSeed = 1103226506
+NoiseSpread = 0.2
+HealthyColor = Color(0.615887, 0.9684563, 0.5674571, 1)
+DryColor = Color(0.8039216, 0.7372549, 0.1019608, 1)
+RandomRotation = false
+CastShadow = 0
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("1")
+Mesh = ExtResource("4")
+Material = ExtResource("5")
+Coverage = ExtResource("6")
+WidthRange = Vector2(1, 2)
+HeightRange = Vector2(1, 2)
+TargetCoverage = 0.5
+NoiseSeed = 1207419584
+NoiseSpread = 0.1
+HealthyColor = Color(0.2627451, 0.9764706, 0.1647059, 1)
+DryColor = Color(0.8039216, 0.7372549, 0.1019608, 1)
+RandomRotation = true
+CastShadow = 1
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("1")
+Mesh = ExtResource("7")
+Material = ExtResource("5")
+Coverage = ExtResource("8")
+WidthRange = Vector2(1, 2)
+HeightRange = Vector2(1, 2)
+TargetCoverage = 0.5
+NoiseSeed = 1602509118
+NoiseSpread = 0.1
+HealthyColor = Color(0.2627451, 0.9764706, 0.1647059, 1)
+DryColor = Color(0.8039216, 0.7372549, 0.1019608, 1)
+RandomRotation = true
+CastShadow = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9"]
+albedo_color = Color(0.5, 0.5, 0.5, 1)
+roughness = 0.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_10"]
+material = SubResource("StandardMaterial3D_9")
+radius = 0.5
+height = 1.0
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_11"]
+radius = 0.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_12"]
+size = Vector3(1.5, 0.5, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_13"]
+size = Vector3(3, 1, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_14"]
+material = SubResource("StandardMaterial3D_9")
+size = Vector3(0.01, 50, 50)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_15"]
+size = Vector3(1, 50, 50)
+
+[node name="Car" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_3")
+
+[node name="Root" type="Node3D" parent="."]
+
+[node name="Directional Light" type="DirectionalLight3D" parent="Root"]
+transform = Transform3D(0.8660254, -0.3830223, 0.3213938, -6.374738e-09, 0.6427875, 0.7660445, -0.5, -0.663414, 0.5566703, 0, 3, 0)
+light_color = Color(1, 0.9568627, 0.8392157, 1)
+light_energy = 1
+shadow_enabled = true
+directional_shadow_max_distance = 50.0
+
+[node name="Terrain" type="Node3D" parent="Root"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -500, 0, 500)
+
+[node name="Terrain" type="StaticBody3D" parent="Root/Terrain" node_paths=PackedStringArray("heightField")]
+physics_material_override = SubResource("PhysicsMaterial_4")
+script = ExtResource("9")
+material = ExtResource("10")
+heightField = NodePath("HeightField")
+details = [SubResource("Resource_6"), SubResource("Resource_7"), SubResource("Resource_8")]
+
+[node name="HeightField" type="CollisionShape3D" parent="Root/Terrain/Terrain"]
+transform = Transform3D(1.953125, 0, 0, 0, 1.953125, 0, 0, 0, 1.953125, 500, 0, -500)
+shape = ExtResource("11")
+
+[node name="Environment" type="Node3D" parent="Root"]
+
+[node name="FloatingObject" type="AnimatableBody3D" parent="Root/Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2)
+script = ExtResource("12")
+
+[node name="Mesh" type="MeshInstance3D" parent="Root/Environment/FloatingObject"]
+mesh = SubResource("SphereMesh_10")
+
+[node name="Shape" type="CollisionShape3D" parent="Root/Environment/FloatingObject"]
+shape = SubResource("SphereShape3D_11")
+
+[node name="Vehicle" type="RigidBody3D" parent="Root/Environment" groups=["Vehicle"] node_paths=PackedStringArray("hull", "visual")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 10)
+physics_material_override = SubResource("PhysicsMaterial_4")
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.125, 0)
+can_sleep = false
+linear_damp_mode = 1
+angular_damp_mode = 1
+angular_damp = 0.05
+script = ExtResource("13")
+accelerationForce = 800.0
+steeringTorque = 300.0
+maxSpeed = 20.0
+hull = NodePath("Hull")
+visual = NodePath("Visual")
+
+[node name="Hull" type="CollisionShape3D" parent="Root/Environment/Vehicle"]
+shape = SubResource("BoxShape3D_12")
+
+[node name="EntryTrigger" type="Area3D" parent="Root/Environment/Vehicle" node_paths=PackedStringArray("vehicleController", "vehicleCamera")]
+script = ExtResource("14")
+vehicleController = NodePath("..")
+vehicleCamera = NodePath("../Visual/Camera")
+
+[node name="Shape" type="CollisionShape3D" parent="Root/Environment/Vehicle/EntryTrigger"]
+shape = SubResource("BoxShape3D_13")
+
+[node name="Visual" type="Node3D" parent="Root/Environment/Vehicle"]
+script = ExtResource("15")
+
+[node name="Camera" type="Camera3D" parent="Root/Environment/Vehicle/Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -1.5)
+fov = 60.0
+near = 0.3
+far = 1000.0
+
+[node name="FinishLine" type="Node3D" parent="Root/Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -115, 0, 280)
+
+[node name="Placeholder" type="Area3D" parent="Root/Environment/FinishLine"]
+script = ExtResource("16")
+
+[node name="Mesh" type="MeshInstance3D" parent="Root/Environment/FinishLine/Placeholder"]
+mesh = SubResource("BoxMesh_14")
+
+[node name="Shape" type="CollisionShape3D" parent="Root/Environment/FinishLine/Placeholder"]
+shape = SubResource("BoxShape3D_15")
+
+[node name="3D RightArrow" parent="." instance=ExtResource("17")]
+transform = Transform3D(0, -200, 0, -200, 0, 0, 0, 0, -200, 0, 10, 10)
+
+[node name="Arrow" parent="3D RightArrow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[editable path="3D RightArrow"]

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MazeLevelDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Games/Emotions/Maze/Scripts/MazeLevelDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+size = 5
+emotions = Array[int]([4, 7, 6, 1])
+loopRatio = 0.2
+closingChance = 0.2
+oneWayChance = 0
+hintRooms = 0
+trapRooms = 0
+bonusRooms = 0
+squareWeight = 0.4
+rectangleWeight = 0.3
+circleWeight = 0.3
+triangleWeight = 0

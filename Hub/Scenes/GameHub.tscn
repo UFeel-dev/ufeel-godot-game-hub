@@ -1,0 +1,219 @@
+[gd_scene load_steps=30 format=3]
+
+[ext_resource type="PackedScene" path="res://Common/Player/Player.tscn" id="1"]
+[ext_resource type="Script" path="res://Common/Scripts/UI/PauseMenu.cs" id="2"]
+[ext_resource type="Material" path="res://Hub/Materials/LightFixture.tres" id="3"]
+[ext_resource type="Material" path="res://Hub/Environment/HubFloor.tres" id="4"]
+[ext_resource type="ArrayMesh" path="res://Common/Meshes/Cube.obj" id="5"]
+[ext_resource type="Material" path="res://Hub/Environment/HubCeiling.tres" id="6"]
+[ext_resource type="Material" path="res://Hub/Environment/HubWall.tres" id="7"]
+[ext_resource type="Script" path="res://Common/Scripts/Physics/MeshCollider.cs" id="8"]
+[ext_resource type="Script" path="res://Hub/Scripts/SceneLoading/SceneLoader.cs" id="9"]
+[ext_resource type="PackedScene" path="res://Hub/Prefabs/HubRoom.tscn" id="10"]
+[ext_resource type="Resource" path="res://Hub/CarouselLayout.tres" id="11"]
+[ext_resource type="Script" path="res://Hub/Scripts/Carousel/CarouselRotator.cs" id="12"]
+[ext_resource type="Material" path="res://Hub/Materials/Room.tres" id="13"]
+[ext_resource type="Script" path="res://Hub/Scripts/Doors/DoorSelectionManager.cs" id="14"]
+[ext_resource type="Resource" path="res://Hub/Audio/HubSounds.tres" id="15"]
+[ext_resource type="Script" path="res://Hub/Scripts/Atmosphere/HubAtmosphere.cs" id="16"]
+[ext_resource type="Script" path="res://Hub/Scripts/SceneLoading/RoomExitTrigger.cs" id="17"]
+[ext_resource type="Shader" path="res://Hub/Shaders/PortalScreen.gdshader" id="18"]
+[ext_resource type="Script" path="res://Hub/Scripts/SceneLoading/RoomPortal.cs" id="19"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0, 0, 0, 1)
+reflected_light_source = 1
+fog_enabled = true
+fog_light_color = Color(0.03, 0.035, 0.05, 1)
+fog_density = 0.004
+fog_sky_affect = 0.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_2"]
+radius = 0.5
+height = 1.0
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_3"]
+radius = 0.5
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_4"]
+size = Vector2(10, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(42, 0.5, 42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(1, 1.9, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(1, 7.7, 0.5)
+
+[sub_resource type="QuadMesh" id="QuadMesh_8"]
+size = Vector2(1, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_9"]
+inner_radius = 19.6
+outer_radius = 20.0
+rings = 48
+ring_segments = 24
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_10"]
+shader = ExtResource("18")
+
+[node name="GameHub" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="Player" parent="." groups=["Player"] instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="SceneLoader" type="Node" parent="." node_paths=PackedStringArray("scenesParent", "hubEnvironment", "portal")]
+script = ExtResource("9")
+scenesParent = NodePath("..")
+hubEnvironment = NodePath("../WorldEnvironment")
+portal = NodePath("../Environment/Room/Wall_Front/Portal")
+
+[node name="PauseMenu" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Environment" type="Node3D" parent="." groups=["Environment"]]
+
+[node name="Lighting" type="Node3D" parent="Environment"]
+
+[node name="Lights_Ceiling" type="Node3D" parent="Environment/Lighting"]
+
+[node name="DoorLighting" type="MeshInstance3D" parent="Environment/Lighting/Lights_Ceiling"]
+mesh = SubResource("SphereMesh_2")
+surface_material_override/0 = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.5, -13.52)
+
+[node name="Body" type="StaticBody3D" parent="Environment/Lighting/Lights_Ceiling/DoorLighting"]
+
+[node name="Shape" type="CollisionShape3D" parent="Environment/Lighting/Lights_Ceiling/DoorLighting/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("SphereShape3D_3")
+
+[node name="RoomTop" type="MeshInstance3D" parent="Environment/Lighting/Lights_Ceiling"]
+mesh = SubResource("SphereMesh_2")
+surface_material_override/0 = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.5, 0)
+
+[node name="Body" type="StaticBody3D" parent="Environment/Lighting/Lights_Ceiling/RoomTop"]
+
+[node name="Shape" type="CollisionShape3D" parent="Environment/Lighting/Lights_Ceiling/RoomTop/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("SphereShape3D_3")
+
+[node name="CeilingLightSource_01" type="SpotLight3D" parent="Environment/Lighting/Lights_Ceiling/RoomTop"]
+light_color = Color(1, 0.9803922, 0.8313726, 1)
+light_energy = 2500
+spot_range = 25
+spot_attenuation = 2.0
+spot_angle = 89.5
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 5, 0)
+
+[node name="Lights_Others" type="Node3D" parent="Environment/Lighting"]
+
+[node name="CarouselSystem" type="Node3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 0)
+
+[node name="CarouselTop" type="Node3D" parent="Environment/CarouselSystem" node_paths=PackedStringArray("doorHoldersParent", "wallToDisable")]
+script = ExtResource("12")
+layout = ExtResource("11")
+rotationSpeed = 0.5
+rotationSmoothSpeed = 20.0
+doorHoldersParent = NodePath("DoorHolders")
+wallToDisable = NodePath("../../Room/Wall_Front/Removable")
+
+[node name="DoorHolders" type="Node3D" parent="Environment/CarouselSystem/CarouselTop"]
+
+[node name="CarouselRailMesh" type="MeshInstance3D" parent="Environment/CarouselSystem/CarouselTop"]
+transform = Transform3D(1, 0, 0, 0, 1.25, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("TorusMesh_9")
+surface_material_override/0 = ExtResource("13")
+
+[node name="Managers" type="Node3D" parent="Environment/CarouselSystem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14, 0)
+
+[node name="DoorSelection" type="Node3D" parent="Environment/CarouselSystem"]
+
+[node name="Room" type="Node3D" parent="Environment"]
+
+[node name="Floor" type="MeshInstance3D" parent="Environment/Room"]
+mesh = SubResource("PlaneMesh_4")
+surface_material_override/0 = ExtResource("4")
+transform = Transform3D(4.2, 0, 0, 0, 1, 0, 0, 0, 4.2, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="Environment/Room/Floor"]
+
+[node name="MeshShape" type="CollisionShape3D" parent="Environment/Room/Floor/Body"]
+script = ExtResource("8")
+mesh = SubResource("PlaneMesh_4")
+
+[node name="Ceiling" type="MeshInstance3D" parent="Environment/Room"]
+mesh = ExtResource("5")
+surface_material_override/0 = ExtResource("6")
+transform = Transform3D(42, 0, 0, 0, 0.5, 0, 0, 0, 42, 0, 15, 0)
+
+[node name="Body" type="StaticBody3D" parent="Environment/Room/Ceiling"]
+
+[node name="Shape" type="CollisionShape3D" parent="Environment/Room/Ceiling/Body"]
+transform = Transform3D(0.02380952, 0, 0, 0, 2, 0, 0, 0, 0.02380952, 0, 0, 0)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Wall_Front" type="Node3D" parent="Environment/Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.6)
+
+[node name="Removable" type="MeshInstance3D" parent="Environment/Room/Wall_Front"]
+mesh = ExtResource("5")
+surface_material_override/0 = ExtResource("7")
+transform = Transform3D(1, 0, 0, 0, 1.9, 0, 0, 0, 0.5, 0, 6.35, 0)
+
+[node name="Body" type="StaticBody3D" parent="Environment/Room/Wall_Front/Removable"]
+
+[node name="Shape" type="CollisionShape3D" parent="Environment/Room/Wall_Front/Removable/Body"]
+transform = Transform3D(1, 0, 0, 0, 0.5263158, 0, 0, 0, 2, 0, 0, 0)
+shape = SubResource("BoxShape3D_6")
+
+[node name="RoomExitTrigger" type="Area3D" parent="Environment/Room/Wall_Front" node_paths=PackedStringArray("environmentToDisable")]
+transform = Transform3D(1, 0, 0, 0, 1.9, 0, 0, 0, 0.5, 0, 6.35, 0.35)
+script = ExtResource("17")
+environmentToDisable = NodePath("../../..")
+
+[node name="Shape" type="CollisionShape3D" parent="Environment/Room/Wall_Front/RoomExitTrigger"]
+transform = Transform3D(1, 0, 0, 0, 0.5263158, 0, 0, 0, 2, 0, 0, 0)
+shape = SubResource("BoxShape3D_6")
+
+[node name="Middle" type="Node3D" parent="Environment/Room/Wall_Front"]
+transform = Transform3D(1, 0, 0, 0, 7.7, 0, 0, 0, 0.5, 0, 11.15, 0)
+
+[node name="Body" type="StaticBody3D" parent="Environment/Room/Wall_Front/Middle"]
+
+[node name="Shape" type="CollisionShape3D" parent="Environment/Room/Wall_Front/Middle/Body"]
+transform = Transform3D(1, 0, 0, 0, 0.1298701, 0, 0, 0, 2, 0, 0, 0)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Portal" type="MeshInstance3D" parent="Environment/Room/Wall_Front" node_paths=PackedStringArray("viewer", "hubRoot")]
+mesh = SubResource("QuadMesh_8")
+cast_shadow = 0
+transform = Transform3D(1, 0, 0, 0, 1.9, 0, 0, 0, 1, 0, 6.35, 0.26)
+script = ExtResource("19")
+screen = SubResource("ShaderMaterial_10")
+viewer = NodePath("../../../../Player/CameraRoot/Camera")
+hubRoot = NodePath("../../..")
+
+[node name="HubRoom" parent="Environment/Room" instance=ExtResource("10")]
+
+[node name="DoorSelectionManager" type="Node" parent="Environment/CarouselSystem/Managers" node_paths=PackedStringArray("carouselRotator", "doorHoldersParent", "stairsRoot")]
+script = ExtResource("14")
+carouselRotator = NodePath("../../CarouselTop")
+doorHoldersParent = NodePath("../../CarouselTop/DoorHolders")
+stairsRoot = NodePath("../../../Room/HubRoom/Stairs")
+
+[node name="HubAtmosphere" type="Node" parent="Environment/CarouselSystem/Managers" node_paths=PackedStringArray("carousel")]
+script = ExtResource("16")
+sounds = ExtResource("15")
+carousel = NodePath("../../CarouselTop")

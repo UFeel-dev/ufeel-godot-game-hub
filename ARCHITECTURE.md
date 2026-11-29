@@ -1,0 +1,92 @@
+# Architecture
+
+> [<- Back to README](README.md)
+
+The UFeel Godot Game Hub is a Godot 4.7.2 .NET project demonstrating the **UFeel** native library (emotions, eye tracking, speech to text, heart rate).
+
+```mermaid
+graph TD
+    Game[Game scripts] -->|facades, rules| API[UFeelAPI autoload · main thread]
+    API -->|Latest snapshot| Session
+    Screens[UFeelScreens · F1, F2, F3, F4] -->|calibrations, microphones, camera frames| API
+    subgraph Core["Runtime/Core · UFeel.Core (engine-agnostic C# adapter)"]
+        Session[UFeelSession · background thread] --> Processor[UFeelProcessor]
+    end
+    Processor -->|C ABI| Native[libufeel_wrapper.so + dependencies/]
+    Native --> Devices[(Webcam, microphone, heart-rate source)]
+```
+
+## Addon (`addons/ufeel`)
+
+| Path | Role |
+| --- | --- |
+| `Runtime/Core/` | C# adapter synced from the ufeel package (`tools/update-ufeel.sh`). Do not edit here, change it in the ufeel repo. |
+| `Runtime/UFeelAPI.cs` | Autoload: starts the session, loads the eye-tracking and emotion calibration profiles, evaluates rules in `_Process`, disposes on exit. |
+| `Runtime/UFeelPackagePaths.cs` | Native folder: `native/linux-x86_64` in the editor, `ufeel/` next to the executable in exports. |
+| `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking`, `.SpeechToText`, `.HeartRate`, `.CameraFeed`: read the per-frame snapshot and keep the read features running. |
+| `Runtime/CameraFeed/` | Copies the webcam frames into an `ImageTexture` for `UFeelAPI.CameraFeed` while capturing. |
+| `native/linux-x86_64/` | Native library, `dependencies/` (found through RUNPATH) and `models/`, hidden from the editor by `.gdignore`. |
+| `UFeelPlugin.cs`, `UFeelExportPlugin.cs` | Editor plugin: registers the autoload and copies the native folder next to Linux exports. |
+
+## Threading
+
+- Native calls run only on the session thread.
+- Game code reads immutable snapshots and never blocks.
+- Commands (calibrations, speech toggle, microphone selection) are queued through `UFeelSession.ExecuteAsync`.
+
+## Project layout
+
+| Path | Role |
+| --- | --- |
+| `Hub/` | `GameHub` scene: first-person lobby with the door carousel, room menu (mouse, keys, door number or eyes) and loading of the games. `Hub/CarouselLayout.tres` lists the doors. |
+| `Common/` | Code shared by the hub and the games: UI kit, pause menu, settings, UFeel screens, keyboard-layout-aware input, gaze direction, first-person player (`Common/Player/Player.tscn`), return to the hub, heart rate tempo, groups and scene names. `Common/Audio` holds the cues, music and footsteps. |
+| `Games/<Category>/<Game>/` | One folder per game (`Scenes`, `Scripts`, and the game's own `Prefabs`, `Materials`, `Audio`, `Shaders`, `Levels` or `Songs`). |
+| `ThirdParty/` | Imported packs and models as distributed, with one `.tscn` per original prefab. |
+| `addons/gamehub_tools/` | **Project > Tools** menu entries. Their code lives in each feature's `Editor/` folder, behind `#if TOOLS`. |
+
+## Code
+
+Everything compiles into one assembly, since Godot loads node scripts from the main project only. Each feature keeps its namespace: `GameHub.Common`, `GameHub.Hub` and `GameHub.<Game>`. Games never reference each other.
+
+## Scene flow
+
+The hub loads a game in the background when the player enters a door. A game whose root has a child named `Root` is placed behind the door and shown through the doorway, otherwise the hub player and environment are hidden. The game's `WorldEnvironment` replaces the hub one. Games return to the hub with `GameFlow.ReturnToHub()`, which reloads the `GameHub` scene and stops speech detection. A door shows "In progress" when flagged so in `Hub/CarouselLayout.tres` or when its scene does not exist.
+
+## Settings and audio
+
+`UserPrefs` saves the settings, key bindings and progress in `user://settings.cfg`. `GameSettings` applies them at startup. The audio buses are `Master`, `Music` and `Effects`: every player must use the Music or Effects bus, set in the inspector or with `GameAudio.Route`.
+
+`GameSounds.Play(SoundCue)` plays shared cues from `Common/Audio/Cues`. `SceneMusic` loops `Common/Audio/Music/<active scene>.wav` when it exists, crossfades on scene changes, and keeps the hub track while a room is only previewed through a door (`PlayerScene`). `FirstPersonController` plays footsteps from `Common/Audio/Steps/<scene>`, or `Default`. `MenuList` plays the menu cues itself unless `PlaysSounds` is false. The cues, music and footsteps are baked by **Project > Tools > Bake Common Sounds** (`GameSynth`).
+
+## Input
+
+Gameplay keys go through `KeyBinds` (`KeyAction`), never hardcoded keys. Bindings are physical keys. `KeyLayout` names them for the current layout. Menu keys (arrows, Enter, Esc) are fixed in `MenuKeys`. `MenuKeys.Back()` consumes Escape for the frame: menus handle it first, and `PauseMenu` runs last and opens only if Escape is unused and no UI holds focus. A `MenuList` whose `AllowBack` is false lets Escape through.
+
+## UI
+
+All UI is built in code from the kit in `Common/Scripts/UI/Kit`.
+
+| Component | Role |
+| --- | --- |
+| `UiTheme` | Text sizes, margins and colours |
+| `UiKit` | `UiKit.Shared`: generated sprites, Barlow fonts, factories for rects, images, texts (`Label`, or `RichTextLabel` with BBCode) and edge shades |
+| `UiCanvas` | `CanvasLayer` with the sort orders of the hub, games, pause menu and UFeel screens. It hides with its 3D owner. |
+| `UiLayout` | Anchoring helpers, in a y-up layout space |
+| `UiFocus`, `MenuCover` | The open menu that receives the input. Screens below it ignore the keys, and canvases below the pause menu fade out |
+| `MenuList`, `ListScreen` | Animated list with keyboard, mouse and wheel input, and a titled list screen with an optional header |
+| `TabStrip` | Tabs switched with Tab, Shift+Tab or a click, used by the settings |
+| `KeyBar`, `KeyHint` | Key hints at the bottom of the screen, clickable |
+| `GazeDwell`, `GazeMenuInput`, `GazeIndicator` | Gaze held to one side for a moment as a step, eye control of a menu (look left or right to move, close the eyes to select) and its feedback (`GazeDwell` and `GazeMenuInput` are in `Common/Scripts/Input`) |
+| `SliderView`, `MeterView`, `StatView`, `LineGraph` | Slider, read-only bar, value with a caption, line chart |
+| `Scrim`, `Toast`, `TitleCard`, `Fader` | Dimmed background, short message, large centred title, fade |
+| `WorldText` | Applies the font and a theme colour to `Label3D` texts |
+
+| Screen | Owner |
+| --- | --- |
+| Room menu (categories, then rooms) and hub key hints | `DoorSelectionManager`, `DoorPicker` (`Hub`) |
+| Pause menu (Esc) and its settings, with controls, both calibrations and the emotion calibration reset | `PauseMenu`, `SettingsPanel`, `ControlsPanel` |
+| Camera feedback and readings (F1), emotion calibration (F2), eye-tracking calibration (F3), microphone (F4) | `UFeelScreens` autoload. Calibration screens pause the game time while shown. |
+| Game HUDs | `AnimalsHud`, `MazeHud`, `CarHud`, `SpeechManager`, `StageView` (rhythm game) |
+| Maze level select | `MazeLevelMenu` |
+
+**See also:** [API Reference](addons/ufeel/API.md)

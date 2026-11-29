@@ -1,0 +1,20 @@
+# Changelog
+
+> [<- Back to README](README.md)
+
+## [2026-11]
+
+### Added
+
+- Godot 4.7.2 .NET port of the [Unity game hub](https://github.com/UFeel-dev/ufeel-unity-game-hub) 2.0.0, with the UFeel library of 2019a5a: the hub, Maze, Animals, Car, Rhythm Game and Escape Room, the UFeel screens, the pause menu and settings, and the sound bakers.
+- `addons/ufeel`: the UFeel host as an addon. Exports copy the native library, its dependencies and models to `ufeel/` next to the executable.
+- **Project > Tools**: Bake Common Sounds, Bake Hub Sounds, Bake Maze Sounds and Add Rhythm Song.
+- `tools/export-linux.sh` exports the Linux build. Pushing to `release` publishes the version in `VERSION` as a GitHub release ([Versioning](VERSIONING.md)).
+
+### Changed
+
+- The carousel is built at runtime from `Hub/CarouselLayout.tres`, which replaces the Carousel Builder and its JSON layout.
+- The Car terrain is generated at runtime from its heightmap, splat and detail maps, without a terrain addon.
+- The rhythm beep and the Escape Room radio and wind are WAV files, so Godot normalizes them on import like Unity.
+- Rhythm Game songs start on the next audio mix, since Godot has no scheduled playback. Charts come from the MP3 decoded by Godot, so they can differ slightly from Unity.
+- The game pauses when its window loses focus.

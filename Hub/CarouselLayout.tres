@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="CarouselLayout" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://Hub/Scripts/Carousel/CarouselLayout.cs" id="1"]
+[ext_resource type="Script" path="res://Hub/Scripts/Carousel/CarouselDoor.cs" id="2"]
+[ext_resource type="PackedScene" path="res://Hub/Prefabs/DoorHolder.tscn" id="3"]
+
+[sub_resource type="Resource" id="Door_0"]
+script = ExtResource("2")
+DoorIndex = 0
+DoorName = "Emotions - Maze"
+TargetScene = "res://Games/Emotions/Maze/Scenes/Maze.tscn"
+DoorColor = Color(1, 0.6666667, 0, 1)
+LightColor = Color(1, 0.75, 0.3, 1)
+InProgress = false
+
+[sub_resource type="Resource" id="Door_1"]
+script = ExtResource("2")
+DoorIndex = 1
+DoorName = "Emotions - Animals"
+TargetScene = "res://Games/Emotions/Animals/Scenes/Animals.tscn"
+DoorColor = Color(1, 0.9215686, 0.3529412, 1)
+LightColor = Color(1, 0.75, 0.3, 1)
+InProgress = false
+
+[sub_resource type="Resource" id="Door_2"]
+script = ExtResource("2")
+DoorIndex = 2
+DoorName = "Emotions - Environment"
+TargetScene = "res://Games/Emotions/Environment/Scenes/Environment.tscn"
+DoorColor = Color(1, 0.4705881, 0, 1)
+LightColor = Color(1, 0.75, 0.3, 1)
+InProgress = true
+
+[sub_resource type="Resource" id="Door_17"]
+script = ExtResource("2")
+DoorIndex = 17
+DoorName = "Eye Tracking - Survivor"
+TargetScene = "res://Games/EyeTracking/Survivor/Scenes/Survivor.tscn"
+DoorColor = Color(0, 0.8627451, 0.7843137, 1)
+LightColor = Color(0.35, 0.75, 1, 1)
+InProgress = true
+
+[sub_resource type="Resource" id="Door_18"]
+script = ExtResource("2")
+DoorIndex = 18
+DoorName = "Eye Tracking - Car"
+TargetScene = "res://Games/EyeTracking/Car/Scenes/Car.tscn"
+DoorColor = Color(0.3003738, 0.6508866, 0.8490566, 1)
+LightColor = Color(0.35, 0.75, 1, 1)
+InProgress = false
+
+[sub_resource type="Resource" id="Door_19"]
+script = ExtResource("2")
+DoorIndex = 19
+DoorName = "Eye Tracking - Runner"
+TargetScene = "res://Games/EyeTracking/Runner/Scenes/Runner.tscn"
+DoorColor = Color(0, 0.5490196, 1, 1)
+LightColor = Color(0.35, 0.75, 1, 1)
+InProgress = true
+
+[sub_resource type="Resource" id="Door_27"]
+script = ExtResource("2")
+DoorIndex = 27
+DoorName = "Speech To Text - Escape Room"
+TargetScene = "res://Games/SpeechToText/EscapeRoom/Scenes/EscapeRoom.tscn"
+DoorColor = Color(0.745098, 0.3137255, 1, 1)
+LightColor = Color(0.7, 0.5, 1, 1)
+InProgress = false
+
+[sub_resource type="Resource" id="Door_28"]
+script = ExtResource("2")
+DoorIndex = 28
+DoorName = "Speech To Text - Unlock World"
+TargetScene = "res://Games/SpeechToText/UnlockWorld/Scenes/UnlockWorld.tscn"
+DoorColor = Color(0.5098039, 0, 1, 1)
+LightColor = Color(0.7, 0.5, 1, 1)
+InProgress = true
+
+[sub_resource type="Resource" id="Door_37"]
+script = ExtResource("2")
+DoorIndex = 37
+DoorName = "Heart Rate - Horror"
+TargetScene = "res://Games/HeartRate/HorrorRoom/Scenes/HorrorRoom.tscn"
+DoorColor = Color(1, 0.1568627, 0.1568627, 1)
+LightColor = Color(1, 0.35, 0.4, 1)
+InProgress = true
+
+[sub_resource type="Resource" id="Door_38"]
+script = ExtResource("2")
+DoorIndex = 38
+DoorName = "Heart Rate - Rhythm"
+TargetScene = "res://Games/HeartRate/RhythmGame/Scenes/RhythmGame.tscn"
+DoorColor = Color(1, 0.3529412, 0.6274511, 1)
+LightColor = Color(1, 0.35, 0.4, 1)
+InProgress = false
+
+[resource]
+script = ExtResource("1")
+DoorHolder = ExtResource("3")
+DoorCount = 44
+Radius = 19.7
+SpecialDoors = Array[ExtResource("2")]([SubResource("Door_0"), SubResource("Door_1"), SubResource("Door_2"), SubResource("Door_17"), SubResource("Door_18"), SubResource("Door_19"), SubResource("Door_27"), SubResource("Door_28"), SubResource("Door_37"), SubResource("Door_38")])

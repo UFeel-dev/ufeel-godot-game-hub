@@ -1,0 +1,47 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Clock/Models/MinuteHand.res" id="1"]
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Clock/Models/HourHand.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Clock/Models/Nail.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Clock/Models/SecondHand.res" id="4"]
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Clock/Models/Clock2.res" id="5"]
+[ext_resource type="Material" path="res://ThirdParty/Clock/Materials/Clock.tres" id="6"]
+[ext_resource type="Script" path="res://Common/Scripts/Physics/MeshCollider.cs" id="7"]
+
+[node name="Clock" type="Node3D"]
+
+[node name="Arrow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.025)
+
+[node name="MinuteHand" type="MeshInstance3D" parent="Arrow"]
+mesh = ExtResource("1")
+transform = Transform3D(-1000, 0, 0, 0, 999.9876, 4.995282, 0, 4.995282, -999.9876, 5.620718e-05, 6.392225e-05, -0.0001170821)
+
+[node name="HourHand" type="MeshInstance3D" parent="Arrow"]
+mesh = ExtResource("2")
+transform = Transform3D(-1000, 0, 0, 0, 999.9876, 4.995282, 0, 4.995282, -999.9876, 5.627388e-05, 7.848068e-05, 0.001882915)
+
+[node name="Nail" type="MeshInstance3D" parent="Arrow"]
+mesh = ExtResource("3")
+transform = Transform3D(-1, 0, 0, 0, 1, -1.629207e-07, 0, -1.629207e-07, -1, 4.862844e-05, 4.139197e-05, -0.004400684)
+
+[node name="Body" type="StaticBody3D" parent="Arrow/Nail"]
+
+[node name="MeshShape" type="CollisionShape3D" parent="Arrow/Nail/Body"]
+script = ExtResource("7")
+mesh = ExtResource("3")
+
+[node name="SecondHand" type="MeshInstance3D" parent="Arrow"]
+mesh = ExtResource("4")
+transform = Transform3D(-1000, 0, 0, 0, 999.9876, 4.995282, 0, 4.995282, -999.9876, 4.307925e-05, -1.716986e-05, -0.002117103)
+
+[node name="Face" type="MeshInstance3D" parent="."]
+mesh = ExtResource("5")
+surface_material_override/0 = ExtResource("6")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="Face"]
+
+[node name="MeshShape" type="CollisionShape3D" parent="Face/Body"]
+script = ExtResource("7")
+mesh = ExtResource("5")

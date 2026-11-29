@@ -1,0 +1,55 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Games/HeartRate/RhythmGame/Scripts/RhythmGameManager.cs" id="1"]
+[ext_resource type="Resource" path="res://Games/HeartRate/RhythmGame/Songs/SongLibrary.tres" id="2"]
+[ext_resource type="AudioStream" path="res://Games/HeartRate/RhythmGame/Audio/EcgBeep.wav" id="3"]
+[ext_resource type="PackedScene" path="res://ThirdParty/Sketchfab/EcgMonitor/source/sketchfab.fbx" id="4"]
+[ext_resource type="PackedScene" path="res://ThirdParty/Sketchfab/Wheelchair/source/WheelChair_exp.fbx" id="5"]
+[ext_resource type="PackedScene" path="res://ThirdParty/Sketchfab/Balcony/source/balcony.fbx" id="6"]
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Sketchfab/Balcony/source/carrelloforsketchfab.obj" id="7"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.56315815, 0.56315815, 0.56315815, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.212, 0.227, 0.259, 1)
+reflected_light_source = 1
+
+[node name="RhythmGame" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="Main Camera" type="Camera3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.85, -5.2)
+current = true
+fov = 60.0
+near = 0.3
+far = 1000.0
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("1")
+library = ExtResource("2")
+ecgBeepClip = ExtResource("3")
+
+[node name="ecg monitor" parent="." instance=ExtResource("4")]
+transform = Transform3D(34.712, 0, 0, 0, 0, 34.712, 0, -34.712, 0, -0.713, 0.513, -5.138)
+
+[node name="SM_ECG" parent="ecg monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="WheelChair_exp" parent="." instance=ExtResource("5")]
+transform = Transform3D(0, 0, -0.47291, 0, 0.47291, 0, 0.47291, 0, 0, 1.276, 0.208, -5.108)
+
+[node name="WheelChair_Low" parent="WheelChair_exp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="balcony" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.786)
+
+[node name="carrelloforsketchfab" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 0.004194656, 0, 0.004194655, 0, -0.004194656, 0, 0, -1.887, 0.09999999, -4.875)
+mesh = ExtResource("7")
+
+[editable path="ecg monitor"]
+[editable path="WheelChair_exp"]

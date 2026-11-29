@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://ThirdParty/QA_Books/Models/Books_27.res" id="1"]
+[ext_resource type="Script" path="res://Common/Scripts/Physics/MeshCollider.cs" id="2"]
+
+[node name="Books_27" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+mesh = ExtResource("1")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="MeshShape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("2")
+mesh = ExtResource("1")

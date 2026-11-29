@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "WallColor"
+albedo_color = Color(0.14231, 0.223242, 0.245283, 1)
+metallic = 0
+roughness = 0.5

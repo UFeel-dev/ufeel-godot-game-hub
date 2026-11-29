@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="MazeCatalog" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://Games/Emotions/Maze/Scripts/MazeCatalog.cs" id="1"]
+[ext_resource type="Script" path="res://Games/Emotions/Maze/Scripts/EmotionInfo.cs" id="2"]
+[ext_resource type="Script" path="res://Games/Emotions/Maze/Scripts/MazeLevelDefinition.cs" id="3"]
+[ext_resource type="Resource" path="res://Games/Emotions/Maze/Levels/Level1.tres" id="L0"]
+[ext_resource type="Resource" path="res://Games/Emotions/Maze/Levels/Level2.tres" id="L1"]
+[ext_resource type="Resource" path="res://Games/Emotions/Maze/Levels/Level3.tres" id="L2"]
+[ext_resource type="Resource" path="res://Games/Emotions/Maze/Levels/Level4.tres" id="L3"]
+[ext_resource type="Resource" path="res://Games/Emotions/Maze/Levels/Level5.tres" id="L4"]
+[ext_resource type="Resource" path="res://Games/Emotions/Maze/Levels/Level6.tres" id="L5"]
+[ext_resource type="Resource" path="res://Games/Emotions/Maze/Levels/Level7.tres" id="L6"]
+[ext_resource type="Resource" path="res://Games/Emotions/Maze/Levels/Unlimited.tres" id="L7"]
+
+[sub_resource type="Resource" id="E0"]
+script = ExtResource("2")
+Emotion = 4
+Color = Color(1, 0.84, 0.25, 1)
+
+[sub_resource type="Resource" id="E1"]
+script = ExtResource("2")
+Emotion = 7
+Color = Color(1, 0.45, 0.75, 1)
+
+[sub_resource type="Resource" id="E2"]
+script = ExtResource("2")
+Emotion = 6
+Color = Color(0.25, 0.55, 1, 1)
+
+[sub_resource type="Resource" id="E3"]
+script = ExtResource("2")
+Emotion = 1
+Color = Color(0.95, 0.25, 0.2, 1)
+
+[sub_resource type="Resource" id="E4"]
+script = ExtResource("2")
+Emotion = 3
+Color = Color(0.6, 0.4, 1, 1)
+
+[sub_resource type="Resource" id="E5"]
+script = ExtResource("2")
+Emotion = 2
+Color = Color(0.55, 0.78, 0.2, 1)
+
+[resource]
+script = ExtResource("1")
+levels = Array[ExtResource("3")]([ExtResource("L0"), ExtResource("L1"), ExtResource("L2"), ExtResource("L3"), ExtResource("L4"), ExtResource("L5"), ExtResource("L6")])
+emotions = Array[ExtResource("2")]([SubResource("E0"), SubResource("E1"), SubResource("E2"), SubResource("E3"), SubResource("E4"), SubResource("E5")])
+unlimited = ExtResource("L7")
+unlimitedStartSize = 5
+unlimitedMaxSize = 10

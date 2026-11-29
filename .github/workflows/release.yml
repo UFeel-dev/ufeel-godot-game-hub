@@ -1,0 +1,146 @@
+name: Release
+
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  build:
+    name: Build GameHub (Linux)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - name: Read version
+        id: version
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error file=VERSION::'$version' is not a MAJOR.MINOR.PATCH[-PRERELEASE] version"
+            exit 1
+          fi
+          tag="v$version"
+          if [[ "$GITHUB_REF" == refs/heads/release ]]; then
+            status=0
+            git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null || status=$?
+            case "$status" in
+              0)
+                echo "::error file=VERSION::tag $tag already exists, bump VERSION"
+                exit 1
+                ;;
+              2) ;;
+              *)
+                echo "::error::cannot list the remote tags (git ls-remote exit code $status)"
+                exit 1
+                ;;
+            esac
+          fi
+          prerelease=false
+          [[ "$version" == *-* ]] && prerelease=true
+          {
+            echo "tag=$tag"
+            echo "prerelease=$prerelease"
+            echo "archive=GameHub-$tag-linux-x86_64"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Compute Git LFS cache key
+        id: lfs
+        run: echo "key=lfs-$(git lfs ls-files --long | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Git LFS objects
+        id: lfs-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .git/lfs/objects
+          key: ${{ steps.lfs.outputs.key }}
+
+      - name: Fetch Git LFS files
+        run: git lfs pull
+
+      - name: Save Git LFS objects
+        if: steps.lfs-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .git/lfs/objects
+          key: ${{ steps.lfs.outputs.key }}
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore Godot cache
+        id: godot-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono
+
+      - name: Install Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable/Godot_v$GODOT_VERSION-stable_mono_linux_x86_64.zip"
+          unzip -q godot.zip -d ~/godot
+          rm godot.zip
+
+      - name: Locate Godot
+        run: echo "GODOT=$(find ~/godot -name "Godot_v$GODOT_VERSION-stable_mono_linux.x86_64" -type f)" >> "$GITHUB_ENV"
+
+      - name: Build with Godot
+        run: tools/export-linux.sh
+
+      - name: Create ZIP archive
+        env:
+          ARCHIVE: ${{ steps.version.outputs.archive }}
+        run: |
+          rm -rf "dist/$ARCHIVE"
+          mkdir -p "dist/$ARCHIVE"
+          cp -a build/. "dist/$ARCHIVE/"
+          (cd dist && zip -qr -y "$ARCHIVE.zip" "$ARCHIVE")
+          unzip -l "dist/$ARCHIVE.zip" | tail -1
+
+      - name: Upload ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.version.outputs.archive }}
+          path: dist/${{ steps.version.outputs.archive }}.zip
+          retention-days: 90
+
+      - name: Publish Release
+        if: github.ref == 'refs/heads/release' && !github.event.repository.fork
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          ARCHIVE: ${{ steps.version.outputs.archive }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git tag --annotate "$TAG" --message "GameHub $TAG"
+          git push origin "refs/tags/$TAG"
+
+          options=(--verify-tag --title "GameHub $TAG" --generate-notes)
+          [[ "$PRERELEASE" == true ]] && options+=(--prerelease)
+          if ! gh release create "$TAG" "dist/$ARCHIVE.zip" "${options[@]}"; then
+            git push --delete origin "refs/tags/$TAG"
+            exit 1
+          fi

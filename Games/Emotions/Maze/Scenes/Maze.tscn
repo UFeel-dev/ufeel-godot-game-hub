@@ -1,0 +1,39 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://Common/Player/Player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Games/Emotions/Maze/Prefabs/Room.tscn" id="2"]
+[ext_resource type="Resource" path="res://Games/Emotions/Maze/Levels/MazeCatalog.tres" id="3"]
+[ext_resource type="Resource" path="res://Games/Emotions/Maze/Audio/MazeSounds.tres" id="4"]
+[ext_resource type="Script" path="res://Games/Emotions/Maze/Scripts/MazeManager.cs" id="5"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
+
+[sub_resource type="Sky" id="Sky_2"]
+sky_material = SubResource("ProceduralSkyMaterial_1")
+
+[sub_resource type="Environment" id="Environment_3"]
+background_mode = 2
+sky = SubResource("Sky_2")
+ambient_light_source = 3
+reflected_light_source = 2
+
+[node name="Maze" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_3")
+
+[node name="Adventurer" parent="." groups=["Adventurer"] instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="MazeManager" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("5")
+roomPrefab = ExtResource("2")
+catalog = ExtResource("3")
+sounds = ExtResource("4")
+roomSpacing = 20.0
+player = NodePath("../Adventurer")
+
+[node name="FlashLight" parent="Adventurer/CameraRoot" index="1"]
+light_energy = 10.0
+
+[editable path="Adventurer"]

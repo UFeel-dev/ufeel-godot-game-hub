@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Modular Stage/Meshes/Stage_Built_B_Support.res" id="1"]
+[ext_resource type="Material" path="res://ThirdParty/Modular Stage/Material/ModularStage_Mat.tres" id="2"]
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Modular Stage/Meshes/Stage_Built_B_Stage.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Modular Stage/Meshes/Stage_Built_B_Truss.res" id="4"]
+[ext_resource type="Script" path="res://Common/Scripts/Physics/MeshCollider.cs" id="5"]
+
+[node name="Stage_Built_B" type="Node3D"]
+
+[node name="Stage_Built_B_Support" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+surface_material_override/0 = ExtResource("2")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="Stage_Built_B_Support"]
+
+[node name="MeshShape" type="CollisionShape3D" parent="Stage_Built_B_Support/Body"]
+script = ExtResource("5")
+mesh = ExtResource("1")
+
+[node name="Stage_Built_B_Stage" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+surface_material_override/0 = ExtResource("2")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.9999999, 0)
+
+[node name="Body" type="StaticBody3D" parent="Stage_Built_B_Stage"]
+
+[node name="MeshShape" type="CollisionShape3D" parent="Stage_Built_B_Stage/Body"]
+script = ExtResource("5")
+mesh = ExtResource("3")
+
+[node name="Stage_Built_B_Truss" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4")
+surface_material_override/0 = ExtResource("2")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="Stage_Built_B_Truss"]
+
+[node name="MeshShape" type="CollisionShape3D" parent="Stage_Built_B_Truss/Body"]
+script = ExtResource("5")
+mesh = ExtResource("4")

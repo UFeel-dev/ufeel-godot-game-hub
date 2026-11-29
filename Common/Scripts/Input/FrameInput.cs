@@ -1,0 +1,106 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace GameHub.Common
+{
+    public sealed partial class FrameInput : Node
+    {
+        private static readonly HashSet<Key> Pressed = new();
+        private static readonly HashSet<Key> Released = new();
+        private static readonly HashSet<Key> Labels = new();
+        private static readonly HashSet<Key> PendingPressed = new();
+        private static readonly HashSet<Key> PendingReleased = new();
+        private static readonly HashSet<Key> PendingLabels = new();
+
+        private static Key pendingFirstKey = Key.None;
+        private static Vector2 pendingMotion;
+        private static float pendingScroll;
+        private static bool pendingClick;
+
+        public static Vector2 MouseDelta { get; private set; }
+
+        public static Vector2 MousePosition { get; private set; }
+
+        public static float Scroll { get; private set; }
+
+        public static bool MousePressed { get; private set; }
+
+        public static Key FirstKeyDown { get; private set; } = Key.None;
+
+        public static bool KeyDown(Key key) => Pressed.Contains(key);
+
+        public static bool KeyUp(Key key) => Released.Contains(key);
+
+        public static bool KeyHeld(Key key) => Input.IsPhysicalKeyPressed(key);
+
+        public static bool LabelDown(Key key) => Labels.Contains(key);
+
+        public override void _EnterTree()
+        {
+            ProcessMode = ProcessModeEnum.Always;
+            ProcessPriority = int.MinValue;
+        }
+
+        public override void _Input(InputEvent inputEvent)
+        {
+            switch (inputEvent)
+            {
+                case InputEventKey { Echo: false } key:
+                    Key physical = key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode;
+                    if (key.Pressed)
+                    {
+                        PendingPressed.Add(physical);
+                        PendingLabels.Add(key.Keycode);
+                        if (pendingFirstKey == Key.None)
+                            pendingFirstKey = physical;
+                    }
+                    else
+                    {
+                        PendingReleased.Add(physical);
+                    }
+
+                    break;
+                case InputEventMouseMotion motion:
+                    pendingMotion += motion.ScreenRelative;
+                    break;
+                case InputEventMouseButton { Pressed: true } button:
+                    if (button.ButtonIndex == MouseButton.Left)
+                        pendingClick = true;
+                    else if (button.ButtonIndex == MouseButton.WheelUp)
+                        pendingScroll++;
+                    else if (button.ButtonIndex == MouseButton.WheelDown)
+                        pendingScroll--;
+                    break;
+            }
+        }
+
+        public override void _Notification(int what)
+        {
+            if (what == NotificationApplicationFocusIn)
+                KeyLayout.Invalidate();
+        }
+
+        public override void _Process(double delta)
+        {
+            Swap(Pressed, PendingPressed);
+            Swap(Released, PendingReleased);
+            Swap(Labels, PendingLabels);
+            FirstKeyDown = pendingFirstKey;
+            MouseDelta = pendingMotion;
+            Scroll = pendingScroll;
+            MousePressed = pendingClick;
+            MousePosition = GetViewport().GetMousePosition();
+            pendingFirstKey = Key.None;
+            pendingMotion = Vector2.Zero;
+            pendingScroll = 0f;
+            pendingClick = false;
+        }
+
+        private static void Swap(HashSet<Key> current, HashSet<Key> pending)
+        {
+            current.Clear();
+            current.UnionWith(pending);
+            pending.Clear();
+        }
+    }
+}
