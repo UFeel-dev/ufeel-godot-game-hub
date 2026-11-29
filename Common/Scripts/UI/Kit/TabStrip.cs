@@ -42,6 +42,8 @@ namespace GameHub.Common
 
         public int Selected { get; private set; }
 
+        public bool PlaysSounds { get; set; } = true;
+
         public void Select(int index)
         {
             Selected = Mathf.Clamp(index, 0, labels.Count - 1);
@@ -60,7 +62,8 @@ namespace GameHub.Common
                 return false;
 
             Selected = next;
-            GameSounds.Play(SoundCue.MenuMove);
+            if (PlaysSounds)
+                GameSounds.Play(SoundCue.MenuMove);
             return true;
         }
 
