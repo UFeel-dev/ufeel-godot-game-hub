@@ -4,6 +4,7 @@ using UFeel;
 
 namespace GameHub.Maze
 {
+    [Tool]
     [GlobalClass]
     public partial class MazeLevelDefinition : Resource
     {

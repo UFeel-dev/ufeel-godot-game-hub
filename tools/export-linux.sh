@@ -24,13 +24,24 @@ if [[ ! -f "$templates/linux_release.x86_64" ]]; then
     mkdir -p "$(dirname "$templates")"
     rm -rf "$templates"
     mv "$archive/templates" "$templates"
+    rm -rf "$archive"
+    trap - EXIT
 fi
 
 cd "$project_dir"
 rm -rf build
 mkdir -p build
-"$godot" --headless --path . --build-solutions --quit
+dotnet build UFeelGameHub.sln --nologo --verbosity quiet
+
+settings="$(mktemp)"
+cp project.godot "$settings"
+trap 'cp "$settings" "$project_dir/project.godot"; rm -f "$settings"' EXIT
+sed -i '/^theme\/custom_font=/d' project.godot
 "$godot" --headless --path . --import
+cp "$settings" project.godot
+rm -f "$settings"
+trap - EXIT
+
 "$godot" --headless --path . --export-release "Linux" build/GameHub.x86_64
 
 [[ -x build/GameHub.x86_64 ]] || error "the export failed"
