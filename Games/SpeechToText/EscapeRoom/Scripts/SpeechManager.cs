@@ -40,8 +40,6 @@ namespace GameHub.EscapeRoom
         [Export] private Label3D windowHintText = null!;
         [Export] private Label3D windowHintTextLeft = null!;
         [Export] private Label3D windowHintTextRight = null!;
-        [Export] private float windowHintTextLeftTargetX = 22.16f;
-        [Export] private float windowHintTextRightTargetX = 27.14f;
         [Export] private Label3D tvHintText = null!;
         [Export] private Label3D bookHintText = null!;
 
@@ -198,8 +196,7 @@ namespace GameHub.EscapeRoom
         private void CloseWindow()
         {
             windowController.Close();
-            SlideWindowTexts(1.5f);
-            FadeInText(windowHintText, 6f);
+            RevealWindowHint();
             windAudio.Stop();
             SetStep(EscapeStep.BlueLight);
         }
@@ -267,29 +264,18 @@ namespace GameHub.EscapeRoom
                 text.Modulate = UiTheme.Fade(text.Modulate, 1f);
         }
 
-        private async void SlideWindowTexts(float duration)
+        private async void RevealWindowHint()
         {
-            Vector3 leftStart = windowHintTextLeft.GlobalPosition;
-            Vector3 rightStart = windowHintTextRight.GlobalPosition;
-            Vector3 leftTarget = new(windowHintTextLeftTargetX, leftStart.Y, leftStart.Z);
-            Vector3 rightTarget = new(windowHintTextRightTargetX, rightStart.Y, rightStart.Z);
-
-            for (float time = 0f; time < duration; time += (float)GetProcessDeltaTime())
+            while (!windowController.IsClosed)
             {
+                await Wait.Frame();
                 if (!IsInstanceValid(this))
                     return;
-
-                float progress = time / duration;
-                windowHintTextLeft.GlobalPosition = leftStart.Lerp(leftTarget, progress);
-                windowHintTextRight.GlobalPosition = rightStart.Lerp(rightTarget, progress);
-                await Wait.Frame();
             }
-
-            if (!IsInstanceValid(this))
-                return;
 
             windowHintTextLeft.Visible = false;
             windowHintTextRight.Visible = false;
+            windowHintText.Modulate = UiTheme.Fade(windowHintText.Modulate, 1f);
         }
 
         private async void FadeInTv(float duration)
