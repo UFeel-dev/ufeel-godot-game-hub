@@ -132,7 +132,7 @@ namespace GameHub.Common
             Add("Microphone", PauseAction.Microphone);
             if (PlayerScene.ActiveName != SceneNames.Hub)
                 Add("Lobby", PauseAction.Lobby);
-            Add("Quit", PauseAction.Quit);
+            Add("Quit game", PauseAction.Quit);
         }
 
         private void Add(string label, PauseAction action)

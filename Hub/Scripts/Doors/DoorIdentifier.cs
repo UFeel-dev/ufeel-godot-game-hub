@@ -14,6 +14,8 @@ namespace GameHub.Hub
 
         public int DoorId => doorId;
 
+        public int Number => doorId + 1;
+
         public string DoorName => doorName;
 
         public DoorTrigger Trigger => trigger;
