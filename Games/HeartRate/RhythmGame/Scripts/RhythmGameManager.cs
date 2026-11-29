@@ -347,6 +347,12 @@ namespace GameHub.RhythmGame
 
         private void UpdateResuming(float deltaTime)
         {
+            if (MenuKeys.Back())
+            {
+                Pause();
+                return;
+            }
+
             countdown -= deltaTime;
             int remaining = Mathf.CeilToInt(countdown);
             if (remaining != shownCountdown)
