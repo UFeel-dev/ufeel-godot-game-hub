@@ -60,6 +60,12 @@ namespace GameHub.Common
             paused = false;
         }
 
+        public override void _Notification(int what)
+        {
+            if (what == NotificationApplicationFocusOut && !paused && UiFocus.IsFree)
+                Pause();
+        }
+
         public override void _Process(double delta)
         {
             float deltaTime = GameTime.UnscaledDelta;
