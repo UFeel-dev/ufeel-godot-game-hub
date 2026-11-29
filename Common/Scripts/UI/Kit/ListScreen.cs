@@ -1,0 +1,82 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace GameHub.Common
+{
+    public sealed class ListScreen
+    {
+        public const float DefaultWidth = 640f;
+
+        public const float DefaultRowHeight = 60f;
+
+        private const float TitleHeight = 80f;
+        private const float FooterGap = 12f;
+        private const float FooterHeight = 32f;
+        private const float TextInset = 22f;
+
+        private readonly Control root;
+        private readonly Label title;
+        private readonly Label footer;
+
+        public ListScreen(UiKit kit, Node parent, string name, int rows)
+            : this(kit, parent, name, rows, new Vector2(0.5f, 0.5f), Vector2.Zero, DefaultWidth, DefaultRowHeight)
+        {
+        }
+
+        public ListScreen(UiKit kit, Node parent, string name, int rows, Vector2 anchor, Vector2 position, float width, float rowHeight)
+        {
+            root = UiKit.NewRect(name, parent);
+            UiLayout.Stretch(root);
+
+            Column = UiKit.NewRect("Column", root);
+            float listHeight = rows * rowHeight;
+            UiLayout.Place(Column, anchor, anchor, position, new Vector2(width, TitleHeight + listHeight));
+
+            title = kit.NewText("Title", Column, Theme.Title, true, TextAlign.BottomLeft, Theme.Text);
+            UiLayout.Row(title, 0f, TitleHeight - 20f);
+            title.OffsetLeft += TextInset;
+
+            Control list = UiKit.NewRect("List", Column);
+            UiLayout.Row(list, TitleHeight, listHeight);
+            List = new MenuList(kit, list, rows, rowHeight, Theme.Heading);
+
+            footer = kit.NewText("Footer", Column, Theme.Small, false, TextAlign.TopLeft, Theme.TextDim);
+            UiLayout.Row(footer, TitleHeight + listHeight + FooterGap, FooterHeight);
+            footer.OffsetLeft += TextInset;
+
+            root.Visible = false;
+        }
+
+        public MenuList List { get; }
+
+        public Control Column { get; }
+
+        public void Show(string heading, IReadOnlyList<MenuEntry> entries, int selected)
+        {
+            title.Text = heading;
+            List.SetItems(entries, selected);
+            root.Visible = true;
+        }
+
+        public void SetVisible(bool visible)
+        {
+            root.Visible = visible;
+        }
+
+        public void SetFooter(string text)
+        {
+            footer.Text = text;
+        }
+
+        public void Hide()
+        {
+            SetVisible(false);
+        }
+
+        public void Tick(float deltaTime)
+        {
+            if (root.Visible)
+                List.Tick(deltaTime);
+        }
+    }
+}

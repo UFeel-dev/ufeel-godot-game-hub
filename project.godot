@@ -20,7 +20,13 @@ buses/default_bus_layout="res://default_bus_layout.tres"
 
 [autoload]
 
+GameTime="*res://Common/Scripts/Flow/GameTime.cs"
+FrameInput="*res://Common/Scripts/Input/FrameInput.cs"
 UFeelAPI="*res://addons/ufeel/Runtime/UFeelAPI.cs"
+GameSettingsLoader="*res://Common/Scripts/Settings/GameSettingsLoader.cs"
+GameSounds="*res://Common/Scripts/Audio/GameSounds.cs"
+SceneMusic="*res://Common/Scripts/Audio/SceneMusic.cs"
+UFeelScreens="*res://Common/Scripts/UFeelScreens/UFeelScreens.cs"
 
 [display]
 
@@ -36,7 +42,7 @@ project/assembly_name="UFeelGameHub"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/ufeel/plugin.cfg")
+enabled=PackedStringArray("res://addons/gamehub_tools/plugin.cfg", "res://addons/ufeel/plugin.cfg")
 
 [global_group]
 
@@ -45,6 +51,10 @@ Environment=""
 DoorHolder=""
 Vehicle=""
 Adventurer=""
+
+[gui]
+
+theme/custom_font="res://ThirdParty/BarlowSemiCondensed/BarlowSemiCondensed-Regular.ttf"
 
 [layer_names]
 
