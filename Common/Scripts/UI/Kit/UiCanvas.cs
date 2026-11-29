@@ -21,7 +21,25 @@ namespace GameHub.Common
             if (hideUnderMenus && sortingOrder < PauseOrder)
                 root.AddChild(new MenuCover());
 
+            FollowVisibility(layer, parent);
             return root;
+        }
+
+        private static void FollowVisibility(CanvasLayer layer, Node parent)
+        {
+            Node? node = parent;
+            while (node != null && node is not Node3D)
+                node = node.GetParent();
+
+            if (node is not Node3D owner)
+                return;
+
+            layer.Visible = owner.IsVisibleInTree();
+            owner.VisibilityChanged += () =>
+            {
+                if (GodotObject.IsInstanceValid(layer))
+                    layer.Visible = owner.IsVisibleInTree();
+            };
         }
     }
 }
