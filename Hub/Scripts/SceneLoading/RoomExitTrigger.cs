@@ -9,7 +9,7 @@ namespace GameHub.Hub
 
         public override void _Ready()
         {
-            BodyEntered += OnBodyEntered;
+            Connect(SignalName.BodyEntered, Callable.From<Node3D>(OnBodyEntered), (uint)ConnectFlags.Deferred);
         }
 
         private void OnBodyEntered(Node3D body)

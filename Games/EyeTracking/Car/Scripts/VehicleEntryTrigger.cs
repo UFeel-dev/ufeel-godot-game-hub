@@ -14,7 +14,7 @@ namespace GameHub.Car
         public override void _Ready()
         {
             player = GetTree().GetFirstNodeInGroup(Groups.Player);
-            BodyEntered += OnBodyEntered;
+            Connect(SignalName.BodyEntered, Callable.From<Node3D>(OnBodyEntered), (uint)ConnectFlags.Deferred);
             SetVehicleActive(false);
         }
 
