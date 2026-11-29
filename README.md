@@ -43,7 +43,9 @@ The UFeel addon is in `addons/ufeel`. `tools/update-ufeel.sh` updates it from a 
 GODOT=/path/to/Godot_v4.7.2-stable_mono_linux.x86_64 tools/export-linux.sh
 ```
 
-The script installs the matching export templates if needed and exports to `build/`: `GameHub.x86_64`, `GameHub.pck`, the .NET assemblies and `ufeel/` (native library, dependencies and models). Ship the whole folder. Releases are published from the `release` branch, see [Versioning](VERSIONING.md).
+This exports the Linux build to `build/`, with the UFeel native library and models in `build/ufeel/`. The game runs from `build/GameHub.x86_64` and needs the rest of the folder next to it.
+
+Releases: [Versioning](VERSIONING.md).
 
 ## License
 
