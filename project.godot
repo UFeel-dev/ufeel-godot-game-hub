@@ -1,0 +1,47 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="UFeelGameHub"
+config/version="2.0.0"
+config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="UFeelGameHub"
+
+[global_group]
+
+Player=""
+Environment=""
+DoorHolder=""
+Vehicle=""
+Adventurer=""
+
+[layer_names]
+
+3d_render/layer_2="Hub"
+
+[physics]
+
+common/physics_ticks_per_second=50
