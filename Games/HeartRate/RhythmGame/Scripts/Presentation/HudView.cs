@@ -103,11 +103,11 @@ namespace GameHub.RhythmGame
             UpdateScore(keeper);
 
             comboAge += deltaTime;
-            combo.Scale = Vector2.One * Mathf.Lerp(ComboPop, 1f, comboAge / PopSeconds);
+            combo.Scale = Vector2.One * Mathf.Lerp(ComboPop, 1f, Mathf.Min(comboAge / PopSeconds, 1f));
 
             judgementAge += deltaTime;
             judgement.Modulate = UiTheme.Fade(Colors.White, 1f - Mathf.Clamp((judgementAge - JudgementHold) / JudgementFade, 0f, 1f));
-            judgement.Scale = Vector2.One * Mathf.Lerp(JudgementPop, 1f, judgementAge / PopSeconds);
+            judgement.Scale = Vector2.One * Mathf.Lerp(JudgementPop, 1f, Mathf.Min(judgementAge / PopSeconds, 1f));
             timingBar.Tick(deltaTime);
         }
 

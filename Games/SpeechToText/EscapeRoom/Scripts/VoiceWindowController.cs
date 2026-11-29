@@ -38,7 +38,7 @@ namespace GameHub.EscapeRoom
         private void MoveShutter(Node3D shutter, Node3D? text, float targetX, float deltaTime)
         {
             Vector3 position = shutter.Position;
-            float x = Mathf.Lerp(position.X, targetX, deltaTime * speed);
+            float x = Mathf.Lerp(position.X, targetX, Mathf.Min(deltaTime * speed, 1f));
             if (text != null)
                 text.GlobalPosition += GlobalBasis * new Vector3(x - position.X, 0f, 0f);
 
