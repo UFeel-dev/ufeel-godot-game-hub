@@ -1,0 +1,130 @@
+name: Release
+
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  build:
+    name: Build GameHub (Linux)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - name: Compute Git LFS cache key
+        id: lfs
+        run: echo "key=lfs-$(git lfs ls-files --long | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Git LFS objects
+        id: lfs-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .git/lfs/objects
+          key: ${{ steps.lfs.outputs.key }}
+
+      - name: Fetch Git LFS files
+        run: git lfs pull
+
+      - name: Save Git LFS objects
+        if: steps.lfs-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .git/lfs/objects
+          key: ${{ steps.lfs.outputs.key }}
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore Godot cache
+        id: godot-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono
+
+      - name: Install Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable"
+          mkdir -p ~/godot ~/.local/share/godot/export_templates
+          curl -fsSL -o godot.zip "$base/Godot_v$GODOT_VERSION-stable_mono_linux_x86_64.zip"
+          unzip -q godot.zip -d ~/godot
+          curl -fsSL -o templates.tpz "$base/Godot_v$GODOT_VERSION-stable_mono_export_templates.tpz"
+          unzip -q templates.tpz -d ~/godot
+          mv ~/godot/templates ~/.local/share/godot/export_templates/$GODOT_VERSION.stable.mono
+          rm godot.zip templates.tpz
+
+      - name: Locate Godot
+        run: echo "GODOT=$(find ~/godot -name "Godot_v$GODOT_VERSION-stable_mono_linux.x86_64" -type f)" >> "$GITHUB_ENV"
+
+      - name: Read game version
+        id: version
+        run: |
+          version="$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)"
+          [[ -n "$version" ]] || { echo "::error::config/version not found in project.godot"; exit 1; }
+          echo "archive=GameHub-$version-linux-x86_64" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Import the project
+        run: |
+          "$GODOT" --headless --path . --import
+
+      - name: Build with Godot
+        run: |
+          mkdir -p build
+          "$GODOT" --headless --path . --export-release "Linux" build/GameHub.x86_64
+
+      - name: Create ZIP archive
+        env:
+          ARCHIVE: ${{ steps.version.outputs.archive }}
+        run: |
+          test -x build/GameHub.x86_64
+          test -f build/ufeel/libufeel_wrapper.so
+          rm -rf "dist/$ARCHIVE"
+          mkdir -p "dist/$ARCHIVE"
+          cp -a build/. "dist/$ARCHIVE/"
+          (cd dist && zip -qr -y "$ARCHIVE.zip" "$ARCHIVE")
+          unzip -l "dist/$ARCHIVE.zip" | tail -1
+
+      - name: Upload ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.version.outputs.archive }}
+          path: dist/${{ steps.version.outputs.archive }}.zip
+          retention-days: 90
+
+      - name: Publish Release
+        if: github.ref == 'refs/heads/release' && !github.event.repository.fork
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          ARCHIVE: ${{ steps.version.outputs.archive }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"
+
+          gh release create "$TAG" "dist/$ARCHIVE.zip" \
+            --title "GameHub $TAG" \
+            --generate-notes
