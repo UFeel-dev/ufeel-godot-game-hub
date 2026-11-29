@@ -89,10 +89,4 @@ All UI is built in code from the kit in `Common/Scripts/UI/Kit`.
 | Game HUDs | `AnimalsHud`, `MazeHud`, `CarHud`, `SpeechManager`, `StageView` (rhythm game) |
 | Maze level select | `MazeLevelMenu` |
 
-## Port notes
-
-- Positions and rotations from Unity are mirrored on Z: `(x, y, z)` becomes `(x, y, -z)`. Models imported from FBX are turned 180° around Y.
-- ScriptableObjects are `Resource` classes (`[GlobalClass]`) saved as `.tres`.
-- Coroutines are `async` methods awaiting `Wait.Frame`, `Wait.Seconds` or `Wait.Realtime`.
-
 **See also:** [API Reference](addons/ufeel/API.md)
