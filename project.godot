@@ -15,10 +15,6 @@ config/version="2.0.0"
 run/main_scene="res://Hub/Scenes/GameHub.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 
-[audio]
-
-buses/default_bus_layout="res://default_bus_layout.tres"
-
 [autoload]
 
 GameTime="*res://Common/Scripts/Flow/GameTime.cs"
@@ -63,6 +59,5 @@ theme/custom_font="res://ThirdParty/BarlowSemiCondensed/BarlowSemiCondensed-Regu
 
 [physics]
 
-3d/physics_engine="Jolt Physics"
-
 common/physics_ticks_per_second=50
+3d/physics_engine="Jolt Physics"
