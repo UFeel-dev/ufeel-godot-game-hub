@@ -1,0 +1,195 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Material" path="res://Games/Emotions/Animals/Materials/SpawnPoint.tres" id="1"]
+[ext_resource type="Material" path="res://Games/Emotions/Animals/Materials/Ground.tres" id="2"]
+[ext_resource type="ArrayMesh" path="res://Common/Meshes/Cube.obj" id="3"]
+[ext_resource type="Material" path="res://Games/Emotions/Animals/Materials/Wall.tres" id="4"]
+[ext_resource type="Script" path="res://Common/Scripts/Physics/MeshCollider.cs" id="5"]
+[ext_resource type="PackedScene" path="res://ThirdParty/Modular Stage/prefab/Stage_Built_B.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://ThirdParty/Animals_FREE/Prefabs/Kitty_001.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ThirdParty/Animals_FREE/Prefabs/Deer_001.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://ThirdParty/Animals_FREE/Prefabs/Tiger_001.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://ThirdParty/Animals_FREE/Prefabs/Pinguin_001.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://ThirdParty/Spiders/Prefabs/Black Widow.tscn" id="11"]
+[ext_resource type="Script" path="res://Games/Emotions/Animals/Scripts/AnimalsManager.cs" id="12"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
+
+[sub_resource type="Sky" id="Sky_2"]
+sky_material = SubResource("ProceduralSkyMaterial_1")
+
+[sub_resource type="Environment" id="Environment_3"]
+background_mode = 2
+sky = SubResource("Sky_2")
+ambient_light_source = 3
+reflected_light_source = 2
+
+[sub_resource type="SphereMesh" id="SphereMesh_4"]
+radius = 0.5
+height = 1.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_5"]
+size = Vector2(10, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(0.1, 8, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(0.001, 8, 1440)
+
+[node name="Animals" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_3")
+
+[node name="Main Camera" type="Camera3D" parent="."]
+fov = 60
+near = 0.3
+far = 1000
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 1.4, -23.09)
+current = true
+
+[node name="Directional Light" type="DirectionalLight3D" parent="."]
+light_color = Color(1, 0.9568627, 0.8392157, 1)
+light_energy = 1
+shadow_enabled = true
+transform = Transform3D(0.8660254, -0.3830222, 0.3213938, -7.438671e-09, 0.6427876, 0.7660444, -0.4999999, -0.663414, 0.5566704, 0, 3, 0)
+
+[node name="Animals" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4412384, 1.783956, -15.97577)
+
+[node name="Spot Light (3)" type="SpotLight3D" parent="."]
+light_color = Color(0.9127193, 0.9150943, 0.8848789, 1)
+light_energy = 1000
+spot_range = 5
+spot_attenuation = 2.0
+spot_angle = 19.42485
+transform = Transform3D(-0.7625893, 0.6468829, 0, 0, 0, 1, 0.6468829, 0.7625893, 0, 0.12, 4.87, -26.37)
+
+[node name="Point" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_4")
+surface_material_override/0 = ExtResource("1")
+transform = Transform3D(0.5, 0, 0, 0, 0.1, 0, 0, 0, 0.5, -0.01, -0.109, -23.441)
+
+[node name="AnimalsManager" type="Node3D" parent="." node_paths=PackedStringArray("spawnPoint", "animalPrefabs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.98017, 6.504909, -27.73095)
+script = ExtResource("12")
+spawnPoint = NodePath("../SpawnPoint")
+animalPrefabs = [NodePath("../Animals/Cat"), NodePath("../Animals/Deer"), NodePath("../Animals/Tiger"), NodePath("../Animals/Pinguin"), NodePath("../Animals/Spider")]
+
+[node name="Spot Light (2)" type="SpotLight3D" parent="."]
+light_color = Color(0.9294118, 1, 0.1019608, 1)
+light_energy = 1000
+spot_range = 5
+spot_attenuation = 2.0
+spot_angle = 10.90104
+transform = Transform3D(-0.05731761, 0.7579419, 0.649799, -0.2500852, -0.641018, 0.7256399, 0.9665258, -0.1209132, 0.2262917, 3.417, 4.057, -25.076)
+visible = false
+process_mode = 4
+
+[node name="Spot Light" type="SpotLight3D" parent="."]
+light_color = Color(0.9294118, 1, 0.1019608, 1)
+light_energy = 1000
+spot_range = 5
+spot_attenuation = 2.0
+spot_angle = 10.90104
+transform = Transform3D(0.766402, -0.09962213, -0.6345892, 0.642119, 0.09168556, 0.7611025, -0.01763998, -0.9907922, 0.1342373, -2.82, 3.61, -25.71)
+visible = false
+process_mode = 4
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_5")
+surface_material_override/0 = ExtResource("2")
+transform = Transform3D(10, 0, 0, 0, 1, 0, 0, 0, 10, 25.87, -0.29, -9.5)
+
+[node name="Body" type="StaticBody3D" parent="Ground"]
+
+[node name="MeshShape" type="CollisionShape3D" parent="Ground/Body"]
+script = ExtResource("5")
+mesh = SubResource("PlaneMesh_5")
+
+[node name="Spot Light (1)" type="SpotLight3D" parent="."]
+light_color = Color(0.9286474, 1, 0.0990566, 1)
+light_energy = 1000
+spot_range = 5
+spot_attenuation = 2.0
+spot_angle = 10.90104
+transform = Transform3D(0.9089553, 0.4137896, 0.05077722, 0.1212906, -0.3790119, 0.9174086, 0.3988594, -0.8277247, -0.3946937, 0.29, 4.13, -27.93)
+visible = false
+process_mode = 4
+
+[node name="Walls" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+surface_material_override/0 = ExtResource("4")
+transform = Transform3D(0.1, 0, 0, 0, 8, 0, 0, 0, 12, -3.75, 2, -22.37)
+
+[node name="Body" type="StaticBody3D" parent="Walls"]
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/Body"]
+transform = Transform3D(10, 0, 0, 0, 0.125, 0, 0, 0, 0.08333333, 0, 0, 0)
+shape = SubResource("BoxShape3D_6")
+
+[node name="Wall1" type="MeshInstance3D" parent="Walls"]
+mesh = ExtResource("3")
+surface_material_override/0 = ExtResource("4")
+transform = Transform3D(0, 0, -120, 0, 1, 0, 0.01, 0, 0, 38.3, 0.002, -0.493)
+
+[node name="Body" type="StaticBody3D" parent="Walls/Wall1"]
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/Wall1/Body"]
+transform = Transform3D(1000, 0, 0, 0, 0.125, 0, 0, 0, 0.0006944444, 0, 0, 0)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Wall1 (2)" type="MeshInstance3D" parent="Walls"]
+mesh = ExtResource("3")
+surface_material_override/0 = ExtResource("4")
+transform = Transform3D(0, 0, -120, 0, 1, 0, 0.01, 0, 0, 38.3, 0.002, 0.479)
+
+[node name="Body" type="StaticBody3D" parent="Walls/Wall1 (2)"]
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/Wall1 (2)/Body"]
+transform = Transform3D(1000, 0, 0, 0, 0.125, 0, 0, 0, 0.0006944444, 0, 0, 0)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Wall3" type="MeshInstance3D" parent="Walls"]
+mesh = ExtResource("3")
+surface_material_override/0 = ExtResource("4")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.60001, 0.0027, -0.0036)
+
+[node name="Body" type="StaticBody3D" parent="Walls/Wall3"]
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/Wall3/Body"]
+transform = Transform3D(10, 0, 0, 0, 0.125, 0, 0, 0, 0.08333333, 0, 0, 0)
+shape = SubResource("BoxShape3D_6")
+
+[node name="Wall1 (1)" type="MeshInstance3D" parent="Walls"]
+mesh = ExtResource("3")
+surface_material_override/0 = ExtResource("4")
+transform = Transform3D(0, 0, -120, 0.01, 0, 0, 0, -1, 0, 38.3, 0.487, -0.016)
+
+[node name="Body" type="StaticBody3D" parent="Walls/Wall1 (1)"]
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/Wall1 (1)/Body"]
+transform = Transform3D(1000, 0, 0, 0, 0.125, 0, 0, 0, 0.0006944444, 0, 0, 0)
+shape = SubResource("BoxShape3D_7")
+
+[node name="SpawnPoint" type="Node3D" parent="."]
+transform = Transform3D(0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, 0.7071068, 0, 0.485, -26.36)
+
+[node name="Stage" parent="." instance=ExtResource("6")]
+transform = Transform3D(0.5, 0, 0, 0, 0.4999238, 0.008726225, 0, -0.008726225, 0.4999238, -0.08, 0, -26.4)
+
+[node name="Cat" parent="Animals" instance=ExtResource("7")]
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 10.244, -0.7589562, -11.39)
+
+[node name="Deer" parent="Animals" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.356, -0.7589562, -8.69)
+
+[node name="Tiger" parent="Animals" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.98, -0.7589561, -8.02)
+
+[node name="Pinguin" parent="Animals" instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.294, -0.7589562, -10.02)
+
+[node name="Spider" parent="Animals" instance=ExtResource("11")]
+transform = Transform3D(-0.5, 0, 0, 0, 0.5, 0, 0, 0, -0.5, 10.9, -0.76, -6.6)

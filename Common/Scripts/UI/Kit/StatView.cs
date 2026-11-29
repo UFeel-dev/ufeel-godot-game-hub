@@ -7,7 +7,7 @@ namespace GameHub.Common
         private const float CaptionHeight = 26f;
         private const float CaptionGap = 2f;
 
-        private readonly Label value;
+        private readonly RichTextLabel value;
 
         public StatView(UiKit kit, Node parent, string caption, bool alignRight, float valueSize = UiTheme.Heading)
         {
@@ -15,8 +15,7 @@ namespace GameHub.Common
             float valueHeight = valueSize * 1.3f;
             UiLayout.SetSize(Root, new Vector2(UiLayout.GetSize(Root).X, valueHeight + CaptionGap + CaptionHeight));
 
-            value = kit.NewText("Value", Root, valueSize, true, alignRight ? TextAlign.BottomRight : TextAlign.BottomLeft, UiTheme.Text);
-            value.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            value = kit.NewRichText("Value", Root, valueSize, true, alignRight ? TextAlign.BottomRight : TextAlign.BottomLeft, UiTheme.Text);
             UiLayout.Row(value, 0f, valueHeight);
 
             Label label = kit.NewText("Caption", Root, UiTheme.Tiny, false, alignRight ? TextAlign.TopRight : TextAlign.TopLeft, UiTheme.TextDim);
