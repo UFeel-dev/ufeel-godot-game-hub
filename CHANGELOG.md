@@ -14,6 +14,7 @@
 
 - The carousel is built at runtime from `Hub/CarouselLayout.tres`, which replaces the Carousel Builder and its JSON layout.
 - The Car terrain is generated at runtime from its heightmap, splat and detail maps, without a terrain addon.
+- Emotion calibration, eye-tracking calibration and the microphone selector default to **F2**, **F3** and **F4**. The editor's run shortcuts (F5 to F10) also act on a game embedded in the editor, where F8 stops it.
 - Rhythm Game songs start on the next audio mix, since Godot has no scheduled playback. Charts come from the MP3 decoded by Godot, so they can differ slightly from Unity.
 
 ### Removed

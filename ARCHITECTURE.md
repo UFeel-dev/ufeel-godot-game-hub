@@ -8,7 +8,7 @@ The UFeel Godot Game Hub is a Godot 4.7.2 .NET project demonstrating the **UFeel
 graph TD
     Game[Game scripts] -->|facades, rules| API[UFeelAPI autoload · main thread]
     API -->|Latest snapshot| Session
-    Screens[UFeelScreens · F1, F7, F8, F9] -->|calibrations, microphones, camera frames| API
+    Screens[UFeelScreens · F1, F2, F3, F4] -->|calibrations, microphones, camera frames| API
     subgraph Core["Runtime/Core · UFeel.Core (engine-agnostic C# adapter)"]
         Session[UFeelSession · background thread] --> Processor[UFeelProcessor]
     end
@@ -84,7 +84,7 @@ All UI is built in code from the kit in `Common/Scripts/UI/Kit`.
 | --- | --- |
 | Room menu (categories, then rooms) and hub key hints | `DoorSelectionManager`, `DoorPicker` (`Hub`) |
 | Pause menu (Esc) and its settings, with controls, both calibrations and the emotion calibration reset | `PauseMenu`, `SettingsPanel`, `ControlsPanel` |
-| Camera feedback and readings (F1), emotion calibration (F7), eye-tracking calibration (F8), microphone (F9) | `UFeelScreens` autoload. Calibration screens pause the game time while shown. |
+| Camera feedback and readings (F1), emotion calibration (F2), eye-tracking calibration (F3), microphone (F4) | `UFeelScreens` autoload. Calibration screens pause the game time while shown. |
 | Game HUDs | `AnimalsHud`, `MazeHud`, `CarHud`, `SpeechManager`, `StageView` (rhythm game) |
 | Maze level select | `MazeLevelMenu` |
 
