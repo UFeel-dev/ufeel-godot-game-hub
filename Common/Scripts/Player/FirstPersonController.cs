@@ -5,7 +5,7 @@ namespace GameHub.Common
     public partial class FirstPersonController : CharacterBody3D
     {
         private const float MaxPitch = 89f;
-        private const float MouseScale = 0.1f;
+        private const float MouseScale = 0.07f;
         private const float StepHeight = 0.3f;
         private const float StepProbe = 0.05f;
         private const float StepClearance = 0.01f;
