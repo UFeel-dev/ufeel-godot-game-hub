@@ -12,21 +12,24 @@ namespace GameHub.Common
         private float target;
         private float volume;
 
-        public ChargeSound(AudioStreamPlayer source)
+        public ChargeSound(Node source)
         {
             Source = source;
-            source.Stream = GameSounds.Clip(SoundCue.Charge);
-            source.VolumeDb = GameAudio.Decibels(0f);
+            if (GameSounds.Clip(SoundCue.Charge) is AudioStream clip)
+                source.Set(AudioStreamPlayer.PropertyName.Stream, clip);
+            Apply();
         }
 
-        public AudioStreamPlayer Source { get; }
+        public Node Source { get; }
+
+        private bool IsPlaying => Source.Get(AudioStreamPlayer.PropertyName.Playing).AsBool();
 
         public void Set(float progress)
         {
-            Source.PitchScale = MinPitch + (progress * PitchRange);
+            Source.Set(AudioStreamPlayer.PropertyName.PitchScale, MinPitch + (progress * PitchRange));
             target = progress > 0f ? Volume * (0.3f + (0.7f * progress)) : 0f;
-            if (target > 0f && !Source.Playing)
-                Source.Play();
+            if (target > 0f && !IsPlaying)
+                Source.Call(AudioStreamPlayer.MethodName.Play);
         }
 
         public void Stop()
@@ -37,9 +40,14 @@ namespace GameHub.Common
         public void Tick(float deltaTime)
         {
             volume = Mathf.MoveToward(volume, target, Fade * deltaTime);
-            Source.VolumeDb = GameAudio.Decibels(volume);
-            if (volume <= 0f && Source.Playing)
-                Source.Stop();
+            Apply();
+            if (volume <= 0f && IsPlaying)
+                Source.Call(AudioStreamPlayer.MethodName.Stop);
+        }
+
+        private void Apply()
+        {
+            Source.Set(AudioStreamPlayer.PropertyName.VolumeDb, GameAudio.Decibels(volume));
         }
     }
 }

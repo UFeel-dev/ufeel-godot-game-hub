@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MazeSoundSet" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Games/Emotions/Maze/Scripts/MazeSoundSet.cs" id="1"]
+[ext_resource type="AudioStream" path="res://Games/Emotions/Maze/Audio/MazeDoorOpen.wav" id="2"]
+[ext_resource type="AudioStream" path="res://Games/Emotions/Maze/Audio/MazeDoorClose.wav" id="3"]
+[ext_resource type="AudioStream" path="res://Games/Emotions/Maze/Audio/MazeHint.wav" id="4"]
+[ext_resource type="AudioStream" path="res://Games/Emotions/Maze/Audio/MazeBonus.wav" id="5"]
+[ext_resource type="AudioStream" path="res://Games/Emotions/Maze/Audio/MazeTrap.wav" id="6"]
+[ext_resource type="AudioStream" path="res://Games/Emotions/Maze/Audio/MazeWin.wav" id="7"]
+
+[resource]
+script = ExtResource("1")
+DoorOpen = ExtResource("2")
+DoorClose = ExtResource("3")
+Hint = ExtResource("4")
+Bonus = ExtResource("5")
+Trap = ExtResource("6")
+Win = ExtResource("7")

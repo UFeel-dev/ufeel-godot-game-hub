@@ -1,0 +1,216 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="ArrayMesh" path="res://Common/Meshes/Cube.obj" id="1"]
+[ext_resource type="Material" path="res://Games/Emotions/Maze/Materials/Fog.tres" id="2"]
+[ext_resource type="Script" path="res://Games/Emotions/Maze/Scripts/DoorFog.cs" id="3"]
+[ext_resource type="Script" path="res://Games/Emotions/Maze/Scripts/RoomController.cs" id="4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(4, 4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(1, 1, 1)
+
+[node name="Room" type="Node3D" node_paths=PackedStringArray("northDoor", "southDoor", "eastDoor", "westDoor", "northWall", "southWall", "eastWall", "westWall", "floor", "roof")]
+script = ExtResource("4")
+northDoor = NodePath("NorthFog")
+southDoor = NodePath("SouthFog")
+eastDoor = NodePath("EastFog")
+westDoor = NodePath("WestFog")
+northWall = NodePath("NordWall")
+southWall = NodePath("SouthWall")
+eastWall = NodePath("EastWall")
+westWall = NodePath("WestWall")
+floor = NodePath("Floor")
+roof = NodePath("Roof")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+transform = Transform3D(20, 0, 0, 0, 1, 0, 0, 0, 20, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="Floor"]
+
+[node name="Shape" type="CollisionShape3D" parent="Floor/Body"]
+transform = Transform3D(0.05, 0, 0, 0, 1, 0, 0, 0, 0.05, 0, 0, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="WestWall" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+transform = Transform3D(0, 0, -0.5, 0, 4, 0, 19, 0, 0, -9.5, 2, 0)
+
+[node name="Body" type="StaticBody3D" parent="WestWall"]
+
+[node name="Shape" type="CollisionShape3D" parent="WestWall/Body"]
+shape = SubResource("BoxShape3D_3")
+
+[node name="WestFog" type="MeshInstance3D" parent="." node_paths=PackedStringArray("blocker", "label", "detailLabel")]
+mesh = ExtResource("1")
+surface_material_override/0 = ExtResource("2")
+transform = Transform3D(0, 0, -0.5, 0, 4, 0, 4, 0, 0, -9, 2, 0)
+script = ExtResource("3")
+blocker = NodePath("Body/Shape")
+label = NodePath("Canvas/Label")
+detailLabel = NodePath("Canvas/Detail")
+
+[node name="Body" type="StaticBody3D" parent="WestFog"]
+
+[node name="Shape" type="CollisionShape3D" parent="WestFog/Body"]
+transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 2, 0, 0, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Canvas" type="Node3D" parent="WestFog"]
+transform = Transform3D(0, 0, -0.01, 0, 0.01, 0, 0.01, 0, 0, 0, 0, -1)
+
+[node name="Label" type="Label3D" parent="WestFog/Canvas"]
+font_size = 64
+pixel_size = 0.046875
+width = 427.0
+autowrap_mode = 3
+outline_size = 0
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+
+[node name="EastWall" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+transform = Transform3D(0, 0, -0.5, 0, 4, 0, 19, 0, 0, 9.5, 2, 0)
+
+[node name="Body" type="StaticBody3D" parent="EastWall"]
+
+[node name="Shape" type="CollisionShape3D" parent="EastWall/Body"]
+shape = SubResource("BoxShape3D_3")
+
+[node name="EastFog" type="MeshInstance3D" parent="." node_paths=PackedStringArray("blocker", "label", "detailLabel")]
+mesh = ExtResource("1")
+surface_material_override/0 = ExtResource("2")
+transform = Transform3D(0, 0, -0.5, 0, 4, 0, 4, 0, 0, 9, 2, 0)
+script = ExtResource("3")
+blocker = NodePath("Body/Shape")
+label = NodePath("Canvas/Label")
+detailLabel = NodePath("Canvas/Detail")
+
+[node name="Body" type="StaticBody3D" parent="EastFog"]
+
+[node name="Shape" type="CollisionShape3D" parent="EastFog/Body"]
+transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 2, 0, 0, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Canvas" type="Node3D" parent="EastFog"]
+transform = Transform3D(0, 0, 0.01, 0, 0.01, 0, -0.01, 0, 0, 0, 0, 1)
+
+[node name="Label" type="Label3D" parent="EastFog/Canvas"]
+font_size = 64
+pixel_size = 0.046875
+width = 427.0
+autowrap_mode = 3
+outline_size = 0
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+
+[node name="SouthFog" type="MeshInstance3D" parent="." node_paths=PackedStringArray("blocker", "label", "detailLabel")]
+mesh = ExtResource("1")
+surface_material_override/0 = ExtResource("2")
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 0.5, 0, 2, 9)
+script = ExtResource("3")
+blocker = NodePath("Body/Shape")
+label = NodePath("Canvas/Label")
+detailLabel = NodePath("Canvas/Detail")
+
+[node name="Body" type="StaticBody3D" parent="SouthFog"]
+
+[node name="Shape" type="CollisionShape3D" parent="SouthFog/Body"]
+transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 2, 0, 0, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Canvas" type="Node3D" parent="SouthFog"]
+transform = Transform3D(-0.01, 0, 0, 0, 0.01, 0, 0, 0, -0.01, 0, 0, -1)
+
+[node name="Label" type="Label3D" parent="SouthFog/Canvas"]
+font_size = 64
+pixel_size = 0.046875
+width = 427.0
+autowrap_mode = 3
+outline_size = 0
+
+[node name="NordWall" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+transform = Transform3D(19, 0, 0, 0, 4, 0, 0, 0, 0.5, 0, 2, -9.5)
+
+[node name="Body" type="StaticBody3D" parent="NordWall"]
+
+[node name="Shape" type="CollisionShape3D" parent="NordWall/Body"]
+shape = SubResource("BoxShape3D_3")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+transform = Transform3D(20, 0, 0, 0, 1, 0, 0, 0, 20, 0, 4.5, 0)
+
+[node name="Body" type="StaticBody3D" parent="Roof"]
+
+[node name="Shape" type="CollisionShape3D" parent="Roof/Body"]
+transform = Transform3D(0.05, 0, 0, 0, 1, 0, 0, 0, 0.05, 0, 0, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="NorthFog" type="MeshInstance3D" parent="." node_paths=PackedStringArray("blocker", "label", "detailLabel")]
+mesh = ExtResource("1")
+surface_material_override/0 = ExtResource("2")
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 0.5, 0, 2, -9)
+script = ExtResource("3")
+blocker = NodePath("Body/Shape")
+label = NodePath("Canvas/Label")
+detailLabel = NodePath("Canvas/Detail")
+
+[node name="Body" type="StaticBody3D" parent="NorthFog"]
+
+[node name="Shape" type="CollisionShape3D" parent="NorthFog/Body"]
+transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 2, 0, 0, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Canvas" type="Node3D" parent="NorthFog"]
+transform = Transform3D(0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0, 0, 1)
+
+[node name="Label" type="Label3D" parent="NorthFog/Canvas"]
+font_size = 64
+pixel_size = 0.046875
+width = 427.0
+autowrap_mode = 3
+outline_size = 0
+
+[node name="SouthWall" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+transform = Transform3D(19, 0, 0, 0, 4, 0, 0, 0, 0.5, 0, 2, 9.5)
+
+[node name="Body" type="StaticBody3D" parent="SouthWall"]
+
+[node name="Shape" type="CollisionShape3D" parent="SouthWall/Body"]
+shape = SubResource("BoxShape3D_3")
+
+[node name="Detail" type="Label3D" parent="NorthFog/Canvas"]
+font_size = 35
+pixel_size = 0.046875
+width = 427.0
+autowrap_mode = 3
+outline_size = 0
+
+[node name="Detail" type="Label3D" parent="SouthFog/Canvas"]
+font_size = 35
+pixel_size = 0.046875
+width = 427.0
+autowrap_mode = 3
+outline_size = 0
+
+[node name="Detail" type="Label3D" parent="EastFog/Canvas"]
+font_size = 35
+pixel_size = 0.046875
+width = 427.0
+autowrap_mode = 3
+outline_size = 0
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+
+[node name="Detail" type="Label3D" parent="WestFog/Canvas"]
+font_size = 35
+pixel_size = 0.046875
+width = 427.0
+autowrap_mode = 3
+outline_size = 0
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)

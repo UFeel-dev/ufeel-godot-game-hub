@@ -1,6 +1,7 @@
 #if TOOLS
 using GameHub.Common.Editor;
 using GameHub.Hub.Editor;
+using GameHub.Maze.Editor;
 using Godot;
 
 namespace GameHub.Tools
@@ -12,6 +13,7 @@ namespace GameHub.Tools
         {
             ("Bake Common Sounds", GameSoundBaker.Bake),
             ("Bake Hub Sounds", HubSoundBaker.Bake),
+            ("Bake Maze Sounds", MazeSoundBaker.Bake),
         };
 
         public override void _EnterTree()

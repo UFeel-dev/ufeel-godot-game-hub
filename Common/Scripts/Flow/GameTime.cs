@@ -12,6 +12,8 @@ namespace GameHub.Common
 
         public static float UnscaledTime => Time.GetTicksMsec() / 1000f;
 
+        public static float ScaledTime { get; private set; }
+
         public static SceneTree Tree => (SceneTree)Engine.GetMainLoop();
 
         public override void _EnterTree()
@@ -25,6 +27,7 @@ namespace GameHub.Common
             ulong ticks = Time.GetTicksUsec();
             UnscaledDelta = lastTicks == 0 ? 0f : Mathf.Min((ticks - lastTicks) / 1000000f, MaxDelta);
             lastTicks = ticks;
+            ScaledTime += (float)delta;
         }
     }
 }

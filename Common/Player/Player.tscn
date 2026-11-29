@@ -10,7 +10,7 @@ height = 1.0
 radius = 0.25
 height = 1.0
 
-[node name="Player" type="CharacterBody3D" groups=["Player"] node_paths=PackedStringArray("cameraRoot")]
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("cameraRoot")]
 script = ExtResource("1_controller")
 cameraRoot = NodePath("CameraRoot")
 
