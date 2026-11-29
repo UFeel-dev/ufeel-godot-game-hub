@@ -18,6 +18,7 @@ namespace GameHub.Common
         private Footsteps footsteps = null!;
         private float footOffset;
         private float footRadius;
+        private Camera3D? camera;
         private SpotLight3D? flashlight;
         private float flashlightIntensity;
         private float pitch;
@@ -31,6 +32,7 @@ namespace GameHub.Common
             CapsuleShape3D capsule = (CapsuleShape3D)GetNode<CollisionShape3D>("Collision").Shape;
             footOffset = capsule.Height / 2f;
             footRadius = capsule.Radius;
+            camera = cameraRoot.GetNodeOrNull<Camera3D>("Camera");
             flashlight = cameraRoot.GetNodeOrNull<SpotLight3D>("FlashLight");
             if (flashlight != null)
                 flashlightIntensity = flashlight.LightEnergy;
@@ -40,6 +42,9 @@ namespace GameHub.Common
 
         public override void _Process(double delta)
         {
+            if (camera != null)
+                camera.Fov = GameSettings.FieldOfView;
+
             if (UiFocus.IsCaptured)
                 return;
 
@@ -121,7 +126,7 @@ namespace GameHub.Common
         private void Look()
         {
             Vector2 mouse = FrameInput.MouseDelta * MouseScale;
-            Vector2 delta = new Vector2(mouse.X, -mouse.Y) * (mouseSensitivity * GameSettings.LookMultiplier);
+            Vector2 delta = new Vector2(mouse.X, GameSettings.InvertLook ? mouse.Y : -mouse.Y) * (mouseSensitivity * GameSettings.LookMultiplier);
 
             pitch = Mathf.Clamp(pitch - delta.Y, -MaxPitch, MaxPitch);
             cameraRoot.RotationDegrees = new Vector3(-pitch, 0f, 0f);

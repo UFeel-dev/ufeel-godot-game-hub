@@ -23,25 +23,28 @@ namespace GameHub.Common
         {
         }
 
-        public ListScreen(UiKit kit, Node parent, string name, int rows, Vector2 anchor, Vector2 position, float width, float rowHeight)
+        public ListScreen(UiKit kit, Node parent, string name, int rows, Vector2 anchor, Vector2 position, float width, float rowHeight, float headerHeight = 0f)
         {
             root = UiKit.NewRect(name, parent);
             UiLayout.Stretch(root);
 
             Column = UiKit.NewRect("Column", root);
             float listHeight = rows * rowHeight;
-            UiLayout.Place(Column, anchor, anchor, position, new Vector2(width, TitleHeight + listHeight));
+            UiLayout.Place(Column, anchor, anchor, position, new Vector2(width, TitleHeight + headerHeight + listHeight));
 
             title = kit.NewText("Title", Column, UiTheme.Title, true, TextAlign.BottomLeft, UiTheme.Text);
             UiLayout.Row(title, 0f, TitleHeight - 20f);
             title.OffsetLeft += TextInset;
 
+            Header = UiKit.NewRect("Header", Column);
+            UiLayout.Row(Header, TitleHeight, headerHeight);
+
             Control list = UiKit.NewRect("List", Column);
-            UiLayout.Row(list, TitleHeight, listHeight);
+            UiLayout.Row(list, TitleHeight + headerHeight, listHeight);
             List = new MenuList(kit, list, rows, rowHeight, UiTheme.Heading);
 
             footer = kit.NewRichText("Footer", Column, UiTheme.Small, false, TextAlign.TopLeft, UiTheme.TextDim);
-            UiLayout.Row(footer, TitleHeight + listHeight + FooterGap, FooterHeight);
+            UiLayout.Row(footer, TitleHeight + headerHeight + listHeight + FooterGap, FooterHeight);
             footer.OffsetLeft += TextInset;
 
             root.Visible = false;
@@ -50,6 +53,8 @@ namespace GameHub.Common
         public MenuList List { get; }
 
         public Control Column { get; }
+
+        public Control Header { get; }
 
         public void Show(string heading, IReadOnlyList<MenuEntry> entries, int selected)
         {

@@ -24,6 +24,9 @@ namespace GameHub.Common
         private static readonly Rect2I TriangleArea = new(400, 216, 32, 32);
         private static readonly Rect2I ArrowArea = new(0, 264, 128, 128);
         private static readonly Rect2I ArrowOutlineArea = new(136, 264, 128, 128);
+        private static readonly Rect2I ChevronArea = new(400, 264, 64, 64);
+        private static readonly Rect2I PlayArea = new(400, 336, 64, 64);
+        private static readonly Rect2I ResetArea = new(0, 400, 64, 64);
 
         private static readonly Vector2[] ArrowShape =
         {
@@ -46,6 +49,9 @@ namespace GameHub.Common
             PaintShape(pixels, TriangleArea, InTriangle);
             PaintArrow(pixels, ArrowArea, 0f);
             PaintArrow(pixels, ArrowOutlineArea, OutlineThickness);
+            PaintShape(pixels, ChevronArea, InChevron);
+            PaintShape(pixels, PlayArea, InPlay);
+            PaintShape(pixels, ResetArea, InReset);
 
             atlas = ImageTexture.CreateFromImage(Image.CreateFromData(AtlasSize, AtlasSize, false, Image.Format.Rgba8, pixels));
 
@@ -60,6 +66,9 @@ namespace GameHub.Common
             Triangle = Create(TriangleArea);
             Arrow = Create(ArrowArea);
             ArrowOutline = Create(ArrowOutlineArea);
+            Chevron = Create(ChevronArea);
+            Play = Create(PlayArea);
+            Reset = Create(ResetArea);
         }
 
         public Texture2D Vignette { get; }
@@ -83,6 +92,12 @@ namespace GameHub.Common
         public Texture2D Arrow { get; }
 
         public Texture2D ArrowOutline { get; }
+
+        public Texture2D Chevron { get; }
+
+        public Texture2D Play { get; }
+
+        public Texture2D Reset { get; }
 
         private static void Write(byte[] pixels, Rect2I area, int x, int y, float alpha)
         {
@@ -179,6 +194,34 @@ namespace GameHub.Common
         {
             float half = 0.4f * (1f - ((v - 0.15f) / 0.7f));
             return v >= 0.15f && v <= 0.85f && Mathf.Abs(u - 0.5f) <= half;
+        }
+
+        private static bool InChevron(float u, float v)
+        {
+            Vector2 point = new(u, v);
+            return Mathf.Min(SegmentDistance(point, new Vector2(0.38f, 0.8f), new Vector2(0.62f, 0.5f)), SegmentDistance(point, new Vector2(0.62f, 0.5f), new Vector2(0.38f, 0.2f))) <= 0.055f;
+        }
+
+        private static bool InPlay(float u, float v)
+        {
+            return u >= 0.3f && Mathf.Abs(v - 0.5f) <= 0.3f * (0.8f - u) / 0.5f;
+        }
+
+        private static bool InReset(float u, float v)
+        {
+            float x = u - 0.5f;
+            float y = v - 0.5f;
+            float angle = Mathf.RadToDeg(Mathf.Atan2(y, x));
+            bool onArc = Mathf.Abs(Mathf.Sqrt((x * x) + (y * y)) - 0.3f) <= 0.05f && (angle < 0f || angle > 70f);
+            bool onHead = y >= -0.04f && Mathf.Abs(x - 0.3f) <= 0.14f * (0.2f - y) / 0.24f;
+            return onArc || onHead;
+        }
+
+        private static float SegmentDistance(Vector2 point, Vector2 from, Vector2 to)
+        {
+            Vector2 edge = to - from;
+            float t = Mathf.Clamp((point - from).Dot(edge) / edge.Dot(edge), 0f, 1f);
+            return point.DistanceTo(from + (edge * t));
         }
 
         private static float CircleAlpha(float distance, float radius, float height)
