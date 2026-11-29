@@ -16,7 +16,6 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 [node name="Body" type="StaticBody3D" parent="Stage_Built_B_Support"]
 
 [node name="MeshShape" type="CollisionShape3D" parent="Stage_Built_B_Support/Body"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("5")
 mesh = ExtResource("1")
 
@@ -28,7 +27,6 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.9999999, 0)
 [node name="Body" type="StaticBody3D" parent="Stage_Built_B_Stage"]
 
 [node name="MeshShape" type="CollisionShape3D" parent="Stage_Built_B_Stage/Body"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("5")
 mesh = ExtResource("3")
 
@@ -40,6 +38,5 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 [node name="Body" type="StaticBody3D" parent="Stage_Built_B_Truss"]
 
 [node name="MeshShape" type="CollisionShape3D" parent="Stage_Built_B_Truss/Body"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("5")
 mesh = ExtResource("4")

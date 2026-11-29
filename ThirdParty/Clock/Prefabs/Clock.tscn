@@ -28,7 +28,6 @@ transform = Transform3D(-1, 0, 0, 0, 1, -1.629207e-07, 0, -1.629207e-07, -1, 4.8
 [node name="Body" type="StaticBody3D" parent="Arrow/Nail"]
 
 [node name="MeshShape" type="CollisionShape3D" parent="Arrow/Nail/Body"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("7")
 mesh = ExtResource("3")
 
@@ -44,6 +43,5 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 [node name="Body" type="StaticBody3D" parent="Face"]
 
 [node name="MeshShape" type="CollisionShape3D" parent="Face/Body"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("7")
 mesh = ExtResource("5")
