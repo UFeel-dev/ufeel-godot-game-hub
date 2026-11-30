@@ -18,6 +18,7 @@
 
 - Escape Room commands need full sentences again (an action and an object, e.g. "allume la lumière" or "active la lampe"). One table defines each command's alternatives, and the recognition, the speech vocabulary and the hints come from it.
 - Car eye driving: the car pushes with full force at the gaze cruise speed, so it no longer stays stuck where friction held the reduced force back.
+- Car eye driving: the car only turns when the player looks far left or far right, and goes straight around the middle of the screen.
 - The carousel is built at runtime from `Hub/CarouselLayout.tres`, which replaces the Carousel Builder and its JSON layout.
 - The Car terrain is generated at runtime from its heightmap, splat and detail maps, without a terrain addon.
 - The rhythm beep and the Escape Room radio and wind are WAV files, so Godot normalizes them on import like Unity.
