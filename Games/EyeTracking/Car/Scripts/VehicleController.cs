@@ -121,7 +121,7 @@ namespace GameHub.Car
             if (throttleInput == 0f)
                 state.ApplyCentralForce(-BrakeStrength * Mass * new Vector3(velocity.X, 0f, velocity.Z));
             else if (throttleInput > 0f ? speed < maxSpeed * throttleInput : speed > maxSpeed * ReverseSpeedShare * throttleInput)
-                state.ApplyCentralForce(accelerationForce * throttleInput * step * forward);
+                state.ApplyCentralForce(accelerationForce * Mathf.Sign(throttleInput) * step * forward);
 
             Basis turn = new(Vector3.Up, -Mathf.DegToRad(steeringInput * steeringTorque * step));
             state.Transform = new Transform3D(state.Transform.Basis * turn, state.Transform.Origin);

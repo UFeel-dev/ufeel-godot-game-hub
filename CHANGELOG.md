@@ -16,6 +16,7 @@
 
 ### Changed
 
+- Car eye driving: the car pushes with full force at the gaze cruise speed, so it no longer stays stuck where friction held the reduced force back.
 - The carousel is built at runtime from `Hub/CarouselLayout.tres`, which replaces the Carousel Builder and its JSON layout.
 - The Car terrain is generated at runtime from its heightmap, splat and detail maps, without a terrain addon.
 - The rhythm beep and the Escape Room radio and wind are WAV files, so Godot normalizes them on import like Unity.
