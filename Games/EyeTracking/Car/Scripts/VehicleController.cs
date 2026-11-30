@@ -22,6 +22,8 @@ namespace GameHub.Car
         private const float ReverseDelay = 1.2f;
         private const float ClosedEyesStop = 0.5f;
         private const float SteeringFollow = 6f;
+        private const float OverturnedUp = 0.7f;
+        private const float UprightLift = 1f;
 
         [ExportGroup("Movement")]
         [Export] private float accelerationForce = 800f;
@@ -47,6 +49,7 @@ namespace GameHub.Car
         private float lookDownTime;
         private Vector2? trackedGaze;
         private float closedTime;
+        private bool uprightRequested;
 
         public bool Driving
         {
@@ -87,6 +90,14 @@ namespace GameHub.Car
                 hud.SetMode(directionMode);
             }
 
+            bool overturned = GlobalBasis.Y.Dot(Vector3.Up) < OverturnedUp;
+            hud.SetOverturned(overturned && !uprightRequested);
+            if (overturned && KeyBinds.Down(KeyAction.UprightCar))
+            {
+                uprightRequested = true;
+                Sleeping = false;
+            }
+
             if (directionMode)
                 ReadDirections(deltaTime);
             else
@@ -114,6 +125,13 @@ namespace GameHub.Car
             if (!driving)
                 return;
 
+            if (uprightRequested)
+            {
+                uprightRequested = false;
+                Upright(state);
+                return;
+            }
+
             float step = (float)state.Step;
             Vector3 velocity = state.LinearVelocity;
             Vector3 forward = -state.Transform.Basis.Z;
@@ -125,6 +143,18 @@ namespace GameHub.Car
 
             Basis turn = new(Vector3.Up, -Mathf.DegToRad(steeringInput * steeringTorque * step));
             state.Transform = new Transform3D(state.Transform.Basis * turn, state.Transform.Origin);
+        }
+
+        private static void Upright(PhysicsDirectBodyState3D state)
+        {
+            Basis basis = state.Transform.Basis;
+            Vector3 heading = new(-basis.Z.X, 0f, -basis.Z.Z);
+            if (heading.LengthSquared() < 0.01f)
+                heading = new Vector3(basis.Y.X, 0f, basis.Y.Z);
+
+            state.Transform = new Transform3D(Basis.LookingAt(heading.Normalized(), Vector3.Up), state.Transform.Origin + (Vector3.Up * UprightLift));
+            state.LinearVelocity = Vector3.Zero;
+            state.AngularVelocity = Vector3.Zero;
         }
 
         private static float Zone(float value)
@@ -148,6 +178,7 @@ namespace GameHub.Car
 
         private void StopDriving()
         {
+            uprightRequested = false;
             throttleInput = 0f;
             steeringInput = 0f;
             hud.SetVisible(false);

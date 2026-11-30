@@ -33,6 +33,8 @@ namespace GameHub.Car
         private readonly TextureRect marker;
         private readonly Control brakeZone;
         private Vector2 markerAnchor = new(0.5f, 0.5f);
+        private bool directions;
+        private bool overturned;
 
         public CarHud(UiKit kit, Node owner)
         {
@@ -82,8 +84,26 @@ namespace GameHub.Car
 
         public void SetMode(bool directions)
         {
-            caption.Text = directions ? DirectionInstructions : ScreenInstructions;
+            this.directions = directions;
+            ShowCaption();
             brakeZone.Visible = !directions;
+        }
+
+        public void SetOverturned(bool overturned)
+        {
+            if (this.overturned == overturned)
+                return;
+
+            this.overturned = overturned;
+            ShowCaption();
+        }
+
+        private void ShowCaption()
+        {
+            if (overturned)
+                caption.Text = $"Press {KeyBinds.Label(KeyAction.UprightCar)} to put the car back on its wheels";
+            else
+                caption.Text = directions ? DirectionInstructions : ScreenInstructions;
         }
 
         public void Set(Gear gear, int shiftDirection, float shiftProgress, int steering, Vector2? gaze, float deltaTime)
