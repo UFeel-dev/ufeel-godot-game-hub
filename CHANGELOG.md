@@ -18,3 +18,4 @@
 - The rhythm beep and the Escape Room radio and wind are WAV files, so Godot normalizes them on import like Unity.
 - Rhythm Game songs start on the next audio mix, since Godot has no scheduled playback. Charts come from the MP3 decoded by Godot, so they can differ slightly from Unity.
 - The game pauses when its window loses focus.
+- UFeel library update: camera frames are processed without copying them through C#, and an exception in a `SnapshotPublished` handler no longer stops the UFeel thread.
