@@ -71,5 +71,8 @@ jobs:
       - name: Export the Linux build
         run: tools/export-linux.sh
 
+      - name: Install the UFeel audio runtime
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2 libpulse0
+
       - name: Smoke test every scene
         run: tools/smoke-test.sh
