@@ -10,6 +10,9 @@
 - `addons/ufeel`: the UFeel host as an addon. Exports copy the native library, its dependencies and models to `ufeel/` next to the executable.
 - **Project > Tools**: Bake Common Sounds, Bake Hub Sounds, Bake Maze Sounds and Add Rhythm Song.
 - `tools/export-linux.sh` exports the Linux build. Pushing to `release` publishes the version in `VERSION` as a GitHub release ([Versioning](VERSIONING.md)).
+- Pull requests build the C# solution, export the game and run every scene headless (`tools/smoke-test.sh`).
+- `UFeelAPI.SpeechToText.SetVocabulary`, `ClearVocabulary` and `SetClearDelay`.
+- The camera panel outlines the detected face and shows the dominant emotion's probability.
 
 ### Changed
 
@@ -19,3 +22,4 @@
 - Rhythm Game songs start on the next audio mix, since Godot has no scheduled playback. Charts come from the MP3 decoded by Godot, so they can differ slightly from Unity.
 - The game pauses when its window loses focus.
 - UFeel library update: camera frames are processed without copying them through C#, and an exception in a `SnapshotPublished` handler no longer stops the UFeel thread.
+- UFeel 2.0: the Escape Room only recognizes its commands, which makes it more accurate. The addon ships only the French speech model and a library without debug info (116 MB instead of 417 MB).
