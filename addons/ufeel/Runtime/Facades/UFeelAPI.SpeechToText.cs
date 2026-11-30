@@ -26,6 +26,40 @@ namespace UFeel
 
             public static void StopDetection() => SetEnabled(false);
 
+            /// <summary>Restricts recognition to these phrases (lowercase French words). Empty restores free dictation.</summary>
+            public static void SetVocabulary(IReadOnlyList<string> phrases)
+            {
+                ArgumentNullException.ThrowIfNull(phrases);
+
+                string[] copy = new string[phrases.Count];
+                for (int i = 0; i < copy.Length; i++)
+                    copy[i] = phrases[i];
+
+                session?.ExecuteAsync(p => p.SetSpeechVocabulary(copy)).ContinueWith(
+                    task =>
+                    {
+                        if (task.IsFaulted)
+                            LogException(task.Exception!);
+                        else if (!task.IsCanceled && !task.Result)
+                            GD.PushWarning("No speech vocabulary phrase is known by the speech model, the previous vocabulary stays.");
+                    },
+                    CancellationToken.None,
+                    TaskContinuationOptions.None,
+                    TaskScheduler.Default);
+            }
+
+            public static void ClearVocabulary() => SetVocabulary(Array.Empty<string>());
+
+            /// <summary>Sets how long a recognized text stays in <see cref="Current"/> after it was heard (3 s by default).</summary>
+            public static void SetClearDelay(TimeSpan delay)
+            {
+                session?.ExecuteAsync(p => p.SetSpeechClearDelay(delay)).ContinueWith(
+                    task => LogException(task.Exception!),
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted,
+                    TaskScheduler.Default);
+            }
+
             public static Task<IReadOnlyList<MicrophoneDevice>> GetMicrophonesAsync()
             {
                 return session?.GetMicrophonesAsync() ??

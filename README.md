@@ -45,6 +45,8 @@ GODOT=/path/to/Godot_v4.7.2-stable_mono_linux.x86_64 tools/export-linux.sh
 
 This exports the Linux build to `build/`, with the UFeel native library and models in `build/ufeel/`. The game runs from `build/GameHub.x86_64` and needs the rest of the folder next to it.
 
+`tools/smoke-test.sh` (same `GODOT`) runs every scene headless and fails on a crash or a C# error. Pull requests run the build, the export and this test.
+
 Releases: [Versioning](VERSIONING.md).
 
 ## License
