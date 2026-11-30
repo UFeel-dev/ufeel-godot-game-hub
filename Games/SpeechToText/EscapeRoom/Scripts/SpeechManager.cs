@@ -22,6 +22,16 @@ namespace GameHub.EscapeRoom
 
         private static readonly string[] LightWords = { "lumière", "lumiere", "lampe", "éclairage", "eclairage" };
 
+        private static readonly string[] Vocabulary =
+        {
+            "allume la lumière", "allumer la lumière", "allume la lampe", "allume l'éclairage", "lumière", "lampe",
+            "éteins la radio", "éteindre la radio", "coupe la radio", "arrête la radio", "radio",
+            "ferme la fenêtre", "fermer la fenêtre", "fenêtre",
+            "lumière violette", "allume la lumière violette", "la lumière violette",
+            "allume l'écran", "allumer l'écran", "allume la télé", "allume la télévision", "active l'écran", "activer l'écran",
+            "ouvre la porte", "ouvrir la porte", "porte",
+        };
+
         [ExportGroup("Scene References")]
         [Export] private VoiceDoorController doorController = null!;
         [Export] private VoiceWindowController windowController = null!;
@@ -76,9 +86,15 @@ namespace GameHub.EscapeRoom
             foreach (Label3D sceneHint in new[] { radioHintText, windowHintText, windowHintTextLeft, windowHintTextRight, tvHintText, bookHintText })
                 WorldText.Style(sceneHint, false, sceneHint.Modulate);
 
+            UFeelAPI.SpeechToText.SetVocabulary(Vocabulary);
             UFeelAPI.SpeechToText.StartDetection();
             LoopRadio();
             SetStep(EscapeStep.Light);
+        }
+
+        public override void _ExitTree()
+        {
+            UFeelAPI.SpeechToText.ClearVocabulary();
         }
 
         public override void _Process(double delta)
