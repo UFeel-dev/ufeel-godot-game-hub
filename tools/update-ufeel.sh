@@ -29,4 +29,9 @@ else
     printf 'warning: no C# adapter in the package (build it with --adapter csharp), Runtime/Core left unchanged\n' >&2
 fi
 
+find "$core_dir" -name '*.uid' -print0 2>/dev/null |
+    while IFS= read -r -d '' uid; do
+        [[ -e "${uid%.uid}" ]] || rm -- "$uid"
+    done
+
 printf 'Updated %s from %s\n' "$addon_dir" "$source_dir"
