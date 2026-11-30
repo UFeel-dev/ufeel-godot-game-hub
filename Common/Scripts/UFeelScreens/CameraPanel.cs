@@ -12,9 +12,11 @@ namespace GameHub.Common
         private const float PanelOpacity = 0.96f;
         private const float Inner = Width - (2f * Padding);
         private const float Column = (Inner - Gap) / 2f;
+        private const float FaceLine = 2f;
 
         private readonly Control root;
         private readonly TextureRect image;
+        private readonly Control face;
         private readonly StatView emotion;
         private readonly StatView eyes;
         private readonly StatView speech;
@@ -30,6 +32,7 @@ namespace GameHub.Common
             UiLayout.Stretch(panel);
 
             image = UiKit.NewImage("Frame", root, kit.Sprites.Solid, Colors.White);
+            face = FaceOutline(image);
 
             emotion = Stat(kit, "Emotion");
             eyes = Stat(kit, "Eye tracking");
@@ -61,7 +64,9 @@ namespace GameHub.Common
                 Layout();
             }
 
-            emotion.Set(UFeelAPI.Emotion.Dominant?.ToString() ?? "None");
+            EmotionResult emotions = UFeelAPI.Emotion.Current;
+            emotion.Set(EmotionText(emotions));
+            ShowFace(emotions.Face);
             eyes.Set(UFeelAPI.EyeTracking.Directions.ToString());
             speech.Set(SpeechText());
             uint bpm = UFeelAPI.HeartRate.Current;
@@ -75,6 +80,63 @@ namespace GameHub.Common
 
             string? current = UFeelAPI.SpeechToText.Current;
             return string.IsNullOrEmpty(current) ? "..." : current;
+        }
+
+        private static string EmotionText(EmotionResult emotions)
+        {
+            if (emotions.Dominant is not EmotionType dominant)
+                return "None";
+
+            string label = dominant.ToString().ToLowerInvariant();
+            return emotions.Probabilities.TryGetValue(label, out float probability)
+                ? $"{dominant} {probability:P0}"
+                : dominant.ToString();
+        }
+
+        private static Control FaceOutline(Control parent)
+        {
+            Control outline = new() { Name = "Face", MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+            parent.AddChild(outline);
+
+            (Vector4 Anchors, Vector4 Offsets)[] edges =
+            {
+                (new Vector4(0f, 0f, 1f, 0f), new Vector4(0f, 0f, 0f, FaceLine)),
+                (new Vector4(0f, 1f, 1f, 1f), new Vector4(0f, -FaceLine, 0f, 0f)),
+                (new Vector4(0f, 0f, 0f, 1f), new Vector4(0f, 0f, FaceLine, 0f)),
+                (new Vector4(1f, 0f, 1f, 1f), new Vector4(-FaceLine, 0f, 0f, 0f)),
+            };
+
+            foreach ((Vector4 anchors, Vector4 offsets) in edges)
+            {
+                ColorRect edge = new() { Name = "Edge", Color = UiTheme.Accent, MouseFilter = Control.MouseFilterEnum.Ignore };
+                outline.AddChild(edge);
+                edge.AnchorLeft = anchors.X;
+                edge.AnchorTop = anchors.Y;
+                edge.AnchorRight = anchors.Z;
+                edge.AnchorBottom = anchors.W;
+                edge.OffsetLeft = offsets.X;
+                edge.OffsetTop = offsets.Y;
+                edge.OffsetRight = offsets.Z;
+                edge.OffsetBottom = offsets.W;
+            }
+
+            return outline;
+        }
+
+        private void ShowFace(FaceBox? box)
+        {
+            face.Visible = box.HasValue && image.Visible;
+            if (box is not FaceBox value)
+                return;
+
+            face.AnchorLeft = value.X;
+            face.AnchorTop = value.Y;
+            face.AnchorRight = value.X + value.Width;
+            face.AnchorBottom = value.Y + value.Height;
+            face.OffsetLeft = 0f;
+            face.OffsetTop = 0f;
+            face.OffsetRight = 0f;
+            face.OffsetBottom = 0f;
         }
 
         private StatView Stat(UiKit kit, string caption)
