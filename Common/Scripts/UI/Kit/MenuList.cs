@@ -71,6 +71,26 @@ namespace GameHub.Common
             Refresh(false);
         }
 
+        /// <param name="point">Normalized screen point, origin top-left.</param>
+        public int RowAt(Vector2 point)
+        {
+            for (int i = 0; i < rows.Count && windowStart + i < items.Count; i++)
+            {
+                Control rect = rows[i].Rect;
+                if (rect.IsVisibleInTree() && rect.GetGlobalRect().HasPoint(point * rect.GetViewportRect().Size))
+                    return windowStart + i;
+            }
+
+            return -1;
+        }
+
+        /// <returns>Normalized screen point, origin top-left.</returns>
+        public Vector2 RowCenter(int index)
+        {
+            Control rect = rows[Mathf.Clamp(index - windowStart, 0, rows.Count - 1)].Rect;
+            return rect.GetGlobalRect().GetCenter() / rect.GetViewportRect().Size;
+        }
+
         public MenuAction Step(int step)
         {
             MenuAction action = Move(step);
