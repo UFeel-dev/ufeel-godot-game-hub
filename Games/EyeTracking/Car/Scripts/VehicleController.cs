@@ -24,6 +24,7 @@ namespace GameHub.Car
         private const float SteeringFollow = 6f;
         private const float OverturnedUp = 0.7f;
         private const float UprightLift = 1f;
+        private const float SunkDepth = 0.5f;
 
         [ExportGroup("Movement")]
         [Export] private float accelerationForce = 800f;
@@ -33,6 +34,7 @@ namespace GameHub.Car
         [ExportGroup("References")]
         [Export] private CollisionShape3D hull = null!;
         [Export] private Node3D visual = null!;
+        [Export] private CarTerrain terrain = null!;
 
         private readonly GazeDwell shift = new();
 
@@ -125,10 +127,12 @@ namespace GameHub.Car
             if (!driving)
                 return;
 
-            if (uprightRequested)
+            Vector3 origin = state.Transform.Origin;
+            float ground = terrain.HeightAt(origin);
+            if (uprightRequested || origin.Y < ground - SunkDepth)
             {
                 uprightRequested = false;
-                Upright(state);
+                Upright(state, Mathf.Max(origin.Y, ground) + UprightLift);
                 return;
             }
 
@@ -141,18 +145,20 @@ namespace GameHub.Car
             else if (throttleInput > 0f ? speed < maxSpeed * throttleInput : speed > maxSpeed * ReverseSpeedShare * throttleInput)
                 state.ApplyCentralForce(accelerationForce * Mathf.Sign(throttleInput) * step * forward);
 
-            Basis turn = new(Vector3.Up, -Mathf.DegToRad(steeringInput * steeringTorque * step));
-            state.Transform = new Transform3D(state.Transform.Basis * turn, state.Transform.Origin);
+            Vector3 up = state.Transform.Basis.Y;
+            float turnRate = -Mathf.DegToRad(steeringInput * steeringTorque);
+            state.AngularVelocity += up * (turnRate - state.AngularVelocity.Dot(up));
         }
 
-        private static void Upright(PhysicsDirectBodyState3D state)
+        private static void Upright(PhysicsDirectBodyState3D state, float height)
         {
             Basis basis = state.Transform.Basis;
             Vector3 heading = new(-basis.Z.X, 0f, -basis.Z.Z);
             if (heading.LengthSquared() < 0.01f)
                 heading = new Vector3(basis.Y.X, 0f, basis.Y.Z);
 
-            state.Transform = new Transform3D(Basis.LookingAt(heading.Normalized(), Vector3.Up), state.Transform.Origin + (Vector3.Up * UprightLift));
+            Vector3 origin = state.Transform.Origin;
+            state.Transform = new Transform3D(Basis.LookingAt(heading.Normalized(), Vector3.Up), new Vector3(origin.X, height, origin.Z));
             state.LinearVelocity = Vector3.Zero;
             state.AngularVelocity = Vector3.Zero;
         }
