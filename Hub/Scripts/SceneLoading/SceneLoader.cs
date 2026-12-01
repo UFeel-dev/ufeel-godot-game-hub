@@ -11,6 +11,8 @@ namespace GameHub.Hub
     {
         private const string SceneRootName = "Root";
 
+        private static readonly Vector3 PendingRoomOffset = new(0f, 0f, -2000f);
+
         [Export] private Node scenesParent = null!;
         [Export] private WorldEnvironment hubEnvironment = null!;
         [Export] private RoomPortal portal = null!;
@@ -100,6 +102,18 @@ namespace GameHub.Hub
             return environment;
         }
 
+        private static void Shift(Node node, Vector3 offset)
+        {
+            if (node is Node3D spatial)
+            {
+                spatial.Position += offset;
+                return;
+            }
+
+            foreach (Node child in node.GetChildren())
+                Shift(child, offset);
+        }
+
         private void HideHub()
         {
             foreach (Node player in GetTree().GetNodesInGroup(Groups.Player))
@@ -146,6 +160,7 @@ namespace GameHub.Hub
             else
             {
                 roomRoot.Position = position;
+                Shift(root, PendingRoomOffset);
                 pendingRoot = root;
                 PlayerScene.Pinned = SceneNames.Hub;
                 onPendingUnloaded = onUnloaded;
@@ -153,7 +168,7 @@ namespace GameHub.Hub
                 DeferUntilEntered(root);
                 scenesParent.AddChild(root);
                 PlayerScene.Active = sceneName;
-                portal.Open(position, root, environment ?? hubEnvironment.Environment);
+                portal.Open(position + PendingRoomOffset, root, environment ?? hubEnvironment.Environment);
             }
 
             onLoaded?.Invoke();

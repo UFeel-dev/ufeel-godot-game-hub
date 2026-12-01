@@ -67,6 +67,7 @@ namespace GameHub.EscapeRoom
         private int hintRun;
         private int radioRun;
         private string lastProcessedSpeech = string.Empty;
+        private bool started;
         private Toast hint = null!;
         private TitleCard endCard = null!;
 
@@ -90,11 +91,6 @@ namespace GameHub.EscapeRoom
 
             foreach (Label3D sceneHint in new[] { radioHintText, windowHintText, windowHintTextLeft, windowHintTextRight, tvHintText, bookHintText })
                 WorldText.Style(sceneHint, false, sceneHint.Modulate);
-
-            UFeelAPI.SpeechToText.SetVocabulary(Vocabulary);
-            UFeelAPI.SpeechToText.StartDetection();
-            LoopRadio();
-            SetStep(EscapeStep.Light);
         }
 
         public override void _ExitTree()
@@ -104,6 +100,14 @@ namespace GameHub.EscapeRoom
 
         public override void _Process(double delta)
         {
+            if (!started)
+            {
+                if (PlayerScene.Name == SceneNames.Hub)
+                    return;
+
+                Begin();
+            }
+
             hint.Tick((float)delta);
             endCard.Tick((float)delta);
 
@@ -133,6 +137,15 @@ namespace GameHub.EscapeRoom
         private static string HintFor(EscapeStep step)
         {
             return Commands.TryGetValue(step, out VoiceCommand? command) ? command.Hint() : string.Empty;
+        }
+
+        private void Begin()
+        {
+            started = true;
+            UFeelAPI.SpeechToText.SetVocabulary(Vocabulary);
+            UFeelAPI.SpeechToText.StartDetection();
+            LoopRadio();
+            SetStep(EscapeStep.Light);
         }
 
         private void SetStep(EscapeStep step)
