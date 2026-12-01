@@ -41,7 +41,7 @@ namespace GameHub.Common
             keys.SetVisible(false);
         }
 
-        private bool IsVisible { get; set; }
+        public bool IsVisible { get; private set; }
 
         public void Toggle()
         {

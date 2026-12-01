@@ -16,6 +16,10 @@ namespace UFeel
 
             public static Texture2D? Frame => frame;
 
+            /// <summary>Gets the mean luminance of the last frame (0..1), or -1 without one.</summary>
+            /// <remarks>Updated while <see cref="IsCapturing"/> is true.</remarks>
+            public static float Brightness => FrameCapture.Brightness;
+
             internal static void Upload()
             {
                 if (IsCapturing)

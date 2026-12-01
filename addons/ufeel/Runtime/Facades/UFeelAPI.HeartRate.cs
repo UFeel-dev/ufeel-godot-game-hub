@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace UFeel
 {
@@ -6,7 +7,14 @@ namespace UFeel
     {
         public static class HeartRate
         {
+            private const string PairingCodeKey = "WatchPairingCode";
+
+            private static string? pairingCode;
+
             public static HeartRateResult Result => Read(DetectionType.HeartRate).HeartRate;
+
+            /// <summary>Gets the code to enter in the watch app. Packets without it are ignored.</summary>
+            public static string PairingCode => pairingCode ??= LoadPairingCode();
 
             public static uint Current
             {
@@ -15,6 +23,17 @@ namespace UFeel
                     HeartRateResult result = Result;
                     return result.IsValid ? result.Bpm : 0;
                 }
+            }
+
+            private static string LoadPairingCode()
+            {
+                string code = UFeelPreferences.GetString(PairingCodeKey);
+                if (code.Length == 4)
+                    return code;
+
+                code = Random.Shared.Next(1000, 10000).ToString(CultureInfo.InvariantCulture);
+                UFeelPreferences.SetString(PairingCodeKey, code);
+                return code;
             }
 
             public static RuleKey TriggerActionOnHeartRate(int rate, Action action, bool onlyOnce, int tolerance = 0)
