@@ -16,6 +16,7 @@ namespace GameHub.Common
         private ConsentScreen consent = null!;
         private StartupCheckScreen startupCheck = null!;
         private MicrophonePanel microphone = null!;
+        private CameraSourcePanel cameraSource = null!;
         private EyeTrackingCalibrationScreen eyeTrackingCalibration = null!;
         private EmotionCalibrationScreen emotionCalibration = null!;
         private CalibrationToast toast = null!;
@@ -25,6 +26,12 @@ namespace GameHub.Common
         public static void ShowMicrophone()
         {
             instance?.microphone.Show();
+        }
+
+        public static void ShowCameraSource()
+        {
+            if (instance != null && !IsCalibrating)
+                instance.cameraSource.Show();
         }
 
         public static void ShowStartupCheck()
@@ -75,6 +82,7 @@ namespace GameHub.Common
             cameraPanel = new CameraPanel(kit, canvas);
             startupCheck = new StartupCheckScreen(kit, canvas);
             microphone = new MicrophonePanel(kit, canvas);
+            cameraSource = new CameraSourcePanel(kit, canvas);
             toast = new CalibrationToast(new Toast(kit, canvas, new Vector2(0.5f, 1f), ToastOffset));
             eyeTrackingCalibration = new EyeTrackingCalibrationScreen(kit, canvas, toast);
             emotionCalibration = new EmotionCalibrationScreen(kit, canvas, toast);
@@ -94,6 +102,7 @@ namespace GameHub.Common
 
             UFeelAPI.SpeechToText.MicrophonesChanged -= OnMicrophonesChanged;
             microphone.Hide();
+            cameraSource.Hide();
             startupCheck.Hide();
             UFeelAPI.CameraFeed.IsCapturing = false;
             instance = null;
@@ -135,8 +144,9 @@ namespace GameHub.Common
 
             UFeelAPI.CameraFeed.IsCapturing = cameraPanel.IsVisible || emotionCalibration.IsShown || startupCheck.IsVisible;
             cameraPanel.Tick();
-            startupCheck.Tick(deltaTime, mouse, !microphone.IsVisible);
+            startupCheck.Tick(deltaTime, mouse, !microphone.IsVisible && !cameraSource.IsVisible);
             microphone.Tick(deltaTime, mouse);
+            cameraSource.Tick(deltaTime, mouse);
             eyeTrackingCalibration.Tick(deltaTime);
             emotionCalibration.Tick();
             toast.Tick(deltaTime, eyeTrackingCalibration.Hint);

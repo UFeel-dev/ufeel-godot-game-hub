@@ -172,6 +172,7 @@ namespace UFeel
             SpeechToText.WatchMicrophones(session);
             session.Start();
             SpeechToText.RestoreMicrophone(session);
+            Cameras.Restore(session);
         }
 
         private static void LogNative(UFeelLogLevel level, string message)
