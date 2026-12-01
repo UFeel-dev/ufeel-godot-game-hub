@@ -7,19 +7,21 @@ namespace GameHub.Hub
     {
         [Export] private Node3D environmentToDisable = null!;
 
-        public override void _Ready()
-        {
-            Connect(SignalName.BodyEntered, Callable.From<Node3D>(OnBodyEntered), (uint)ConnectFlags.Deferred);
-        }
-
-        private void OnBodyEntered(Node3D body)
+        public override void _PhysicsProcess(double delta)
         {
             SceneLoader? loader = SceneLoader.Instance;
-            if (!body.IsInGroup(Groups.Player) || loader == null || !loader.HasPendingRoom)
+            if (loader == null || !loader.HasPendingRoom)
                 return;
 
-            loader.EnterLoadedScene();
-            NodeState.SetActive(environmentToDisable, false);
+            foreach (Node3D body in GetOverlappingBodies())
+            {
+                if (!body.IsInGroup(Groups.Player))
+                    continue;
+
+                loader.EnterLoadedScene();
+                NodeState.SetActive(environmentToDisable, false);
+                return;
+            }
         }
     }
 }
