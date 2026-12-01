@@ -17,6 +17,8 @@ namespace GameHub.Common
 
             value = kit.NewRichText("Value", Root, valueSize, true, alignRight ? TextAlign.BottomRight : TextAlign.BottomLeft, UiTheme.Text);
             UiLayout.Row(value, 0f, valueHeight);
+            value.AutowrapMode = TextServer.AutowrapMode.Off;
+            value.ClipContents = true;
 
             Label label = kit.NewText("Caption", Root, UiTheme.Tiny, false, alignRight ? TextAlign.TopRight : TextAlign.TopLeft, UiTheme.TextDim);
             UiLayout.Row(label, valueHeight + CaptionGap, CaptionHeight);

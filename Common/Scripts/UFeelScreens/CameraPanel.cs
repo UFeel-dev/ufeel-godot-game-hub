@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using Godot;
 using UFeel;
@@ -14,7 +15,7 @@ namespace GameHub.Common
         private const float Inner = Width - (2f * Padding);
         private const float Column = (Inner - Gap) / 2f;
         private const float FaceLine = 2f;
-        private const float StatusHeight = 30f;
+        private const float LineHeight = 28f;
 
         private readonly Control root;
         private readonly TextureRect image;
@@ -23,6 +24,7 @@ namespace GameHub.Common
         private readonly StatView eyes;
         private readonly StatView speech;
         private readonly StatView heartRate;
+        private readonly Label details;
         private readonly Label status;
 
         private Vector2I frameSize;
@@ -41,7 +43,9 @@ namespace GameHub.Common
             eyes = Stat(kit, "Eye tracking");
             speech = Stat(kit, "Speech");
             heartRate = Stat(kit, "Heart rate");
-            status = kit.NewText("Status", root, UiTheme.Small, false, TextAlign.Left, UiTheme.Warning);
+            details = kit.NewText("Details", root, UiTheme.Tiny, false, TextAlign.Left, UiTheme.TextDim);
+            details.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            status = kit.NewText("Status", root, UiTheme.Tiny, false, TextAlign.Left, UiTheme.Warning);
             status.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 
             Layout();
@@ -70,26 +74,36 @@ namespace GameHub.Common
             }
 
             EmotionResult emotions = UFeelAPI.Emotion.Current;
-            emotion.Set(WithTiming(EmotionText(emotions), DetectionType.Emotions));
+            emotion.Set(EmotionText(emotions));
             ShowFace(emotions.Face);
-            eyes.Set(WithTiming(UFeelAPI.EyeTracking.Directions.ToString(), DetectionType.EyeTracking));
+            eyes.Set(UFeelAPI.EyeTracking.Directions.ToString());
             speech.Set(SpeechText());
             heartRate.Set(HeartRateText(UFeelAPI.HeartRate.Current));
+            details.Text = DetailsText();
             status.Text = StatusText();
         }
 
         private static string HeartRateText(uint bpm)
         {
-            if (bpm == 0)
-                return $"-- (code {UFeelAPI.HeartRate.PairingCode})";
-
-            return UFeelAPI.HeartRate.Variability is float rmssd ? $"{bpm} BPM  HRV {rmssd:0} ms" : $"{bpm} BPM";
+            return bpm == 0 ? $"Code {UFeelAPI.HeartRate.PairingCode}" : $"{bpm} BPM";
         }
 
-        private static string WithTiming(string text, DetectionType feature)
+        private static string DetailsText()
+        {
+            List<string> parts = new();
+            AddTiming(parts, "Emotions", DetectionType.Emotions);
+            AddTiming(parts, "Eyes", DetectionType.EyeTracking);
+            if (UFeelAPI.HeartRate.Variability is float rmssd)
+                parts.Add($"HRV {rmssd:0} ms");
+
+            return string.Join("  ·  ", parts);
+        }
+
+        private static void AddTiming(List<string> parts, string label, DetectionType feature)
         {
             FeatureTiming timing = UFeelAPI.Timing(feature);
-            return timing.HasResult ? $"{text}  {timing.ProcessingTime.TotalMilliseconds:0} ms" : text;
+            if (timing.HasResult)
+                parts.Add($"{label} {timing.ProcessingTime.TotalMilliseconds:0} ms");
         }
 
         private static string StatusText()
@@ -190,10 +204,11 @@ namespace GameHub.Common
                 UiLayout.Place(stats[i].Root, topLeft, topLeft, new Vector2(x, -y), UiLayout.GetSize(stats[i].Root));
             }
 
-            float statusTop = top + (2f * emotion.Height) + Gap;
-            UiLayout.Place(status, topLeft, topLeft, new Vector2(Padding, -statusTop), new Vector2(Inner, StatusHeight));
+            float detailsTop = top + (2f * emotion.Height) + Gap;
+            UiLayout.Place(details, topLeft, topLeft, new Vector2(Padding, -detailsTop), new Vector2(Inner, LineHeight));
+            UiLayout.Place(status, topLeft, topLeft, new Vector2(Padding, -(detailsTop + LineHeight)), new Vector2(Inner, LineHeight));
 
-            float height = statusTop + StatusHeight + Padding;
+            float height = detailsTop + (2f * LineHeight) + Padding;
             UiLayout.Place(root, Vector2.One, Vector2.One, new Vector2(-Offset, -Offset), new Vector2(Width, height));
         }
     }

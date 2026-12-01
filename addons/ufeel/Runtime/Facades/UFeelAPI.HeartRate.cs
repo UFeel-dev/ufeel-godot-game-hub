@@ -1,5 +1,7 @@
 using System;
 using System.Globalization;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace UFeel
 {
@@ -26,13 +28,28 @@ namespace UFeel
                 }
             }
 
+            /// <summary>Draws and saves a new code, for example after a public demo. The watch app needs it.</summary>
+            public static string RenewPairingCode()
+            {
+                string code = NewPairingCode();
+                pairingCode = code;
+                session?.ExecuteAsync(processor => processor.SetHeartRatePairingCode(code)).ContinueWith(
+                    task => LogException(task.Exception!),
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted,
+                    TaskScheduler.Default);
+                return code;
+            }
+
             private static string LoadPairingCode()
             {
                 string code = UFeelPreferences.GetString(PairingCodeKey);
-                if (code.Length == 4)
-                    return code;
+                return code.Length == 4 ? code : NewPairingCode();
+            }
 
-                code = Random.Shared.Next(1000, 10000).ToString(CultureInfo.InvariantCulture);
+            private static string NewPairingCode()
+            {
+                string code = Random.Shared.Next(1000, 10000).ToString(CultureInfo.InvariantCulture);
                 UFeelPreferences.SetString(PairingCodeKey, code);
                 return code;
             }
