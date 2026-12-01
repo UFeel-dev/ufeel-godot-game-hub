@@ -142,7 +142,7 @@ UFeelAPI.RemoveRule(key);
 
 | Path | Role |
 | --- | --- |
-| `addons/ufeel/native/linux-x86_64/` | `libufeel_wrapper.so`, `dependencies/` (found through RUNPATH) and `models/`, hidden from the editor by `.gdignore` |
+| `addons/ufeel/native/linux-x86_64/` | `libufeel_wrapper.so`, `dependencies/` (found through RUNPATH), `models/` and the licenses, hidden from the editor by `.gdignore` |
 | `addons/ufeel/Runtime/Core/` | C# adapter synced from the ufeel package. Do not edit here, change it in the ufeel repo. |
 
 Linux exports get the native folder copied to `ufeel/` next to the executable.
@@ -153,4 +153,4 @@ Linux exports get the native folder copied to `ufeel/` next to the executable.
 tools/update-ufeel.sh ../ufeel/package/release # package built with ./build.sh all --adapter csharp --speech-language fr
 ```
 
-This syncs `libufeel_wrapper.so`, `dependencies/`, `models/` and the C# adapter (`Runtime/Core`).
+This syncs `libufeel_wrapper.so`, `dependencies/`, `models/`, the licenses and the C# adapter (`Runtime/Core`).

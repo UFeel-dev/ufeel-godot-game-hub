@@ -25,7 +25,7 @@ graph TD
 | `Runtime/UFeelPackagePaths.cs` | Native folder: `native/linux-x86_64` in the editor, `ufeel/` next to the executable in exports. |
 | `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking`, `.SpeechToText`, `.HeartRate`, `.CameraFeed`: read the per-frame snapshot and keep the read features running. |
 | `Runtime/CameraFeed/` | Copies the webcam frames into an `ImageTexture` for `UFeelAPI.CameraFeed` while capturing. |
-| `native/linux-x86_64/` | Native library, `dependencies/` (found through RUNPATH) and `models/`, hidden from the editor by `.gdignore`. |
+| `native/linux-x86_64/` | Native library, `dependencies/` (found through RUNPATH), `models/` and the licenses, hidden from the editor by `.gdignore`. |
 | `UFeelPlugin.cs`, `UFeelExportPlugin.cs` | Editor plugin: registers the autoload and copies the native folder next to Linux exports. |
 
 ## Threading
