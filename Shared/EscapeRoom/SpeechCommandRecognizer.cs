@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using GameHub.Common;
 
 namespace GameHub.EscapeRoom
 {
@@ -39,7 +38,7 @@ namespace GameHub.EscapeRoom
             lastSpeechChangeTime = 0f;
         }
 
-        public SpeechRecognitionResult ProcessSpeech(string speech)
+        public SpeechRecognitionResult ProcessSpeech(string speech, float time)
         {
             if (currentCommand == null)
                 return CreateEmptyResult();
@@ -49,17 +48,20 @@ namespace GameHub.EscapeRoom
 
             if (!string.Equals(speech, lastSpeech, StringComparison.Ordinal))
             {
+                if (time - lastSpeechChangeTime > recognitionWindowSeconds)
+                    Reset();
+
                 lastSpeech = speech;
-                lastSpeechChangeTime = GameTime.ScaledTime;
+                lastSpeechChangeTime = time;
 
                 ProcessTokens(SpeechNormalizer.Tokenize(speech));
             }
 
-            if (GameTime.ScaledTime - lastSpeechChangeTime > recognitionWindowSeconds)
+            if (time - lastSpeechChangeTime > recognitionWindowSeconds)
             {
                 Reset();
                 lastSpeech = speech;
-                lastSpeechChangeTime = GameTime.ScaledTime;
+                lastSpeechChangeTime = time;
 
                 ProcessTokens(SpeechNormalizer.Tokenize(speech));
             }

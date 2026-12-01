@@ -41,6 +41,7 @@ graph TD
 | `Hub/` | `GameHub` scene: first-person lobby with the door carousel, room menu (mouse, keys, door number or eyes) and loading of the games. `Hub/CarouselLayout.tres` lists the doors. |
 | `Common/` | Code shared by the hub and the games: UI kit, pause menu, settings, UFeel screens, keyboard-layout-aware input, gaze direction, first-person player (`Common/Player/Player.tscn`), return to the hub, heart rate tempo, groups and scene names. `Common/Audio` holds the cues, music and footsteps. |
 | `Games/<Category>/<Game>/` | One folder per game (`Scenes`, `Scripts`, and the game's own `Prefabs`, `Materials`, `Audio`, `Shaders`, `Levels` or `Songs`). |
+| `Shared/` | Engine-free game logic copied from the [Unity game hub](https://github.com/UFeel-dev/ufeel-unity-game-hub) by `tools/update-shared.sh`: rhythm analysis, charts, judging and grading, speech matching. Do not edit it here, change it and its tests in the Unity hub. |
 | `ThirdParty/` | Imported packs and models as distributed, with one `.tscn` per original prefab. |
 | `addons/gamehub_tools/` | **Project > Tools** menu entries. Their code lives in each feature's `Editor/` folder, behind `#if TOOLS`. |
 

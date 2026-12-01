@@ -6,8 +6,11 @@ using System.Text.RegularExpressions;
 
 namespace GameHub.EscapeRoom
 {
-    public static partial class SpeechNormalizer
+    public static class SpeechNormalizer
     {
+        private static readonly Regex WhitespaceRegex = new(@"\s+", RegexOptions.Compiled);
+        private static readonly Regex NonLetterRegex = new(@"[^a-z0-9àâäæçéèêëîïôöœùûüÿñ'\s]", RegexOptions.Compiled);
+
         private static readonly string[] IgnoredWords =
         {
             "le",
@@ -28,8 +31,8 @@ namespace GameHub.EscapeRoom
                 return string.Empty;
 
             string result = text.ToLowerInvariant().Trim();
-            result = NonLetterRegex().Replace(result, " ");
-            result = WhitespaceRegex().Replace(result, " ");
+            result = NonLetterRegex.Replace(result, " ");
+            result = WhitespaceRegex.Replace(result, " ");
 
             return result.Trim();
         }
@@ -91,11 +94,5 @@ namespace GameHub.EscapeRoom
 
             return false;
         }
-
-        [GeneratedRegex(@"\s+")]
-        private static partial Regex WhitespaceRegex();
-
-        [GeneratedRegex(@"[^a-z0-9àâäæçéèêëîïôöœùûüÿñ'\s]")]
-        private static partial Regex NonLetterRegex();
     }
 }

@@ -121,7 +121,7 @@ namespace GameHub.EscapeRoom
             if (string.IsNullOrWhiteSpace(speech) || speech == lastProcessedSpeech)
                 return;
 
-            if (!commandRecognizer.ProcessSpeech(speech).IsValid)
+            if (!commandRecognizer.ProcessSpeech(speech, GameTime.ScaledTime).IsValid)
                 return;
 
             lastProcessedSpeech = speech;
