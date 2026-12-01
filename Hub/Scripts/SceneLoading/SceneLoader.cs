@@ -19,6 +19,7 @@ namespace GameHub.Hub
         private Environment? loadedEnvironment;
         private Node? pendingRoot;
         private Action? onPendingUnloaded;
+        private bool loadCancelled;
 
         public static SceneLoader? Instance { get; private set; }
 
@@ -68,10 +69,10 @@ namespace GameHub.Hub
             ClearPendingRoom();
         }
 
-        public async void UnloadPendingRoom()
+        public void UnloadPendingRoom()
         {
-            while (IsLoading)
-                await Wait.Frame();
+            if (IsLoading)
+                loadCancelled = true;
 
             if (pendingRoot == null)
                 return;
@@ -111,11 +112,19 @@ namespace GameHub.Hub
         private async void LoadAdditiveScene(string scenePath, Vector3 position, Action? onLoaded, Action? onUnloaded)
         {
             IsLoading = true;
+            loadCancelled = false;
             ResourceLoader.LoadThreadedRequest(scenePath);
             while (ResourceLoader.LoadThreadedGetStatus(scenePath) == ResourceLoader.ThreadLoadStatus.InProgress)
                 await Wait.Frame();
 
-            if (ResourceLoader.LoadThreadedGet(scenePath) is not PackedScene scene)
+            Resource? loaded = ResourceLoader.LoadThreadedGet(scenePath);
+            if (loadCancelled)
+            {
+                IsLoading = false;
+                return;
+            }
+
+            if (loaded is not PackedScene scene)
             {
                 GD.PushError($"Could not load {scenePath}.");
                 IsLoading = false;

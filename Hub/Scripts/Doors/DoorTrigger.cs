@@ -61,10 +61,15 @@ namespace GameHub.Hub
                 return;
             }
 
+            loader.LoadAdditiveSceneAtPosition(targetScene, HubLayout.RoomEntry, OpenRoom, CloseRoom);
+        }
+
+        private void OpenRoom()
+        {
             if (wallToDisable != null)
                 NodeState.SetActive(wallToDisable, false);
 
-            loader.LoadAdditiveSceneAtPosition(targetScene, HubLayout.RoomEntry, doorController.ToggleDoor, CloseRoom);
+            doorController.ToggleDoor();
         }
 
         private void CloseRoom()
