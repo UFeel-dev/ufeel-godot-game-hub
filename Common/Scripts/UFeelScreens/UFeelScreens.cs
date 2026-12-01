@@ -1,3 +1,4 @@
+using GameHub.Sessions;
 using Godot;
 using UFeel;
 
@@ -11,7 +12,7 @@ namespace GameHub.Common
         private static bool startupCheckShown;
 
         private readonly PointerInput mouse = new();
-        private readonly SessionRecorder recorder = new();
+        private readonly SessionRecorder recorder = new(System.IO.Path.Combine(OS.GetUserDataDir(), "sessions"), () => PlayerScene.Name);
 
         private CameraPanel cameraPanel = null!;
         private ConsentScreen consent = null!;

@@ -3,7 +3,7 @@ using Godot;
 
 namespace GameHub.Common
 {
-    public sealed class MenuList
+    public sealed class MenuList : IGazeRows
     {
         private const float RepeatDelay = 0.35f;
         private const float RepeatInterval = 0.07f;
@@ -71,24 +71,25 @@ namespace GameHub.Common
             Refresh(false);
         }
 
-        /// <param name="point">Normalized screen point, origin top-left.</param>
-        public int RowAt(Vector2 point)
+        public int RowAt(float x, float y)
         {
             for (int i = 0; i < rows.Count && windowStart + i < items.Count; i++)
             {
                 Control rect = rows[i].Rect;
-                if (rect.IsVisibleInTree() && rect.GetGlobalRect().HasPoint(point * rect.GetViewportRect().Size))
+                if (rect.IsVisibleInTree() && rect.GetGlobalRect().HasPoint(new Vector2(x, y) * rect.GetViewportRect().Size))
                     return windowStart + i;
             }
 
             return -1;
         }
 
-        /// <returns>Normalized screen point, origin top-left.</returns>
-        public Vector2 RowCenter(int index)
+        void IGazeRows.SelectRow(int row) => Select(row);
+
+        public (float X, float Y) RowCenter(int index)
         {
             Control rect = rows[Mathf.Clamp(index - windowStart, 0, rows.Count - 1)].Rect;
-            return rect.GetGlobalRect().GetCenter() / rect.GetViewportRect().Size;
+            Vector2 center = rect.GetGlobalRect().GetCenter() / rect.GetViewportRect().Size;
+            return (center.X, center.Y);
         }
 
         public MenuAction Step(int step)
