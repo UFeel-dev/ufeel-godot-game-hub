@@ -11,6 +11,7 @@ namespace GameHub.Common
         private static bool startupCheckShown;
 
         private readonly PointerInput mouse = new();
+        private readonly SessionRecorder recorder = new();
 
         private CameraPanel cameraPanel = null!;
         private ConsentScreen consent = null!;
@@ -101,6 +102,7 @@ namespace GameHub.Common
                 return;
 
             UFeelAPI.SpeechToText.MicrophonesChanged -= OnMicrophonesChanged;
+            recorder.Finish();
             microphone.Hide();
             cameraSource.Hide();
             startupCheck.Hide();
@@ -112,6 +114,7 @@ namespace GameHub.Common
         {
             float deltaTime = GameTime.UnscaledDelta;
             mouse.Tick();
+            recorder.Tick();
 
             if (consent.IsVisible)
             {
