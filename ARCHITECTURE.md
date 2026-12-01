@@ -50,7 +50,7 @@ Everything compiles into one assembly, since Godot loads node scripts from the m
 
 ## Scene flow
 
-The hub loads a game in the background when the player enters a door. A game whose root has a child named `Root` is loaded 2 km from the hub and shown through the doorway until the player walks in. Until then `PlayerScene.Name` is `GameHub`, so the game should wait for it to change before starting, like the Escape Room. Otherwise the hub player and environment are hidden. The game's `WorldEnvironment` replaces the hub one. Games return to the hub with `GameFlow.ReturnToHub()`, which reloads the `GameHub` scene and stops speech detection. A door shows "In progress" when flagged so in `Hub/CarouselLayout.tres` or when its scene does not exist.
+The hub starts loading a game in the background when its door is selected, and adds it when the player enters the door. A game whose root has a child named `Root` is loaded 2 km from the hub and shown through the doorway until the player walks in. Until then `PlayerScene.Name` is `GameHub`, so the game should wait for it to change before starting, like the Escape Room. Otherwise the hub player and environment are hidden. The game's `WorldEnvironment` replaces the hub one. Games return to the hub with `GameFlow.ReturnToHub()`, which reloads the `GameHub` scene and stops speech detection. A door shows "In progress" when flagged so in `Hub/CarouselLayout.tres` or when its scene does not exist.
 
 ## Settings and audio
 

@@ -11,6 +11,10 @@
 - Hub: the Car and Escape Room no longer act inside the hub while their door is open. They load away from the hub, and the Escape Room starts its radio, hints and speech detection once the player walks in.
 - Hub: pressing Interact while standing in a doorway enters the room instead of letting the player walk out of the hub.
 
+### Changed
+
+- Hub: a game starts loading when its door is selected, so entering the door no longer waits for it (about 3 s for the Rhythm Game). Godot's Vulkan renderer waits one frame per mesh when loading in the background.
+
 ## [2026-11]
 
 ### Added

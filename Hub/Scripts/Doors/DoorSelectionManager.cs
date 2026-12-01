@@ -328,6 +328,9 @@ namespace GameHub.Hub
         private async void Select(DoorIdentifier door, DoorChainController? chain)
         {
             int run = ++selection;
+            if (!door.Trigger.IsInProgress)
+                SceneLoader.Instance?.Prefetch(door.Trigger.TargetScene);
+
             if (loweredChain != null && loweredChain != chain)
             {
                 loweredChain.Retract();

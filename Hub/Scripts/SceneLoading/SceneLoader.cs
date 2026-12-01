@@ -18,10 +18,13 @@ namespace GameHub.Hub
         [Export] private RoomPortal portal = null!;
 
         private readonly List<Camera3D> deferredCameras = new();
+        private readonly HashSet<string> fetching = new();
         private Environment? loadedEnvironment;
         private Node? pendingRoot;
         private Action? onPendingUnloaded;
         private bool loadCancelled;
+        private string? prefetchPath;
+        private PackedScene? prefetched;
 
         public static SceneLoader? Instance { get; private set; }
 
@@ -51,6 +54,17 @@ namespace GameHub.Hub
         {
             if (!IsLoading && !HasPendingRoom)
                 LoadAdditiveScene(scenePath, position, onLoaded, onUnloaded);
+        }
+
+        public void Prefetch(string scenePath)
+        {
+            if (scenePath == prefetchPath || !ResourceLoader.Exists(scenePath))
+                return;
+
+            prefetchPath = scenePath;
+            prefetched = null;
+            if (!fetching.Contains(scenePath))
+                Fetch(scenePath);
         }
 
         public void EnterLoadedScene()
@@ -127,18 +141,18 @@ namespace GameHub.Hub
         {
             IsLoading = true;
             loadCancelled = false;
-            ResourceLoader.LoadThreadedRequest(scenePath);
-            while (ResourceLoader.LoadThreadedGetStatus(scenePath) == ResourceLoader.ThreadLoadStatus.InProgress)
+            Prefetch(scenePath);
+            while (fetching.Contains(scenePath))
                 await Wait.Frame();
 
-            Resource? loaded = ResourceLoader.LoadThreadedGet(scenePath);
+            PackedScene? scene = scenePath == prefetchPath ? prefetched : null;
             if (loadCancelled)
             {
                 IsLoading = false;
                 return;
             }
 
-            if (loaded is not PackedScene scene)
+            if (scene == null)
             {
                 GD.PushError($"Could not load {scenePath}.");
                 IsLoading = false;
@@ -174,6 +188,19 @@ namespace GameHub.Hub
             onLoaded?.Invoke();
 
             IsLoading = false;
+        }
+
+        private async void Fetch(string scenePath)
+        {
+            fetching.Add(scenePath);
+            ResourceLoader.LoadThreadedRequest(scenePath);
+            while (ResourceLoader.LoadThreadedGetStatus(scenePath) == ResourceLoader.ThreadLoadStatus.InProgress)
+                await Wait.Frame();
+
+            Resource? resource = ResourceLoader.LoadThreadedGet(scenePath);
+            fetching.Remove(scenePath);
+            if (scenePath == prefetchPath)
+                prefetched = resource as PackedScene;
         }
 
         private void ClearPendingRoom()
