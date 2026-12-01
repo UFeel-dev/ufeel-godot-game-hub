@@ -1,11 +1,10 @@
-using System.Collections.Generic;
-using System.IO;
+using GameHub.Platform;
 using Godot;
 using UFeel;
 
 namespace GameHub.Common
 {
-    public sealed class CameraPanel
+    public sealed class CameraPanel : ICameraPanel
     {
         private const float Width = 420f;
         private const float Padding = 18f;
@@ -73,66 +72,15 @@ namespace GameHub.Common
                 Layout();
             }
 
-            EmotionResult emotions = UFeelAPI.Emotion.Current;
-            emotion.Set(EmotionText(emotions));
+            IUFeel ufeel = HubServices.UFeel;
+            EmotionResult emotions = ufeel.Emotions;
+            emotion.Set(CameraReadout.Emotion(emotions));
             ShowFace(emotions.Face);
-            eyes.Set(UFeelAPI.EyeTracking.Directions.ToString());
-            speech.Set(SpeechText());
-            heartRate.Set(HeartRateText(UFeelAPI.HeartRate.Current));
-            details.Text = DetailsText();
-            status.Text = StatusText();
-        }
-
-        private static string HeartRateText(uint bpm)
-        {
-            return bpm == 0 ? $"Code {UFeelAPI.HeartRate.PairingCode}" : $"{bpm} BPM";
-        }
-
-        private static string DetailsText()
-        {
-            List<string> parts = new();
-            AddTiming(parts, "Emotions", DetectionType.Emotions);
-            AddTiming(parts, "Eyes", DetectionType.EyeTracking);
-            if (UFeelAPI.HeartRate.Variability is float rmssd)
-                parts.Add($"HRV {rmssd:0} ms");
-
-            return string.Join("  ·  ", parts);
-        }
-
-        private static void AddTiming(List<string> parts, string label, DetectionType feature)
-        {
-            FeatureTiming timing = UFeelAPI.Timing(feature);
-            if (timing.HasResult)
-                parts.Add($"{label} {timing.ProcessingTime.TotalMilliseconds:0} ms");
-        }
-
-        private static string StatusText()
-        {
-            if (!UFeelAPI.IsAvailable)
-                return $"UFeel is unavailable: {UFeelAPI.StartError ?? "no consent"}";
-
-            return UFeelAPI.StatusMessage
-                ?? (UFeelAPI.DemoVideo is null ? string.Empty : $"Demo video: {Path.GetFileName(UFeelAPI.DemoVideo)}");
-        }
-
-        private static string SpeechText()
-        {
-            if (!UFeelAPI.SpeechToText.IsRunning)
-                return "Off";
-
-            string? current = UFeelAPI.SpeechToText.Current;
-            return string.IsNullOrEmpty(current) ? "..." : current;
-        }
-
-        private static string EmotionText(EmotionResult emotions)
-        {
-            if (emotions.Dominant is not EmotionType dominant)
-                return "None";
-
-            string label = dominant.ToString().ToLowerInvariant();
-            return emotions.Probabilities.TryGetValue(label, out float probability)
-                ? $"{dominant} {probability:P0}"
-                : dominant.ToString();
+            eyes.Set(ufeel.EyeTracking.Directions.ToString());
+            speech.Set(CameraReadout.Speech(ufeel));
+            heartRate.Set(CameraReadout.HeartRate(ufeel));
+            details.Text = CameraReadout.Details(ufeel);
+            status.Text = CameraReadout.Status(ufeel);
         }
 
         private static Control FaceOutline(Control parent)

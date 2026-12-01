@@ -3,7 +3,7 @@ using Godot;
 
 namespace GameHub.Common
 {
-    public sealed class TabStrip
+    public sealed class TabStrip : ITabStrip
     {
         private const float TextInset = 22f;
         private const float Gap = 36f;
@@ -44,11 +44,19 @@ namespace GameHub.Common
 
         public bool PlaysSounds { get; set; } = true;
 
+        void ITabStrip.Layout()
+        {
+        }
+
         public void Select(int index)
         {
             Selected = Mathf.Clamp(index, 0, labels.Count - 1);
             Animate(1f);
         }
+
+        void ITabStrip.SelectTab(int index) => Select(index);
+
+        bool ITabStrip.HandleInput(IPointer mouse) => HandleInput((PointerInput)mouse);
 
         public bool HandleInput(PointerInput mouse)
         {

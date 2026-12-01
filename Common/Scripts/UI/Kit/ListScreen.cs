@@ -3,7 +3,7 @@ using Godot;
 
 namespace GameHub.Common
 {
-    public sealed class ListScreen
+    public sealed class ListScreen : IListScreen
     {
         public const float DefaultWidth = 640f;
 
@@ -17,6 +17,9 @@ namespace GameHub.Common
         private readonly Control root;
         private readonly Label title;
         private readonly RichTextLabel footer;
+        private readonly UiKit kit;
+
+        private Label? headerText;
 
         public ListScreen(UiKit kit, Node parent, string name, int rows)
             : this(kit, parent, name, rows, new Vector2(0.5f, 0.5f), Vector2.Zero, DefaultWidth, DefaultRowHeight)
@@ -25,6 +28,7 @@ namespace GameHub.Common
 
         public ListScreen(UiKit kit, Node parent, string name, int rows, Vector2 anchor, Vector2 position, float width, float rowHeight, float headerHeight = 0f)
         {
+            this.kit = kit;
             root = UiKit.NewRect(name, parent);
             UiLayout.Stretch(root);
 
@@ -52,6 +56,8 @@ namespace GameHub.Common
 
         public MenuList List { get; }
 
+        IMenuList IListScreen.List => List;
+
         public Control Column { get; }
 
         public Control Header { get; }
@@ -71,6 +77,18 @@ namespace GameHub.Common
         public void SetFooter(string text)
         {
             footer.Text = text;
+        }
+
+        public void SetHeaderText(string text)
+        {
+            if (headerText == null)
+            {
+                headerText = kit.NewText("HeaderText", Header, UiTheme.Body, false, TextAlign.TopLeft, UiTheme.TextDim);
+                UiLayout.Stretch(headerText, TextInset);
+                headerText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            }
+
+            headerText.Text = text;
         }
 
         public void Hide()

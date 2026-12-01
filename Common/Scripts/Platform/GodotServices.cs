@@ -8,7 +8,7 @@ namespace GameHub.Common
     {
         public static void Install()
         {
-            HubServices.Install(new Preferences(), new Clock(), new Log(), new UFeelPort(), new Sounds());
+            HubServices.Install(new Preferences(), new Clock(), new Log(), new UFeelPort(), new Sounds(), new Keys(), new Display(), new Flow());
         }
 
         private sealed class Preferences : IPreferences
@@ -43,6 +43,12 @@ namespace GameHub.Common
             public float ScaledTime => GameTime.ScaledTime;
 
             public long Frame => (long)Engine.GetProcessFrames();
+
+            public float TimeScale
+            {
+                get => (float)Engine.TimeScale;
+                set => Engine.TimeScale = value;
+            }
         }
 
         private sealed class Log : IHubLog
@@ -59,6 +65,84 @@ namespace GameHub.Common
         private sealed class Sounds : IHubSounds
         {
             public void Play(SoundCue cue) => GameSounds.Play(cue);
+
+            public void SetVolumes(float master, float music, float effects) => GameAudio.SetVolumes(master, music, effects);
+        }
+
+        private sealed class Keys : IHubKeys
+        {
+            public bool IsCapturing
+            {
+                get => KeyBinds.IsCapturing;
+                set => KeyBinds.IsCapturing = value;
+            }
+
+            public bool Down(KeyAction action) => KeyBinds.Down(action);
+
+            public bool Held(KeyAction action) => KeyBinds.Held(action);
+
+            public string Label(KeyAction action) => KeyBinds.Label(action);
+
+            public bool Down(MenuKey key)
+            {
+                return key == MenuKey.Confirm
+                    ? FrameInput.KeyDown(Key.Enter) || FrameInput.KeyDown(Key.KpEnter)
+                    : FrameInput.KeyDown(Code(key));
+            }
+
+            public bool Held(MenuKey key) => FrameInput.KeyHeld(Code(key));
+
+            public bool LetterDown(char letter) => FrameInput.LabelDown((Key)char.ToUpperInvariant(letter));
+
+            public KeyBindResult? BindPressedKey(KeyAction action)
+            {
+                Key key = FrameInput.FirstKeyDown;
+                if (key == Key.None)
+                    return null;
+
+                return KeyBinds.IsReserved(key)
+                    ? new KeyBindResult(KeyBinds.KeyLabel(key), true, null)
+                    : new KeyBindResult(KeyBinds.KeyLabel(key), false, KeyBinds.Set(action, key));
+            }
+
+            public void ResetBindings() => KeyBinds.Reset();
+
+            private static Key Code(MenuKey key)
+            {
+                return key switch
+                {
+                    MenuKey.Confirm => Key.Enter,
+                    MenuKey.Back => Key.Escape,
+                    MenuKey.Up => Key.Up,
+                    MenuKey.Down => Key.Down,
+                    MenuKey.Left => Key.Left,
+                    MenuKey.Right => Key.Right,
+                    _ => Key.Shift,
+                };
+            }
+        }
+
+        private sealed class Display : IHubDisplay
+        {
+            public bool IsFullscreen => DisplayServer.WindowGetMode() is DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen;
+
+            public void Apply(bool fullscreen, bool vsync)
+            {
+                DisplayServer.WindowSetVsyncMode(vsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+                if (fullscreen != IsFullscreen)
+                    DisplayServer.WindowSetMode(fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+            }
+        }
+
+        private sealed class Flow : IHubFlow
+        {
+            public string Scene => PlayerScene.Name;
+
+            public bool IsInHub => PlayerScene.ActiveName == SceneNames.Hub;
+
+            public void ReturnToHub() => GameFlow.ReturnToHub();
+
+            public void Quit() => GameFlow.Quit();
         }
     }
 }
