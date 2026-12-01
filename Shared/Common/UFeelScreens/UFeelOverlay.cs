@@ -2,7 +2,6 @@ using GameHub.Platform;
 
 namespace GameHub.Common
 {
-    /// <summary>The UFeel screens drawn over every scene: consent, startup check, device pickers, calibrations and the camera panel.</summary>
     public sealed class UFeelOverlay
     {
         private static UFeelOverlay? current;

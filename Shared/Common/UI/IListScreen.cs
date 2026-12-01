@@ -12,7 +12,6 @@ namespace GameHub.Common
 
         void SetFooter(string text);
 
-        /// <summary>Fills the space above the list with wrapped text.</summary>
         void SetHeaderText(string text);
 
         void Hide();

@@ -15,6 +15,7 @@ namespace GameHub.Common
         private const float Column = (Inner - Gap) / 2f;
         private const float FaceLine = 2f;
         private const float LineHeight = 28f;
+        private const float VariabilityWidth = 80f;
 
         private readonly Control root;
         private readonly TextureRect image;
@@ -23,7 +24,8 @@ namespace GameHub.Common
         private readonly StatView eyes;
         private readonly StatView speech;
         private readonly StatView heartRate;
-        private readonly Label details;
+        private readonly StatView processing;
+        private readonly StatView variability;
         private readonly Label status;
 
         private Vector2I frameSize;
@@ -42,8 +44,8 @@ namespace GameHub.Common
             eyes = Stat(kit, "Eye tracking");
             speech = Stat(kit, "Speech");
             heartRate = Stat(kit, "Heart rate");
-            details = kit.NewText("Details", root, UiTheme.Tiny, false, TextAlign.Left, UiTheme.TextDim);
-            details.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            processing = Stat(kit, "Processing time", false, Inner - VariabilityWidth - Gap);
+            variability = Stat(kit, "HRV", true, VariabilityWidth);
             status = kit.NewText("Status", root, UiTheme.Tiny, false, TextAlign.Left, UiTheme.Warning);
             status.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 
@@ -79,7 +81,10 @@ namespace GameHub.Common
             eyes.Set(ufeel.EyeTracking.Directions.ToString());
             speech.Set(CameraReadout.Speech(ufeel));
             heartRate.Set(CameraReadout.HeartRate(ufeel));
-            details.Text = CameraReadout.Details(ufeel);
+            processing.Set(CameraReadout.ProcessingTime(ufeel));
+            string? hrv = CameraReadout.HeartRateVariability(ufeel);
+            variability.Root.Visible = hrv != null;
+            variability.Set(hrv ?? string.Empty);
             status.Text = CameraReadout.Status(ufeel);
         }
 
@@ -136,6 +141,13 @@ namespace GameHub.Common
             return stat;
         }
 
+        private StatView Stat(UiKit kit, string caption, bool alignRight, float width)
+        {
+            StatView stat = new(kit, root, caption, alignRight, UiTheme.Small);
+            UiLayout.SetSize(stat.Root, new Vector2(width, stat.Height));
+            return stat;
+        }
+
         private void Layout()
         {
             float imageHeight = frameSize.X > 0 ? Inner * frameSize.Y / frameSize.X : 0f;
@@ -152,11 +164,14 @@ namespace GameHub.Common
                 UiLayout.Place(stats[i].Root, topLeft, topLeft, new Vector2(x, -y), UiLayout.GetSize(stats[i].Root));
             }
 
-            float detailsTop = top + (2f * emotion.Height) + Gap;
-            UiLayout.Place(details, topLeft, topLeft, new Vector2(Padding, -detailsTop), new Vector2(Inner, LineHeight));
-            UiLayout.Place(status, topLeft, topLeft, new Vector2(Padding, -(detailsTop + LineHeight)), new Vector2(Inner, LineHeight));
+            float extrasTop = top + (2f * (emotion.Height + Gap));
+            UiLayout.Place(processing.Root, topLeft, topLeft, new Vector2(Padding, -extrasTop), UiLayout.GetSize(processing.Root));
+            UiLayout.Place(variability.Root, topLeft, topLeft, new Vector2(Padding + Inner - VariabilityWidth, -extrasTop), UiLayout.GetSize(variability.Root));
 
-            float height = detailsTop + (2f * LineHeight) + Padding;
+            float statusTop = extrasTop + processing.Height;
+            UiLayout.Place(status, topLeft, topLeft, new Vector2(Padding, -statusTop), new Vector2(Inner, LineHeight));
+
+            float height = statusTop + LineHeight + Padding;
             UiLayout.Place(root, Vector2.One, Vector2.One, new Vector2(-Offset, -Offset), new Vector2(Width, height));
         }
     }
