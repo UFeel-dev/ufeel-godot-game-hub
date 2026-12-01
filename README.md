@@ -49,6 +49,15 @@ This exports the Linux build to `build/`, with the UFeel native library and mode
 
 Releases: [Versioning](VERSIONING.md).
 
+## Vulkan Issues
+
+Godot renders with Vulkan by default. If the game or the editor does not start, crashes or renders incorrectly, run it with OpenGL (Compatibility renderer):
+
+```sh
+build/GameHub.x86_64 --rendering-driver opengl3
+godot --path . -e --rendering-driver opengl3
+```
+
 ## License
 
 Apache 2.0 License - see [LICENSE](LICENSE).

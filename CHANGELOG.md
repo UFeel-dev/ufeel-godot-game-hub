@@ -14,6 +14,7 @@
 ### Changed
 
 - Hub: a game starts loading when its door is selected, so entering the door no longer waits for it (about 3 s for the Rhythm Game). Godot's Vulkan renderer waits one frame per mesh when loading in the background.
+- README: running the game or the editor with OpenGL when Vulkan fails.
 
 ## [2026-11]
 
