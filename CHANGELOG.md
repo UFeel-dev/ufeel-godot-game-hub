@@ -24,6 +24,7 @@
 - Escape Room: words spoken more than 4 s apart no longer combine into a command.
 - The hub welcome screen waits until the privacy screen, the startup check and the calibrations started from it are closed.
 - UFeel 2.2: an unplugged or busy camera is reopened without restarting the game. Eye-tracking calibrations from UFeel 2.0 no longer load: players calibrate again.
+- UFeel: a room selected by looking at it corrects the eye tracking around it instead of across the whole screen.
 
 ### Fixed
 
