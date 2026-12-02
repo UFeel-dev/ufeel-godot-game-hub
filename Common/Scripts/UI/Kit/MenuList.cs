@@ -73,27 +73,6 @@ namespace GameHub.Common
             Refresh(false);
         }
 
-        public int RowAt(float x, float y)
-        {
-            for (int i = 0; i < rows.Count && windowStart + i < items.Count; i++)
-            {
-                Control rect = rows[i].Rect;
-                if (rect.IsVisibleInTree() && rect.GetGlobalRect().HasPoint(new Vector2(x, y) * rect.GetViewportRect().Size))
-                    return windowStart + i;
-            }
-
-            return -1;
-        }
-
-        void IGazeRows.SelectRow(int row) => Select(row);
-
-        public (float X, float Y) RowCenter(int index)
-        {
-            Control rect = rows[Mathf.Clamp(index - windowStart, 0, rows.Count - 1)].Rect;
-            Vector2 center = rect.GetGlobalRect().GetCenter() / rect.GetViewportRect().Size;
-            return (center.X, center.Y);
-        }
-
         public MenuAction Step(int step)
         {
             MenuAction action = Move(step);

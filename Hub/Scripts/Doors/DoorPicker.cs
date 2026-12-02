@@ -15,16 +15,18 @@ namespace GameHub.Hub
         private const float KeyShadeOpacity = 0.6f;
         private const float IdleAlpha = 0.55f;
         private const float FadeSpeed = 6f;
-        private const float GazeOffset = 60f;
 
         private readonly Control canvas;
         private readonly Control menu;
         private readonly ListScreen screen;
         private readonly KeyBar keys;
-        private readonly GazeIndicator gaze;
+        private readonly DoorCarousel carousel;
+        private readonly GazeMarker gazeMarker;
         private readonly List<KeyHint> hints = new();
 
         private (bool UsingMenu, bool InCategory, bool EyeControl, string? EnterLabel, int KeysVersion)? shownHints;
+        private string title = string.Empty;
+        private IReadOnlyList<MenuEntry> entries = new List<MenuEntry>();
 
         public DoorPicker(UiKit kit, Node owner, int rows)
         {
@@ -38,15 +40,16 @@ namespace GameHub.Hub
             screen = new ListScreen(kit, menu, "Doors", Mathf.Clamp(rows, 1, MaxRows), new Vector2(0f, 0.5f), new Vector2(UiTheme.Margin - 22f, 0f), Width, RowHeight);
             keys = new KeyBar(kit, canvas);
 
-            gaze = new GazeIndicator(kit, screen.Column);
-            UiLayout.Place(gaze.Root, Vector2.Zero, new Vector2(0f, 1f), new Vector2(22f, -GazeOffset), UiLayout.GetSize(gaze.Root));
-            gaze.Root.Visible = false;
+            carousel = new DoorCarousel(kit, canvas);
+            gazeMarker = new GazeMarker(kit, canvas);
         }
 
         public MenuList List => screen.List;
 
         public void Show(string title, IReadOnlyList<MenuEntry> entries, int selected)
         {
+            this.title = title;
+            this.entries = entries;
             screen.Show(title, entries, selected);
         }
 
@@ -91,11 +94,13 @@ namespace GameHub.Hub
             keys.Set(hints);
         }
 
-        public void SetGaze(GazeMenuInput? input)
+        public void SetGaze(GazeMenuInput? input, bool tracking, float deltaTime)
         {
-            gaze.Root.Visible = input != null;
+            menu.Visible = input == null;
+            carousel.SetVisible(input != null);
             if (input != null)
-                gaze.Set(input.Direction, input.StepProgress, input.ConfirmProgress);
+                carousel.Set(title, entries, screen.List.Selected, input.Direction, input.StepProgress);
+            gazeMarker.Set(tracking ? input?.Point : null, input?.OpenProgress ?? 0f, deltaTime);
         }
 
         public void Tick(float deltaTime, bool active)

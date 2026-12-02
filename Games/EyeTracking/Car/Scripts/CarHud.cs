@@ -12,9 +12,7 @@ namespace GameHub.Car
         private const float Bottom = 84f;
         private const float ShadeDepth = 320f;
         private const float ShadeOpacity = 0.6f;
-        private const float MarkerSize = 36f;
-        private const float MarkerOpacity = 0.5f;
-        private const float MarkerFollow = 8f;
+        private const float OverlayOpacity = 0.5f;
         private const string DirectionInstructions = "Look up or down to shift, left or right to steer";
         private const string ScreenInstructions = "Look far left or right to turn, close your eyes to stop";
         private const string BrakeLabel = "Look here to brake, keep looking to reverse";
@@ -30,9 +28,8 @@ namespace GameHub.Car
         private readonly TextureRect left;
         private readonly TextureRect right;
         private readonly Label caption;
-        private readonly TextureRect marker;
+        private readonly GazeMarker marker;
         private readonly Control brakeZone;
-        private Vector2 markerAnchor = new(0.5f, 0.5f);
         private bool directions;
         private bool overturned;
 
@@ -67,12 +64,11 @@ namespace GameHub.Car
             TextureRect brakeLine = kit.NewSolid("Line", brakeZone, UiTheme.Fade(UiTheme.Warning, BrakeLineOpacity));
             UiLayout.SetAnchors(brakeLine, new Vector2(0f, 1f), Vector2.One);
             UiLayout.SetOffsets(brakeLine, new Vector2(0f, -2f), Vector2.Zero);
-            Label brakeText = kit.NewText("Label", brakeZone, UiTheme.Small, true, TextAlign.TopLeft, UiTheme.Fade(UiTheme.Warning, MarkerOpacity));
+            Label brakeText = kit.NewText("Label", brakeZone, UiTheme.Small, true, TextAlign.TopLeft, UiTheme.Fade(UiTheme.Warning, OverlayOpacity));
             UiLayout.Place(brakeText, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(UiTheme.Margin, -BrakeLabelInset), new Vector2(Width * 2f, RowHeight));
             brakeText.Text = BrakeLabel;
 
-            marker = UiKit.NewImage("Gaze", canvas, kit.Sprites.Ring, UiTheme.Fade(UiTheme.Accent, MarkerOpacity));
-            UiLayout.SetSize(marker, Vector2.One * MarkerSize);
+            marker = new GazeMarker(kit, canvas);
 
             SetVisible(false);
         }
@@ -108,15 +104,7 @@ namespace GameHub.Car
 
         public void Set(Gear gear, int shiftDirection, float shiftProgress, int steering, Vector2? gaze, float deltaTime)
         {
-            bool wasShown = marker.Visible;
-            marker.Visible = gaze.HasValue;
-            if (gaze.HasValue)
-            {
-                Vector2 target = new(0.5f + (gaze.Value.X * 0.5f), 0.5f - (gaze.Value.Y * 0.5f));
-                markerAnchor = wasShown ? markerAnchor.Lerp(target, 1f - Mathf.Exp(-MarkerFollow * deltaTime)) : target;
-                UiLayout.SetAnchors(marker, markerAnchor, markerAnchor);
-                UiLayout.SetPosition(marker, Vector2.Zero);
-            }
+            marker.Set(gaze.HasValue ? (0.5f + (gaze.Value.X * 0.5f), 0.5f + (gaze.Value.Y * 0.5f)) : null, 0f, deltaTime);
 
             for (int i = 0; i < gears.Length; i++)
                 gears[i].SelfModulate = i == Row(gear) ? UiTheme.Accent : UiTheme.TextFaint;
