@@ -1,5 +1,3 @@
-using System.IO;
-using GameHub.Sessions;
 using Godot;
 
 namespace GameHub.Common
@@ -7,7 +5,6 @@ namespace GameHub.Common
     public sealed partial class UFeelScreens : Node
     {
         private readonly PointerInput mouse = new();
-        private readonly SessionRecorder recorder = new(Path.Combine(OS.GetUserDataDir(), "sessions"));
 
         private UFeelOverlay overlay = null!;
 
@@ -22,14 +19,12 @@ namespace GameHub.Common
 
         public override void _ExitTree()
         {
-            recorder.Finish();
             overlay.Stop();
         }
 
         public override void _Process(double delta)
         {
             mouse.Tick();
-            recorder.Tick();
             overlay.Tick(GameTime.UnscaledDelta, mouse);
         }
     }
