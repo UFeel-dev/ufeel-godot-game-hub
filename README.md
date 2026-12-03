@@ -25,6 +25,7 @@ You can find the website [here](https://ufeel.guitt.re).
 | [Changelog](CHANGELOG.md) | Release history |
 | [Versioning](VERSIONING.md) | Version numbers and publishing a release |
 | [Contributing](CONTRIBUTING.md) | Contribution guidelines |
+| [Privacy](PRIVACY.md) | Camera, microphone and heart-rate data |
 | [Disclaimer](DISCLAIMER.md) | Limitations and prohibited use |
 
 ## Quick Start
@@ -48,6 +49,15 @@ This exports the Linux build to `build/`, with the UFeel native library and mode
 `tools/smoke-test.sh` (same `GODOT`) runs every scene headless and fails on a crash or a C# error. Pull requests run the build, the export and this test.
 
 Releases: [Versioning](VERSIONING.md).
+
+## Vulkan Issues
+
+Godot renders with Vulkan by default. If the game or the editor does not start, crashes or renders incorrectly, run it with OpenGL (Compatibility renderer):
+
+```sh
+build/GameHub.x86_64 --rendering-driver opengl3
+godot --path . -e --rendering-driver opengl3
+```
 
 ## License
 

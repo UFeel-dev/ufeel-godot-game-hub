@@ -111,3 +111,7 @@ csharp_style_expression_bodied_properties = true:suggestion
 generated_code = true
 dotnet_analyzer_diagnostic.severity = none
 dotnet_diagnostic.CS8600.severity = none
+
+[Shared/**.cs]
+
+dotnet_diagnostic.CA2263.severity = none

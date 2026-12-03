@@ -2,7 +2,7 @@ using Godot;
 
 namespace GameHub.Common
 {
-    public sealed class Scrim
+    public sealed class Scrim : IScrim
     {
         private readonly TextureRect image;
         private readonly float opacity;

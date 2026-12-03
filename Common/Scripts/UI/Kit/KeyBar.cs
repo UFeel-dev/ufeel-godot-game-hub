@@ -3,7 +3,7 @@ using Godot;
 
 namespace GameHub.Common
 {
-    public sealed class KeyBar
+    public sealed class KeyBar : IKeyBar
     {
         private const float CapHeight = 32f;
         private const float CapPadding = 10f;
@@ -52,6 +52,10 @@ namespace GameHub.Common
                 x += width + ItemGap;
             }
         }
+
+        void IKeyBar.SetHints(IReadOnlyList<KeyHint> hints) => Set(hints);
+
+        int IKeyBar.Clicked(IPointer mouse) => Clicked((PointerInput)mouse);
 
         public int Clicked(PointerInput mouse)
         {

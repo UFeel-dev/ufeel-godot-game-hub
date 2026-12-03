@@ -1,4 +1,4 @@
-# UFeelAPI – Godot API Reference
+# UFeelAPI - Godot API Reference
 
 > [<- Back to README](../../README.md)
 
@@ -51,7 +51,13 @@ bool running = UFeelAPI.EyeTracking.IsCalibrating;
 bool inUse = UFeelAPI.EyeTracking.IsInUse; // read during the last second
 ```
 
-## Speech to text (French model)
+When the player selects a target by looking at it, pass its position: later estimates around it are corrected toward it until the next calibration. Targets spread over the screen also correct the whole screen.
+
+```csharp
+UFeelAPI.EyeTracking.CorrectDrift(target); // 0..1, origin top-left
+```
+
+## Speech to text
 
 ```csharp
 UFeelAPI.SpeechToText.SetVocabulary(new[] { "ouvre la porte", "allume la lumière" }); // only these phrases, ClearVocabulary() restores dictation
@@ -61,6 +67,15 @@ string? text = UFeelAPI.SpeechToText.Current; // null while stopped
 UFeelAPI.SpeechToText.StopDetection();
 ```
 
+The French model is used until another language is picked. The hubs ship the French and English models:
+
+```csharp
+bool loaded = await UFeelAPI.SpeechToText.SetLanguageAsync(SpeechLanguage.English); // false when the package has no model for it
+SpeechLanguage language = UFeelAPI.SpeechToText.Language;
+```
+
+Loading a model takes a few seconds and clears the vocabulary. `UFeelAPI.SpeechToText.LanguageChanged` is raised once it is loaded, so set the vocabulary again there. The choice is saved and restored at startup.
+
 The system default microphone is used until another one is selected:
 
 ```csharp
@@ -69,7 +84,17 @@ await UFeelAPI.SpeechToText.SelectMicrophoneAsync(microphones[0].Id); // null: d
 string? selected = UFeelAPI.SpeechToText.SelectedMicrophoneId; // null: default microphone
 ```
 
-The choice is saved in `user://ufeel.cfg` and restored at startup. Listing restarts a running detection to rescan the devices. `UFeelAPI.SpeechToText.MicrophonesChanged` is raised when a microphone is plugged, unplugged or becomes the system default. A selected microphone that disappears falls back to the default one until it comes back.
+The default camera (`IsDefault`) is the one used without a selection. The choice is saved in `user://ufeel.cfg` and restored at startup. Listing restarts a running detection to rescan the devices. `UFeelAPI.SpeechToText.MicrophonesChanged` is raised when a microphone is plugged, unplugged or becomes the system default. A selected microphone that disappears falls back to the default one until it comes back.
+
+## Camera
+
+```csharp
+IReadOnlyList<CameraDevice> cameras = await UFeelAPI.Cameras.GetAsync(); // Id (stable), Name, IsInfrared
+await UFeelAPI.Cameras.SelectAsync(cameras[0].Id, highResolution: true); // null: camera 0, true: 1280x720 MJPG
+string? selected = UFeelAPI.Cameras.SelectedId;
+```
+
+The choice is saved in `user://ufeel.cfg` and restored at startup. Without a saved choice, an infrared first camera is skipped for the first color one.
 
 ## Camera feed
 
@@ -82,7 +107,32 @@ Texture2D? frame = UFeelAPI.CameraFeed.Frame; // null until the first frame
 
 ```csharp
 uint bpm = UFeelAPI.HeartRate.Current; // 0 without a valid reading
+float? rmssd = UFeelAPI.HeartRate.Variability; // ms, Bluetooth straps and watches only
+float? stress = UFeelAPI.HeartRate.Stress;     // 0..1: variability drop from the calmest point of the run
 ```
+
+## Status
+
+```csharp
+bool started = UFeelAPI.IsAvailable;         // false before consent or when the library failed to start
+string? reason = UFeelAPI.StartError;         // why it failed
+UFeelStatus camera = UFeelAPI.FrameStatus;    // CameraUnavailable while unplugged or busy, reopened every second
+string? message = UFeelAPI.StatusMessage;     // e.g. "Camera unavailable, reconnecting"
+FeatureTiming timing = UFeelAPI.Timing(DetectionType.Emotions); // CapturedAt (Clock timestamp), ProcessingTime
+float brightness = UFeelAPI.CameraFeed.Brightness; // 0..1, -1 without a frame, while capturing
+var size = UFeelAPI.CameraFeed.FrameSize;          // (Width, Height) the camera delivers, null without a frame, while capturing
+string code = UFeelAPI.HeartRate.PairingCode;  // to enter in the watch app, drawn once and saved
+UFeelAPI.HeartRate.RenewPairingCode();         // new code, e.g. after a public demo
+```
+
+UFeel starts once the player consents, which is saved in user://ufeel.cfg:
+
+```csharp
+UFeelAPI.Consent.Give();     // saves it and starts UFeel
+UFeelAPI.Consent.Withdraw(); // forgets it and stops UFeel
+```
+
+`--ufeel-video PATH` (or `UFEEL_VIDEO=PATH`) plays a looping video instead of the camera: `UFeelAPI.DemoVideo`. It reads MJPEG .avi videos and image sequences (`frame_000.png`). Convert another video with `ffmpeg -i input.mp4 -c:v mjpeg -q:v 3 -an demo.avi`. Native messages go to the game log.
 
 ## Rules
 
@@ -102,7 +152,7 @@ UFeelAPI.RemoveRule(key);
 
 | Path | Role |
 | --- | --- |
-| `addons/ufeel/native/linux-x86_64/` | `libufeel_wrapper.so`, `dependencies/` (found through RUNPATH) and `models/`, hidden from the editor by `.gdignore` |
+| `addons/ufeel/native/linux-x86_64/` | `libufeel_wrapper.so`, `dependencies/` (found through RUNPATH), `models/` and the licenses, hidden from the editor by `.gdignore` |
 | `addons/ufeel/Runtime/Core/` | C# adapter synced from the ufeel package. Do not edit here, change it in the ufeel repo. |
 
 Linux exports get the native folder copied to `ufeel/` next to the executable.
@@ -110,7 +160,7 @@ Linux exports get the native folder copied to `ufeel/` next to the executable.
 ## Updating the native library
 
 ```bash
-tools/update-ufeel.sh ../ufeel/package/release # package built with ./build.sh all --adapter csharp --speech-language fr
+tools/update-ufeel.sh ../ufeel/package/release # package built with ./build.sh all --adapter csharp --speech-language fr --speech-language en-us
 ```
 
-This syncs `libufeel_wrapper.so`, `dependencies/`, `models/` and the C# adapter (`Runtime/Core`).
+This syncs `libufeel_wrapper.so`, `dependencies/`, `models/`, the licenses and the C# adapter (`Runtime/Core`).

@@ -1,0 +1,53 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace GameHub.Common
+{
+    public sealed class GodotHubUi : IHubUi
+    {
+        private readonly UiKit kit;
+        private readonly Control canvas;
+
+        public GodotHubUi(UiKit kit, Control canvas)
+        {
+            this.kit = kit;
+            this.canvas = canvas;
+        }
+
+        public object ChevronIcon => kit.Sprites.Chevron;
+
+        public object PlayIcon => kit.Sprites.Play;
+
+        public object ResetIcon => kit.Sprites.Reset;
+
+        public object CheckedIcon => kit.Sprites.Checked;
+
+        public object UncheckedIcon => kit.Sprites.Unchecked;
+
+        public IScrim Scrim(float opacity) => new Scrim(kit, canvas, opacity);
+
+        public IListScreen ListScreen(string name, int rows, float width = global::GameHub.Common.ListScreen.DefaultWidth, float headerHeight = 0f)
+        {
+            Vector2 center = new(0.5f, 0.5f);
+            return new ListScreen(kit, canvas, name, rows, center, Vector2.Zero, width, global::GameHub.Common.ListScreen.DefaultRowHeight, headerHeight);
+        }
+
+        public IKeyBar KeyBar() => new KeyBar(kit, canvas);
+
+        public ITabStrip TabStrip(IListScreen screen, float height, IReadOnlyList<string> names)
+        {
+            return new TabStrip(kit, ((ListScreen)screen).Header, height, names);
+        }
+
+        public string Bold(string text) => $"[b]{text}[/b]";
+
+        public object CaptureCursor()
+        {
+            Input.MouseModeEnum previous = Input.MouseMode;
+            PointerInput.ShowCursor(true);
+            return previous;
+        }
+
+        public void RestoreCursor(object state) => Input.MouseMode = (Input.MouseModeEnum)state;
+    }
+}

@@ -36,8 +36,6 @@ namespace GameHub.Common
             flashlight = cameraRoot.GetNodeOrNull<SpotLight3D>("FlashLight");
             if (flashlight != null)
                 flashlightIntensity = flashlight.LightEnergy;
-
-            SetCursorLocked(true);
         }
 
         public override void _Process(double delta)

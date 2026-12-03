@@ -15,6 +15,7 @@ core_dir="$addon_dir/Runtime/Core"
 adapter_dir="$source_dir/adapters/csharp/UFeel.Core"
 
 [[ -f "$source_dir/libufeel_wrapper.so" ]] || error "$source_dir/libufeel_wrapper.so not found"
+[[ -d "$source_dir/licenses" ]] || error "$source_dir/licenses not found, rebuild the package"
 
 sync() { rsync -a --delete --exclude='*.asmdef' --exclude='*.uid' "$@"; }
 
@@ -22,6 +23,8 @@ mkdir -p "$native_dir"
 sync "$source_dir/libufeel_wrapper.so" "$native_dir/"
 sync "$source_dir/dependencies/" "$native_dir/dependencies/"
 sync "$source_dir/models/" "$native_dir/models/"
+sync "$source_dir/licenses/" "$native_dir/licenses/"
+sync "$source_dir/LICENSE" "$source_dir/THIRD_PARTY_NOTICES.md" "$native_dir/"
 
 if [[ -d "$adapter_dir" ]]; then
     sync "$adapter_dir/" "$core_dir/"

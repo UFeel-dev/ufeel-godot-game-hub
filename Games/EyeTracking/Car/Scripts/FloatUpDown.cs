@@ -12,12 +12,12 @@ namespace GameHub.Car
 
         public override void _Ready()
         {
-            startPosition = GlobalPosition;
+            startPosition = Position;
         }
 
         public override void _Process(double delta)
         {
-            GlobalPosition = startPosition + (amplitude * Mathf.Sin(GameTime.ScaledTime * frequency) * Vector3.Up);
+            Position = startPosition + (amplitude * Mathf.Sin(GameTime.ScaledTime * frequency) * Vector3.Up);
         }
     }
 }

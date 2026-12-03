@@ -1,9 +1,10 @@
+using GameHub.Platform;
 using Godot;
 using UFeel;
 
 namespace GameHub.Common
 {
-    public sealed class CameraPanel
+    public sealed class CameraPanel : ICameraPanel
     {
         private const float Width = 420f;
         private const float Padding = 18f;
@@ -13,6 +14,8 @@ namespace GameHub.Common
         private const float Inner = Width - (2f * Padding);
         private const float Column = (Inner - Gap) / 2f;
         private const float FaceLine = 2f;
+        private const float LineHeight = 28f;
+        private const float VariabilityWidth = 80f;
 
         private readonly Control root;
         private readonly TextureRect image;
@@ -21,6 +24,9 @@ namespace GameHub.Common
         private readonly StatView eyes;
         private readonly StatView speech;
         private readonly StatView heartRate;
+        private readonly StatView processing;
+        private readonly StatView variability;
+        private readonly Label status;
 
         private Vector2I frameSize;
 
@@ -38,6 +44,10 @@ namespace GameHub.Common
             eyes = Stat(kit, "Eye tracking");
             speech = Stat(kit, "Speech");
             heartRate = Stat(kit, "Heart rate");
+            processing = Stat(kit, "Processing time", false, Inner - VariabilityWidth - Gap);
+            variability = Stat(kit, "HRV", true, VariabilityWidth);
+            status = kit.NewText("Status", root, UiTheme.Tiny, false, TextAlign.Left, UiTheme.Warning);
+            status.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 
             Layout();
             root.Visible = false;
@@ -64,33 +74,18 @@ namespace GameHub.Common
                 Layout();
             }
 
-            EmotionResult emotions = UFeelAPI.Emotion.Current;
-            emotion.Set(EmotionText(emotions));
+            IUFeel ufeel = HubServices.UFeel;
+            EmotionResult emotions = ufeel.Emotions;
+            emotion.Set(CameraReadout.Emotion(emotions));
             ShowFace(emotions.Face);
-            eyes.Set(UFeelAPI.EyeTracking.Directions.ToString());
-            speech.Set(SpeechText());
-            uint bpm = UFeelAPI.HeartRate.Current;
-            heartRate.Set(bpm == 0 ? "--" : $"{bpm} BPM");
-        }
-
-        private static string SpeechText()
-        {
-            if (!UFeelAPI.SpeechToText.IsRunning)
-                return "Off";
-
-            string? current = UFeelAPI.SpeechToText.Current;
-            return string.IsNullOrEmpty(current) ? "..." : current;
-        }
-
-        private static string EmotionText(EmotionResult emotions)
-        {
-            if (emotions.Dominant is not EmotionType dominant)
-                return "None";
-
-            string label = dominant.ToString().ToLowerInvariant();
-            return emotions.Probabilities.TryGetValue(label, out float probability)
-                ? $"{dominant} {probability:P0}"
-                : dominant.ToString();
+            eyes.Set(ufeel.EyeTracking.Directions.ToString());
+            speech.Set(CameraReadout.Speech(ufeel));
+            heartRate.Set(CameraReadout.HeartRate(ufeel));
+            processing.Set(CameraReadout.ProcessingTime(ufeel));
+            string? hrv = CameraReadout.HeartRateVariability(ufeel);
+            variability.Root.Visible = hrv != null;
+            variability.Set(hrv ?? string.Empty);
+            status.Text = CameraReadout.Status(ufeel);
         }
 
         private static Control FaceOutline(Control parent)
@@ -146,6 +141,13 @@ namespace GameHub.Common
             return stat;
         }
 
+        private StatView Stat(UiKit kit, string caption, bool alignRight, float width)
+        {
+            StatView stat = new(kit, root, caption, alignRight, UiTheme.Small);
+            UiLayout.SetSize(stat.Root, new Vector2(width, stat.Height));
+            return stat;
+        }
+
         private void Layout()
         {
             float imageHeight = frameSize.X > 0 ? Inner * frameSize.Y / frameSize.X : 0f;
@@ -162,7 +164,14 @@ namespace GameHub.Common
                 UiLayout.Place(stats[i].Root, topLeft, topLeft, new Vector2(x, -y), UiLayout.GetSize(stats[i].Root));
             }
 
-            float height = top + (2f * emotion.Height) + Gap + Padding;
+            float extrasTop = top + (2f * (emotion.Height + Gap));
+            UiLayout.Place(processing.Root, topLeft, topLeft, new Vector2(Padding, -extrasTop), UiLayout.GetSize(processing.Root));
+            UiLayout.Place(variability.Root, topLeft, topLeft, new Vector2(Padding + Inner - VariabilityWidth, -extrasTop), UiLayout.GetSize(variability.Root));
+
+            float statusTop = extrasTop + processing.Height;
+            UiLayout.Place(status, topLeft, topLeft, new Vector2(Padding, -statusTop), new Vector2(Inner, LineHeight));
+
+            float height = statusTop + LineHeight + Padding;
             UiLayout.Place(root, Vector2.One, Vector2.One, new Vector2(-Offset, -Offset), new Vector2(Width, height));
         }
     }
