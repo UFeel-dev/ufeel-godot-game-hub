@@ -19,7 +19,7 @@ Godot project showcasing the [UFeel](../../addons/ufeel) biometric input library
 ## Technologies
 
 - Godot 4.7.2 .NET (Forward+)
-- UFeel (emotion detection, eye tracking and speech to text through the webcam and microphone, heart rate through a sensor)
+- UFeel (emotion detection, eye tracking and speech to text through the webcam and microphone, heart rate through a Bluetooth strap or watch, the watch app or a sensor)
 - C# and Jolt Physics
 
 ## Keyboard shortcuts
@@ -41,7 +41,7 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **F2** | Emotion calibration |
 | **F3** | Eye-tracking calibration |
 | **F4** | Microphone selector |
-| **F5** | Startup check |
+| **F5** | Startup check (opens by itself at the first launch) |
 
 ## Documentation
 
