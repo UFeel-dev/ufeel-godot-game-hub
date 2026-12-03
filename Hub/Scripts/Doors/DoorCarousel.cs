@@ -11,7 +11,8 @@ namespace GameHub.Hub
         private const float CardRadius = 24f;
         private const float CardOpacity = 0.88f;
         private const float HintGap = 48f;
-        private const string Instructions = "Look at a side to change room, at the middle to open it";
+        private const float SideWidth = 0.25f;
+        private const string Instructions = "Glance at a side and back to change room, close your eyes for 1 s to open it";
 
         private readonly Control root;
         private readonly Label heading;
@@ -25,7 +26,7 @@ namespace GameHub.Hub
             root = UiKit.NewRect("Carousel", canvas);
             UiLayout.Stretch(root);
             previous = new Side(kit, root, 0f, 90f);
-            next = new Side(kit, root, 1f - (GazeMenuInput.SideZone / 2f), -90f);
+            next = new Side(kit, root, 1f - SideWidth, -90f);
 
             Vector2 center = new(0.5f, 0.5f);
             Panel card = kit.NewRounded("Card", root, UiTheme.Fade(UiTheme.Backdrop, CardOpacity), CardRadius);
@@ -48,15 +49,15 @@ namespace GameHub.Hub
             root.Visible = visible;
         }
 
-        public void Set(string menuTitle, IReadOnlyList<MenuEntry> entries, int selected, int direction, float stepProgress)
+        public void Set(string menuTitle, IReadOnlyList<MenuEntry> entries, int selected, int direction)
         {
             int count = entries.Count;
             MenuEntry entry = count > 0 ? entries[Mathf.Clamp(selected, 0, count - 1)] : new MenuEntry(string.Empty);
             heading.Text = menuTitle;
             title.Text = entry.Label;
             caption.Text = string.IsNullOrEmpty(entry.Detail) ? entry.Caption : DoorCaption(entry);
-            previous.Set(count > 1 ? entries[(selected - 1 + count) % count].Label : null, direction < 0 ? stepProgress : 0f);
-            next.Set(count > 1 ? entries[(selected + 1) % count].Label : null, direction > 0 ? stepProgress : 0f);
+            previous.Set(count > 1 ? entries[(selected - 1 + count) % count].Label : null, direction < 0);
+            next.Set(count > 1 ? entries[(selected + 1) % count].Label : null, direction > 0);
         }
 
         private static string DoorCaption(MenuEntry entry)
@@ -78,7 +79,7 @@ namespace GameHub.Hub
             public Side(UiKit kit, Control parent, float left, float angle)
             {
                 zone = kit.NewSolid("Side", parent, UiTheme.Fade(UiTheme.Accent, IdleOpacity));
-                UiLayout.SetAnchors(zone, new Vector2(left, 0f), new Vector2(left + (GazeMenuInput.SideZone / 2f), 1f));
+                UiLayout.SetAnchors(zone, new Vector2(left, 0f), new Vector2(left + SideWidth, 1f));
                 UiLayout.SetOffsets(zone, Vector2.Zero, Vector2.Zero);
 
                 Vector2 center = new(0.5f, 0.5f);
@@ -89,12 +90,12 @@ namespace GameHub.Hub
                 UiLayout.Place(label, center, new Vector2(0f, -40f), new Vector2(LabelWidth, 90f));
             }
 
-            public void Set(string? name, float progress)
+            public void Set(string? name, bool active)
             {
                 zone.Visible = name != null;
                 label.Text = name ?? string.Empty;
-                zone.SelfModulate = UiTheme.Fade(UiTheme.Accent, Mathf.Lerp(IdleOpacity, ActiveOpacity, progress));
-                arrow.SelfModulate = UiTheme.TextDim.Lerp(UiTheme.Accent, progress);
+                zone.SelfModulate = UiTheme.Fade(UiTheme.Accent, active ? ActiveOpacity : IdleOpacity);
+                arrow.SelfModulate = active ? UiTheme.Accent : UiTheme.TextDim;
             }
         }
     }
