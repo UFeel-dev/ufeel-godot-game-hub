@@ -1,4 +1,4 @@
-# UFeelAPI – Godot API Reference
+# UFeelAPI - Godot API Reference
 
 > [<- Back to README](../../README.md)
 

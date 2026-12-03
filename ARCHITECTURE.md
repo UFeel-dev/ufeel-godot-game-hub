@@ -6,11 +6,11 @@ The UFeel Godot Game Hub is a Godot 4.7.2 .NET project demonstrating the **UFeel
 
 ```mermaid
 graph TD
-    Game[Game scripts] -->|facades, rules| API[UFeelAPI autoload · main thread]
+    Game[Game scripts] -->|facades, rules| API[UFeelAPI autoload - main thread]
     API -->|Latest snapshot| Session
-    Screens[UFeelScreens · F1, F2, F3, F4] -->|calibrations, microphones, camera frames| API
-    subgraph Core["Runtime/Core · UFeel.Core (engine-agnostic C# adapter)"]
-        Session[UFeelSession · background thread] --> Processor[UFeelProcessor]
+    Screens[UFeelScreens - F1, F2, F3, F4] -->|calibrations, microphones, camera frames| API
+    subgraph Core["Runtime/Core - UFeel.Core (engine-agnostic C# adapter)"]
+        Session[UFeelSession - background thread] --> Processor[UFeelProcessor]
     end
     Processor -->|C ABI| Native[libufeel_wrapper.so + dependencies/]
     Native --> Devices[(Webcam, microphone, heart-rate source)]

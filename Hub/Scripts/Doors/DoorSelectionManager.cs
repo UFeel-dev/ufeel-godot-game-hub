@@ -14,7 +14,7 @@ namespace GameHub.Hub
         private const string RootTitle = "Rooms";
         private const string BackLabel = "Back";
         private const string InProgressCaption = "In progress";
-        private const string RoomSeparator = "  ·  ";
+        private const string RoomSeparator = "  -  ";
 
         private static readonly Key[] DigitKeys = { Key.Key0, Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8, Key.Key9 };
         private static readonly Key[] KeypadKeys = { Key.Kp0, Key.Kp1, Key.Kp2, Key.Kp3, Key.Kp4, Key.Kp5, Key.Kp6, Key.Kp7, Key.Kp8, Key.Kp9 };
