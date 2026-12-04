@@ -121,7 +121,7 @@ namespace GameHub.Survivor
             SurvivorSounds.Hit(critical);
             int dealt = health.TakeDamage(Math.Max(1, damage));
             if (dealt > 0)
-                SurvivorFloatingText.Damage(GetParent(), GlobalPosition, dealt, critical);
+                SurvivorFloatingText.Damage(GetInstanceId(), GlobalPosition, dealt, critical);
 
             return dealt;
         }

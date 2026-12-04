@@ -41,6 +41,7 @@ namespace GameHub.Survivor
         private float playerDamageCooldown;
         private SurvivorGameState state = SurvivorGameState.Menu;
         private bool gameEntered;
+        private readonly SurvivorFloatingText floatingText = new() { Name = "FloatingText" };
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
 
@@ -85,6 +86,7 @@ namespace GameHub.Survivor
             }
 
             AddChild(new SurvivorEnemyRegistry { Name = "EnemyRegistry" });
+            AddChild(floatingText);
             playerHealth.Depleted += OnPlayerDepleted;
             spellController.UpgradeChoiceRequested += OnUpgradeChoiceRequested;
             spellController.ChoiceSpeechRecognized += OnChoiceSpeechRecognized;
@@ -521,6 +523,8 @@ namespace GameHub.Survivor
         {
             foreach (Node entity in GetTree().GetNodesInGroup(RunEntityGroup))
                 entity.QueueFree();
+
+            floatingText.Clear();
         }
 
         private List<string> CreateStatLines()

@@ -247,7 +247,7 @@ namespace GameHub.Survivor
                 return false;
 
             string shout = lastCast.Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant();
-            SurvivorFloatingText.Shout(player.GetParent(), player.GlobalPosition + EchoShoutOffset, shout, lastCast.Definition.IconColor);
+            SurvivorFloatingText.Shout(player.GlobalPosition + EchoShoutOffset, shout, lastCast.Definition.IconColor);
             return true;
         }
 
@@ -449,7 +449,7 @@ namespace GameHub.Survivor
 
             SurvivorSounds.Cast(spell.Definition.CastPitch);
             string shout = spell.Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant() + "!";
-            SurvivorFloatingText.Shout(player.GetParent(), player.GlobalPosition, shout, spell.Definition.IconColor);
+            SurvivorFloatingText.Shout(player.GlobalPosition, shout, spell.Definition.IconColor);
             spell.StartCooldown(CooldownDuration(spell.Definition.Id));
         }
 

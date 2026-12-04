@@ -171,7 +171,7 @@ namespace GameHub.Survivor
 
         private void Shout(string text, Color color)
         {
-            SurvivorFloatingText.Shout(GetParent(), player!.GlobalPosition, text, color);
+            SurvivorFloatingText.Shout(player!.GlobalPosition, text, color);
         }
     }
 }
