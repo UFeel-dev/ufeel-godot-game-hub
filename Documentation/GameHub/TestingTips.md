@@ -74,7 +74,7 @@
 ### Troubleshooting Survivor
 
 - **A spell is not cast?** Say its whole name in one breath, close to the microphone. The Voice overlay shows the heard words with their confidence and the reason for a rejection. Lower the confidence thresholds in the Voice tab if needed.
-- **Spells cast on their own?** Game sounds may reach the microphone: use a headset, or raise the minimum peak level in the Voice tab.
+- **Spells cast on their own?** Game sounds may reach the microphone. Use a headset, or raise the minimum peak level in the Voice tab.
 - **Frame drops?** Run `--survivor-benchmark` from the command line and compare its frame times.
 
 ## Tips
