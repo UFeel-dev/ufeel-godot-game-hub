@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SurvivorEnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Enemies/SurvivorEnemyDefinition.cs" id="1_definition"]
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Enemies/Necromancer/Skeleton.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_definition")
+Scene = ExtResource("2_scene")
+DisplayName = "Skeleton"
+FrenchDisplayName = "Squelette"
+Tier = 0
+SpawnWeight = 1.0
+MinimumSpawnDistance = 680.0
+MaximumSpawnDistance = 900.0
