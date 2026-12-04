@@ -108,6 +108,9 @@ namespace GameHub.Survivor
                 return;
             }
 
+            if (SurvivorArena.Current != null && stage.Theme != null)
+                SurvivorArena.Current.Theme = stage.Theme;
+
             AddChild(new SurvivorEnemyRegistry { Name = "EnemyRegistry" });
             AddChild(new SurvivorAudio { Name = "Audio", Library = cueLibrary });
             AddChild(music);

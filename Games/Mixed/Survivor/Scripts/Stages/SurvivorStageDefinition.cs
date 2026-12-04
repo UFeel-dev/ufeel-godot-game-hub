@@ -15,6 +15,8 @@ namespace GameHub.Survivor
 
         [Export] public string RequiredStage { get; set; } = string.Empty;
 
+        [Export] public SurvivorArenaTheme? Theme { get; set; }
+
         [Export(PropertyHint.Range, "10,3600,1,or_greater")]
         public float DurationSeconds { get; set; } = 600f;
 

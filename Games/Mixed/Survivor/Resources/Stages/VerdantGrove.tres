@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/ExampleChaser/EnemyDefinition.tres" id="5_chaser"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/ChargingBrute/EnemyDefinition.tres" id="6_brute"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/BigChaser/BigChaser.tres" id="7_big_chaser"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Themes/Grove.tres" id="8_theme"]
 
 [sub_resource type="Resource" id="segment_0"]
 script = ExtResource("2_segment")
@@ -100,6 +101,7 @@ script = ExtResource("1_stage")
 Id = "verdant_grove"
 DisplayName = "Verdant Grove"
 FrenchDisplayName = "Bosquet verdoyant"
+Theme = ExtResource("8_theme")
 DurationSeconds = 600.0
 FirstSpawnSeconds = 0.7
 HealthPerMinute = 0.15

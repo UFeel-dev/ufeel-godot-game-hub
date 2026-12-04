@@ -17,16 +17,19 @@ namespace GameHub.Survivor
         private const int ComboStep = 10;
         private const int PatternCount = 16;
         private const float PatternDistance = 520f;
+        private const string ThemeFolder = "res://Games/Mixed/Survivor/Resources/Themes/";
 
         private static readonly float[] DebugSpeeds = { 0.25f, 0.5f, 1f, 2f, 4f };
         private static readonly int[] SpawnCounts = { 1, 5, 10, 25 };
         private static readonly int[] StressCounts = { 100, 300, 500 };
+        private static readonly string[] ThemeNames = { "Grove", "Ember", "Crypt", "Rift" };
 
         private bool debugGodMode;
         private float debugSpeed = 1f;
         private int spawnCount = 10;
         private SurvivorSound debugSound;
         private SurvivorSpawnPattern debugPattern;
+        private int debugTheme;
         private int debugTab;
         private int debugRow;
 
@@ -109,6 +112,14 @@ namespace GameHub.Survivor
                     isEnabled: () => score.SurvivalTime < stage.DurationSeconds - VictoryTestLead),
                 SurvivorDebugRow.Resume("Win now", () => EndRun(victory: true)),
                 SurvivorDebugRow.Resume("Lose now", () => EndRun(victory: false)),
+                SurvivorDebugRow.Choice("Arena theme", () => ThemeNames[debugTheme], direction =>
+                {
+                    debugTheme = (debugTheme + direction + ThemeNames.Length) % ThemeNames.Length;
+                    if (SurvivorArena.Current != null)
+                        SurvivorArena.Current.Theme = GD.Load<SurvivorArenaTheme>($"{ThemeFolder}{ThemeNames[debugTheme]}.tres");
+
+                    return $"Arena theme {ThemeNames[debugTheme]}";
+                }),
                 SurvivorDebugRow.Command("Reset best records", ResetRecords, () => $"{SurvivorRecords.BestScore} - {SurvivorLocalization.Time(SurvivorRecords.BestSeconds)}"),
             };
         }
