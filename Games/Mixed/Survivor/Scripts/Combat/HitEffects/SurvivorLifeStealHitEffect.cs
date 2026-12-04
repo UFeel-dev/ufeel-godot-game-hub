@@ -16,8 +16,11 @@ namespace GameHub.Survivor
 
         public override void Apply(SurvivorHitInfo hit)
         {
-            if (hit.DamageDealt > 0)
-                hit.Context.HealCaster(hit.DamageDealt * healingPerDamage);
+            if (hit.DamageDealt <= 0)
+                return;
+
+            hit.Context.HealCaster(hit.DamageDealt * healingPerDamage);
+            SurvivorSounds.Play(SurvivorSound.Drain);
         }
     }
 }

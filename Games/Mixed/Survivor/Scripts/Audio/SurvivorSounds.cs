@@ -21,11 +21,6 @@ namespace GameHub.Survivor
             SurvivorAudio.Current?.Play(sound, position, volume, pitch);
         }
 
-        public static void Hit(bool critical)
-        {
-            Play(critical ? SurvivorSound.EnemyCritical : SurvivorSound.EnemyHit);
-        }
-
         public static void Pickup()
         {
             float now = GameTime.UnscaledTime;
@@ -34,19 +29,9 @@ namespace GameHub.Survivor
             Play(SurvivorSound.Pickup, 1f, Mathf.Pow(2f, pickupChain / 24f));
         }
 
-        public static void Cast(float pitch)
-        {
-            Play(SurvivorSound.CastArcane, 1f, pitch);
-        }
-
         public static void Denied()
         {
             Play(SurvivorSound.Denied);
-        }
-
-        public static void Fanfare(float pitch = 1f)
-        {
-            Play(SurvivorSound.WaveEvent, 1f, pitch);
         }
     }
 }

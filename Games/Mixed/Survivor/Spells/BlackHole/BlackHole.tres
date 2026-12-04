@@ -33,4 +33,4 @@ GermanCommandPhrases = Array[String](["schwarzes loch"])
 Effect = SubResource("SurvivorZoneSpellEffect_black_hole")
 CooldownSeconds = 14.0
 IconColor = Color(0.5, 0.25, 0.85, 1)
-CastPitch = 0.55
+CastCue = "CastVoid"

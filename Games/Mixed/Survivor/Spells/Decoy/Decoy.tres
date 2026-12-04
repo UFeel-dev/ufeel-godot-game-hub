@@ -40,4 +40,4 @@ GermanCommandPhrases = Array[String](["köder"])
 Effect = SubResource("SurvivorDecoySpellEffect_decoy")
 CooldownSeconds = 12.0
 IconColor = Color(0.45, 0.95, 0.85, 1)
-CastPitch = 1.15
+CastCue = "CastDecoy"

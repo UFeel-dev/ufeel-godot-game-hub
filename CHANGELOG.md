@@ -21,6 +21,7 @@
 - Survivor: damage numbers, death bursts, screen shake, slow motion on multi-kills and a cast pitch per spell.
 - Survivor: kill combos with milestone banners, critical hits and a Lucky strike upgrade, heart, magnet and bomb drops, a level-up nova, the spell name shouted on cast, a low-health warning and a decorated arena.
 - Survivor: its own upbeat music.
+- Survivor: every spell has its own cast sound, and blades, fire, arcane, quake, meteor and lightning hits their own impact. Enemy hits and deaths, pickups, combos, wave starts, level-ups, a broken shield, the low-health heartbeat, victory and defeat have their own sounds. Sounds are capped and mixed so a large fight does not clip, the music dips under heavy fights, and sounds slow down with slow motion.
 - Survivor: a debug menu on **F9** in debug builds.
 - Survivor: a Voice tab in the debug menu shows each utterance with its word confidences and what it did, and tunes the voice thresholds live (`Resources/Voice/VoiceTuning.tres`).
 - Survivor: Settings and Exit in the pause, start and end menus.

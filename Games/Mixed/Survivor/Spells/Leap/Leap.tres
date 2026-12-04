@@ -38,4 +38,5 @@ GermanCommandPhrases = Array[String](["sprung"])
 Effect = SubResource("SurvivorDashSpellEffect_leap")
 CooldownSeconds = 8.0
 IconColor = Color(0.85, 0.65, 0.35, 1)
-CastPitch = 0.8
+CastCue = "CastLeap"
+ImpactCue = "ImpactQuake"

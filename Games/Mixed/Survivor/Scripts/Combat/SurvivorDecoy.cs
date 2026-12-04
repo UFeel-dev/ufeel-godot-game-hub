@@ -68,6 +68,7 @@ namespace GameHub.Survivor
                 return;
 
             healthLeft = 0;
+            SurvivorSounds.PlayAt(SurvivorSound.Explosion, GlobalPosition);
             explosion?.Spawn(context, GlobalPosition, Vector2.Right, 0f);
             QueueFree();
         }

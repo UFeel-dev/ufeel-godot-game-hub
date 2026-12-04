@@ -19,4 +19,4 @@ GermanCommandPhrases = Array[String](["echo"])
 Effect = SubResource("SurvivorEchoSpellEffect_echo")
 CooldownSeconds = 10.0
 IconColor = Color(0.8, 0.7, 1, 1)
-CastPitch = 1.3
+CastCue = "CastEcho"

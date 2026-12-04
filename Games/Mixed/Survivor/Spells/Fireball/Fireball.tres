@@ -33,4 +33,5 @@ GermanCommandPhrases = Array[String](["feuerball"])
 Effect = SubResource("SurvivorProjectileSpellEffect_fireball")
 CooldownSeconds = 0.75
 IconColor = Color(1, 0.44, 0.12, 1)
-CastPitch = 1.0
+CastCue = "CastFire"
+ImpactCue = "ImpactFire"

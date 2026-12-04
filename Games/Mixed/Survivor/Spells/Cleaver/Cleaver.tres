@@ -33,4 +33,5 @@ GermanCommandPhrases = Array[String](["hackbeil"])
 Effect = SubResource("SurvivorStrikeSpellEffect_cleaver")
 CooldownSeconds = 9.0
 IconColor = Color(0.7, 0.25, 0.15, 1)
-CastPitch = 0.7
+CastCue = "CastSlashHeavy"
+ImpactCue = "ImpactBlade"

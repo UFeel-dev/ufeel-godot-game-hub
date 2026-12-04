@@ -39,4 +39,5 @@ GermanCommandPhrases = Array[String](["meteorschauer"])
 Effect = SubResource("SurvivorScatterSpellEffect_meteor_shower")
 CooldownSeconds = 15.0
 IconColor = Color(1, 0.55, 0.2, 1)
-CastPitch = 0.65
+CastCue = "MeteorFall"
+ImpactCue = "MeteorImpact"

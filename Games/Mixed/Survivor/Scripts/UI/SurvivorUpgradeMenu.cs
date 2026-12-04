@@ -237,7 +237,7 @@ namespace GameHub.Survivor
             if (selectedIndex < 0 || statsPanel.Visible)
                 return null;
 
-            GameSounds.Play(SoundCue.Success);
+            SurvivorSounds.Play(SurvivorSound.UpgradePick);
             return selectedIndex;
         }
 

@@ -22,4 +22,4 @@ GermanCommandPhrases = Array[String](["zeitlupe"])
 Effect = SubResource("SurvivorSlowTimeSpellEffect_slow_time")
 CooldownSeconds = 20.0
 IconColor = Color(0.55, 0.6, 1, 1)
-CastPitch = 0.5
+CastCue = "CastSlowTime"

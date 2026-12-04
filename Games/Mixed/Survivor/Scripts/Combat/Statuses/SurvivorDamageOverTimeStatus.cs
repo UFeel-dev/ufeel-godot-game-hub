@@ -24,7 +24,7 @@ namespace GameHub.Survivor
 
         public override void OnTick(SurvivorEnemyBase target)
         {
-            target.TakeDamage(target.IsMoving ? damageWhileMoving : damage);
+            target.TakeDamage(target.IsMoving ? damageWhileMoving : damage, sound: null);
         }
     }
 }

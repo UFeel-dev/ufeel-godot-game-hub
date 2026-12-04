@@ -22,6 +22,8 @@ namespace GameHub.Survivor
         private const float HudTargetInterval = 0.1f;
         private const int DeathsPerFrame = 32;
         private const float DeathBurstRadius = 42f;
+        private const int BigDeathExperience = 3;
+        private const float HeartbeatInterval = 0.85f;
 
         private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
 
@@ -50,6 +52,7 @@ namespace GameHub.Survivor
         private readonly Queue<(Vector2 Position, int Experience)> pendingDeaths = new();
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
+        private float heartbeatTimer;
 
         public SurvivorRunStats Stats { get; } = new();
 
@@ -152,6 +155,17 @@ namespace GameHub.Survivor
             }
 
             RefreshHud();
+            TickHeartbeat(deltaTime);
+        }
+
+        private void TickHeartbeat(float deltaTime)
+        {
+            heartbeatTimer -= deltaTime;
+            if (playerHealth.CurrentHealth != 1 || heartbeatTimer > 0f)
+                return;
+
+            heartbeatTimer = HeartbeatInterval;
+            SurvivorSounds.Play(SurvivorSound.Heartbeat);
         }
 
         public override void _ExitTree()
@@ -179,8 +193,12 @@ namespace GameHub.Survivor
             playerDamageCooldown = PlayerDamageCooldown;
             player.ApplyHitKnockback(player.GlobalPosition - sourcePosition);
             player.Shake(PlayerHurtShake);
-            GameSounds.Play(SoundCue.Hurt);
+            SurvivorSounds.Play(SurvivorSound.PlayerHurt);
+            bool shielded = player.Buffs.Shield > 0;
             int unabsorbedDamage = player.Buffs.AbsorbDamage(amount);
+            if (shielded && player.Buffs.Shield == 0)
+                SurvivorSounds.Play(SurvivorSound.ShieldBreak);
+
             if (unabsorbedDamage > 0)
                 playerHealth.TakeDamage(unabsorbedDamage);
         }
@@ -197,6 +215,7 @@ namespace GameHub.Survivor
             {
                 (Vector2 position, int experience) = pendingDeaths.Dequeue();
                 SurvivorBurst.Spawn(position, DeathBurstRadius, DeathBurstColor);
+                SurvivorSounds.PlayAt(experience >= BigDeathExperience ? SurvivorSound.EnemyDeathBig : SurvivorSound.EnemyDeath, position);
                 RegisterKillRewards(position, experience);
                 score.RegisterEnemyDefeated(combo.ScoreMultiplier);
                 SpawnOrb(position, experience);
@@ -333,7 +352,7 @@ namespace GameHub.Survivor
                 ? SurvivorLocalization.Text("Victory", "Victoire")
                 : SurvivorLocalization.Text("Defeat", "Défaite");
             OpenRunMenu(heading, RetryText(), SurvivorLocalization.RunSummary(score.Score, seconds, isNewBest));
-            GameSounds.Play(victory ? SoundCue.Win : SoundCue.Fail);
+            SurvivorSounds.Play(victory ? SurvivorSound.Victory : SurvivorSound.Defeat);
         }
 
         private void OpenRunMenu(string heading, string primaryAction, string details)

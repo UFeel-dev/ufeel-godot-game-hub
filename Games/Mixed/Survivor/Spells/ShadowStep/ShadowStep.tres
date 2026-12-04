@@ -40,4 +40,4 @@ GermanCommandPhrases = Array[String](["schattenschritt"])
 Effect = SubResource("SurvivorDashSpellEffect_shadow_step")
 CooldownSeconds = 7.0
 IconColor = Color(0.55, 0.35, 0.85, 1)
-CastPitch = 1.25
+CastCue = "CastShadow"

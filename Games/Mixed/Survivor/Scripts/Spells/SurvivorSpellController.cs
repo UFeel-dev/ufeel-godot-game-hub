@@ -21,6 +21,8 @@ namespace GameHub.Survivor
         private const string UpgradeVoicePrefix = "@upgrade:";
 
         private const float DeniedDarkening = 0.5f;
+        private const float EchoVolume = 0.7f;
+        private const float EchoPitch = 1.15f;
 
         private static readonly Vector2 EchoShoutOffset = new(0f, -36f);
 
@@ -269,6 +271,7 @@ namespace GameHub.Survivor
             if (context == null || !lastCast.Definition.Effect!.Cast(context))
                 return false;
 
+            SurvivorSounds.Play(lastCast.CastSound, EchoVolume, EchoPitch);
             string shout = lastCast.Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant();
             SurvivorFloatingText.Shout(player.GlobalPosition + EchoShoutOffset, shout, lastCast.Definition.IconColor);
             return true;
@@ -307,8 +310,7 @@ namespace GameHub.Survivor
                 if (definition == null ||
                     string.IsNullOrWhiteSpace(definition.DisplayName) ||
                     definition.Effect == null ||
-                    !SurvivorValidation.IsPositive(definition.CooldownSeconds) ||
-                    !SurvivorValidation.IsPositive(definition.CastPitch))
+                    !SurvivorValidation.IsPositive(definition.CooldownSeconds))
                 {
                     GD.PushError($"{nameof(SurvivorSpellController)} contains an incomplete spell definition.");
                     return false;
@@ -352,7 +354,18 @@ namespace GameHub.Survivor
                     }
                 }
 
-                SpellRuntime spell = new(definition);
+                if (!Enum.TryParse(definition.CastCue, out SurvivorSound castSound) ||
+                    (definition.ImpactCue.Length > 0 && !Enum.TryParse(definition.ImpactCue, out SurvivorSound _)))
+                {
+                    GD.PushError($"Survivor spell '{definition.Id}' names an unknown cast or impact cue.");
+                    return false;
+                }
+
+                SpellRuntime spell = new(definition)
+                {
+                    CastSound = castSound,
+                    ImpactSound = definition.ImpactCue.Length > 0 ? Enum.Parse<SurvivorSound>(definition.ImpactCue) : null,
+                };
                 spells.Add(spell);
                 spellsById.Add(definition.Id, spell);
                 configuredDefinitions.Add(definition);
@@ -456,7 +469,8 @@ namespace GameHub.Survivor
                 entityOwner,
                 manager.Stats,
                 (1f + (DamagePerLevel * levelBonus)) * damageMultiplier,
-                1f + (AreaPerLevel * levelBonus));
+                1f + (AreaPerLevel * levelBonus),
+                spell.ImpactSound);
         }
 
         private void Cast(SpellRuntime spell)
@@ -468,7 +482,7 @@ namespace GameHub.Survivor
             if (spell.Definition.Effect is not SurvivorEchoSpellEffect)
                 lastCast = spell;
 
-            SurvivorSounds.Cast(spell.Definition.CastPitch);
+            SurvivorSounds.Play(spell.CastSound);
             string shout = spell.Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant() + "!";
             SurvivorFloatingText.Shout(player.GlobalPosition, shout, spell.Definition.IconColor);
             spell.StartCooldown(CooldownDuration(spell.Definition.Id));
@@ -498,6 +512,10 @@ namespace GameHub.Survivor
             public float CooldownRemaining { get; private set; }
 
             public bool Buffered { get; set; }
+
+            public SurvivorSound CastSound { get; init; }
+
+            public SurvivorSound? ImpactSound { get; init; }
 
             public void Tick(float delta)
             {

@@ -16,7 +16,8 @@ namespace GameHub.Survivor
             Node entityOwner,
             SurvivorRunStats stats,
             float spellDamageMultiplier,
-            float spellAreaMultiplier)
+            float spellAreaMultiplier,
+            SurvivorSound? impactSound)
         {
             this.controller = controller;
             this.entityOwner = entityOwner;
@@ -24,7 +25,10 @@ namespace GameHub.Survivor
             Caster = caster;
             DamageMultiplier = stats.DamageMultiplier * spellDamageMultiplier;
             AreaMultiplier = stats.AreaMultiplier * spellAreaMultiplier;
+            ImpactSound = impactSound;
         }
+
+        public SurvivorSound? ImpactSound { get; }
 
         public SurvivorPlayerController Caster { get; }
 

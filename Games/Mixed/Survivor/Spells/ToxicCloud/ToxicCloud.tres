@@ -32,4 +32,4 @@ GermanCommandPhrases = Array[String](["giftwolke"])
 Effect = SubResource("SurvivorZoneSpellEffect_toxic_cloud")
 CooldownSeconds = 11.0
 IconColor = Color(0.5, 1, 0.35, 1)
-CastPitch = 0.95
+CastCue = "CastPoison"

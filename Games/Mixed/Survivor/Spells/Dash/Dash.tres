@@ -22,4 +22,4 @@ GermanCommandPhrases = Array[String](["ansturm"])
 Effect = SubResource("SurvivorDashSpellEffect_dash")
 CooldownSeconds = 3.5
 IconColor = Color(0.4, 0.95, 0.8, 1)
-CastPitch = 1.35
+CastCue = "CastDash"

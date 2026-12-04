@@ -48,7 +48,7 @@ namespace GameHub.Survivor
             if (Damage > 0)
             {
                 (int damage, bool critical) = context.RollDamage(Damage);
-                damageDealt = target.TakeDamage(damage, critical);
+                damageDealt = target.TakeDamage(damage, critical, context.ImpactSound ?? SurvivorSound.EnemyHit);
                 if (critical)
                     context.Caster.Shake(CriticalShake);
             }

@@ -34,14 +34,15 @@ namespace GameHub.Survivor
             if (!IsPlaying)
                 return;
 
-            SurvivorSounds.Fanfare(1.5f);
             switch (kind)
             {
                 case SurvivorPickupKind.Heart:
+                    SurvivorSounds.Play(SurvivorSound.HeartPickup);
                     playerHealth.Heal(1);
                     Shout(SurvivorLocalization.Text("+1 HP", "+1 PV"), HeartColor);
                     break;
                 case SurvivorPickupKind.Magnet:
+                    SurvivorSounds.Play(SurvivorSound.MagnetPickup);
                     AttractAllOrbs();
                     Shout(SurvivorLocalization.WaveEventName(SurvivorWaveEvent.Magnet), MagnetColor);
                     break;
@@ -76,7 +77,7 @@ namespace GameHub.Survivor
                 return;
 
             hud!.ShowBanner(SurvivorLocalization.ComboMilestone(combo.Count), UiTheme.Warning);
-            SurvivorSounds.Fanfare(1f + (combo.Count / 200f));
+            SurvivorSounds.Play(SurvivorSound.ComboMilestone, 1f, 1f + (combo.Count / 400f));
         }
 
         private static SurvivorPickupKind RollPickup()
@@ -110,7 +111,11 @@ namespace GameHub.Survivor
                 return;
 
             eventWave = wave;
-            TriggerWaveEvent(SurvivorWaves.EventFor(wave));
+            SurvivorWaveEvent next = SurvivorWaves.EventFor(wave);
+            if (next == SurvivorWaveEvent.None)
+                SurvivorSounds.Play(SurvivorSound.WaveHorn);
+
+            TriggerWaveEvent(next);
         }
 
         private void TriggerWaveEvent(SurvivorWaveEvent next)
@@ -130,7 +135,7 @@ namespace GameHub.Survivor
             }
 
             hud!.ShowBanner(SurvivorLocalization.WaveEventName(waveEvent), UiTheme.Accent);
-            SurvivorSounds.Fanfare(1.2f);
+            SurvivorSounds.Play(SurvivorSound.WaveEvent);
         }
 
         private void LevelUpBurst()
@@ -143,7 +148,7 @@ namespace GameHub.Survivor
             SurvivorBurst.Spawn(center, LevelUpRadius, LevelUpColor, 0.5f);
             Shout(SurvivorLocalization.Text("LEVEL UP!", "NIVEAU SUPÉRIEUR !"), LevelUpColor);
             player.Shake(0.3f);
-            SurvivorSounds.Fanfare(1.35f);
+            SurvivorSounds.Play(SurvivorSound.LevelUp);
         }
 
         private void Detonate(Vector2 center)
@@ -158,6 +163,7 @@ namespace GameHub.Survivor
                 enemy.TakeDamage(BombDamage, critical: true);
             }
 
+            SurvivorSounds.PlayAt(SurvivorSound.Explosion, center);
             SurvivorBurst.Spawn(center, BombRadius, BombColor, 0.6f);
             Shout("BOOM!", BombColor);
             player!.Shake(0.9f);

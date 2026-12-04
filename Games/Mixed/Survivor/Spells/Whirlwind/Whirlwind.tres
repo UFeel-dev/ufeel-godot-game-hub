@@ -30,4 +30,4 @@ GermanCommandPhrases = Array[String](["wirbelwind"])
 Effect = SubResource("SurvivorZoneSpellEffect_whirlwind")
 CooldownSeconds = 6.0
 IconColor = Color(0.75, 0.85, 1, 1)
-CastPitch = 1.05
+CastCue = "CastWhirl"

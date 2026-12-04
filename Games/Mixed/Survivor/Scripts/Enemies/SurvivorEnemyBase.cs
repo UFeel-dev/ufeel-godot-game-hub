@@ -108,7 +108,7 @@ namespace GameHub.Survivor
                 DrawArc(Vector2.Zero, statusRingRadius, 0f, Mathf.Tau, 32, color, StatusRingWidth, true);
         }
 
-        public int TakeDamage(int amount, bool critical = false)
+        public int TakeDamage(int amount, bool critical = false, SurvivorSound? sound = SurvivorSound.EnemyHit)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
             if (!IsAlive)
@@ -116,7 +116,10 @@ namespace GameHub.Survivor
 
             int effectiveArmor = Math.Max(0, armor - Statuses.ArmorReduction);
             int damage = Mathf.CeilToInt(amount * Statuses.DamageTakenMultiplier) - effectiveArmor;
-            SurvivorSounds.Hit(critical);
+            SurvivorSound? played = critical ? SurvivorSound.EnemyCritical : sound;
+            if (played.HasValue)
+                SurvivorSounds.PlayAt(played.Value, GlobalPosition);
+
             int dealt = health.TakeDamage(Math.Max(1, damage));
             if (dealt > 0)
                 SurvivorFloatingText.Damage(GetInstanceId(), GlobalPosition, dealt, critical);

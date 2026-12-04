@@ -29,4 +29,5 @@ GermanCommandPhrases = Array[String](["arkane nova", "nova"])
 Effect = SubResource("SurvivorStrikeSpellEffect_arcane_nova")
 CooldownSeconds = 2.0
 IconColor = Color(0.35, 0.72, 1, 1)
-CastPitch = 1.1
+CastCue = "CastArcane"
+ImpactCue = "ImpactArcane"
