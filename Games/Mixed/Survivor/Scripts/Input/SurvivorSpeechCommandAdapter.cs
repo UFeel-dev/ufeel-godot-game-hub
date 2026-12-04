@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using GameHub.Common;
 using Godot;
 using UFeel;
 
@@ -12,10 +13,14 @@ namespace GameHub.Survivor
         private bool isListening;
         private bool isStarting;
         private bool hasVocabulary;
+        private bool isVoiceInputEnabled;
         private int listeningGeneration;
         private string lastSpeech = string.Empty;
+        private string[] vocabulary = Array.Empty<string>();
 
         public event Action<string>? CommandRecognized;
+
+        public bool IsVoiceInputEnabled => isVoiceInputEnabled;
 
         public async Task<bool> StartListeningAsync(IReadOnlyList<string> vocabulary)
         {
@@ -34,20 +39,22 @@ namespace GameHub.Survivor
 
             try
             {
-                bool englishReady = await UFeelAPI.SpeechToText.SetLanguageAsync(SpeechLanguage.English);
+                SpeechLanguage selectedLanguage = UFeelAPI.SpeechToText.Language;
+                bool modelReady = await UFeelAPI.SpeechToText.SetLanguageAsync(selectedLanguage);
                 if (generation != listeningGeneration || !IsInsideTree())
                     return false;
 
-                if (!englishReady)
+                if (!modelReady)
                 {
-                    GD.PushError("Survivor could not load UFeel's English speech model.");
+                    GD.PushError($"Survivor could not load UFeel's {selectedLanguage} speech model.");
                     return false;
                 }
 
-                UFeelAPI.SpeechToText.SetVocabulary(vocabulary.ToArray());
+                this.vocabulary = vocabulary.ToArray();
+                UFeelAPI.SpeechToText.SetVocabulary(this.vocabulary);
                 hasVocabulary = true;
-                UFeelAPI.SpeechToText.StartDetection();
                 isListening = true;
+                SetVoiceInputEnabled(true);
                 return true;
             }
             finally
@@ -60,9 +67,10 @@ namespace GameHub.Survivor
         public void StopListening()
         {
             listeningGeneration++;
-            bool shouldStop = isListening;
+            bool shouldStop = isVoiceInputEnabled;
             isListening = false;
             isStarting = false;
+            isVoiceInputEnabled = false;
             lastSpeech = string.Empty;
             if (shouldStop)
                 UFeelAPI.SpeechToText.StopDetection();
@@ -72,11 +80,34 @@ namespace GameHub.Survivor
                 UFeelAPI.SpeechToText.ClearVocabulary();
                 hasVocabulary = false;
             }
+
+            vocabulary = Array.Empty<string>();
+        }
+
+        public void UpdateVocabulary(IReadOnlyList<string> phrases)
+        {
+            ArgumentNullException.ThrowIfNull(phrases);
+            if (phrases.Count == 0)
+                throw new ArgumentException("At least one speech phrase is required.", nameof(phrases));
+
+            vocabulary = phrases.ToArray();
+            if (!isListening)
+                return;
+
+            UFeelAPI.SpeechToText.SetVocabulary(vocabulary);
+            hasVocabulary = true;
+            lastSpeech = string.Empty;
         }
 
         public override void _Process(double delta)
         {
             if (!isListening)
+                return;
+
+            if (KeyBinds.Down(KeyAction.ToggleVoiceInput))
+                SetVoiceInputEnabled(!isVoiceInputEnabled);
+
+            if (!isVoiceInputEnabled)
                 return;
 
             string? speech = UFeelAPI.SpeechToText.Current;
@@ -97,6 +128,19 @@ namespace GameHub.Survivor
         public override void _ExitTree()
         {
             StopListening();
+        }
+
+        private void SetVoiceInputEnabled(bool enabled)
+        {
+            if (!isListening || enabled == isVoiceInputEnabled)
+                return;
+
+            isVoiceInputEnabled = enabled;
+            lastSpeech = string.Empty;
+            if (enabled)
+                UFeelAPI.SpeechToText.StartDetection();
+            else
+                UFeelAPI.SpeechToText.StopDetection();
         }
     }
 }

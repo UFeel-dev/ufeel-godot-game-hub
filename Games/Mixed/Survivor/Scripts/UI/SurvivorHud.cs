@@ -3,17 +3,25 @@ using System.Collections.Generic;
 using System.Globalization;
 using GameHub.Common;
 using Godot;
+using UFeel;
 
 namespace GameHub.Survivor
 {
     public sealed class SurvivorHud
     {
         private readonly Control statsCanvas;
+        private readonly Control targetCanvas;
         private readonly Label stats;
         private readonly Label controlMode;
+        private readonly Label voiceInput;
         private readonly Label encounter;
         private readonly Label progression;
         private readonly TextureRect experienceFill;
+        private readonly Panel statsMenuPanel;
+        private readonly Label statsMenuTitle;
+        private readonly Label statsMenuValues;
+        private readonly Label statsMenuHint;
+        private readonly SurvivorTargetIndicator targetIndicator;
         private readonly List<TextureRect> healthIcons = new();
         private readonly GazeMarker gazeMarker;
         private readonly Dictionary<string, SpellIndicator> spellIndicators = new(StringComparer.OrdinalIgnoreCase);
@@ -33,6 +41,7 @@ namespace GameHub.Survivor
             statsCanvas = UiCanvas.Create("SurvivorHud", owner, UiCanvas.GameOrder);
             stats = kit.NewText("Stats", statsCanvas, UiTheme.Heading, true, TextAlign.TopRight, UiTheme.Text);
             controlMode = kit.NewText("ControlMode", statsCanvas, UiTheme.Tiny, true, TextAlign.Left, UiTheme.TextDim);
+            voiceInput = kit.NewText("VoiceInput", statsCanvas, UiTheme.Tiny, true, TextAlign.Left, UiTheme.TextDim);
             encounter = kit.NewText("Encounter", statsCanvas, UiTheme.Small, true, TextAlign.Left, UiTheme.Accent);
             UiLayout.Place(
                 stats,
@@ -46,6 +55,12 @@ namespace GameHub.Survivor
                 new Vector2(0f, 1f),
                 new Vector2(UiTheme.Margin, -UiTheme.Margin - 32f),
                 new Vector2(260f, 24f));
+            UiLayout.Place(
+                voiceInput,
+                new Vector2(0f, 1f),
+                new Vector2(0f, 1f),
+                new Vector2(UiTheme.Margin, -UiTheme.Margin - 56f),
+                new Vector2(380f, 24f));
             UiLayout.Place(
                 encounter,
                 new Vector2(0f, 0f),
@@ -90,6 +105,25 @@ namespace GameHub.Survivor
                 new Vector2(-ExperienceBarWidth / 2f, -10f),
                 new Vector2(ExperienceBarWidth, 6f));
 
+            statsMenuPanel = kit.NewRounded("StatsMenu", statsCanvas, UiTheme.Backdrop, 18f);
+            UiLayout.Place(statsMenuPanel, new Vector2(0.5f, 0.5f), Vector2.Zero, new Vector2(480f, 450f));
+            statsMenuPanel.Visible = false;
+            statsMenuTitle = kit.NewText("StatsTitle", statsMenuPanel, UiTheme.Title, true, TextAlign.Center, UiTheme.Text);
+            UiLayout.Place(statsMenuTitle, new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(420f, 42f));
+            statsMenuTitle.Text = SurvivorLocalization.Text("RUN STATS", "STATISTIQUES DE LA PARTIE");
+            statsMenuValues = kit.NewText("StatsValues", statsMenuPanel, UiTheme.Small, true, TextAlign.Left, UiTheme.Text);
+            UiLayout.Place(statsMenuValues, new Vector2(0.5f, 0f), new Vector2(0f, 80f), new Vector2(400f, 300f));
+            statsMenuHint = kit.NewText("StatsHint", statsMenuPanel, UiTheme.Tiny, true, TextAlign.Center, UiTheme.TextDim);
+            UiLayout.Place(statsMenuHint, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(420f, 24f));
+            statsMenuHint.Text = SurvivorLocalization.Text(
+                $"PRESS {KeyBinds.Label(KeyAction.ShowStats)} TO CLOSE",
+                $"APPUYEZ SUR {KeyBinds.Label(KeyAction.ShowStats)} POUR FERMER");
+
+            targetCanvas = UiCanvas.Create("SurvivorTarget", owner, UiCanvas.GameOrder - 1);
+            targetCanvas.Visible = false;
+            targetIndicator = new SurvivorTargetIndicator();
+            targetCanvas.AddChild(targetIndicator);
+
             Control gazeCanvas = UiCanvas.Create("SurvivorGaze", owner, UiCanvas.FullScreenGameOrder + 1);
             gazeMarker = new GazeMarker(kit, gazeCanvas);
             statsCanvas.Visible = false;
@@ -98,6 +132,50 @@ namespace GameHub.Survivor
         public void SetVisible(bool visible)
         {
             statsCanvas.Visible = visible;
+            targetCanvas.Visible = visible;
+            if (!visible)
+            {
+                statsMenuPanel.Visible = false;
+                targetIndicator.Track(null);
+            }
+        }
+
+        public void ToggleStatsMenu()
+        {
+            statsMenuPanel.Visible = !statsMenuPanel.Visible;
+        }
+
+        public void SetStatsMenuVisible(bool visible)
+        {
+            statsMenuPanel.Visible = visible;
+        }
+
+        public void SetStatSnapshot(SurvivorStatSnapshot snapshot)
+        {
+            statsMenuTitle.Text = SurvivorLocalization.Text("RUN STATS", "STATISTIQUES DE LA PARTIE");
+            statsMenuHint.Text = SurvivorLocalization.Text(
+                $"PRESS {KeyBinds.Label(KeyAction.ShowStats)} TO CLOSE",
+                $"APPUYEZ SUR {KeyBinds.Label(KeyAction.ShowStats)} POUR FERMER");
+            string[] lines =
+            {
+                $"{SurvivorLocalization.Text("HEALTH", "SANT\u00c9")}: {snapshot.Health}/{snapshot.MaxHealth}",
+                $"{SurvivorLocalization.Text("MOVEMENT SPEED", "VITESSE DE D\u00c9PLACEMENT")}: {snapshot.MovementSpeed:0}",
+                $"{SurvivorLocalization.Text("SPELL DAMAGE", "D\u00c9G\u00c2TS DES SORTS")}: +{snapshot.SpellDamageBonus}",
+                $"{SurvivorLocalization.Text("COOLDOWN REDUCTION", "R\u00c9DUCTION DES RECHARGES")}: {snapshot.CooldownReductionPercent}%",
+                $"{SurvivorLocalization.Text("GRAB RANGE", "PORT\u00c9E DE COLLECTE")}: +{snapshot.GrabRangeBonusPercent}%",
+                $"{SurvivorLocalization.Text("ORB PULL SPEED", "ATTRACTION DES ORBES")}: +{snapshot.OrbSpeedBonusPercent}%",
+                $"{SurvivorLocalization.Text("SPELL AREA", "ZONE DES SORTS")}: +{snapshot.SpellAreaBonusPercent}%",
+                $"{SurvivorLocalization.Text("PROJECTILE SPEED", "VITESSE DES PROJECTILES")}: +{snapshot.ProjectileSpeedBonusPercent}%",
+                $"{SurvivorLocalization.Text("EXTRA PIERCE", "ENNEMIS TRAVERS\u00c9S")}: {snapshot.ProjectilePiercing}",
+                $"{SurvivorLocalization.Text("ENEMIES DEFEATED", "ENNEMIS VAINCUS")}: {snapshot.EnemiesDefeated}",
+                $"{SurvivorLocalization.Text("SURVIVAL TIME", "TEMPS DE SURVIE")}: {snapshot.SurvivalSeconds / 60:00}:{snapshot.SurvivalSeconds % 60:00}",
+            };
+            statsMenuValues.Text = string.Join("\n", lines);
+        }
+
+        public void SetTarget(Node2D? target)
+        {
+            targetIndicator.Track(statsCanvas.Visible && !statsMenuPanel.Visible ? target : null);
         }
 
         public void SetGaze((float X, float Y)? gazePoint, float deltaTime)
@@ -107,9 +185,24 @@ namespace GameHub.Survivor
 
         public void SetControlMode(bool mouseControl)
         {
-            string mode = mouseControl ? "MOUSE" : "EYE / KEYS";
-            controlMode.Text = $"MOVE: {mode} ({KeyBinds.Label(KeyAction.FreeMouse)})";
+            string mode = mouseControl
+                ? SurvivorLocalization.Text("MOUSE", "SOURIS")
+                : SurvivorLocalization.Text("EYE / KEYS", "YEUX / CLAVIER");
+            string movement = SurvivorLocalization.Text("MOVE", "D\u00c9PLACEMENT");
+            controlMode.Text = $"{movement}: {mode} ({KeyBinds.Label(KeyAction.FreeMouse)})";
             controlMode.SelfModulate = mouseControl ? UiTheme.Accent : UiTheme.TextDim;
+        }
+
+        public void SetVoiceInput(bool enabled)
+        {
+            voiceInput.Text = enabled
+                ? SurvivorLocalization.Text(
+                    $"VOICE INPUT ON - {KeyBinds.Label(KeyAction.ToggleVoiceInput)} TO TOGGLE",
+                    $"VOIX ACTIV\u00c9E - {KeyBinds.Label(KeyAction.ToggleVoiceInput)} POUR COUPER")
+                : SurvivorLocalization.Text(
+                    $"VOICE INPUT OFF - {KeyBinds.Label(KeyAction.ToggleVoiceInput)} TO TOGGLE",
+                    $"VOIX D\u00c9SACTIV\u00c9E - {KeyBinds.Label(KeyAction.ToggleVoiceInput)} POUR ACTIVER");
+            voiceInput.SelfModulate = enabled ? UiTheme.Accent : UiTheme.TextDim;
         }
 
         public void SetStats(float survivalTime, int score, int health, int maxHealth)
@@ -130,7 +223,8 @@ namespace GameHub.Survivor
 
         public void SetProgression(int level, int experience, int experienceToNextLevel)
         {
-            progression.Text = $"LEVEL {level}  -  {experience}/{experienceToNextLevel} XP";
+            string levelLabel = SurvivorLocalization.Text("LEVEL", "NIVEAU");
+            progression.Text = $"{levelLabel} {level}  -  {experience}/{experienceToNextLevel} XP";
             float progress = Mathf.Clamp((float)experience / experienceToNextLevel, 0f, 1f);
             UiLayout.SetSize(experienceFill, new Vector2(ExperienceBarWidth * progress, 6f));
         }
@@ -140,9 +234,12 @@ namespace GameHub.Survivor
             int encounterNumber = Mathf.FloorToInt(survivalTime / SurvivorSpawnDirector.EncounterCycleSeconds) + 1;
             bool breather = survivalTime > 0f &&
                             survivalTime % SurvivorSpawnDirector.EncounterCycleSeconds < SurvivorSpawnDirector.BreatherDurationSeconds;
+            string waveLabel = SurvivorLocalization.Text("WAVE", "VAGUE");
             encounter.Text = breather
-                ? $"WAVE {encounterNumber}  -  NO NEW SPAWNS"
-                : $"WAVE {encounterNumber}";
+                ? SurvivorLocalization.Text(
+                    $"{waveLabel} {encounterNumber}  -  NO NEW SPAWNS",
+                    $"{waveLabel} {encounterNumber}  -  AUCUN NOUVEL ENNEMI")
+                : $"{waveLabel} {encounterNumber}";
             encounter.SelfModulate = breather ? UiTheme.TextDim : UiTheme.Accent;
         }
 
@@ -152,6 +249,14 @@ namespace GameHub.Survivor
                 throw new KeyNotFoundException($"No Survivor HUD indicator exists for spell '{spellId}'.");
 
             indicator.SetCooldown(remaining, duration);
+        }
+
+        public void SetSpellUnlocked(string spellId, bool unlocked)
+        {
+            if (!spellIndicators.TryGetValue(spellId, out SpellIndicator? indicator))
+                throw new KeyNotFoundException($"No Survivor HUD indicator exists for spell '{spellId}'.");
+
+            indicator.SetUnlocked(unlocked);
         }
 
         private int BuildSpellIndicators(UiKit kit, IReadOnlyList<SurvivorSpellDefinition> spells)
@@ -185,7 +290,7 @@ namespace GameHub.Survivor
                 UiLayout.Place(core, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -19f), new Vector2(20f, 20f));
 
                 Label name = kit.NewText("Name", panel, UiTheme.Small, true, TextAlign.Center, UiTheme.Text);
-                name.Text = spell.DisplayName;
+                name.Text = spell.DisplayNameFor(UFeelAPI.SpeechToText.Language);
                 UiLayout.Place(name, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -49f), new Vector2(160f, 24f));
 
                 Label cooldown = kit.NewText("Cooldown", panel, UiTheme.Tiny, true, TextAlign.Center, UiTheme.Accent);
@@ -195,7 +300,7 @@ namespace GameHub.Survivor
                 UiLayout.Place(track, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -101f), new Vector2(SpellChargeWidth, SpellChargeHeight));
                 TextureRect charge = kit.NewSolid("Charge", panel, spell.IconColor);
                 UiLayout.Place(charge, new Vector2(0.5f, 1f), new Vector2(0f, 1f), new Vector2(-SpellChargeWidth / 2f, -101f), new Vector2(SpellChargeWidth, SpellChargeHeight));
-                spellIndicators.Add(spell.Id, new SpellIndicator(cooldown, core, charge, spell.IconColor));
+                spellIndicators.Add(spell.Id, new SpellIndicator(cooldown, name, core, charge, spell, spell.StartsUnlocked));
             }
 
             return Mathf.CeilToInt((float)spells.Count / columns);
@@ -219,26 +324,55 @@ namespace GameHub.Survivor
         private sealed class SpellIndicator
         {
             private readonly Label cooldownLabel;
+            private readonly Label nameLabel;
             private readonly TextureRect icon;
             private readonly TextureRect charge;
-            private readonly Color iconColor;
+            private readonly SurvivorSpellDefinition definition;
+            private bool isUnlocked;
 
-            public SpellIndicator(Label cooldownLabel, TextureRect icon, TextureRect charge, Color iconColor)
+            public SpellIndicator(
+                Label cooldownLabel,
+                Label nameLabel,
+                TextureRect icon,
+                TextureRect charge,
+                SurvivorSpellDefinition definition,
+                bool isUnlocked)
             {
                 this.cooldownLabel = cooldownLabel;
+                this.nameLabel = nameLabel;
                 this.icon = icon;
                 this.charge = charge;
-                this.iconColor = iconColor;
+                this.definition = definition;
+                this.isUnlocked = isUnlocked;
+                SetUnlocked(isUnlocked);
                 SetCooldown(0f, 1f);
+            }
+
+            public void SetUnlocked(bool unlocked)
+            {
+                isUnlocked = unlocked;
+                nameLabel.SelfModulate = unlocked ? Colors.White : UiTheme.TextFaint;
             }
 
             public void SetCooldown(float remaining, float duration)
             {
+                nameLabel.Text = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
+                if (!isUnlocked)
+                {
+                    cooldownLabel.Text = SurvivorLocalization.Text("LOCKED", "VERROUILL\u00c9");
+                    cooldownLabel.SelfModulate = UiTheme.TextDim;
+                    icon.SelfModulate = UiTheme.TextFaint;
+                    UiLayout.SetSize(charge, Vector2.Zero);
+                    return;
+                }
+
                 float cooldown = Mathf.Clamp(remaining, 0f, duration);
                 bool ready = cooldown <= 0f;
-                cooldownLabel.Text = ready ? "READY" : $"{Mathf.CeilToInt(cooldown)}s";
+                cooldownLabel.Text = ready
+                    ? SurvivorLocalization.Text("READY", "PR\u00caT")
+                    : $"{Mathf.CeilToInt(cooldown)}s";
                 cooldownLabel.SelfModulate = ready ? UiTheme.Accent : UiTheme.TextDim;
-                icon.SelfModulate = ready ? iconColor : UiTheme.TextFaint;
+                icon.SelfModulate = ready ? definition.IconColor : UiTheme.TextFaint;
 
                 float chargeProgress = duration <= 0f ? 1f : 1f - (cooldown / duration);
                 UiLayout.SetSize(charge, new Vector2(SpellChargeWidth * chargeProgress, SpellChargeHeight));

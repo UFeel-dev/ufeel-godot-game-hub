@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurvivorUpgradeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="1_definition"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorAreaUpgradeEffect.cs" id="2_effect"]
+
+[sub_resource type="Resource" id="SurvivorAreaUpgradeEffect_spell_area"]
+script = ExtResource("2_effect")
+increase = 0.15
+
+[resource]
+script = ExtResource("1_definition")
+Id = "spell_area"
+DisplayName = "Expanded Arcana"
+FrenchDisplayName = "Arcane amplifiee"
+Description = "Increase area spell radius by 15%"
+FrenchDescription = "Augmente le rayon des sorts de zone de 15 %"
+Effect = SubResource("SurvivorAreaUpgradeEffect_spell_area")
+MaximumStacks = 6
+ChoiceWeight = 1.0
+Rarity = 2

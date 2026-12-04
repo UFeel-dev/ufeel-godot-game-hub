@@ -43,13 +43,13 @@ namespace GameHub.Survivor
 
             float step = (float)delta;
             Vector2 toPlayer = Target!.GlobalPosition - GlobalPosition;
+            Vector2 desiredVelocity = Vector2.Zero;
             switch (state)
             {
                 case AttackState.Approach:
-                    Velocity = toPlayer.LengthSquared() <= chargeTriggerDistance * chargeTriggerDistance
+                    desiredVelocity = toPlayer.LengthSquared() <= chargeTriggerDistance * chargeTriggerDistance
                         ? Vector2.Zero
                         : toPlayer.Normalized() * approachSpeed;
-                    MoveAndSlide();
                     if (toPlayer.LengthSquared() <= chargeTriggerDistance * chargeTriggerDistance)
                     {
                         chargeDirection = toPlayer.LengthSquared() > 0f ? toPlayer.Normalized() : Vector2.Right;
@@ -60,7 +60,6 @@ namespace GameHub.Survivor
                     break;
 
                 case AttackState.Telegraph:
-                    Velocity = Vector2.Zero;
                     stateTime -= step;
                     if (stateTime <= 0f)
                     {
@@ -71,26 +70,24 @@ namespace GameHub.Survivor
                     break;
 
                 case AttackState.Charge:
-                    Velocity = chargeDirection * chargeSpeed;
-                    MoveAndSlide();
+                    desiredVelocity = chargeDirection * chargeSpeed;
                     stateTime -= step;
                     if (stateTime <= 0f)
                     {
                         state = AttackState.Recover;
                         stateTime = recoveryDuration;
-                        Velocity = Vector2.Zero;
                         Modulate = new Color(0.82f, 0.47f, 0.24f);
                     }
                     break;
 
                 case AttackState.Recover:
-                    Velocity = Vector2.Zero;
                     stateTime -= step;
                     if (stateTime <= 0f)
                         state = AttackState.Approach;
                     break;
             }
 
+            MoveWithRepulsion(desiredVelocity, step);
             ResolveContactDamage(step, ref damageCooldown, damageInterval);
         }
     }

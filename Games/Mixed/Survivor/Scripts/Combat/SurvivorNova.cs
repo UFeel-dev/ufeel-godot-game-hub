@@ -9,26 +9,35 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "1,1000,1,or_greater")] private float radius = 150f;
         [Export(PropertyHint.Range, "0.05,2,0.05,or_greater")] private float expandDuration = 0.24f;
         [Export(PropertyHint.Range, "0.1,3,0.1,or_greater")] private float lifetime = 0.5f;
-        [Export(PropertyHint.Range, "1,1000,1,or_greater")] private int damage = 2;
+        [Export(PropertyHint.Range, "100,2000,10,or_greater")] private float repulseStrength = 700f;
 
-        private readonly HashSet<ulong> hitEnemies = new();
+        private readonly HashSet<ulong> repulsedEnemies = new();
         private CollisionShape2D collisionShape = null!;
         private float elapsed;
-        private int damageBonus;
+        private float areaMultiplier = 1f;
+
+        public void Initialize(float multiplier)
+        {
+            if (!float.IsFinite(multiplier) || multiplier <= 0f)
+                throw new ArgumentOutOfRangeException(nameof(multiplier));
+
+            areaMultiplier = multiplier;
+        }
 
         public override void _Ready()
         {
             if (!float.IsFinite(radius) || radius <= 0f ||
                 !float.IsFinite(expandDuration) || expandDuration <= 0f ||
                 !float.IsFinite(lifetime) || lifetime < expandDuration ||
-                damage <= 0)
+                !float.IsFinite(repulseStrength) || repulseStrength <= 0f)
             {
-                GD.PushError($"{nameof(SurvivorNova)} requires positive radius, damage, and a valid expansion lifetime.");
+                GD.PushError($"{nameof(SurvivorNova)} requires positive radius, repulsion, and a valid expansion lifetime.");
                 SetProcess(false);
                 SetPhysicsProcess(false);
                 return;
             }
 
+            radius *= areaMultiplier;
             collisionShape = GetNode<CollisionShape2D>("Collision");
             collisionShape.Shape = new CircleShape2D { Radius = 0.1f };
             BodyEntered += OnBodyEntered;
@@ -46,14 +55,6 @@ namespace GameHub.Survivor
                 QueueFree();
         }
 
-        public void Initialize(int bonusDamage)
-        {
-            if (bonusDamage < 0)
-                throw new ArgumentOutOfRangeException(nameof(bonusDamage));
-
-            damageBonus = bonusDamage;
-        }
-
         public override void _Draw()
         {
             float visibleRadius = radius * Mathf.Clamp(elapsed / expandDuration, 0f, 1f);
@@ -66,13 +67,13 @@ namespace GameHub.Survivor
         private void OnBodyEntered(Node2D body)
         {
             if (!body.IsInGroup(SurvivorGameManager.EnemyGroup) ||
-                body is not ISurvivorDamageable damageable ||
-                !hitEnemies.Add(body.GetInstanceId()))
+                body is not ISurvivorRepulsible repulsible ||
+                !repulsedEnemies.Add(body.GetInstanceId()))
             {
                 return;
             }
 
-            damageable.TakeDamage((int)Math.Min(int.MaxValue, (long)damage + damageBonus));
+            repulsible.RepulseFrom(GlobalPosition, repulseStrength);
         }
     }
 }

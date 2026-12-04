@@ -6,41 +6,38 @@ namespace GameHub.Survivor
     {
         private readonly Node entityOwner;
 
-        internal SurvivorSpellContext(SurvivorPlayerController caster, Node entityOwner, int damageBonus)
+        internal SurvivorSpellContext(
+            SurvivorPlayerController caster,
+            Node entityOwner,
+            int damageBonus,
+            int projectilePiercingBonus,
+            float projectileSpeedMultiplier,
+            float areaMultiplier)
         {
             Caster = caster;
             this.entityOwner = entityOwner;
             DamageBonus = damageBonus;
+            ProjectilePiercingBonus = projectilePiercingBonus;
+            ProjectileSpeedMultiplier = projectileSpeedMultiplier;
+            AreaMultiplier = areaMultiplier;
         }
 
         public SurvivorPlayerController Caster { get; }
 
         public int DamageBonus { get; }
 
+        public int ProjectilePiercingBonus { get; }
+
+        public float ProjectileSpeedMultiplier { get; }
+
+        public float AreaMultiplier { get; }
+
         public Vector2 DirectionToNearestEnemy()
         {
-            float nearestDistanceSquared = float.PositiveInfinity;
-            Vector2 nearestDirection = Caster.LookDirection;
-
-            foreach (Node candidate in Caster.GetTree().GetNodesInGroup(SurvivorGameManager.EnemyGroup))
-            {
-                if (!GodotObject.IsInstanceValid(candidate) ||
-                    candidate is not Node2D target ||
-                    candidate is not ISurvivorDamageable)
-                {
-                    continue;
-                }
-
-                Vector2 direction = target.GlobalPosition - Caster.GlobalPosition;
-                float distanceSquared = direction.LengthSquared();
-                if (distanceSquared <= 0f || distanceSquared >= nearestDistanceSquared)
-                    continue;
-
-                nearestDistanceSquared = distanceSquared;
-                nearestDirection = direction.Normalized();
-            }
-
-            return nearestDirection;
+            Node2D? target = SurvivorTargeting.FindNearestEnemy(Caster);
+            return target == null
+                ? Caster.LookDirection
+                : (target.GlobalPosition - Caster.GlobalPosition).Normalized();
         }
 
         public T SpawnRunEntity<T>(T entity, Vector2 globalPosition) where T : Node2D

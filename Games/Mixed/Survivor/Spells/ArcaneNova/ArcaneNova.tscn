@@ -13,7 +13,7 @@ script = ExtResource("1_nova")
 radius = 150.0
 expandDuration = 0.24
 lifetime = 0.5
-damage = 2
+repulseStrength = 700.0
 
 [node name="Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_nova")

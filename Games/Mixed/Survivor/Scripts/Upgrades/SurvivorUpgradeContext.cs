@@ -5,11 +5,13 @@ namespace GameHub.Survivor
         internal SurvivorUpgradeContext(
             SurvivorPlayerController player,
             SurvivorHealth health,
-            SurvivorSpellController spellController)
+            SurvivorSpellController spellController,
+            SurvivorGameManager gameManager)
         {
             Player = player;
             Health = health;
             SpellController = spellController;
+            GameManager = gameManager;
         }
 
         public SurvivorPlayerController Player { get; }
@@ -17,5 +19,7 @@ namespace GameHub.Survivor
         public SurvivorHealth Health { get; }
 
         public SurvivorSpellController SpellController { get; }
+
+        public SurvivorGameManager GameManager { get; }
     }
 }

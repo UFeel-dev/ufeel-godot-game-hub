@@ -31,15 +31,6 @@ DoorColor = Color(1, 0.4705881, 0, 1)
 LightColor = Color(1, 0.75, 0.3, 1)
 InProgress = true
 
-[sub_resource type="Resource" id="Door_17"]
-script = ExtResource("2")
-DoorIndex = 17
-DoorName = "Eye Tracking - Survivor"
-TargetScene = "res://Games/EyeTracking/Survivor/Scenes/Survivor.tscn"
-DoorColor = Color(0, 0.8627451, 0.7843137, 1)
-LightColor = Color(0.35, 0.75, 1, 1)
-InProgress = true
-
 [sub_resource type="Resource" id="Door_18"]
 script = ExtResource("2")
 DoorIndex = 18
@@ -94,9 +85,9 @@ DoorColor = Color(1, 0.3529412, 0.6274511, 1)
 LightColor = Color(1, 0.35, 0.4, 1)
 InProgress = false
 
-[sub_resource type="Resource" id="Door_39"]
+[sub_resource type="Resource" id="Door_41"]
 script = ExtResource("2")
-DoorIndex = 39
+DoorIndex = 41
 DoorName = "Mixed - Survivor"
 TargetScene = "res://Games/Mixed/Survivor/Scenes/Survivor.tscn"
 DoorColor = Color(0.35, 0.8, 0.5, 1)
@@ -108,4 +99,4 @@ script = ExtResource("1")
 DoorHolder = ExtResource("3")
 DoorCount = 44
 Radius = 19.7
-SpecialDoors = Array[ExtResource("2")]([SubResource("Door_0"), SubResource("Door_1"), SubResource("Door_2"), SubResource("Door_17"), SubResource("Door_18"), SubResource("Door_19"), SubResource("Door_27"), SubResource("Door_28"), SubResource("Door_37"), SubResource("Door_38"), SubResource("Door_39")])
+SpecialDoors = Array[ExtResource("2")]([SubResource("Door_0"), SubResource("Door_1"), SubResource("Door_2"), SubResource("Door_18"), SubResource("Door_19"), SubResource("Door_27"), SubResource("Door_28"), SubResource("Door_37"), SubResource("Door_38"), SubResource("Door_41")])

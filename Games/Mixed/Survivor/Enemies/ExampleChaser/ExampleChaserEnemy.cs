@@ -21,8 +21,8 @@ namespace GameHub.Survivor
                 return;
 
             Vector2 direction = Target!.GlobalPosition - GlobalPosition;
-            Velocity = direction.LengthSquared() < 1f ? Vector2.Zero : direction.Normalized() * speed;
-            MoveAndSlide();
+            Vector2 desiredVelocity = direction.LengthSquared() < 1f ? Vector2.Zero : direction.Normalized() * speed;
+            MoveWithRepulsion(desiredVelocity, (float)delta);
             ResolveContactDamage((float)delta, ref damageCooldown, damageInterval);
         }
     }

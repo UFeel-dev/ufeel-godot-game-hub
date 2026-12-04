@@ -27,6 +27,7 @@ namespace GameHub.Survivor
                     string.IsNullOrWhiteSpace(definition.Description) ||
                     definition.Effect == null ||
                     definition.MaximumStacks <= 0 ||
+                    !Enum.IsDefined(definition.Rarity) ||
                     !float.IsFinite(definition.ChoiceWeight) ||
                     definition.ChoiceWeight <= 0f)
                 {
@@ -71,12 +72,13 @@ namespace GameHub.Survivor
 
             while (choices.Count < choiceCount && eligible.Count > 0)
             {
-                double totalWeight = eligible.Sum(definition => definition.ChoiceWeight);
+                double totalWeight = eligible.Sum(definition =>
+                    definition.ChoiceWeight * RarityWeight(definition.Rarity));
                 double draw = random.NextDouble() * totalWeight;
                 int selectedIndex = eligible.Count - 1;
                 for (int i = 0; i < eligible.Count; i++)
                 {
-                    draw -= eligible[i].ChoiceWeight;
+                    draw -= eligible[i].ChoiceWeight * RarityWeight(eligible[i].Rarity);
                     if (draw < 0d)
                     {
                         selectedIndex = i;
@@ -117,6 +119,19 @@ namespace GameHub.Survivor
         public void Reset()
         {
             stacksById.Clear();
+        }
+
+        private static double RarityWeight(SurvivorUpgradeRarity rarity)
+        {
+            return rarity switch
+            {
+                SurvivorUpgradeRarity.Common => 1d,
+                SurvivorUpgradeRarity.Uncommon => 0.5d,
+                SurvivorUpgradeRarity.Rare => 0.22d,
+                SurvivorUpgradeRarity.Epic => 0.09d,
+                SurvivorUpgradeRarity.Legendary => 0.035d,
+                _ => throw new ArgumentOutOfRangeException(nameof(rarity), rarity, null),
+            };
         }
     }
 }

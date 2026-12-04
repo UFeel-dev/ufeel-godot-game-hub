@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SurvivorUpgradeCatalog" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="SurvivorUpgradeCatalog" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeCatalog.cs" id="1_catalog"]
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="2_definition"]
@@ -6,7 +6,12 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/QuickThinking/UpgradeDefinition.tres" id="4_quick_thinking"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/FleetFoot/UpgradeDefinition.tres" id="5_fleet_foot"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/Vitality/UpgradeDefinition.tres" id="6_vitality"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/Magnetism/UpgradeDefinition.tres" id="7_magnetism"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/OrbPull/UpgradeDefinition.tres" id="8_orb_pull"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/SpellArea/UpgradeDefinition.tres" id="9_spell_area"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/SwiftProjectiles/UpgradeDefinition.tres" id="10_swift_projectiles"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/Piercing/UpgradeDefinition.tres" id="11_piercing"]
 
 [resource]
 script = ExtResource("1_catalog")
-Upgrades = Array[ExtResource("2_definition")]([ExtResource("3_arcane_force"), ExtResource("4_quick_thinking"), ExtResource("5_fleet_foot"), ExtResource("6_vitality")])
+Upgrades = Array[ExtResource("2_definition")]([ExtResource("3_arcane_force"), ExtResource("4_quick_thinking"), ExtResource("5_fleet_foot"), ExtResource("6_vitality"), ExtResource("7_magnetism"), ExtResource("8_orb_pull"), ExtResource("9_spell_area"), ExtResource("10_swift_projectiles"), ExtResource("11_piercing")])

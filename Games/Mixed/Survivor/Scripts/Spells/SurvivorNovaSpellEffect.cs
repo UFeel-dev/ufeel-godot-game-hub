@@ -23,7 +23,7 @@ namespace GameHub.Survivor
                 return false;
             }
 
-            nova.Initialize(context.DamageBonus);
+            nova.Initialize(context.AreaMultiplier);
             context.SpawnRunEntity(nova, context.Caster.GlobalPosition);
             return true;
         }

@@ -14,6 +14,8 @@ namespace GameHub.Survivor
         protected float Speed => speed;
 
         private int damageBonus;
+        private int remainingPiercing;
+        private float speedMultiplier = 1f;
         private float timeLeft;
 
         public override void _Ready()
@@ -33,25 +35,34 @@ namespace GameHub.Survivor
 
         public override void _PhysicsProcess(double delta)
         {
-            GlobalPosition += Direction * speed * (float)delta;
+            GlobalPosition += Direction * speed * speedMultiplier * (float)delta;
             timeLeft -= (float)delta;
             if (timeLeft <= 0f)
                 QueueFree();
         }
 
-        public virtual void Initialize(Vector2 travelDirection, int bonusDamage = 0)
+        public virtual void Initialize(
+            Vector2 travelDirection,
+            int bonusDamage = 0,
+            int piercingBonus = 0,
+            float newSpeedMultiplier = 1f)
         {
             if (!float.IsFinite(travelDirection.X) ||
                 !float.IsFinite(travelDirection.Y) ||
                 travelDirection.LengthSquared() <= 0f ||
-                bonusDamage < 0)
+                bonusDamage < 0 ||
+                piercingBonus < 0 ||
+                !float.IsFinite(newSpeedMultiplier) ||
+                newSpeedMultiplier <= 0f)
             {
-                throw new ArgumentException("A projectile needs a finite, non-zero travel direction and non-negative damage bonus.");
+                throw new ArgumentException("A projectile needs a finite direction, non-negative bonuses, and a positive speed multiplier.");
             }
 
             Direction = travelDirection.Normalized();
             Rotation = Direction.Angle();
             damageBonus = bonusDamage;
+            remainingPiercing = piercingBonus;
+            speedMultiplier = newSpeedMultiplier;
         }
 
         protected virtual void OnBodyEntered(Node2D body)
@@ -60,7 +71,10 @@ namespace GameHub.Survivor
                 return;
 
             damageable.TakeDamage((int)Math.Min(int.MaxValue, (long)damage + damageBonus));
-            QueueFree();
+            if (remainingPiercing == 0)
+                QueueFree();
+            else
+                remainingPiercing--;
         }
     }
 }

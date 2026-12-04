@@ -28,6 +28,8 @@ namespace GameHub.Common
                 KeyAction.EmotionCalibration => "Emotion calibration",
                 KeyAction.EyeTrackingCalibration => "Eye-tracking calibration",
                 KeyAction.Microphone => "Microphone",
+                KeyAction.ToggleVoiceInput => "Toggle voice input (Survivor)",
+                KeyAction.ShowStats => "Show stats (Survivor)",
                 _ => "Startup check",
             };
         }

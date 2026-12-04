@@ -10,12 +10,15 @@ namespace GameHub.Survivor
         private const int BackAction = 2;
         private const float PanelOpacity = 0.78f;
 
-        private static readonly KeyHint[] Hints =
+        private static KeyHint[] CreateHints()
         {
-            new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Choose", ConfirmAction, "Enter"),
-            new("Back", BackAction, "Esc"),
-        };
+            return new[]
+            {
+                new KeyHint(SurvivorLocalization.MenuText("Select"), 0, KeyHint.Up, KeyHint.Down),
+                new KeyHint(SurvivorLocalization.MenuText("Choose"), ConfirmAction, "Enter"),
+                new KeyHint(SurvivorLocalization.MenuText("Back"), BackAction, "Esc"),
+            };
+        }
 
         private readonly Control canvas;
         private readonly ListScreen screen;
@@ -33,13 +36,13 @@ namespace GameHub.Survivor
             screen.List.AllowBack = false;
             List<MenuEntry> entries = new()
             {
-                new(primaryAction),
-                new(secondaryAction),
+                new(SurvivorLocalization.MenuText(primaryAction)),
+                new(SurvivorLocalization.MenuText(secondaryAction)),
             };
-            screen.Show(heading, entries, 0);
+            screen.Show(SurvivorLocalization.MenuText(heading), entries, 0);
 
             keyBar = new KeyBar(kit, canvas);
-            keyBar.Set(Hints);
+            keyBar.Set(CreateHints());
             PointerInput.ShowCursor(true);
         }
 

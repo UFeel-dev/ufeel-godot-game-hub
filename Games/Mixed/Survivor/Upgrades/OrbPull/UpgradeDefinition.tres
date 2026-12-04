@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurvivorUpgradeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="1_definition"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorOrbAttractionUpgradeEffect.cs" id="2_effect"]
+
+[sub_resource type="Resource" id="SurvivorOrbAttractionUpgradeEffect_orb_pull"]
+script = ExtResource("2_effect")
+increase = 0.2
+
+[resource]
+script = ExtResource("1_definition")
+Id = "orb_pull"
+DisplayName = "Quick Collection"
+FrenchDisplayName = "Collecte rapide"
+Description = "Increase experience orb pull speed by 20%"
+FrenchDescription = "Augmente la vitesse d'attraction des orbes de 20 %"
+Effect = SubResource("SurvivorOrbAttractionUpgradeEffect_orb_pull")
+MaximumStacks = 5
+ChoiceWeight = 1.0
+Rarity = 1

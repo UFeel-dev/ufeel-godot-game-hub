@@ -21,5 +21,7 @@ namespace GameHub.Common
         EyeTrackingCalibration,
         Microphone,
         StartupCheck,
+        ToggleVoiceInput,
+        ShowStats,
     }
 }

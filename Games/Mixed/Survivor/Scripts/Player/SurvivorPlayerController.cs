@@ -20,6 +20,8 @@ namespace GameHub.Survivor
         public (float X, float Y)? GazePoint { get; private set; }
         public bool IsMouseControl { get; private set; }
 
+        public float MovementSpeed => moveSpeed + runMoveSpeedBonus;
+
         private float runMoveSpeedBonus;
         private Vector2 knockbackVelocity;
         private float hitFlashRemaining;

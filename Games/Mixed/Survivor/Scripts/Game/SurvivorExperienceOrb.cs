@@ -33,7 +33,7 @@ namespace GameHub.Survivor
 
             Vector2 toPlayer = player.GlobalPosition - GlobalPosition;
             float distance = toPlayer.Length();
-            if (distance > pickupRadius)
+            if (distance > pickupRadius * manager.PickupRangeMultiplier)
                 return;
 
             if (distance <= collectionDistance)
@@ -43,7 +43,8 @@ namespace GameHub.Survivor
                 return;
             }
 
-            GlobalPosition += toPlayer * (Mathf.Min(attractionSpeed * (float)delta, distance) / distance);
+            float currentAttractionSpeed = attractionSpeed * manager.OrbAttractionMultiplier;
+            GlobalPosition += toPlayer * (Mathf.Min(currentAttractionSpeed * (float)delta, distance) / distance);
             Rotation += (float)delta * 1.8f;
         }
 

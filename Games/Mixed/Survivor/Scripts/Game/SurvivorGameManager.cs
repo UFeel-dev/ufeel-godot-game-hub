@@ -12,6 +12,8 @@ namespace GameHub.Survivor
         public const string EnemyGroup = "SurvivorEnemies";
         public const string RunEntityGroup = "SurvivorRunEntities";
 
+        private const float MaximumPickupMultiplier = 3f;
+
         [Export] private Node2D spawnPoint = null!;
         [Export] private SurvivorHealth playerHealth = null!;
         [Export] private SurvivorSpellController spellController = null!;
@@ -28,6 +30,8 @@ namespace GameHub.Survivor
         private IReadOnlyList<SurvivorUpgradeDefinition> currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
         private int pendingUpgrades;
         private float playerDamageCooldown;
+        private float pickupRangeMultiplier = 1f;
+        private float orbAttractionMultiplier = 1f;
         private SurvivorGameState state = SurvivorGameState.Menu;
         private bool gameEntered;
 
@@ -46,6 +50,10 @@ namespace GameHub.Survivor
         public int Experience => progression.Experience;
 
         public int ExperienceToNextLevel => progression.ExperienceToNextLevel;
+
+        public float PickupRangeMultiplier => pickupRangeMultiplier;
+
+        public float OrbAttractionMultiplier => orbAttractionMultiplier;
 
         public event Action<SurvivorGameState>? StateChanged;
 
@@ -77,6 +85,8 @@ namespace GameHub.Survivor
             }
 
             playerHealth.Depleted += OnPlayerDepleted;
+            spellController.UpgradeChoiceRequested += OnUpgradeChoiceRequested;
+            spellController.SpellAvailabilityChanged += OnSpellAvailabilityChanged;
         }
 
         public override void _Process(double delta)
@@ -128,6 +138,9 @@ namespace GameHub.Survivor
             if (!IsPlaying)
                 return;
 
+            if (KeyBinds.Down(KeyAction.ShowStats))
+                hud?.ToggleStatsMenu();
+
             score.Tick((float)delta);
             playerDamageCooldown = Mathf.Max(0f, playerDamageCooldown - (float)delta);
             SurvivorHud activeHud = hud ?? throw new InvalidOperationException("The Survivor HUD has not been initialized.");
@@ -135,17 +148,28 @@ namespace GameHub.Survivor
             activeHud.SetProgression(progression.Level, progression.Experience, progression.ExperienceToNextLevel);
             activeHud.SetEncounter(score.SurvivalTime);
             activeHud.SetControlMode(player!.IsMouseControl);
+            activeHud.SetVoiceInput(spellController.IsVoiceInputEnabled);
+            activeHud.SetStatSnapshot(CreateStatSnapshot());
+            activeHud.SetTarget(SurvivorTargeting.FindNearestEnemy(player));
             foreach (SurvivorSpellDefinition spell in spellController.SpellDefinitions)
+            {
                 activeHud.SetSpellCooldown(
                     spell.Id,
                     spellController.CooldownRemaining(spell.Id),
                     spellController.CooldownDuration(spell.Id));
+            }
         }
 
         public override void _ExitTree()
         {
             if (playerHealth != null)
                 playerHealth.Depleted -= OnPlayerDepleted;
+
+            if (spellController != null)
+            {
+                spellController.UpgradeChoiceRequested -= OnUpgradeChoiceRequested;
+                spellController.SpellAvailabilityChanged -= OnSpellAvailabilityChanged;
+            }
 
             spellController?.EndRun();
             menu?.Close();
@@ -159,6 +183,7 @@ namespace GameHub.Survivor
 
             playerDamageCooldown = 0.85f;
             player?.ApplyHitKnockback(player.GlobalPosition - sourcePosition);
+            GameSounds.Play(SoundCue.Hurt);
             playerHealth.TakeDamage(amount);
         }
 
@@ -191,6 +216,8 @@ namespace GameHub.Survivor
                 throw new InvalidOperationException("The Survivor game has not entered its room yet.");
 
             pendingUpgrades = 0;
+            pickupRangeMultiplier = 1f;
+            orbAttractionMultiplier = 1f;
             progression.Reset();
             upgradeController!.Reset();
             ClearRunEntities();
@@ -200,6 +227,7 @@ namespace GameHub.Survivor
             player.ResetForRun(spawnPoint.GlobalPosition);
             ChangeState(SurvivorGameState.Playing);
             hud.SetVisible(true);
+            hud.SetStatsMenuVisible(false);
             GameSounds.Play(SoundCue.Start);
 
             bool spellInputReady = await spellController.BeginRunAsync();
@@ -257,9 +285,27 @@ namespace GameHub.Survivor
             }
 
             pendingUpgrades--;
+            hud.SetStatsMenuVisible(false);
+            hud.SetTarget(null);
             spellController.PauseRun();
             ChangeState(SurvivorGameState.UpgradeSelection);
-            upgradeMenu = new SurvivorUpgradeMenu(UiKit.Shared, this, currentUpgradeChoices, progression.Level);
+            upgradeMenu = new SurvivorUpgradeMenu(
+                UiKit.Shared,
+                this,
+                currentUpgradeChoices,
+                progression.Level,
+                spellController.ChoosePrompt);
+        }
+
+        private void OnUpgradeChoiceRequested()
+        {
+            if (upgradeMenu?.ConfirmSelection() is int selectedIndex)
+                CompleteUpgrade(selectedIndex);
+        }
+
+        private void OnSpellAvailabilityChanged(SurvivorSpellDefinition definition, bool isUnlocked)
+        {
+            hud?.SetSpellUnlocked(definition.Id, isUnlocked);
         }
 
         private void CompleteUpgrade(int choiceIndex)
@@ -296,13 +342,59 @@ namespace GameHub.Survivor
             return new SurvivorUpgradeContext(
                 player ?? throw new InvalidOperationException("The Survivor player has not been initialized."),
                 playerHealth,
-                spellController);
+                spellController,
+                this);
+        }
+
+        public bool CanIncreasePickupRange(float increase)
+        {
+            return float.IsFinite(increase) && increase > 0f &&
+                   pickupRangeMultiplier + increase <= MaximumPickupMultiplier;
+        }
+
+        public void IncreasePickupRange(float increase)
+        {
+            if (!CanIncreasePickupRange(increase))
+                throw new ArgumentOutOfRangeException(nameof(increase));
+
+            pickupRangeMultiplier += increase;
+        }
+
+        public bool CanIncreaseOrbAttraction(float increase)
+        {
+            return float.IsFinite(increase) && increase > 0f &&
+                   orbAttractionMultiplier + increase <= MaximumPickupMultiplier;
+        }
+
+        public void IncreaseOrbAttraction(float increase)
+        {
+            if (!CanIncreaseOrbAttraction(increase))
+                throw new ArgumentOutOfRangeException(nameof(increase));
+
+            orbAttractionMultiplier += increase;
         }
 
         private void ClearRunEntities()
         {
             foreach (Node entity in GetTree().GetNodesInGroup(RunEntityGroup))
                 entity.QueueFree();
+        }
+
+        private SurvivorStatSnapshot CreateStatSnapshot()
+        {
+            return new SurvivorStatSnapshot(
+                playerHealth.CurrentHealth,
+                playerHealth.MaxHealth,
+                player?.MovementSpeed ?? 0f,
+                spellController.DamageBonus,
+                Mathf.RoundToInt((1f - spellController.CooldownMultiplier) * 100f),
+                Mathf.RoundToInt((pickupRangeMultiplier - 1f) * 100f),
+                Mathf.RoundToInt((orbAttractionMultiplier - 1f) * 100f),
+                Mathf.RoundToInt((spellController.AreaMultiplier - 1f) * 100f),
+                Mathf.RoundToInt((spellController.ProjectileSpeedMultiplier - 1f) * 100f),
+                spellController.ProjectilePiercingBonus,
+                score.EnemiesDefeated,
+                Mathf.FloorToInt(score.SurvivalTime));
         }
     }
 }

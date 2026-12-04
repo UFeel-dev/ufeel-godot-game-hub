@@ -31,7 +31,11 @@ namespace GameHub.Survivor
                 ? context.DirectionToNearestEnemy()
                 : context.Caster.LookDirection;
             context.SpawnRunEntity(projectile, context.Caster.GlobalPosition + (direction * spawnOffset));
-            projectile.Initialize(direction, context.DamageBonus);
+            projectile.Initialize(
+                direction,
+                context.DamageBonus,
+                context.ProjectilePiercingBonus,
+                context.ProjectileSpeedMultiplier);
             return true;
         }
     }
