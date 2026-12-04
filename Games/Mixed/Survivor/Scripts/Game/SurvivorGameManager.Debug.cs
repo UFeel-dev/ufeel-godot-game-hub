@@ -256,6 +256,8 @@ namespace GameHub.Survivor
                     SurvivorSounds.PlayAt(debugSound, player!.GlobalPosition);
                     return $"Playing {debugSound}";
                 }),
+                SurvivorDebugRow.Toggle("Layered music", () => music.Layered, value => music.Layered = value),
+                SurvivorDebugRow.Toggle("Boss music layer", () => music.BossActive, value => music.BossActive = value),
             };
         }
 

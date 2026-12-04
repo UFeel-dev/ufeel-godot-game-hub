@@ -49,6 +49,7 @@ namespace GameHub.Survivor
         private readonly SurvivorFloatingText floatingText = new() { Name = "FloatingText" };
         private readonly SurvivorBurst bursts = new() { Name = "Bursts" };
         private readonly SurvivorOrbField orbs = new() { Name = "Orbs" };
+        private readonly SurvivorMusic music = new() { Name = "Music" };
         private readonly Queue<(Vector2 Position, int Experience)> pendingDeaths = new();
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
@@ -96,6 +97,7 @@ namespace GameHub.Survivor
 
             AddChild(new SurvivorEnemyRegistry { Name = "EnemyRegistry" });
             AddChild(new SurvivorAudio { Name = "Audio", Library = cueLibrary });
+            AddChild(music);
             AddChild(orbs);
             AddChild(bursts);
             AddChild(floatingText);
@@ -120,6 +122,7 @@ namespace GameHub.Survivor
             UpdateTimeScale(unscaledDelta);
             hud!.SetGaze(player!.GazePoint, unscaledDelta);
             hud.Tick(unscaledDelta);
+            TickMusic(unscaledDelta);
 
             if (activeScreen != null)
             {
@@ -156,6 +159,14 @@ namespace GameHub.Survivor
 
             RefreshHud();
             TickHeartbeat(deltaTime);
+        }
+
+        private void TickMusic(float unscaledDelta)
+        {
+            float intensity = IsRunInProgress
+                ? SurvivorMusic.Intensity(SurvivorEnemyRegistry.Current?.Count ?? 0, playerHealth.CurrentHealth == 1)
+                : 0f;
+            music.Tick(unscaledDelta, intensity, state is SurvivorGameState.Paused or SurvivorGameState.UpgradeSelection);
         }
 
         private void TickHeartbeat(float deltaTime)

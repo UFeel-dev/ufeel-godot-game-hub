@@ -15,6 +15,8 @@ namespace GameHub.Common
         private readonly float[] volumes = new float[2];
         private int current;
 
+        public static bool Muted { get; set; }
+
         public override void _Ready()
         {
             ProcessMode = ProcessModeEnum.Always;
@@ -35,7 +37,7 @@ namespace GameHub.Common
 
         public override void _Process(double delta)
         {
-            AudioStream? wanted = Track(PlayerScene.Name);
+            AudioStream? wanted = Muted ? null : Track(PlayerScene.Name);
             if (sources[current].Stream != wanted)
                 CrossTo(wanted);
 
