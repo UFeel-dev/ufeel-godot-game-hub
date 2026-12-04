@@ -59,9 +59,12 @@ namespace GameHub.Survivor
         private SurvivorGameManager? manager;
         private Vector2 gazeDirection;
 
+        public static SurvivorPlayerController? Current { get; private set; }
+
         public override void _EnterTree()
         {
             AddToGroup(PlayerGroup);
+            Current = this;
         }
 
         public override void _Ready()
@@ -84,6 +87,8 @@ namespace GameHub.Survivor
         public override void _ExitTree()
         {
             PointerInput.ShowCursor(false);
+            if (Current == this)
+                Current = null;
         }
 
         public override void _Process(double delta)

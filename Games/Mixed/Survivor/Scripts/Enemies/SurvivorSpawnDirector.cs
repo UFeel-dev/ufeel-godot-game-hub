@@ -190,6 +190,7 @@ namespace GameHub.Survivor
             AddChild(instance);
             instance.GlobalPosition = SurvivorArena.ClampInside(target, ArenaMargin);
             instance.Configure(enemy, manager.Stage.ScalingAt(manager.SurvivalTime));
+            manager.AnnounceEnemy(enemy);
             return instance;
         }
     }

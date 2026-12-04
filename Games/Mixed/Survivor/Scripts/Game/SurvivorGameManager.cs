@@ -24,6 +24,7 @@ namespace GameHub.Survivor
         private const float DeathBurstRadius = 42f;
         private const float HeartbeatInterval = 0.85f;
         private const int MaxSpellLines = 6;
+        private const float AnnounceAfterSeconds = 5f;
 
         private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
 
@@ -51,6 +52,9 @@ namespace GameHub.Survivor
         private readonly SurvivorBurst bursts = new() { Name = "Bursts" };
         private readonly SurvivorOrbField orbs = new() { Name = "Orbs" };
         private readonly SurvivorMusic music = new() { Name = "Music" };
+        private readonly SurvivorEnemyProjectileField enemyProjectiles = new() { Name = "EnemyProjectiles" };
+        private readonly SurvivorTelegraphField telegraphs = new() { Name = "Telegraphs" };
+        private readonly HashSet<SurvivorEnemyDefinition> seenEnemies = new();
         private readonly Queue<(Vector2 Position, int Experience, SurvivorSound Sound)> pendingDeaths = new();
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
@@ -114,7 +118,9 @@ namespace GameHub.Survivor
             AddChild(new SurvivorEnemyRegistry { Name = "EnemyRegistry" });
             AddChild(new SurvivorAudio { Name = "Audio", Library = cueLibrary });
             AddChild(music);
+            AddChild(telegraphs);
             AddChild(orbs);
+            AddChild(enemyProjectiles);
             AddChild(bursts);
             AddChild(floatingText);
             playerHealth.Depleted += OnPlayerDepleted;
@@ -230,6 +236,14 @@ namespace GameHub.Survivor
                 playerHealth.TakeDamage(unabsorbedDamage);
         }
 
+        public void AnnounceEnemy(SurvivorEnemyDefinition definition)
+        {
+            if (!seenEnemies.Add(definition) || score.SurvivalTime < AnnounceAfterSeconds || hud == null)
+                return;
+
+            hud.ShowBanner(definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant(), UiTheme.Danger);
+        }
+
         public void EnqueueDeath(Vector2 position, int experience, SurvivorSound sound)
         {
             if (IsRunInProgress)
@@ -278,6 +292,8 @@ namespace GameHub.Survivor
 
             gameEntered = true;
             orbs.Initialize(this, player);
+            enemyProjectiles.Initialize(this, player);
+            telegraphs.Initialize(this);
             hud = new SurvivorHud(UiKit.Shared, this, playerHealth.MaxHealth, spellController.SpellDefinitions);
             perfOverlay = new SurvivorPerfOverlay(UiKit.Shared, this);
             voiceOverlay = new SurvivorVoiceDebugOverlay(UiKit.Shared, this, spellController.Voice);
@@ -592,6 +608,9 @@ namespace GameHub.Survivor
 
             floatingText.Clear();
             bursts.Clear();
+            enemyProjectiles.Clear();
+            telegraphs.Clear();
+            seenEnemies.Clear();
             orbs.Clear();
             pendingDeaths.Clear();
         }

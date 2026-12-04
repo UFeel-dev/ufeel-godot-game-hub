@@ -19,6 +19,7 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "0.1,10,0.05,or_greater")] private float contactDamageInterval = 1f;
         [Export(PropertyHint.Range, "0,20,1,or_greater")] private int armor;
         [Export(PropertyHint.Range, "1,200,1,or_greater")] private float statusRingRadius = 22f;
+        [Export(PropertyHint.Range, "0,1,0.05")] private float knockbackResistance;
 
         private Vector2 repulsionVelocity;
         private Vector2 pullVelocity;
@@ -29,6 +30,7 @@ namespace GameHub.Survivor
         private float confusedRetargetTimer;
         private int scaledContactDamage = 1;
         private float speedScale = 1f;
+        private float damageScale = 1f;
 
         public SurvivorStatusEffects Statuses { get; } = new();
 
@@ -77,8 +79,10 @@ namespace GameHub.Survivor
         {
             Definition = definition;
             health.ScaleMaximum(scaling.Health);
-            scaledContactDamage = Math.Max(1, (int)MathF.Round(contactDamage * scaling.Damage));
+            damageScale = scaling.Damage;
+            scaledContactDamage = ScaledDamage(contactDamage);
             speedScale = scaling.Speed;
+            OnSpawned();
         }
 
         public override void _EnterTree()
@@ -129,14 +133,14 @@ namespace GameHub.Survivor
                 Statuses.Apply(status, durationScale * resistance, damageMultiplier, source, tier != SurvivorEnemyTier.Boss);
         }
 
-        public int TakeDamage(int amount, bool critical = false, SurvivorSound? sound = SurvivorSound.EnemyHit, string? source = null)
+        public int TakeDamage(int amount, bool critical = false, SurvivorSound? sound = SurvivorSound.EnemyHit, string? source = null, Vector2? origin = null)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
             if (!IsAlive)
                 return 0;
 
             int effectiveArmor = Math.Max(0, armor - Statuses.ArmorReduction);
-            int damage = Mathf.CeilToInt(amount * Statuses.DamageTakenMultiplier) - effectiveArmor;
+            int damage = ModifyIncomingDamage(Mathf.CeilToInt(amount * Statuses.DamageTakenMultiplier) - effectiveArmor, origin);
             SurvivorSound? played = critical ? SurvivorSound.EnemyCritical : sound;
             if (played.HasValue)
                 SurvivorSounds.PlayAt(played.Value, GlobalPosition);
@@ -159,7 +163,7 @@ namespace GameHub.Survivor
             if (direction.LengthSquared() <= 0f)
                 direction = Vector2.Up;
 
-            repulsionVelocity = (repulsionVelocity + (direction.Normalized() * strength))
+            repulsionVelocity = (repulsionVelocity + (direction.Normalized() * strength * (1f - knockbackResistance)))
                 .LimitLength(MaximumRepulsionSpeed);
         }
 
@@ -168,12 +172,12 @@ namespace GameHub.Survivor
         {
             Vector2 toDestination = destination - GlobalPosition;
             float speed = Mathf.Sqrt(2f * RepulsionDeceleration * toDestination.Length());
-            repulsionVelocity = toDestination.Normalized() * Mathf.Min(speed, MaximumRepulsionSpeed);
+            repulsionVelocity = toDestination.Normalized() * Mathf.Min(speed, MaximumRepulsionSpeed) * (1f - knockbackResistance);
         }
 
         public void Pull(Vector2 velocity)
         {
-            pullVelocity += velocity;
+            pullVelocity += velocity * (1f - knockbackResistance);
         }
 
         /// <summary>Gets the velocity the archetype wants this frame, before statuses and external forces.</summary>
@@ -182,6 +186,24 @@ namespace GameHub.Survivor
         protected virtual bool ValidateArchetypeConfiguration()
         {
             return true;
+        }
+
+        protected virtual void OnSpawned()
+        {
+        }
+
+        protected virtual void OnDeath()
+        {
+        }
+
+        protected virtual int ModifyIncomingDamage(int damage, Vector2? origin)
+        {
+            return damage;
+        }
+
+        protected int ScaledDamage(int baseDamage)
+        {
+            return Math.Max(1, (int)MathF.Round(baseDamage * damageScale));
         }
 
         private Node2D ResolveTarget(float deltaTime)
@@ -250,6 +272,7 @@ namespace GameHub.Survivor
             Visible = false;
             CollisionLayer = 0;
             SetPhysicsProcess(false);
+            OnDeath();
             Manager?.EnqueueDeath(GlobalPosition, experienceReward, Definition?.DeathSound ?? SurvivorSound.EnemyDeath);
             QueueFree();
         }
