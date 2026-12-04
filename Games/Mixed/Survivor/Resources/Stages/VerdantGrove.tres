@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="SurvivorStageDefinition" format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Stages/SurvivorStageDefinition.cs" id="1_stage"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Stages/SurvivorWaveSegment.cs" id="2_segment"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Stages/SurvivorScriptedSpawn.cs" id="3_scripted"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Enemies/SurvivorEnemyDefinition.cs" id="4_enemy"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/ExampleChaser/EnemyDefinition.tres" id="5_chaser"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/ChargingBrute/EnemyDefinition.tres" id="6_brute"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/BigChaser/BigChaser.tres" id="7_big_chaser"]
+
+[sub_resource type="Resource" id="segment_opening"]
+script = ExtResource("2_segment")
+StartSeconds = 0.0
+EndSeconds = 35.0
+Enemies = Array[ExtResource("4_enemy")]([ExtResource("5_chaser"), ExtResource("7_big_chaser")])
+SpawnIntervalStart = 2.4
+SpawnIntervalEnd = 1.77
+GroupSizeStart = 1.0
+GroupSizeEnd = 1.583
+EnemyLimit = 40
+
+[sub_resource type="Resource" id="segment_brutes"]
+script = ExtResource("2_segment")
+StartSeconds = 35.0
+EndSeconds = 78.0
+Enemies = Array[ExtResource("4_enemy")]([ExtResource("5_chaser"), ExtResource("6_brute"), ExtResource("7_big_chaser")])
+SpawnIntervalStart = 1.77
+SpawnIntervalEnd = 1.0
+GroupSizeStart = 1.583
+GroupSizeEnd = 2.3
+EnemyLimit = 40
+
+[sub_resource type="Resource" id="segment_rest"]
+script = ExtResource("2_segment")
+StartSeconds = 78.0
+EndSeconds = 600.0
+Enemies = Array[ExtResource("4_enemy")]([ExtResource("5_chaser"), ExtResource("6_brute"), ExtResource("7_big_chaser")])
+SpawnIntervalStart = 1.0
+SpawnIntervalEnd = 1.0
+GroupSizeStart = 2.3
+GroupSizeEnd = 11.0
+EnemyLimit = 40
+
+[resource]
+script = ExtResource("1_stage")
+Id = "verdant_grove"
+DisplayName = "Verdant Grove"
+FrenchDisplayName = "Bosquet verdoyant"
+DurationSeconds = 600.0
+FirstSpawnSeconds = 0.7
+Segments = Array[ExtResource("2_segment")]([SubResource("segment_opening"), SubResource("segment_brutes"), SubResource("segment_rest")])
+ScriptedSpawns = Array[ExtResource("3_scripted")]([])

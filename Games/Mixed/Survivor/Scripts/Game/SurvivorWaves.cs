@@ -14,7 +14,6 @@ namespace GameHub.Survivor
     {
         public const float CycleSeconds = 45f;
         public const float BreakSeconds = 5f;
-        public const float VictorySeconds = 600f;
 
         private const int FirstEventWave = 2;
 

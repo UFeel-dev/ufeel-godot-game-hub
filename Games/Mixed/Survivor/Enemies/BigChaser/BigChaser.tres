@@ -6,4 +6,8 @@
 [resource]
 script = ExtResource("2_jv5e1")
 Scene = ExtResource("1_qgp5q")
+DisplayName = "Big chaser"
+FrenchDisplayName = "Gros poursuivant"
+Tier = 2
+DeathCue = "EnemyDeathBig"
 SpawnWeight = 0.25

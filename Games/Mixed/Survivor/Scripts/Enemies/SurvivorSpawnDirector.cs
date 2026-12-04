@@ -1,21 +1,24 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace GameHub.Survivor
 {
     public partial class SurvivorSpawnDirector : Node2D
     {
+        private const float BreakDelay = 0.2f;
+        private const float ArenaMargin = 80f;
+        private const float LineSpacing = 48f;
+        private const float ClusterRadius = 90f;
+        private const float SurroundArc = 1.75f;
+
         [Export] private SurvivorGameManager manager = null!;
         [Export] private SurvivorPlayerController player = null!;
         [Export] private SurvivorEnemyCatalog enemyCatalog = null!;
-        [Export(PropertyHint.Range, "1,128,1,or_greater")] private int enemyLimit = 40;
-        [Export(PropertyHint.Range, "0,60,0.1,or_greater")] private float initialEnemyDelay = 0.7f;
-        [Export(PropertyHint.Range, "0.1,60,0.1,or_greater")] private float baseSpawnInterval = 3.1f;
-        [Export(PropertyHint.Range, "0.1,60,0.1,or_greater")] private float minimumSpawnInterval = 1f;
-        [Export(PropertyHint.Range, "0,1,0.001,or_greater")] private float spawnAccelerationPerSecond = 0.018f;
-        [Export(PropertyHint.Range, "1,600,1,or_greater")] private float groupGrowthSeconds = 60f;
 
         private readonly RandomNumberGenerator random = new();
+        private readonly List<SurvivorScriptedSpawn> scripted = new();
+        private int nextScripted;
         private float enemyTimer;
         private bool wasPlaying;
 
@@ -23,7 +26,7 @@ namespace GameHub.Survivor
 
         public int? EnemyLimitOverride { get; set; }
 
-        public int EnemyLimit => EnemyLimitOverride ?? enemyLimit;
+        public int EnemyLimit => EnemyLimitOverride ?? manager.Stage.SegmentAt(manager.SurvivalTime)?.EnemyLimit ?? 0;
 
         public IReadOnlyList<SurvivorEnemyDefinition> EnemyTypes => enemyCatalog.Enemies;
 
@@ -31,43 +34,22 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            if (manager == null || player == null || enemyCatalog == null || enemyCatalog.Enemies.Count == 0 ||
-                enemyLimit <= 0 ||
-                !SurvivorValidation.IsNonNegative(initialEnemyDelay) ||
-                !SurvivorValidation.IsPositive(baseSpawnInterval) ||
-                !SurvivorValidation.IsPositive(minimumSpawnInterval) ||
-                minimumSpawnInterval > baseSpawnInterval ||
-                !SurvivorValidation.IsNonNegative(spawnAccelerationPerSecond) ||
-                !SurvivorValidation.IsPositive(groupGrowthSeconds))
+            if (manager == null || player == null || enemyCatalog == null || enemyCatalog.Enemies.Count == 0)
             {
-                GD.PushError($"{nameof(SurvivorSpawnDirector)} needs valid references, a non-empty enemy catalog, and valid spawn settings.");
+                GD.PushError($"{nameof(SurvivorSpawnDirector)} needs its manager, player and a non-empty enemy catalog.");
                 SetProcess(false);
                 return;
             }
 
-            float totalSpawnWeight = 0f;
             foreach (SurvivorEnemyDefinition? enemy in enemyCatalog.Enemies)
             {
-                if (enemy == null || enemy.Scene == null ||
-                    !SurvivorValidation.IsPositive(enemy.SpawnWeight) ||
-                    !SurvivorValidation.IsNonNegative(enemy.MinimumSpawnDistance) ||
-                    !float.IsFinite(enemy.MaximumSpawnDistance) ||
-                    enemy.MaximumSpawnDistance < enemy.MinimumSpawnDistance ||
-                    !SurvivorValidation.IsNonNegative(enemy.MinimumSurvivalTime))
+                string? error = enemy == null ? "an empty entry" : enemy.ValidationError();
+                if (error != null)
                 {
-                    GD.PushError($"{nameof(SurvivorEnemyCatalog)} contains an invalid enemy definition.");
+                    GD.PushError($"{nameof(SurvivorEnemyCatalog)} has {error}.");
                     SetProcess(false);
                     return;
                 }
-
-                totalSpawnWeight += enemy.SpawnWeight;
-            }
-
-            if (!float.IsFinite(totalSpawnWeight))
-            {
-                GD.PushError($"{nameof(SurvivorEnemyCatalog)} has a total spawn weight that is too large.");
-                SetProcess(false);
-                return;
             }
 
             random.Randomize();
@@ -87,111 +69,111 @@ namespace GameHub.Survivor
             if (!manager.IsPlaying)
                 return;
 
-            if (!SpawningEnabled || SurvivorWaves.IsBreak(manager.SurvivalTime))
+            float time = manager.SurvivalTime;
+            SpawnScripted(time);
+            if (!SpawningEnabled || SurvivorWaves.IsBreak(time))
             {
-                enemyTimer = Mathf.Max(enemyTimer, 0.2f);
+                enemyTimer = Mathf.Max(enemyTimer, BreakDelay);
                 return;
             }
 
             enemyTimer -= (float)delta;
-            if (enemyTimer <= 0f)
-            {
-                int room = EnemyLimit - LivingEnemies;
-                int groupSize = 1 + Mathf.FloorToInt(manager.SurvivalTime / groupGrowthSeconds);
-                for (int i = 0; i < Mathf.Min(room, groupSize); i++)
-                {
-                    SurvivorEnemyDefinition? enemy = ChooseEnemy();
-                    if (enemy != null)
-                        Spawn(enemy);
-                }
+            if (enemyTimer > 0f)
+                return;
 
-                enemyTimer = Mathf.Max(
-                    minimumSpawnInterval,
-                    baseSpawnInterval - (manager.SurvivalTime * spawnAccelerationPerSecond));
+            SurvivorWaveSegment? segment = manager.Stage.SegmentAt(time);
+            if (segment == null)
+                return;
+
+            int count = Mathf.Min(EnemyLimit - LivingEnemies, segment.GroupSize(time));
+            for (int i = 0; i < count; i++)
+            {
+                SurvivorEnemyDefinition? enemy = Choose(segment.Enemies);
+                if (enemy != null)
+                    Spawn(enemy, null);
             }
+
+            enemyTimer = segment.SpawnInterval(time);
         }
 
         public void SpawnNow(SurvivorEnemyDefinition enemy, int count)
         {
             for (int i = 0; i < count; i++)
-                Spawn(enemy);
+                Spawn(enemy, null);
         }
 
         public void SpawnMixed(int count)
         {
-            float totalWeight = 0f;
-            foreach (SurvivorEnemyDefinition enemy in enemyCatalog.Enemies)
-                totalWeight += enemy.SpawnWeight;
-
             for (int i = 0; i < count; i++)
             {
-                float choice = random.RandfRange(0f, totalWeight);
-                foreach (SurvivorEnemyDefinition enemy in enemyCatalog.Enemies)
+                SurvivorEnemyDefinition? enemy = Choose(enemyCatalog.Enemies);
+                if (enemy != null)
+                    Spawn(enemy, null);
+            }
+        }
+
+        public void SpawnPattern(SurvivorEnemyDefinition enemy, int count, SurvivorSpawnPattern pattern, float distance)
+        {
+            Vector2 center = player.GlobalPosition;
+            float axis = random.RandfRange(0f, Mathf.Tau);
+            Vector2 direction = Vector2.FromAngle(axis);
+            for (int i = 0; i < count; i++)
+            {
+                float share = count == 1 ? 0.5f : (float)i / (count - 1);
+                Vector2 position = pattern switch
                 {
-                    choice -= enemy.SpawnWeight;
-                    if (choice <= 0f)
-                    {
-                        Spawn(enemy);
-                        break;
-                    }
-                }
+                    SurvivorSpawnPattern.Ring => center + (Vector2.FromAngle(axis + (Mathf.Tau * i / count)) * distance),
+                    SurvivorSpawnPattern.Line => center + (direction * distance) + (direction.Orthogonal() * (i - ((count - 1) / 2f)) * LineSpacing),
+                    SurvivorSpawnPattern.Cluster => center + (direction * distance) + (Vector2.FromAngle(random.RandfRange(0f, Mathf.Tau)) * random.RandfRange(0f, ClusterRadius)),
+                    _ => center + (Vector2.FromAngle(axis + (i % 2 == 0 ? 0f : Mathf.Pi) + ((share - 0.5f) * SurroundArc)) * distance),
+                };
+                Spawn(enemy, position);
             }
         }
 
         public bool TrySpawnMinion(SurvivorEnemyDefinition enemy, Vector2 position)
         {
-            if (LivingEnemies >= EnemyLimit)
-                return false;
-
-            SurvivorEnemyBase? instance = Spawn(enemy);
-            if (instance == null)
-                return false;
-
-            instance.GlobalPosition = SurvivorArena.ClampInside(position, 80f);
-            return true;
+            return LivingEnemies < EnemyLimit && Spawn(enemy, position) != null;
         }
 
         private void BeginRun()
         {
-            enemyTimer = initialEnemyDelay;
+            enemyTimer = manager.Stage.FirstSpawnSeconds;
             wasPlaying = true;
             SpawningEnabled = true;
+            scripted.Clear();
+            scripted.AddRange(manager.Stage.ScriptedSpawns.OrderBy(spawn => spawn.TimeSeconds));
+            nextScripted = 0;
         }
 
-        private SurvivorEnemyDefinition? ChooseEnemy()
+        private void SpawnScripted(float time)
+        {
+            while (nextScripted < scripted.Count && scripted[nextScripted].TimeSeconds <= time)
+            {
+                SurvivorScriptedSpawn spawn = scripted[nextScripted++];
+                if (SpawningEnabled)
+                    SpawnPattern(spawn.Enemy!, spawn.Count, spawn.Pattern, spawn.Distance);
+            }
+        }
+
+        private SurvivorEnemyDefinition? Choose(Godot.Collections.Array<SurvivorEnemyDefinition> enemies)
         {
             float totalWeight = 0f;
-            foreach (SurvivorEnemyDefinition enemy in enemyCatalog.Enemies)
-            {
-                if (enemy.MinimumSurvivalTime <= manager.SurvivalTime)
-                    totalWeight += enemy.SpawnWeight;
-            }
-
-            if (totalWeight <= 0f)
-                return null;
+            foreach (SurvivorEnemyDefinition enemy in enemies)
+                totalWeight += enemy.SpawnWeight;
 
             float choice = random.RandfRange(0f, totalWeight);
-            foreach (SurvivorEnemyDefinition enemy in enemyCatalog.Enemies)
+            foreach (SurvivorEnemyDefinition enemy in enemies)
             {
-                if (enemy.MinimumSurvivalTime > manager.SurvivalTime)
-                    continue;
-
                 choice -= enemy.SpawnWeight;
                 if (choice <= 0f)
                     return enemy;
             }
 
-            for (int i = enemyCatalog.Enemies.Count - 1; i >= 0; i--)
-            {
-                SurvivorEnemyDefinition enemy = enemyCatalog.Enemies[i];
-                if (enemy.MinimumSurvivalTime <= manager.SurvivalTime)
-                    return enemy;
-            }
-
-            return null;
+            return enemies.Count > 0 ? enemies[^1] : null;
         }
 
-        private SurvivorEnemyBase? Spawn(SurvivorEnemyDefinition enemy)
+        private SurvivorEnemyBase? Spawn(SurvivorEnemyDefinition enemy, Vector2? position)
         {
             Node enemyInstance = enemy.Scene!.Instantiate();
             if (enemyInstance is not SurvivorEnemyBase instance)
@@ -201,12 +183,13 @@ namespace GameHub.Survivor
                 return null;
             }
 
-            float angle = random.RandfRange(0f, Mathf.Tau);
-            float distance = random.RandfRange(enemy.MinimumSpawnDistance, enemy.MaximumSpawnDistance);
+            Vector2 target = position ??
+                player.GlobalPosition + (Vector2.FromAngle(random.RandfRange(0f, Mathf.Tau)) * random.RandfRange(enemy.MinimumSpawnDistance, enemy.MaximumSpawnDistance));
             instance.AddToGroup(SurvivorGameManager.EnemyGroup);
             instance.AddToGroup(SurvivorGameManager.RunEntityGroup);
             AddChild(instance);
-            instance.GlobalPosition = SurvivorArena.ClampInside(player.GlobalPosition + (Vector2.FromAngle(angle) * distance), 80f);
+            instance.GlobalPosition = SurvivorArena.ClampInside(target, ArenaMargin);
+            instance.Configure(enemy, manager.Stage.ScalingAt(manager.SurvivalTime));
             return instance;
         }
     }

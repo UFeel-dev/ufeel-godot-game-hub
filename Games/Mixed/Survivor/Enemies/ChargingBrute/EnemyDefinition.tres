@@ -6,7 +6,9 @@
 [resource]
 script = ExtResource("1_definition")
 Scene = ExtResource("2_scene")
+DisplayName = "Brute"
+FrenchDisplayName = "Brute"
+Tier = 1
 SpawnWeight = 0.6
 MinimumSpawnDistance = 720.0
 MaximumSpawnDistance = 940.0
-MinimumSurvivalTime = 35.0

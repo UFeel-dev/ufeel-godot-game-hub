@@ -6,6 +6,9 @@
 [resource]
 script = ExtResource("1_definition")
 Scene = ExtResource("2_scene")
+DisplayName = "Chaser"
+FrenchDisplayName = "Poursuivant"
+Tier = 0
 SpawnWeight = 1.0
 MinimumSpawnDistance = 680.0
 MaximumSpawnDistance = 900.0

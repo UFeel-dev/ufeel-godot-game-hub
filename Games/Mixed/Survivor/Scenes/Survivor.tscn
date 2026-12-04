@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Upgrades/Upgrades.tres" id="11_upgrade_catalog"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Voice/VoiceTuning.tres" id="20_voice_tuning"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Audio/Cues.tres" id="21_cues"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Stages/VerdantGrove.tres" id="22_stage"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
 size = Vector2(10000, 64)
@@ -69,6 +70,7 @@ spellController = NodePath("SpellController")
 spawnDirector = NodePath("../SpawnDirector")
 upgradeCatalog = ExtResource("11_upgrade_catalog")
 cueLibrary = ExtResource("21_cues")
+stage = ExtResource("22_stage")
 
 [node name="PlayerHealth" type="Node" parent="SurvivorGameManager" unique_id=272040637]
 script = ExtResource("2_health")
@@ -89,8 +91,3 @@ script = ExtResource("5_spawner")
 manager = NodePath("../SurvivorGameManager")
 player = NodePath("../SurvivorPlayer")
 enemyCatalog = ExtResource("6_enemy_catalog")
-enemyLimit = 40
-initialEnemyDelay = 0.7
-baseSpawnInterval = 2.4
-minimumSpawnInterval = 1.0
-spawnAccelerationPerSecond = 0.018

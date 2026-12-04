@@ -5,7 +5,6 @@ namespace GameHub.Survivor
 {
     public abstract partial class SurvivorEnemyBase : CharacterBody2D
     {
-        private const int ContactDamage = 1;
         private const float RepulsionDeceleration = 1800f;
         private const float MaximumRepulsionSpeed = 1000f;
         private const float MovingSpeedThreshold = 10f;
@@ -15,6 +14,7 @@ namespace GameHub.Survivor
 
         [Export] private SurvivorHealth health = null!;
         [Export(PropertyHint.Range, "1,100,1,or_greater")] private int experienceReward = 1;
+        [Export(PropertyHint.Range, "1,20,1,or_greater")] private int contactDamage = 1;
         [Export(PropertyHint.Range, "1,200,1,or_greater")] private float contactDamageRadius = 36f;
         [Export(PropertyHint.Range, "0.1,10,0.05,or_greater")] private float contactDamageInterval = 1f;
         [Export(PropertyHint.Range, "0,20,1,or_greater")] private int armor;
@@ -27,10 +27,14 @@ namespace GameHub.Survivor
         private Color? statusRingColor;
         private SurvivorEnemyBase? confusedTarget;
         private float confusedRetargetTimer;
+        private int scaledContactDamage = 1;
+        private float speedScale = 1f;
 
         public SurvivorStatusEffects Statuses { get; } = new();
 
         public bool IsAlive => health.CurrentHealth > 0;
+
+        public SurvivorEnemyDefinition? Definition { get; private set; }
 
         internal int RegistryIndex { get; set; } = -1;
 
@@ -51,7 +55,7 @@ namespace GameHub.Survivor
         {
             Manager = GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager;
             Player = GetTree().GetFirstNodeInGroup(SurvivorPlayerController.PlayerGroup) as SurvivorPlayerController;
-            if (health == null || Manager == null || Player == null || experienceReward <= 0 ||
+            if (health == null || Manager == null || Player == null || experienceReward <= 0 || contactDamage <= 0 ||
                 !float.IsFinite(contactDamageRadius) || contactDamageRadius <= 0f ||
                 !float.IsFinite(contactDamageInterval) || contactDamageInterval <= 0f || armor < 0 ||
                 !float.IsFinite(statusRingRadius) || statusRingRadius <= 0f ||
@@ -63,9 +67,18 @@ namespace GameHub.Survivor
             }
 
             Target = Player;
+            scaledContactDamage = contactDamage;
             CollisionMask = 0;
             BodyRadius = ReadBodyRadius();
             health.Depleted += OnDepleted;
+        }
+
+        public void Configure(SurvivorEnemyDefinition definition, SurvivorEnemyScaling scaling)
+        {
+            Definition = definition;
+            health.ScaleMaximum(scaling.Health);
+            scaledContactDamage = Math.Max(1, (int)MathF.Round(contactDamage * scaling.Damage));
+            speedScale = scaling.Speed;
         }
 
         public override void _EnterTree()
@@ -94,7 +107,7 @@ namespace GameHub.Survivor
                 health.Regenerate(deltaTime);
 
             Target = ResolveTarget(deltaTime);
-            movedVelocity = (Steer(deltaTime) * Statuses.MoveSpeedMultiplier) + repulsionVelocity + pullVelocity + SeparationVelocity;
+            movedVelocity = (Steer(deltaTime) * Statuses.MoveSpeedMultiplier * speedScale) + repulsionVelocity + pullVelocity + SeparationVelocity;
             GlobalPosition = SurvivorArena.ClampInside(GlobalPosition + (movedVelocity * deltaTime), BodyRadius);
             repulsionVelocity = repulsionVelocity.MoveToward(Vector2.Zero, RepulsionDeceleration * deltaTime);
             pullVelocity = Vector2.Zero;
@@ -203,11 +216,11 @@ namespace GameHub.Survivor
 
             contactDamageCooldown = contactDamageInterval;
             if (Target is SurvivorEnemyBase enemy)
-                enemy.TakeDamage(ContactDamage);
+                enemy.TakeDamage(scaledContactDamage);
             else if (Target is SurvivorDecoy decoy)
-                decoy.TakeHit(ContactDamage);
+                decoy.TakeHit(scaledContactDamage);
             else
-                Manager!.DamagePlayer(ContactDamage, GlobalPosition);
+                Manager!.DamagePlayer(scaledContactDamage, GlobalPosition);
         }
 
         private void UpdateStatusRing()
@@ -226,7 +239,7 @@ namespace GameHub.Survivor
             Visible = false;
             CollisionLayer = 0;
             SetPhysicsProcess(false);
-            Manager?.EnqueueDeath(GlobalPosition, experienceReward);
+            Manager?.EnqueueDeath(GlobalPosition, experienceReward, Definition?.DeathSound ?? SurvivorSound.EnemyDeath);
             QueueFree();
         }
     }

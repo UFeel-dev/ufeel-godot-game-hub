@@ -15,6 +15,8 @@ namespace GameHub.Survivor
         private const float SkipSeconds = 30f;
         private const int LethalDamage = 100000;
         private const int ComboStep = 10;
+        private const int PatternCount = 16;
+        private const float PatternDistance = 520f;
 
         private static readonly float[] DebugSpeeds = { 0.25f, 0.5f, 1f, 2f, 4f };
         private static readonly int[] SpawnCounts = { 1, 5, 10, 25 };
@@ -24,6 +26,7 @@ namespace GameHub.Survivor
         private float debugSpeed = 1f;
         private int spawnCount = 10;
         private SurvivorSound debugSound;
+        private SurvivorSpawnPattern debugPattern;
         private int debugTab;
         private int debugRow;
 
@@ -101,9 +104,9 @@ namespace GameHub.Survivor
                 SurvivorDebugRow.Command($"Skip {SkipSeconds:0} seconds", () => Skip(SkipSeconds), CurrentTime),
                 SurvivorDebugRow.Command("Next wave", SkipToNextWave, () => $"Wave {SurvivorWaves.Number(score.SurvivalTime)}"),
                 SurvivorDebugRow.Command(
-                    $"Jump to {SurvivorLocalization.Time((int)(SurvivorWaves.VictorySeconds - VictoryTestLead))}",
-                    () => Skip(SurvivorWaves.VictorySeconds - VictoryTestLead - score.SurvivalTime),
-                    isEnabled: () => score.SurvivalTime < SurvivorWaves.VictorySeconds - VictoryTestLead),
+                    $"Jump to {SurvivorLocalization.Time((int)(stage.DurationSeconds - VictoryTestLead))}",
+                    () => Skip(stage.DurationSeconds - VictoryTestLead - score.SurvivalTime),
+                    isEnabled: () => score.SurvivalTime < stage.DurationSeconds - VictoryTestLead),
                 SurvivorDebugRow.Resume("Win now", () => EndRun(victory: true)),
                 SurvivorDebugRow.Resume("Lose now", () => EndRun(victory: false)),
                 SurvivorDebugRow.Command("Reset best records", ResetRecords, () => $"{SurvivorRecords.BestScore} - {SurvivorLocalization.Time(SurvivorRecords.BestSeconds)}"),
@@ -192,13 +195,26 @@ namespace GameHub.Survivor
 
             foreach (SurvivorEnemyDefinition enemy in spawnDirector.EnemyTypes)
             {
-                string name = enemy.Scene?.ResourcePath.GetFile().GetBaseName() ?? "enemy";
+                string name = enemy.DisplayName;
                 rows.Add(SurvivorDebugRow.Command($"Spawn {name}", () =>
                 {
                     spawnDirector.SpawnNow(enemy, spawnCount);
                     return $"Spawned {spawnCount} {name}";
                 }));
             }
+
+            rows.Add(SurvivorDebugRow.Choice("Spawn pattern", () => debugPattern.ToString(), direction =>
+            {
+                int count = Enum.GetValues<SurvivorSpawnPattern>().Length;
+                debugPattern = (SurvivorSpawnPattern)(((int)debugPattern + direction + count) % count);
+                spawnDirector.SpawnPattern(spawnDirector.EnemyTypes[0], PatternCount, debugPattern, PatternDistance);
+                return $"Spawned a {debugPattern} of {PatternCount}";
+            }));
+            rows.Add(SurvivorDebugRow.Command("Stage scaling", () =>
+            {
+                SurvivorEnemyScaling scaling = stage.ScalingAt(score.SurvivalTime);
+                return FormattableString.Invariant($"Health x{scaling.Health:0.00} damage x{scaling.Damage:0.00} speed x{scaling.Speed:0.00}");
+            }));
 
             return rows;
         }

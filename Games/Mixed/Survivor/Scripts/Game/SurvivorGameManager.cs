@@ -22,7 +22,6 @@ namespace GameHub.Survivor
         private const float HudTargetInterval = 0.1f;
         private const int DeathsPerFrame = 32;
         private const float DeathBurstRadius = 42f;
-        private const int BigDeathExperience = 3;
         private const float HeartbeatInterval = 0.85f;
 
         private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
@@ -33,6 +32,7 @@ namespace GameHub.Survivor
         [Export] private SurvivorUpgradeCatalog upgradeCatalog = null!;
         [Export] private SurvivorSpawnDirector spawnDirector = null!;
         [Export] private SurvivorCueLibrary cueLibrary = null!;
+        [Export] private SurvivorStageDefinition stage = null!;
 
         private readonly SurvivorScoreManager score = new();
         private readonly SurvivorRunProgression progression = new();
@@ -50,7 +50,7 @@ namespace GameHub.Survivor
         private readonly SurvivorBurst bursts = new() { Name = "Bursts" };
         private readonly SurvivorOrbField orbs = new() { Name = "Orbs" };
         private readonly SurvivorMusic music = new() { Name = "Music" };
-        private readonly Queue<(Vector2 Position, int Experience)> pendingDeaths = new();
+        private readonly Queue<(Vector2 Position, int Experience, SurvivorSound Sound)> pendingDeaths = new();
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
         private float heartbeatTimer;
@@ -66,6 +66,8 @@ namespace GameHub.Survivor
 
         public SurvivorSpawnDirector SpawnDirector => spawnDirector;
 
+        public SurvivorStageDefinition Stage => stage;
+
         public override void _EnterTree()
         {
             AddToGroup(ManagerGroup);
@@ -75,9 +77,17 @@ namespace GameHub.Survivor
         {
             ProcessMode = ProcessModeEnum.Always;
             if (spawnPoint == null || playerHealth == null || playerHealth.MaxHealth <= 0 ||
-                spellController == null || upgradeCatalog == null || spawnDirector == null || cueLibrary == null)
+                spellController == null || upgradeCatalog == null || spawnDirector == null || cueLibrary == null || stage == null)
             {
-                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, spawn director, upgrade catalog, cue library, and player health with a positive maximum.");
+                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, spawn director, upgrade catalog, cue library, stage, and player health with a positive maximum.");
+                SetProcess(false);
+                return;
+            }
+
+            string? stageError = stage.ValidationError();
+            if (stageError != null)
+            {
+                GD.PushError($"Survivor stage '{stage.Id}' is invalid: {stageError}.");
                 SetProcess(false);
                 return;
             }
@@ -151,7 +161,7 @@ namespace GameHub.Survivor
             playerDamageCooldown = Mathf.Max(0f, playerDamageCooldown - deltaTime);
             ProcessDeaths();
             UpdateWaveEvent();
-            if (score.SurvivalTime >= SurvivorWaves.VictorySeconds)
+            if (score.SurvivalTime >= stage.DurationSeconds)
             {
                 EndRun(victory: true);
                 return;
@@ -214,19 +224,19 @@ namespace GameHub.Survivor
                 playerHealth.TakeDamage(unabsorbedDamage);
         }
 
-        public void EnqueueDeath(Vector2 position, int experience)
+        public void EnqueueDeath(Vector2 position, int experience, SurvivorSound sound)
         {
             if (IsRunInProgress)
-                pendingDeaths.Enqueue((position, experience));
+                pendingDeaths.Enqueue((position, experience, sound));
         }
 
         private void ProcessDeaths()
         {
             for (int i = 0; i < DeathsPerFrame && pendingDeaths.Count > 0; i++)
             {
-                (Vector2 position, int experience) = pendingDeaths.Dequeue();
+                (Vector2 position, int experience, SurvivorSound sound) = pendingDeaths.Dequeue();
                 SurvivorBurst.Spawn(position, DeathBurstRadius, DeathBurstColor);
-                SurvivorSounds.PlayAt(experience >= BigDeathExperience ? SurvivorSound.EnemyDeathBig : SurvivorSound.EnemyDeath, position);
+                SurvivorSounds.PlayAt(sound, position);
                 RegisterKillRewards(position, experience);
                 score.RegisterEnemyDefeated(combo.ScoreMultiplier);
                 SpawnOrb(position, experience);
