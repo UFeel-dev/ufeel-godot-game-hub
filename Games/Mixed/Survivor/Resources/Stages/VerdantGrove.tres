@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/ChargingBrute/EnemyDefinition.tres" id="6_brute"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/BigChaser/BigChaser.tres" id="7_big_chaser"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Themes/Grove.tres" id="8_theme"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/Bosses/GroveWarden.tres" id="9_boss"]
 
 [sub_resource type="Resource" id="segment_0"]
 script = ExtResource("2_segment")
@@ -120,5 +121,7 @@ HealthPerMinuteSquared = 0.02
 DamagePerMinute = 0.1
 SpeedPerMinute = 0.015
 MaxSpeedBonus = 0.15
+Boss = ExtResource("9_boss")
+BossSeconds = 570.0
 Segments = Array[ExtResource("2_segment")]([SubResource("segment_0"), SubResource("segment_1"), SubResource("segment_2"), SubResource("segment_3"), SubResource("segment_4")])
 ScriptedSpawns = Array[ExtResource("3_scripted")]([SubResource("horde_0"), SubResource("horde_1"), SubResource("horde_2"), SubResource("horde_3"), SubResource("elite_wave")])

@@ -65,7 +65,7 @@ Each level above 1 multiplies the cooldown by 0.92, so level 5 has 72% of the ba
 | Regular | 6 | 1 | 85 | 2 | Brute, spitter, shield-bearer |
 | Heavy | 16 | 2 | 65 | 5 | Big chaser, necromancer |
 | Elite | base mob x4 | base mob +1 | base mob x1.15 | base mob x5 | Any mob with a modifier, drops a chest |
-| Boss | 450 | 2 | - | 50 | One per stage |
+| Boss | 350 | 2 | - | 50 | One per stage |
 
 | Stage | Health | Damage |
 |---|---|---|

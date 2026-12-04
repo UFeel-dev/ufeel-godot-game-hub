@@ -9,6 +9,7 @@ namespace GameHub.Survivor
 {
     public partial class SurvivorGameManager
     {
+        private const float BenchmarkBossSeconds = 2f;
         private const string BenchmarkArgument = "--survivor-benchmark";
         private const int BenchmarkEnemies = 400;
         private const int BenchmarkSpawnsPerFrame = 20;
@@ -22,6 +23,7 @@ namespace GameHub.Survivor
         private ulong benchmarkLastTicks;
         private double benchmarkWorstPhysics;
         private double benchmarkWorstProcess;
+        private int benchmarkBossPhase = -1;
         private SurvivorPerfOverlay? perfOverlay;
         private SurvivorVoiceDebugOverlay? voiceOverlay;
 
@@ -78,6 +80,23 @@ namespace GameHub.Survivor
             float unscaledDelta = (float)(frameMilliseconds / 1000.0);
             benchmarkElapsed += unscaledDelta;
             benchmarkReportTimer -= unscaledDelta;
+
+            if (stage.Boss != null && !bossSpawned && benchmarkElapsed >= BenchmarkBossSeconds)
+            {
+                bossWarned = true;
+                bossSpawned = true;
+                boss = spawnDirector.SpawnBoss(stage.Boss) as SurvivorBossBase;
+                GD.Print(FormattableString.Invariant($"Survivor benchmark: boss {boss?.Definition?.DisplayName ?? "missing"} with {boss?.MaxHealth ?? 0} health"));
+            }
+
+            if (boss != null && IsBossFight && benchmarkReportTimer <= 0f)
+                boss.TakeDamage(Math.Max(1, boss.MaxHealth / 4));
+
+            if (boss != null && benchmarkBossPhase != (IsBossFight ? boss.Phase : -1))
+            {
+                benchmarkBossPhase = IsBossFight ? boss.Phase : -1;
+                GD.Print(FormattableString.Invariant($"Survivor benchmark: boss {(IsBossFight ? $"phase {boss.Phase + 1}" : "defeated")} at {benchmarkElapsed:0.0} s"));
+            }
 
             int missing = BenchmarkEnemies - (SurvivorEnemyRegistry.Current?.Count ?? 0);
             if (missing > 0)

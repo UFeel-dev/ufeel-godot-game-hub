@@ -185,7 +185,7 @@ namespace GameHub.Survivor
             playerDamageCooldown = Mathf.Max(0f, playerDamageCooldown - deltaTime);
             ProcessDeaths();
             UpdateWaveEvent();
-            if ((stage.Boss == null && score.SurvivalTime >= stage.DurationSeconds) || UpdateBoss(deltaTime))
+            if (((stage.Boss == null && score.SurvivalTime >= stage.DurationSeconds) || UpdateBoss(deltaTime)) && !IsBenchmark)
             {
                 EndRun(victory: true);
                 return;
