@@ -1,0 +1,47 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_strike"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Visuals/SurvivorGlowSprite.cs" id="2_glow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(220, 36)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_2"]
+blend_mode = 1
+
+[node name="Thrust" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_strike")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+position = Vector2(126, 0)
+shape = SubResource("RectangleShape2D_1")
+
+[node name="Glow" type="Sprite2D" parent="."]
+material = SubResource("CanvasItemMaterial_2")
+scale = Vector2(2.2, 0.5)
+self_modulate = Color(0.55, 0.82, 1, 0.5)
+script = ExtResource("2_glow")
+position = Vector2(130, 0)
+
+[node name="Spear" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(16, -16, 236, 0, 16, 16)
+color = Color(0.55, 0.82, 1, 0.45)
+
+[node name="Core" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(16, -5, 244, 0, 16, 5)
+color = Color(0.9, 0.97, 1, 1)
+
+[node name="Streak0" type="Line2D" parent="."]
+points = PackedVector2Array(30, -11, 150, -4.4)
+closed = false
+width = 2.0
+default_color = Color(0.8, 0.92, 1, 0.7)
+
+[node name="Streak1" type="Line2D" parent="."]
+points = PackedVector2Array(30, 11, 150, 4.4)
+closed = false
+width = 2.0
+default_color = Color(0.8, 0.92, 1, 0.7)

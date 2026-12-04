@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="1_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorGrappleSpellEffect.cs" id="2_survivorgrapplespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="3_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorHit_grapple"]
+script = ExtResource("1_survivorhit")
+Damage = 2
+
+[sub_resource type="Resource" id="SurvivorGrappleSpellEffect_grapple"]
+script = ExtResource("2_survivorgrapplespelleffect")
+mode = 0
+range = 420.0
+stopDistance = 40.0
+pullDuration = 0.25
+hit = SubResource("SurvivorHit_grapple")
+
+[resource]
+script = ExtResource("3_survivorspelldefinition")
+Id = "grapple"
+DisplayName = "Grapple"
+FrenchDisplayName = "Grappin"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["grapple"])
+FrenchCommandPhrases = Array[String](["grappin"])
+GermanCommandPhrases = Array[String](["enterhaken"])
+Effect = SubResource("SurvivorGrappleSpellEffect_grapple")
+CooldownSeconds = 5.0
+IconColor = Color(0.85, 0.75, 0.55, 1)
+CastPitch = 1.2

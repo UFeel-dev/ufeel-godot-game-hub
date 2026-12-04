@@ -6,12 +6,14 @@ namespace GameHub.Common
     {
         private const float MaxPitch = 89f;
         private const float MouseScale = 0.07f;
+        private const float PadLookDegreesPerSecond = 70f;
         private const float StepHeight = 0.3f;
         private const float StepProbe = 0.05f;
         private const float StepClearance = 0.01f;
 
         [Export] private float moveSpeed = 5f;
         [Export] private float gravity = -9.81f;
+        [Export(PropertyHint.Range, "0,5,0.05,or_greater")] private float jumpHeight;
         [Export] private Node3D cameraRoot = null!;
         [Export] private float mouseSensitivity = 2f;
 
@@ -53,7 +55,7 @@ namespace GameHub.Common
             if (isMouseLookEnabled)
             {
                 Move((float)delta);
-                Look();
+                Look((float)delta);
             }
 
             if (KeyBinds.Down(KeyAction.FreeMouse))
@@ -89,6 +91,8 @@ namespace GameHub.Common
         {
             Vector3 move = (GlobalBasis.X * KeyBinds.HorizontalAxis()) - (GlobalBasis.Z * KeyBinds.VerticalAxis());
             verticalVelocity += gravity * deltaTime;
+            if (jumpHeight > 0f && IsOnFloor() && KeyBinds.Down(KeyAction.Jump))
+                verticalVelocity = Mathf.Sqrt(2f * -gravity * jumpHeight / moveSpeed);
             move.Y = verticalVelocity;
 
             Velocity = moveSpeed * move;
@@ -121,9 +125,9 @@ namespace GameHub.Common
             GlobalPosition += Vector3.Up * rise;
         }
 
-        private void Look()
+        private void Look(float deltaTime)
         {
-            Vector2 mouse = FrameInput.MouseDelta * MouseScale;
+            Vector2 mouse = (FrameInput.MouseDelta * MouseScale) + (new Vector2(PadInput.Look.X, -PadInput.Look.Y) * (PadLookDegreesPerSecond * deltaTime));
             Vector2 delta = new Vector2(mouse.X, GameSettings.InvertLook ? mouse.Y : -mouse.Y) * (mouseSensitivity * GameSettings.LookMultiplier);
 
             pitch = Mathf.Clamp(pitch - delta.Y, -MaxPitch, MaxPitch);

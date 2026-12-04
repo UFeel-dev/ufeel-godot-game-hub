@@ -69,6 +69,7 @@ environment = SubResource("Environment_1")
 
 [node name="Player" parent="." groups=["Player"] instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+jumpHeight = 1.0
 
 [node name="SceneLoader" type="Node" parent="." node_paths=PackedStringArray("scenesParent", "hubEnvironment", "portal")]
 script = ExtResource("9")

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Decoy/Decoy.tscn" id="1_decoy"]
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Decoy/DecoyBlast.tscn" id="2_decoyblast"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="3_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorStrikeSpellEffect.cs" id="4_survivorstrikespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorDecoySpellEffect.cs" id="5_survivordecoyspelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="6_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorHit_decoy_blast"]
+script = ExtResource("3_survivorhit")
+ShakeStrength = 0.35
+Damage = 3
+RepulseStrength = 400.0
+
+[sub_resource type="Resource" id="SurvivorStrikeSpellEffect_decoy_blast"]
+script = ExtResource("4_survivorstrikespelleffect")
+strikeScene = ExtResource("2_decoyblast")
+activeDuration = 0.15
+startScale = 0.4
+hit = SubResource("SurvivorHit_decoy_blast")
+
+[sub_resource type="Resource" id="SurvivorDecoySpellEffect_decoy"]
+script = ExtResource("5_survivordecoyspelleffect")
+decoyScene = ExtResource("1_decoy")
+duration = 5.0
+health = 5
+attractRadius = 450.0
+explosion = SubResource("SurvivorStrikeSpellEffect_decoy_blast")
+
+[resource]
+script = ExtResource("6_survivorspelldefinition")
+Id = "decoy"
+DisplayName = "Decoy"
+FrenchDisplayName = "Leurre"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["decoy"])
+FrenchCommandPhrases = Array[String](["leurre"])
+GermanCommandPhrases = Array[String](["köder"])
+Effect = SubResource("SurvivorDecoySpellEffect_decoy")
+CooldownSeconds = 12.0
+IconColor = Color(0.45, 0.95, 0.85, 1)
+CastPitch = 1.15

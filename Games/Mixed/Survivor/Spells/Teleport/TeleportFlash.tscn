@@ -1,0 +1,33 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_strike"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Visuals/SurvivorGlowSprite.cs" id="2_glow"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 80.0
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_2"]
+blend_mode = 1
+
+[node name="TeleportFlash" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_strike")
+activationBurstRadius = 80.0
+burstColor = Color(0.55, 0.75, 1, 1)
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Glow" type="Sprite2D" parent="."]
+material = SubResource("CanvasItemMaterial_2")
+scale = Vector2(0.9375, 0.9375)
+self_modulate = Color(0.5, 0.7, 1, 0.8)
+script = ExtResource("2_glow")
+
+[node name="Outline" type="Line2D" parent="."]
+points = PackedVector2Array(40, 0, 39.5, 6.3, 38, 12.4, 35.6, 18.2, 32.4, 23.5, 28.3, 28.3, 23.5, 32.4, 18.2, 35.6, 12.4, 38, 6.3, 39.5, 0, 40, -6.3, 39.5, -12.4, 38, -18.2, 35.6, -23.5, 32.4, -28.3, 28.3, -32.4, 23.5, -35.6, 18.2, -38, 12.4, -39.5, 6.3, -40, 0, -39.5, -6.3, -38, -12.4, -35.6, -18.2, -32.4, -23.5, -28.3, -28.3, -23.5, -32.4, -18.2, -35.6, -12.4, -38, -6.3, -39.5, -0, -40, 6.3, -39.5, 12.4, -38, 18.2, -35.6, 23.5, -32.4, 28.3, -28.3, 32.4, -23.5, 35.6, -18.2, 38, -12.4, 39.5, -6.3)
+closed = true
+width = 3.0
+default_color = Color(0.75, 0.88, 1, 1)

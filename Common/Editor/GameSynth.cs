@@ -123,6 +123,21 @@ namespace GameHub.Common.Editor
 
         public static float[] Win() => Wave(1.6f, 0.35f, t => Chime(t, 0.1f, 5f, 523.25f, 659.25f, 783.99f, 1046.5f));
 
+        public static float[] Shot() => Wave(
+            0.16f,
+            0.28f,
+            t => MathF.Sin(2f * MathF.PI * ((760f * t) - (1200f * t * t))) * MathF.Exp(-t * 15f) * Clamp01(t * 500f));
+
+        public static float[] Hit() => Wave(
+            0.12f,
+            0.24f,
+            t => ((Sine(110f, t) * 0.7f) + (Sine(220f, t) * 0.3f)) * MathF.Exp(-t * 36f) * Clamp01(t * 500f));
+
+        public static float[] Hurt() => Wave(
+            0.3f,
+            0.25f,
+            t => ((Sine(220f, t) * 0.65f) + (Sine(164.81f, t) * 0.35f)) * MathF.Exp(-t * 9f) * Clamp01(t * 200f));
+
         public static float[] Charge()
         {
             return Wave(2f, 0.6f, t => (Sine(220f, t) * 0.4f) + (Sine(330f, t) * 0.25f) + (Sine(440f, t) * 0.15f) + (Sine(441f, t) * 0.15f));

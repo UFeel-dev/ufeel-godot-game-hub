@@ -1,0 +1,57 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorProjectile.cs" id="1_projectile"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Visuals/SurvivorGlowParticles.cs" id="2_particles"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Visuals/SurvivorGlowSprite.cs" id="3_glow"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 10.0
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_2"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_3"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.95, 0.6, 1, 1, 0.5, 0.12, 0.8, 0.6, 0.1, 0.05, 0)
+
+[node name="Fireball" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_projectile")
+monitoring = true
+impactBurstRadius = 36.0
+burstColor = Color(1, 0.55, 0.15, 1)
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Embers" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_2")
+color_ramp = SubResource("Gradient_3")
+amount = 32
+lifetime = 0.45
+local_coords = false
+emission_shape = 1
+emission_sphere_radius = 6.0
+direction = Vector2(-1, 0)
+spread = 25.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 20.0
+initial_velocity_max = 60.0
+scale_amount_min = 0.12
+scale_amount_max = 0.22
+script = ExtResource("2_particles")
+
+[node name="Glow" type="Sprite2D" parent="."]
+material = SubResource("CanvasItemMaterial_2")
+scale = Vector2(0.40625, 0.40625)
+self_modulate = Color(1, 0.45, 0.1, 0.9)
+script = ExtResource("3_glow")
+
+[node name="Flame" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(15, 0, 4, 8, -11, 5, -16, 0, -11, -5, 4, -8)
+color = Color(1, 0.32, 0.08, 1)
+
+[node name="Core" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(7, 0, 1, 4, -6, 0, 1, -4)
+color = Color(1, 0.9, 0.5, 1)

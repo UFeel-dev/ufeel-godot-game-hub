@@ -1,0 +1,190 @@
+using System;
+using Godot;
+
+namespace GameHub.Survivor
+{
+    public abstract partial class SurvivorEnemyBase : CharacterBody2D
+    {
+        private const int ContactDamage = 1;
+        private const float RepulsionDeceleration = 1800f;
+        private const float MaximumRepulsionSpeed = 1000f;
+        private const float MovingSpeedThreshold = 10f;
+        private const float StatusRingWidth = 3f;
+
+        private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
+
+        [Export] private SurvivorHealth health = null!;
+        [Export(PropertyHint.Range, "1,100,1,or_greater")] private int experienceReward = 1;
+        [Export(PropertyHint.Range, "1,200,1,or_greater")] private float contactDamageRadius = 36f;
+        [Export(PropertyHint.Range, "0.1,10,0.05,or_greater")] private float contactDamageInterval = 1f;
+        [Export(PropertyHint.Range, "0,20,1,or_greater")] private int armor;
+        [Export(PropertyHint.Range, "1,200,1,or_greater")] private float statusRingRadius = 22f;
+
+        private Vector2 repulsionVelocity;
+        private Vector2 pullVelocity;
+        private float contactDamageCooldown;
+        private Color? statusRingColor;
+
+        public SurvivorStatusEffects Statuses { get; } = new();
+
+        public bool IsAlive => health.CurrentHealth > 0;
+
+        public bool IsMoving => GetRealVelocity().LengthSquared() > MovingSpeedThreshold * MovingSpeedThreshold;
+
+        protected SurvivorGameManager? Manager { get; private set; }
+
+        protected SurvivorPlayerController? Player { get; private set; }
+
+        /// <summary>Gets the node the enemy moves toward and attacks: the player unless a decoy or a status redirects it.</summary>
+        protected Node2D Target { get; private set; } = null!;
+
+        public override void _Ready()
+        {
+            Manager = GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager;
+            Player = GetTree().GetFirstNodeInGroup(SurvivorPlayerController.PlayerGroup) as SurvivorPlayerController;
+            if (health == null || Manager == null || Player == null || experienceReward <= 0 ||
+                !float.IsFinite(contactDamageRadius) || contactDamageRadius <= 0f ||
+                !float.IsFinite(contactDamageInterval) || contactDamageInterval <= 0f || armor < 0 ||
+                !float.IsFinite(statusRingRadius) || statusRingRadius <= 0f ||
+                !ValidateArchetypeConfiguration())
+            {
+                GD.PushError($"{GetType().Name} needs valid health, player, manager, combat, and archetype settings.");
+                SetPhysicsProcess(false);
+                return;
+            }
+
+            Target = Player;
+            health.Depleted += OnDepleted;
+        }
+
+        public override void _ExitTree()
+        {
+            if (health != null)
+                health.Depleted -= OnDepleted;
+        }
+
+        public override void _PhysicsProcess(double delta)
+        {
+            if (Manager?.IsPlaying != true || Player == null || !GodotObject.IsInstanceValid(Player))
+                return;
+
+            float deltaTime = (float)delta;
+            Statuses.Tick(this, deltaTime);
+            if (!IsAlive)
+                return;
+
+            if (!Statuses.BlocksRegeneration)
+                health.Regenerate(deltaTime);
+
+            Target = ResolveTarget();
+            Velocity = (Steer(deltaTime) * Statuses.MoveSpeedMultiplier) + repulsionVelocity + pullVelocity;
+            MoveAndSlide();
+            repulsionVelocity = repulsionVelocity.MoveToward(Vector2.Zero, RepulsionDeceleration * deltaTime);
+            pullVelocity = Vector2.Zero;
+            ResolveContactDamage(deltaTime);
+            UpdateStatusRing();
+        }
+
+        public override void _Draw()
+        {
+            if (statusRingColor is Color color)
+                DrawArc(Vector2.Zero, statusRingRadius, 0f, Mathf.Tau, 32, color, StatusRingWidth, true);
+        }
+
+        public int TakeDamage(int amount, bool critical = false)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
+            if (!IsAlive)
+                return 0;
+
+            int effectiveArmor = Math.Max(0, armor - Statuses.ArmorReduction);
+            int damage = Mathf.CeilToInt(amount * Statuses.DamageTakenMultiplier) - effectiveArmor;
+            SurvivorSounds.Hit(critical);
+            int dealt = health.TakeDamage(Math.Max(1, damage));
+            if (dealt > 0)
+                SurvivorFloatingText.Damage(GetParent(), GlobalPosition, dealt, critical);
+
+            return dealt;
+        }
+
+        public void RepulseFrom(Vector2 origin, float strength)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(strength);
+
+            Vector2 direction = GlobalPosition - origin;
+            if (direction.LengthSquared() <= 0f)
+                direction = Vector2.Up;
+
+            repulsionVelocity = (repulsionVelocity + (direction.Normalized() * strength))
+                .LimitLength(MaximumRepulsionSpeed);
+        }
+
+        /// <summary>Throws the enemy toward a point with the speed that makes it stop there.</summary>
+        public void LaunchToward(Vector2 destination)
+        {
+            Vector2 toDestination = destination - GlobalPosition;
+            float speed = Mathf.Sqrt(2f * RepulsionDeceleration * toDestination.Length());
+            repulsionVelocity = toDestination.Normalized() * Mathf.Min(speed, MaximumRepulsionSpeed);
+        }
+
+        public void Pull(Vector2 velocity)
+        {
+            pullVelocity += velocity;
+        }
+
+        /// <summary>Gets the velocity the archetype wants this frame, before statuses and external forces.</summary>
+        protected abstract Vector2 Steer(float deltaTime);
+
+        protected virtual bool ValidateArchetypeConfiguration()
+        {
+            return true;
+        }
+
+        private Node2D ResolveTarget()
+        {
+            SurvivorEnemyTarget? targetOverride = Statuses.TargetOverride;
+            if (targetOverride == SurvivorEnemyTarget.NearestEnemy)
+            {
+                return SurvivorTargeting.FindNearestEnemy(GetTree(), GlobalPosition, float.PositiveInfinity, enemy => enemy != this)
+                    ?? (Node2D)Player!;
+            }
+
+            return targetOverride == null ? SurvivorDecoy.FindAttracting(GetTree(), GlobalPosition) ?? (Node2D)Player! : Player!;
+        }
+
+        private void ResolveContactDamage(float deltaTime)
+        {
+            contactDamageCooldown = Mathf.Max(0f, contactDamageCooldown - deltaTime);
+            if (contactDamageCooldown > 0f || Statuses.BlocksAttacks ||
+                GlobalPosition.DistanceSquaredTo(Target.GlobalPosition) > contactDamageRadius * contactDamageRadius)
+            {
+                return;
+            }
+
+            contactDamageCooldown = contactDamageInterval;
+            if (Target is SurvivorEnemyBase enemy)
+                enemy.TakeDamage(ContactDamage);
+            else if (Target is SurvivorDecoy decoy)
+                decoy.TakeHit(ContactDamage);
+            else
+                Manager!.DamagePlayer(ContactDamage, GlobalPosition);
+        }
+
+        private void UpdateStatusRing()
+        {
+            Color? color = Statuses.Tint;
+            if (color == statusRingColor)
+                return;
+
+            statusRingColor = color;
+            QueueRedraw();
+        }
+
+        private void OnDepleted()
+        {
+            SurvivorBurst.Spawn(GetParent(), GlobalPosition, 42f, DeathBurstColor);
+            Manager?.RegisterEnemyDefeated(GlobalPosition, experienceReward);
+            QueueFree();
+        }
+    }
+}

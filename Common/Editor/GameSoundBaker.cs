@@ -21,6 +21,9 @@ namespace GameHub.Common.Editor
             (SoundCue.Success, GameSynth.Success),
             (SoundCue.Fail, GameSynth.Fail),
             (SoundCue.Win, GameSynth.Win),
+            (SoundCue.Shot, GameSynth.Shot),
+            (SoundCue.Hit, GameSynth.Hit),
+            (SoundCue.Hurt, GameSynth.Hurt),
             (SoundCue.Engine, GameSynth.Engine),
             (SoundCue.Charge, GameSynth.Charge),
         };

@@ -1,0 +1,120 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_strike"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Visuals/SurvivorSpin.cs" id="2_spin"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 220.0
+
+[node name="Silence" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_strike")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Fill" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(220, 0, 217.3, 34.4, 209.2, 68, 196, 99.9, 178, 129.3, 155.6, 155.6, 129.3, 178, 99.9, 196, 68, 209.2, 34.4, 217.3, 0, 220, -34.4, 217.3, -68, 209.2, -99.9, 196, -129.3, 178, -155.6, 155.6, -178, 129.3, -196, 99.9, -209.2, 68, -217.3, 34.4, -220, 0, -217.3, -34.4, -209.2, -68, -196, -99.9, -178, -129.3, -155.6, -155.6, -129.3, -178, -99.9, -196, -68, -209.2, -34.4, -217.3, -0, -220, 34.4, -217.3, 68, -209.2, 99.9, -196, 129.3, -178, 155.6, -155.6, 178, -129.3, 196, -99.9, 209.2, -68, 217.3, -34.4)
+color = Color(0.7, 0.7, 0.78, 0.14)
+
+[node name="Dashes" type="Node2D" parent="."]
+script = ExtResource("2_spin")
+degreesPerSecond = 40.0
+
+[node name="Dash0" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(220, 0, 218.7, 24.2, 214.7, 48)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash1" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(203.3, 84.2, 192.8, 106, 180, 126.5)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash2" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(155.6, 155.6, 137.5, 171.7, 117.9, 185.8)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash3" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(84.2, 203.3, 61.4, 211.3, 37.8, 216.7)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash4" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(0, 220, -24.2, 218.7, -48, 214.7)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash5" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(-84.2, 203.3, -106, 192.8, -126.5, 180)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash6" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(-155.6, 155.6, -171.7, 137.5, -185.8, 117.9)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash7" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(-203.3, 84.2, -211.3, 61.4, -216.7, 37.8)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash8" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(-220, 0, -218.7, -24.2, -214.7, -48)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash9" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(-203.3, -84.2, -192.8, -106, -180, -126.5)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash10" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(-155.6, -155.6, -137.5, -171.7, -117.9, -185.8)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash11" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(-84.2, -203.3, -61.4, -211.3, -37.8, -216.7)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash12" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(-0, -220, 24.2, -218.7, 48, -214.7)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash13" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(84.2, -203.3, 106, -192.8, 126.5, -180)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash14" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(155.6, -155.6, 171.7, -137.5, 185.8, -117.9)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)
+
+[node name="Dash15" type="Line2D" parent="Dashes"]
+points = PackedVector2Array(203.3, -84.2, 211.3, -61.4, 216.7, -37.8)
+closed = false
+width = 4.0
+default_color = Color(0.85, 0.85, 0.92, 0.9)

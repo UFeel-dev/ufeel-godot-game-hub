@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Cleaver/Cleaver.tscn" id="1_cleaver"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/Corrosion.tres" id="2_corrosion"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="3_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorStrikeSpellEffect.cs" id="4_survivorstrikespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="5_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorHit_cleaver"]
+script = ExtResource("3_survivorhit")
+ShakeStrength = 0.45
+Damage = 9
+Statuses = Array[SurvivorStatus]([ExtResource("2_corrosion")])
+
+[sub_resource type="Resource" id="SurvivorStrikeSpellEffect_cleaver"]
+script = ExtResource("4_survivorstrikespelleffect")
+strikeScene = ExtResource("1_cleaver")
+followCaster = true
+autoAimRange = 260.0
+windup = 0.5
+activeDuration = 0.15
+hit = SubResource("SurvivorHit_cleaver")
+
+[resource]
+script = ExtResource("5_survivorspelldefinition")
+Id = "cleaver"
+DisplayName = "Cleaver"
+FrenchDisplayName = "Fendoir"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["cleaver"])
+FrenchCommandPhrases = Array[String](["fendoir"])
+GermanCommandPhrases = Array[String](["hackbeil"])
+Effect = SubResource("SurvivorStrikeSpellEffect_cleaver")
+CooldownSeconds = 9.0
+IconColor = Color(0.7, 0.25, 0.15, 1)
+CastPitch = 0.7

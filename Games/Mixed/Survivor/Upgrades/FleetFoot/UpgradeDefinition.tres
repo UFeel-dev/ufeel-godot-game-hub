@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SurvivorUpgradeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="1_definition"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorStatUpgradeEffect.cs" id="2_effect"]
+
+[sub_resource type="Resource" id="SurvivorStatUpgradeEffect_FleetFoot"]
+script = ExtResource("2_effect")
+stat = 0
+amount = 0.1
+
+[resource]
+script = ExtResource("1_definition")
+Id = "fleet_foot"
+DisplayName = "Fleet foot"
+FrenchDisplayName = "Pied léger"
+Description = "Move 10% faster"
+FrenchDescription = "Augmente la vitesse de déplacement de 10 %"
+Effect = SubResource("SurvivorStatUpgradeEffect_FleetFoot")
+MaximumStacks = 5
+ChoiceWeight = 1.0
+Rarity = 0

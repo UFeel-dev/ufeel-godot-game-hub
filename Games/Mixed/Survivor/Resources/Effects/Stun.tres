@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SurvivorModifierStatus" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Statuses/SurvivorModifierStatus.cs" id="1_survivormodifierstatus"]
+
+[resource]
+script = ExtResource("1_survivormodifierstatus")
+Duration = 1.2
+Tint = Color(1, 0.95, 0.35, 1)
+moveSpeedMultiplier = 0.0
+blocksAttacks = true

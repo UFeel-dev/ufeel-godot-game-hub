@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Whirlwind/Whirlwind.tscn" id="1_whirlwind"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="2_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorZoneSpellEffect.cs" id="3_survivorzonespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="4_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorHit_whirlwind"]
+script = ExtResource("2_survivorhit")
+Damage = 1
+RepulseStrength = 120.0
+
+[sub_resource type="Resource" id="SurvivorZoneSpellEffect_whirlwind"]
+script = ExtResource("3_survivorzonespelleffect")
+zoneScene = ExtResource("1_whirlwind")
+duration = 1.2
+tickInterval = 0.3
+followCaster = true
+tickHit = SubResource("SurvivorHit_whirlwind")
+
+[resource]
+script = ExtResource("4_survivorspelldefinition")
+Id = "whirlwind"
+DisplayName = "Whirlwind"
+FrenchDisplayName = "Tourbillon"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["whirlwind"])
+FrenchCommandPhrases = Array[String](["tourbillon"])
+GermanCommandPhrases = Array[String](["wirbelwind"])
+Effect = SubResource("SurvivorZoneSpellEffect_whirlwind")
+CooldownSeconds = 6.0
+IconColor = Color(0.75, 0.85, 1, 1)
+CastPitch = 1.05

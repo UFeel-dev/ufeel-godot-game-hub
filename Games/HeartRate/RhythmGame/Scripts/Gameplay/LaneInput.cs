@@ -44,8 +44,9 @@ namespace GameHub.RhythmGame
             for (int lane = 0; lane < LaneMask.LaneCount; lane++)
             {
                 bool wasHeld = held[lane];
-                bool down = false;
-                bool isHeld = false;
+                PadButton button = PadBindings.Lane(lane, PadInput.Style);
+                bool down = PadInput.Down(button);
+                bool isHeld = PadInput.Held(button);
                 for (int slot = 0; slot < KeyBindings.SlotCount; slot++)
                 {
                     Key key = keys[(slot * LaneMask.LaneCount) + lane];

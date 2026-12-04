@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SurvivorUpgradeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="1_definition"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorStatUpgradeEffect.cs" id="2_effect"]
+
+[sub_resource type="Resource" id="SurvivorStatUpgradeEffect_LuckyStrike"]
+script = ExtResource("2_effect")
+stat = 8
+amount = 0.05
+
+[resource]
+script = ExtResource("1_definition")
+Id = "lucky_strike"
+DisplayName = "Lucky strike"
+FrenchDisplayName = "Coup de chance"
+Description = "+5% chance to deal double damage"
+FrenchDescription = "+5 % de chances d'infliger des dégâts doublés"
+Effect = SubResource("SurvivorStatUpgradeEffect_LuckyStrike")
+MaximumStacks = 6
+ChoiceWeight = 1.0
+Rarity = 2

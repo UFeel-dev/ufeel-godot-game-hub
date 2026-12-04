@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurvivorUpgradeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="1_definition"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorHealUpgradeEffect.cs" id="2_effect"]
+
+[sub_resource type="Resource" id="SurvivorHealUpgradeEffect_second_wind"]
+script = ExtResource("2_effect")
+healing = 2
+
+[resource]
+script = ExtResource("1_definition")
+Id = "second_wind"
+DisplayName = "Second wind"
+FrenchDisplayName = "Second souffle"
+Description = "Heal two hearts"
+FrenchDescription = "Soigne deux cœurs"
+Effect = SubResource("SurvivorHealUpgradeEffect_second_wind")
+MaximumStacks = 100
+ChoiceWeight = 1.0
+IsFallback = true

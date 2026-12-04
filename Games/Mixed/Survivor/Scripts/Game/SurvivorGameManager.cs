@@ -1,0 +1,512 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using GameHub.Common;
+using GameHub.EscapeRoom;
+using GameHub.Hub;
+using GameHub.Platform;
+using Godot;
+using UFeel;
+
+namespace GameHub.Survivor
+{
+    public partial class SurvivorGameManager : Node
+    {
+        public const string ManagerGroup = "SurvivorGameManager";
+        public const string EnemyGroup = "SurvivorEnemies";
+        public const string RunEntityGroup = "SurvivorRunEntities";
+        public const string OrbGroup = "SurvivorOrbs";
+
+        private const int UpgradeChoiceCount = 3;
+        private const float PlayerDamageCooldown = 0.85f;
+        private const float PlayerHurtShake = 0.6f;
+
+        [Export] private Node2D spawnPoint = null!;
+        [Export] private SurvivorHealth playerHealth = null!;
+        [Export] private SurvivorSpellController spellController = null!;
+        [Export] private PackedScene experienceOrbScene = null!;
+        [Export] private SurvivorUpgradeCatalog upgradeCatalog = null!;
+        [Export] private SurvivorSpawnDirector spawnDirector = null!;
+
+        private readonly SurvivorScoreManager score = new();
+        private readonly SurvivorRunProgression progression = new();
+        private SurvivorUpgradeController? upgradeController;
+        private SurvivorPlayerController? player;
+        private SurvivorHud? hud;
+        private ISurvivorScreen? activeScreen;
+        private Action<int>? screenSelected;
+        private IReadOnlyList<SurvivorUpgradeDefinition> currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
+        private int pendingUpgrades;
+        private float playerDamageCooldown;
+        private SurvivorGameState state = SurvivorGameState.Menu;
+        private bool gameEntered;
+
+        public SurvivorRunStats Stats { get; } = new();
+
+        public bool IsPlaying => state == SurvivorGameState.Playing;
+
+        public bool IsRunInProgress =>
+            state is SurvivorGameState.Playing or SurvivorGameState.UpgradeSelection or SurvivorGameState.Paused;
+
+        public float SurvivalTime => score.SurvivalTime;
+
+        public override void _EnterTree()
+        {
+            AddToGroup(ManagerGroup);
+        }
+
+        public override void _Ready()
+        {
+            ProcessMode = ProcessModeEnum.Always;
+            if (spawnPoint == null || playerHealth == null || playerHealth.MaxHealth <= 0 ||
+                spellController == null || experienceOrbScene == null || upgradeCatalog == null || spawnDirector == null)
+            {
+                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, spawn director, experience orb scene, upgrade catalog, and player health with a positive maximum.");
+                SetProcess(false);
+                return;
+            }
+
+            try
+            {
+                upgradeController = new SurvivorUpgradeController(
+                    upgradeCatalog,
+                    spellController.SpellDefinitions.Select(SurvivorSpellLevelUpgradeEffect.CreateDefinition));
+            }
+            catch (ArgumentException exception)
+            {
+                GD.PushError(exception.Message);
+                SetProcess(false);
+                return;
+            }
+
+            playerHealth.Depleted += OnPlayerDepleted;
+            spellController.UpgradeChoiceRequested += OnUpgradeChoiceRequested;
+            spellController.ChoiceSpeechRecognized += OnChoiceSpeechRecognized;
+            spellController.SpellChanged += OnSpellChanged;
+        }
+
+        public override void _Process(double delta)
+        {
+            if (!gameEntered && !TryEnterGame())
+                return;
+
+            float unscaledDelta = GameTime.UnscaledDelta;
+            UpdateTimeScale(unscaledDelta);
+            hud!.SetGaze(player!.GazePoint, unscaledDelta);
+            hud.Tick(unscaledDelta);
+
+            if (activeScreen != null)
+            {
+                int? selection = activeScreen.Tick(unscaledDelta);
+                if (selection.HasValue)
+                    screenSelected!(selection.Value);
+
+                return;
+            }
+
+            if (!IsPlaying)
+                return;
+
+            if (TryOpenDebugMenu())
+                return;
+
+            if (UiFocus.IsFree && MenuKeys.Pause())
+            {
+                PauseGame();
+                return;
+            }
+
+            float deltaTime = (float)delta;
+            score.Tick(deltaTime);
+            combo.Tick(deltaTime);
+            playerDamageCooldown = Mathf.Max(0f, playerDamageCooldown - deltaTime);
+            UpdateWaveEvent();
+            if (score.SurvivalTime >= SurvivorWaves.VictorySeconds)
+            {
+                EndRun(victory: true);
+                return;
+            }
+
+            RefreshHud();
+        }
+
+        public override void _ExitTree()
+        {
+            if (playerHealth != null)
+                playerHealth.Depleted -= OnPlayerDepleted;
+
+            if (spellController != null)
+            {
+                spellController.UpgradeChoiceRequested -= OnUpgradeChoiceRequested;
+                spellController.ChoiceSpeechRecognized -= OnChoiceSpeechRecognized;
+                spellController.SpellChanged -= OnSpellChanged;
+                spellController.EndRun();
+            }
+
+            HubServices.Clock.TimeScale = 1f;
+            activeScreen?.Close();
+        }
+
+        public void DamagePlayer(int amount, Vector2 sourcePosition)
+        {
+            if (!IsPlaying || playerDamageCooldown > 0f || player!.Buffs.IsInvulnerable || debugGodMode)
+                return;
+
+            playerDamageCooldown = PlayerDamageCooldown;
+            player.ApplyHitKnockback(player.GlobalPosition - sourcePosition);
+            player.Shake(PlayerHurtShake);
+            GameSounds.Play(SoundCue.Hurt);
+            int unabsorbedDamage = player.Buffs.AbsorbDamage(amount);
+            if (unabsorbedDamage > 0)
+                playerHealth.TakeDamage(unabsorbedDamage);
+        }
+
+        public void RegisterEnemyDefeated(Vector2 position, int experience)
+        {
+            if (!IsPlaying)
+                return;
+
+            RegisterKillRewards(position, experience);
+            score.RegisterEnemyDefeated(combo.ScoreMultiplier);
+            SpawnOrb(position, experience);
+        }
+
+        public void CollectExperience(int amount)
+        {
+            if (!IsRunInProgress)
+                return;
+
+            int multiplier = waveEvent == SurvivorWaveEvent.DoubleExperience ? 2 : 1;
+            pendingUpgrades += progression.AddExperience(amount * multiplier);
+            if (IsPlaying)
+                OpenNextUpgrade();
+        }
+
+        private bool TryEnterGame()
+        {
+            if (SceneLoader.Instance == null || PlayerScene.Name == SceneNames.Hub)
+                return false;
+
+            player = GetTree().GetFirstNodeInGroup(SurvivorPlayerController.PlayerGroup) as SurvivorPlayerController;
+            if (player == null)
+            {
+                GD.PushError($"{nameof(SurvivorGameManager)} could not find the 2D Survivor player.");
+                SetProcess(false);
+                return false;
+            }
+
+            gameEntered = true;
+            hud = new SurvivorHud(UiKit.Shared, this, playerHealth.MaxHealth, spellController.SpellDefinitions);
+            OpenRunMenu("Survivor", SurvivorLocalization.Text("Start", "Démarrer"), SurvivorLocalization.BestLine());
+            return true;
+        }
+
+        private void UpdateTimeScale(float unscaledDelta)
+        {
+            slowMotionRemaining = Mathf.Max(0f, slowMotionRemaining - unscaledDelta);
+            if (!UiFocus.IsFree)
+                return;
+
+            float timeScale = (slowMotionRemaining > 0f ? SlowMotionScale : 1f) * debugSpeed;
+            if (state is SurvivorGameState.Paused or SurvivorGameState.UpgradeSelection)
+                timeScale = 0f;
+
+            HubServices.Clock.TimeScale = timeScale;
+        }
+
+        private void RefreshHud()
+        {
+            SurvivorHud activeHud = hud!;
+            activeHud.SetStats(score.SurvivalTime, score.Score, playerHealth.CurrentHealth, playerHealth.MaxHealth);
+            activeHud.SetProgression(progression.Level, progression.Experience, progression.ExperienceToNextLevel);
+            activeHud.SetWave(score.SurvivalTime, waveEvent);
+            activeHud.SetCombo(combo.Count);
+            activeHud.SetControlMode(player!.IsMouseControl);
+            activeHud.SetVoiceInput(spellController.IsVoiceInputEnabled);
+            activeHud.SetTarget(SurvivorTargeting.FindNearestEnemy(player));
+            foreach (SurvivorSpellDefinition spell in spellController.SpellDefinitions)
+            {
+                activeHud.SetSpellCooldown(
+                    spell.Id,
+                    spellController.CooldownRemaining(spell.Id),
+                    spellController.CooldownDuration(spell.Id));
+            }
+        }
+
+        private async void StartGame()
+        {
+            pendingUpgrades = 0;
+            playerDamageCooldown = 0f;
+            ResetRewards();
+            Stats.Reset();
+            progression.Reset();
+            upgradeController!.Reset();
+            ClearRunEntities();
+            score.BeginRun();
+            playerHealth.Reset();
+            player!.ResetForRun(spawnPoint.GlobalPosition);
+            state = SurvivorGameState.Playing;
+            hud!.SetVisible(true);
+            GameSounds.Play(SoundCue.Start);
+
+            bool spellInputReady = await spellController.BeginRunAsync();
+            if (!IsInsideTree() || !IsPlaying || spellInputReady)
+                return;
+
+            spellController.EndRun();
+            ClearRunEntities();
+            state = SurvivorGameState.Menu;
+            hud.SetVisible(false);
+            OpenRunMenu(SurvivorLocalization.Text("Voice unavailable", "Voix indisponible"), RetryText(), string.Empty);
+        }
+
+        private void OnPlayerDepleted()
+        {
+            if (IsPlaying)
+                EndRun(victory: false);
+        }
+
+        private void EndRun(bool victory)
+        {
+            spellController.EndRun();
+            state = SurvivorGameState.GameOver;
+            ClearRunEntities();
+            hud!.SetVisible(false);
+            int seconds = Mathf.FloorToInt(score.SurvivalTime);
+            bool isNewBest = SurvivorRecords.Submit(score.Score, seconds);
+            string heading = victory
+                ? SurvivorLocalization.Text("Victory", "Victoire")
+                : SurvivorLocalization.Text("Defeat", "Défaite");
+            OpenRunMenu(heading, RetryText(), SurvivorLocalization.RunSummary(score.Score, seconds, isNewBest));
+            GameSounds.Play(victory ? SoundCue.Win : SoundCue.Fail);
+        }
+
+        private void OpenRunMenu(string heading, string primaryAction, string details)
+        {
+            string[] actions = { primaryAction, SettingsText(), SurvivorLocalization.Text("Hub", "Accueil"), ExitText() };
+            OpenScreen(new SurvivorMenu(UiKit.Shared, this, heading, actions, 2, details), selection =>
+            {
+                if (selection == 1)
+                {
+                    OpenScreen(new SurvivorSettingsMenu(UiKit.Shared, this), _ => OpenRunMenu(heading, primaryAction, details));
+                    return;
+                }
+
+                CloseScreen();
+                switch (selection)
+                {
+                    case 0:
+                        StartGame();
+                        break;
+                    case 2:
+                        LeaveToHub();
+                        break;
+                    default:
+                        ExitGame();
+                        break;
+                }
+            });
+        }
+
+        private void PauseGame()
+        {
+            state = SurvivorGameState.Paused;
+            hud!.SetTarget(null);
+            OpenPauseMenu();
+        }
+
+        private void OpenPauseMenu()
+        {
+            string[] actions =
+            {
+                SurvivorLocalization.Text("Resume", "Reprendre"),
+                "Stats",
+                SettingsText(),
+                SurvivorLocalization.Text("Hub", "Accueil"),
+                ExitText(),
+            };
+            OpenScreen(new SurvivorMenu(UiKit.Shared, this, "Pause", actions, 0), selection =>
+            {
+                switch (selection)
+                {
+                    case 0:
+                        CloseScreen();
+                        state = SurvivorGameState.Playing;
+                        break;
+                    case 1:
+                        OpenScreen(new SurvivorStatsMenu(UiKit.Shared, this, CreateStatLines()), _ => OpenPauseMenu());
+                        break;
+                    case 2:
+                        OpenScreen(new SurvivorSettingsMenu(UiKit.Shared, this), _ => OpenPauseMenu());
+                        break;
+                    case 3:
+                        CloseScreen();
+                        LeaveToHub();
+                        break;
+                    case 4:
+                        CloseScreen();
+                        ExitGame();
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(selection));
+                }
+            });
+        }
+
+        private static string SettingsText()
+        {
+            return SurvivorLocalization.Text("Settings", "Param\u00e8tres");
+        }
+
+        private static string ExitText()
+        {
+            return SurvivorLocalization.Text("Exit", "Quitter");
+        }
+
+        private void ExitGame()
+        {
+            spellController.EndRun();
+            state = SurvivorGameState.Menu;
+            HubServices.Clock.TimeScale = 1f;
+            GameFlow.Quit();
+        }
+
+        private void LeaveToHub()
+        {
+            spellController.EndRun();
+            state = SurvivorGameState.Menu;
+            HubServices.Clock.TimeScale = 1f;
+            GameFlow.ReturnToHub();
+        }
+
+        private void OpenScreen(ISurvivorScreen screen, Action<int> onSelected)
+        {
+            activeScreen?.Close();
+            activeScreen = screen;
+            screenSelected = onSelected;
+            PointerInput.ShowCursor(true);
+        }
+
+        private void CloseScreen()
+        {
+            activeScreen?.Close();
+            activeScreen = null;
+            screenSelected = null;
+            PointerInput.ShowCursor(player?.IsMouseControl == true);
+        }
+
+        private void OpenNextUpgrade()
+        {
+            if (pendingUpgrades > 0)
+            {
+                currentUpgradeChoices = upgradeController!.CreateChoices(CreateUpgradeContext(), UpgradeChoiceCount);
+                if (currentUpgradeChoices.Count > 0)
+                {
+                    pendingUpgrades--;
+                    hud!.SetTarget(null);
+                    state = SurvivorGameState.UpgradeSelection;
+                    List<SurvivorUpgradeCard> cards = currentUpgradeChoices.Select(CreateUpgradeCard).ToList();
+                    spellController.SetChoicePhrases(cards.SelectMany(card => card.Phrases));
+                    OpenScreen(
+                        new SurvivorUpgradeMenu(
+                            UiKit.Shared,
+                            this,
+                            cards,
+                            progression.Level,
+                            spellController.ChoosePrompt,
+                            CreateStatLines()),
+                        CompleteUpgrade);
+                    return;
+                }
+            }
+
+            pendingUpgrades = 0;
+            spellController.SetChoicePhrases(Array.Empty<string>());
+            if (state == SurvivorGameState.UpgradeSelection)
+            {
+                CloseScreen();
+                state = SurvivorGameState.Playing;
+                LevelUpBurst();
+            }
+        }
+
+        private void OnUpgradeChoiceRequested()
+        {
+            if (activeScreen is SurvivorUpgradeMenu upgradeMenu && upgradeMenu.ConfirmSelection() is int selectedIndex)
+                CompleteUpgrade(selectedIndex);
+        }
+
+        private void OnSpellChanged(SurvivorSpellDefinition definition)
+        {
+            hud?.SetSpellLevel(definition.Id, spellController.SpellLevel(definition.Id));
+        }
+
+        private void OnChoiceSpeechRecognized(string speech)
+        {
+            if (activeScreen is SurvivorUpgradeMenu upgradeMenu &&
+                upgradeMenu.HandleSpeech(speech, spellController.ChooseCommandWord) is int selectedIndex)
+            {
+                CompleteUpgrade(selectedIndex);
+            }
+        }
+
+        private SurvivorUpgradeCard CreateUpgradeCard(SurvivorUpgradeDefinition definition)
+        {
+            string? spellId = definition.Effect?.SpellId;
+            if (spellId == null)
+            {
+                string name = SpeechNormalizer.Normalize(definition.DisplayNameFor(UFeelAPI.SpeechToText.Language));
+                return new SurvivorUpgradeCard(definition, new[] { name }, 0);
+            }
+
+            int level = definition.Effect is SurvivorSpellLevelUpgradeEffect ? spellController.SpellLevel(spellId) : 0;
+            return new SurvivorUpgradeCard(definition, spellController.SpokenPhrases(spellId), level);
+        }
+
+        private void CompleteUpgrade(int choiceIndex)
+        {
+            if ((uint)choiceIndex >= (uint)currentUpgradeChoices.Count)
+                throw new ArgumentOutOfRangeException(nameof(choiceIndex));
+
+            upgradeController!.Apply(currentUpgradeChoices[choiceIndex], CreateUpgradeContext());
+            currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
+            OpenNextUpgrade();
+        }
+
+        private SurvivorUpgradeContext CreateUpgradeContext()
+        {
+            return new SurvivorUpgradeContext(Stats, playerHealth, spellController, score);
+        }
+
+        private void SpawnOrb(Vector2 position, int experience)
+        {
+            SurvivorExperienceOrb orb = experienceOrbScene.Instantiate<SurvivorExperienceOrb>();
+            orb.Initialize(experience);
+            orb.AddToGroup(RunEntityGroup);
+            orb.AddToGroup(OrbGroup);
+            GetParent().AddChild(orb);
+            orb.GlobalPosition = position;
+        }
+
+        private void ClearRunEntities()
+        {
+            foreach (Node entity in GetTree().GetNodesInGroup(RunEntityGroup))
+                entity.QueueFree();
+        }
+
+        private List<string> CreateStatLines()
+        {
+            return SurvivorLocalization.StatLines(
+                playerHealth.CurrentHealth,
+                playerHealth.MaxHealth,
+                Stats,
+                score.EnemiesDefeated,
+                Mathf.FloorToInt(score.SurvivalTime));
+        }
+
+        private static string RetryText()
+        {
+            return SurvivorLocalization.Text("Retry", "Recommencer");
+        }
+    }
+}
