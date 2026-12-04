@@ -155,23 +155,6 @@ namespace GameHub.Survivor
             };
         }
 
-        public static string StatLabel(SurvivorStat stat)
-        {
-            return stat switch
-            {
-                SurvivorStat.MoveSpeed => Text("MOVE", "VIT."),
-                SurvivorStat.Damage => Text("DMG", "DÉG."),
-                SurvivorStat.CooldownReduction => Text("CD", "RECH."),
-                SurvivorStat.PickupRange => Text("GRAB", "RAM."),
-                SurvivorStat.OrbPull => Text("ORB", "ORBES"),
-                SurvivorStat.Area => Text("AREA", "ZONE"),
-                SurvivorStat.ProjectileSpeed => Text("SHOTS", "TIRS"),
-                SurvivorStat.Piercing => Text("PIERCE", "PÉN."),
-                SurvivorStat.CriticalChance => Text("CRIT", "CRIT."),
-                _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, null),
-            };
-        }
-
         public static string StatValue(SurvivorStat stat, float bonus)
         {
             if (SurvivorRunStats.IsWhole(stat))

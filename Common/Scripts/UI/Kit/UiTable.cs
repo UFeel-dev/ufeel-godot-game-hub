@@ -475,6 +475,12 @@ namespace GameHub.Common
                     case TableCellKind.Buttons:
                         label.Visible = false;
                         BindButtons(cell.Labels, enabled);
+                        for (int i = 0; i < cell.Labels.Count; i++)
+                        {
+                            buttons[i].Active = i == cell.Active;
+                            buttons[i].Enabled = enabled && (i >= cell.Disabled.Count || !cell.Disabled[i]);
+                        }
+
                         break;
                     case TableCellKind.Stepper:
                         BindStepper(enabled);

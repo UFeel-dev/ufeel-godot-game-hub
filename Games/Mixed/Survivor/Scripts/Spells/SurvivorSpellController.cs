@@ -296,6 +296,20 @@ namespace GameHub.Survivor
             SpellChanged?.Invoke(spell.Definition);
         }
 
+        public void SetSpellLevel(string spellId, int level)
+        {
+            SpellRuntime spell = Find(spellId);
+            int next = Math.Clamp(level, 0, spell.IsEvolution ? 1 : MaximumSpellLevel);
+            if (next == spell.Level)
+                return;
+
+            spell.Level = next;
+            if (spell.IsEvolution)
+                RefreshCombos();
+
+            SpellChanged?.Invoke(spell.Definition);
+        }
+
         public void UnlockAllSpells()
         {
             foreach (SpellRuntime spell in spells)

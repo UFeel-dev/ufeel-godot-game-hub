@@ -14,20 +14,20 @@ namespace GameHub.Survivor
         private const float VictoryTestLead = 10f;
         private const float SkipSeconds = 30f;
         private const int LethalDamage = 100000;
-        private const int ComboStep = 10;
-        private const int PatternCount = 16;
         private const float PatternDistance = 520f;
+        private const int EssenceStep = 100;
+        private const int StressStep = 50;
+        private const int MaximumSpawnCount = 500;
+        private const int MaximumStressCount = 3000;
         private const string ThemeFolder = "res://Games/Mixed/Survivor/Resources/Themes/";
 
-        private static readonly float[] DebugSpeeds = { 0.25f, 0.5f, 1f, 2f, 4f };
-        private static readonly int[] SpawnCounts = { 1, 5, 10, 25 };
-        private static readonly int[] StressCounts = { 100, 300, 500 };
+        private static readonly float[] DebugSpeeds = { 0.1f, 0.25f, 0.5f, 1f, 2f, 4f, 8f };
         private static readonly string[] ThemeNames = { "Grove", "Ember", "Crypt", "Rift" };
 
         private bool debugGodMode;
         private float debugSpeed = 1f;
         private int spawnCount = 10;
-        private SurvivorSound debugSound;
+        private int stressCount = 300;
         private SurvivorSpawnPattern debugPattern;
         private SurvivorEliteModifier debugElite;
         private int debugTheme;
@@ -36,16 +36,14 @@ namespace GameHub.Survivor
 
         private static bool IsDebugAvailable => OS.IsDebugBuild() || OS.GetCmdlineUserArgs().Contains(DebugArgument);
 
-        private static T Step<T>(T[] values, T current, int direction)
-            where T : IEquatable<T>
-        {
-            int index = Math.Max(0, Array.FindIndex(values, value => value.Equals(current)));
-            return values[Math.Clamp(index + direction, 0, values.Length - 1)];
-        }
+        private static string Count(int value) => value.ToString(CultureInfo.InvariantCulture);
 
-        private static string SpeedText(float speed)
+        private static T Cycle<T>(T current, int step)
+            where T : struct, Enum
         {
-            return FormattableString.Invariant($"x{speed}");
+            T[] values = Enum.GetValues<T>();
+            int index = Array.IndexOf(values, current);
+            return values[(((index + Math.Sign(step)) % values.Length) + values.Length) % values.Length];
         }
 
         private static float StatStep(SurvivorStat stat)
@@ -56,6 +54,36 @@ namespace GameHub.Survivor
                 SurvivorStat.Damage => 0.25f,
                 SurvivorStat.CriticalChance or SurvivorStat.CooldownReduction => 0.05f,
                 _ => 0.1f,
+            };
+        }
+
+        private static string SoundName(SurvivorSound sound)
+        {
+            string name = sound.ToString();
+            System.Text.StringBuilder words = new();
+            for (int i = 0; i < name.Length; i++)
+            {
+                if (i > 0 && char.IsUpper(name[i]))
+                    words.Append(' ');
+
+                words.Append(i > 0 && char.IsUpper(name[i]) ? char.ToLowerInvariant(name[i]) : name[i]);
+            }
+
+            return words.ToString();
+        }
+
+        private static string SoundGroup(SurvivorSound sound)
+        {
+            string name = sound.ToString();
+            return name switch
+            {
+                _ when name.StartsWith("Cast", StringComparison.Ordinal) || name is "ShieldBreak" or "Drain" => "Casts",
+                _ when name.StartsWith("Impact", StringComparison.Ordinal) || name.StartsWith("Meteor", StringComparison.Ordinal) || name == "Zap" => "Impacts",
+                _ when name.StartsWith("Boss", StringComparison.Ordinal) => "Bosses",
+                _ when name.StartsWith("Enemy", StringComparison.Ordinal) || name is "Telegraph" or "Explosion" or "Summon" or "ShieldBlock" or "Blink" or "Lob" => "Enemies",
+                _ when name.StartsWith("Player", StringComparison.Ordinal) || name is "Heartbeat" or "Denied" => "Player",
+                _ when name.Contains("Pickup", StringComparison.Ordinal) || name == "ChestOpen" => "Pickups",
+                _ => "Progress",
             };
         }
 
@@ -84,77 +112,83 @@ namespace GameHub.Survivor
             });
         }
 
-        private List<(string Name, IReadOnlyList<SurvivorDebugRow> Rows)> DebugCategories()
+        private List<SurvivorDebugCategory> DebugCategories()
         {
-            return new List<(string, IReadOnlyList<SurvivorDebugRow>)>
+            return new List<SurvivorDebugCategory>
             {
-                ("Run", RunRows()),
-                ("Player", PlayerRows()),
-                ("Spells", SpellRows()),
-                ("Enemies", EnemyRows()),
-                ("Events", EventRows()),
-                ("Perf", PerfRows()),
-                ("Voice", VoiceRows()),
-                ("Audio", AudioRows()),
+                new("Run", RunRows()),
+                new("Player", PlayerRows()),
+                new("Spells", SpellRows()),
+                new("Enemies", EnemyRows()),
+                new("Events", EventRows()),
+                new("Perf", PerfRows()),
+                new("Voice", VoiceRows()),
+                AudioCategory(),
             };
         }
 
         private List<SurvivorDebugRow> RunRows()
         {
+            float lastSeconds = stage.DurationSeconds - VictoryTestLead;
             return new List<SurvivorDebugRow>
             {
-                SurvivorDebugRow.Resume("Resume", () => { }),
+                SurvivorDebugRow.Resume("Resume the run", () => { }, "Resume"),
                 SurvivorDebugRow.Toggle("God mode", () => debugGodMode, value => debugGodMode = value),
-                SurvivorDebugRow.Choice("Game speed", () => SpeedText(debugSpeed), direction =>
+                SurvivorDebugRow.Stepper("Game speed", () => FormattableString.Invariant($"x{debugSpeed}"), step =>
                 {
-                    debugSpeed = Step(DebugSpeeds, debugSpeed, direction);
-                    return $"Game speed {SpeedText(debugSpeed)}";
+                    int index = Math.Clamp(Array.IndexOf(DebugSpeeds, debugSpeed) + Math.Sign(step), 0, DebugSpeeds.Length - 1);
+                    debugSpeed = DebugSpeeds[index];
+                    return FormattableString.Invariant($"Game speed x{debugSpeed}");
                 }),
-                SurvivorDebugRow.Command($"Skip {SkipSeconds:0} seconds", () => Skip(SkipSeconds), CurrentTime),
-                SurvivorDebugRow.Command("Next wave", SkipToNextWave, () => $"Wave {SurvivorWaves.Number(score.SurvivalTime)}"),
-                SurvivorDebugRow.Command(
-                    $"Jump to {SurvivorLocalization.Time((int)(stage.DurationSeconds - VictoryTestLead))}",
-                    () => Skip(stage.DurationSeconds - VictoryTestLead - score.SurvivalTime),
-                    isEnabled: () => score.SurvivalTime < stage.DurationSeconds - VictoryTestLead),
-                SurvivorDebugRow.Command(
-                    "Jump to boss warning",
-                    () => Skip(stage.BossTime(bossIndex) - BossWarningSeconds - 2f - score.SurvivalTime),
-                    isEnabled: () => stage.BossAt(bossIndex) != null && !IsBossFight && score.SurvivalTime < stage.BossTime(bossIndex) - BossWarningSeconds - 2f),
-                SurvivorDebugRow.Choice("Stage", () => stage.DisplayName, direction =>
+                SurvivorDebugRow.Actions(
+                    "Time",
+                    () => $"{CurrentTime()} - wave {SurvivorWaves.Number(score.SurvivalTime)}",
+                    new SurvivorDebugButton($"+{SkipSeconds:0} s", () => Skip(SkipSeconds)),
+                    new SurvivorDebugButton("Next wave", SkipToNextWave),
+                    new SurvivorDebugButton(
+                        "Boss warning",
+                        () => Skip(stage.BossTime(bossIndex) - BossWarningSeconds - 2f - score.SurvivalTime),
+                        IsEnabled: () => stage.BossAt(bossIndex) != null && !IsBossFight && score.SurvivalTime < stage.BossTime(bossIndex) - BossWarningSeconds - 2f),
+                    new SurvivorDebugButton(
+                        SurvivorLocalization.Time((int)lastSeconds),
+                        () => Skip(lastSeconds - score.SurvivalTime),
+                        IsEnabled: () => !stage.Endless && score.SurvivalTime < lastSeconds)),
+                SurvivorDebugRow.Stepper("Stage", () => stage.DisplayName, step =>
                 {
                     int count = stageCatalog.Stages.Count;
-                    int index = (stageCatalog.Stages.IndexOf(stage) + direction + count) % count;
-                    SelectStage(stageCatalog.Stages[index]);
+                    SelectStage(stageCatalog.Stages[(stageCatalog.Stages.IndexOf(stage) + Math.Sign(step) + count) % count]);
                     return $"Stage {stage.DisplayName}";
                 }),
-                SurvivorDebugRow.Resume("Win now", () => EndRun(victory: true)),
-                SurvivorDebugRow.Resume("Lose now", () => EndRun(victory: false)),
-                SurvivorDebugRow.Choice("Arena theme", () => ThemeNames[debugTheme], direction =>
+                SurvivorDebugRow.Stepper("Arena theme", () => ThemeNames[debugTheme], step =>
                 {
-                    debugTheme = (debugTheme + direction + ThemeNames.Length) % ThemeNames.Length;
+                    debugTheme = (debugTheme + Math.Sign(step) + ThemeNames.Length) % ThemeNames.Length;
                     if (SurvivorArena.Current != null)
                         SurvivorArena.Current.Theme = GD.Load<SurvivorArenaTheme>($"{ThemeFolder}{ThemeNames[debugTheme]}.tres");
 
                     return $"Arena theme {ThemeNames[debugTheme]}";
                 }),
-                SurvivorDebugRow.Command("Grant 100 essence", () =>
+                SurvivorDebugRow.Actions(
+                    "End the run",
+                    null,
+                    new SurvivorDebugButton("Win", Resume: () => EndRun(victory: true)),
+                    new SurvivorDebugButton("Lose", Resume: () => EndRun(victory: false))),
+                SurvivorDebugRow.Stepper("Essence", () => Count(SurvivorMetaProgress.Essence), step =>
                 {
-                    SurvivorMetaProgress.AddEssence(100);
+                    SurvivorMetaProgress.AddEssence(step * EssenceStep);
                     return $"Essence {SurvivorMetaProgress.Essence}";
                 }),
-                SurvivorDebugRow.Command("Clear all stages", () =>
-                {
-                    foreach (SurvivorStageDefinition cleared in stageCatalog.Stages)
-                        SurvivorMetaProgress.MarkCleared(cleared.Id);
+                SurvivorDebugRow.Actions(
+                    "Stages",
+                    () => $"{stageCatalog.Stages.Count(candidate => SurvivorMetaProgress.IsCleared(candidate.Id))} cleared",
+                    new SurvivorDebugButton("Clear all", () =>
+                    {
+                        foreach (SurvivorStageDefinition cleared in stageCatalog.Stages)
+                            SurvivorMetaProgress.MarkCleared(cleared.Id);
 
-                    return "Every stage unlocked";
-                }),
-                SurvivorDebugRow.Command("Reset meta progress", () =>
-                {
-                    SurvivorMetaProgress.Reset();
-                    return "Essence, upgrades and cleared stages reset";
-                }),
-                SurvivorDebugRow.Command("Reset best records", ResetRecords, () => $"{SurvivorRecords.BestScore} - {SurvivorLocalization.Time(SurvivorRecords.BestSeconds)}"),
+                        return "Every stage unlocked";
+                    })),
+                SurvivorDebugRow.Actions("Meta progress", null, new SurvivorDebugButton("Reset", ResetMeta)),
+                SurvivorDebugRow.Command("Best records", ResetRecords, () => $"{SurvivorRecords.BestScore} - {SurvivorLocalization.Time(SurvivorRecords.BestSeconds)}", "Reset"),
             };
         }
 
@@ -163,30 +197,59 @@ namespace GameHub.Survivor
             List<SurvivorDebugRow> rows = new()
             {
                 SurvivorDebugRow.Resume("Level up", () => CollectExperience(progression.ExperienceToNextLevel - progression.Experience)),
-                SurvivorDebugRow.Command("Heal to full", HealFully, () => $"{playerHealth.CurrentHealth} / {playerHealth.MaxHealth}"),
-                SurvivorDebugRow.Command("Max all stats", () =>
+                SurvivorDebugRow.Stepper("Health", () => $"{playerHealth.CurrentHealth} / {playerHealth.MaxHealth}", step =>
                 {
-                    Stats.Maximize();
-                    return "Stats at their caps";
+                    if (step > 0)
+                        playerHealth.Heal(step);
+                    else if (playerHealth.CurrentHealth > 1)
+                        playerHealth.TakeDamage(Math.Min(-step, playerHealth.CurrentHealth - 1));
+
+                    return $"Health {playerHealth.CurrentHealth} / {playerHealth.MaxHealth}";
                 }),
-                SurvivorDebugRow.Command("Reset stats", () =>
+                SurvivorDebugRow.Stepper("Max health", () => Count(playerHealth.MaxHealth), step =>
                 {
-                    Stats.Reset();
-                    return "Stats reset";
+                    if (step > 0)
+                        playerHealth.IncreaseMaxHealth(step);
+
+                    return step > 0 ? $"Max health {playerHealth.MaxHealth}" : "Max health only goes up";
                 }),
-                SurvivorDebugRow.Command($"Combo +{ComboStep}", AddDebugCombo, () => combo.Count.ToString(CultureInfo.InvariantCulture)),
+                SurvivorDebugRow.Stepper("Combo", () => Count(combo.Count), step =>
+                {
+                    if (step < 0)
+                        combo.Reset();
+
+                    for (int i = 0; i < step; i++)
+                        AddComboKill();
+
+                    return $"Combo {combo.Count}";
+                }),
+                SurvivorDebugRow.Actions(
+                    "All stats",
+                    null,
+                    new SurvivorDebugButton("Max", () =>
+                    {
+                        Stats.Maximize();
+                        return "Stats at their caps";
+                    }),
+                    new SurvivorDebugButton("Reset", () =>
+                    {
+                        Stats.Reset();
+                        return "Stats reset";
+                    })),
             };
 
             foreach (SurvivorStat stat in SurvivorRunStats.Stats)
             {
-                rows.Add(SurvivorDebugRow.Choice(
-                    $"Stat {SurvivorLocalization.StatLabel(stat)}",
+                float cap = SurvivorRunStats.Cap(stat);
+                rows.Add(SurvivorDebugRow.Stepper(
+                    SurvivorLocalization.StatName(stat),
                     () => SurvivorLocalization.StatValue(stat, Stats.Bonus(stat)),
-                    direction =>
+                    step =>
                     {
-                        Stats.Add(stat, direction * StatStep(stat));
-                        return $"{SurvivorLocalization.StatLabel(stat)} {SurvivorLocalization.StatValue(stat, Stats.Bonus(stat))}";
-                    }));
+                        Stats.Add(stat, step * StatStep(stat));
+                        return $"{SurvivorLocalization.StatName(stat)} {SurvivorLocalization.StatValue(stat, Stats.Bonus(stat))}";
+                    },
+                    () => float.IsFinite(cap) ? $"cap {SurvivorLocalization.StatValue(stat, cap)}" : "no cap"));
             }
 
             return rows;
@@ -196,35 +259,43 @@ namespace GameHub.Survivor
         {
             List<SurvivorDebugRow> rows = new()
             {
-                SurvivorDebugRow.Command("Unlock all spells", () =>
-                {
-                    spellController.UnlockAllSpells();
-                    return "All spells unlocked";
-                }),
-                SurvivorDebugRow.Command("Max spell levels", () =>
-                {
-                    spellController.MaximizeSpellLevels();
-                    return "Unlocked spells at max level";
-                }),
-                SurvivorDebugRow.Command("Unlock all evolutions", () =>
-                {
-                    spellController.UnlockAllEvolutions();
-                    return "Evolutions unlocked";
-                }),
-                SurvivorDebugRow.Command("Reset cooldowns", () =>
-                {
-                    spellController.ResetCooldowns();
-                    return "Cooldowns reset";
-                }),
+                SurvivorDebugRow.Actions(
+                    "All spells",
+                    null,
+                    new SurvivorDebugButton("Unlock", () =>
+                    {
+                        spellController.UnlockAllSpells();
+                        return "All spells unlocked";
+                    }),
+                    new SurvivorDebugButton("Max level", () =>
+                    {
+                        spellController.MaximizeSpellLevels();
+                        return "Unlocked spells at max level";
+                    }),
+                    new SurvivorDebugButton("Evolutions", () =>
+                    {
+                        spellController.UnlockAllEvolutions();
+                        return "Evolutions unlocked";
+                    }),
+                    new SurvivorDebugButton("Cooldowns", () =>
+                    {
+                        spellController.ResetCooldowns();
+                        return "Cooldowns reset";
+                    })),
             };
 
             foreach (SurvivorSpellDefinition spell in spellController.SpellDefinitions)
             {
-                rows.Add(SurvivorDebugRow.Choice(
-                    spell.DisplayName,
+                bool evolution = spellController.IsEvolution(spell.Id);
+                rows.Add(SurvivorDebugRow.Stepper(
+                    spellController.HudName(spell),
                     () => SpellLevelText(spell.Id),
-                    direction => RaiseSpell(spell, direction),
-                    () => spellController.CanUnlockSpell(spell.Id) || spellController.CanLevelUpSpell(spell.Id)));
+                    step =>
+                    {
+                        spellController.SetSpellLevel(spell.Id, spellController.SpellLevel(spell.Id) + Math.Sign(step));
+                        return $"{spell.DisplayName} {SpellLevelText(spell.Id)}";
+                    },
+                    () => evolution ? "Evolution" : spell.Role.ToString()));
             }
 
             return rows;
@@ -236,63 +307,100 @@ namespace GameHub.Survivor
             {
                 SurvivorDebugRow.Toggle("Enemy spawns", () => spawnDirector.SpawningEnabled, value => spawnDirector.SpawningEnabled = value),
                 SurvivorDebugRow.Resume("Kill all enemies", KillAllEnemies),
-                SurvivorDebugRow.Choice("Spawn count", () => spawnCount.ToString(CultureInfo.InvariantCulture), direction =>
+                SurvivorDebugRow.Stepper("Spawn count", () => Count(spawnCount), step =>
                 {
-                    spawnCount = Step(SpawnCounts, spawnCount, direction);
+                    spawnCount = Math.Clamp(spawnCount + step, 1, MaximumSpawnCount);
                     return $"Spawns {spawnCount} at a time";
+                }),
+                SurvivorDebugRow.Stepper("Elite modifier", () => debugElite.ToString(), step =>
+                {
+                    debugElite = Cycle(debugElite, step);
+                    return $"Elites spawn {debugElite}";
+                }),
+                SurvivorDebugRow.Stepper("Spawn pattern", () => debugPattern.ToString(), step =>
+                {
+                    debugPattern = Cycle(debugPattern, step);
+                    return $"Patterns spawn as a {debugPattern}";
+                }),
+                SurvivorDebugRow.Actions("Boss", () => IsBossFight ? BossName(boss!) : "-", BossButtons()),
+                SurvivorDebugRow.Info("Stage scaling", () =>
+                {
+                    SurvivorEnemyScaling scaling = stage.ScalingAt(score.SurvivalTime);
+                    return FormattableString.Invariant($"health x{scaling.Health:0.00} - damage x{scaling.Damage:0.00}");
                 }),
             };
 
             foreach (SurvivorEnemyDefinition enemy in spawnDirector.EnemyTypes)
             {
                 string name = enemy.DisplayName;
-                rows.Add(SurvivorDebugRow.Command($"Spawn {name}", () =>
-                {
-                    spawnDirector.SpawnNow(enemy, spawnCount);
-                    return $"Spawned {spawnCount} {name}";
-                }));
+                rows.Add(SurvivorDebugRow.Actions(
+                    name,
+                    () => enemy.Tier.ToString(),
+                    new SurvivorDebugButton("Spawn", () =>
+                    {
+                        spawnDirector.SpawnNow(enemy, spawnCount);
+                        return $"Spawned {spawnCount} {name}";
+                    }),
+                    new SurvivorDebugButton("Elite", () =>
+                    {
+                        spawnDirector.SpawnElite(enemy, debugElite);
+                        return $"Spawned a {debugElite} {name}";
+                    }),
+                    new SurvivorDebugButton("Pattern", () =>
+                    {
+                        spawnDirector.SpawnPattern(enemy, spawnCount, debugPattern, PatternDistance);
+                        return $"Spawned a {debugPattern} of {spawnCount} {name}";
+                    })));
             }
 
-            rows.Add(SurvivorDebugRow.Choice("Spawn elite", () => debugElite.ToString(), direction =>
-            {
-                int count = Enum.GetValues<SurvivorEliteModifier>().Length;
-                debugElite = (SurvivorEliteModifier)(((int)debugElite + direction + count) % count);
-                SurvivorEnemyDefinition enemy = spawnDirector.EnemyTypes[(int)debugElite % spawnDirector.EnemyTypes.Count];
-                spawnDirector.SpawnElite(enemy, debugElite);
-                return $"Spawned a {debugElite} {enemy.DisplayName}";
-            }));
-            rows.Add(SurvivorDebugRow.Choice("Spawn pattern", () => debugPattern.ToString(), direction =>
-            {
-                int count = Enum.GetValues<SurvivorSpawnPattern>().Length;
-                debugPattern = (SurvivorSpawnPattern)(((int)debugPattern + direction + count) % count);
-                spawnDirector.SpawnPattern(spawnDirector.EnemyTypes[0], PatternCount, debugPattern, PatternDistance);
-                return $"Spawned a {debugPattern} of {PatternCount}";
-            }));
-            rows.Add(SurvivorDebugRow.Command("Stage scaling", () =>
-            {
-                SurvivorEnemyScaling scaling = stage.ScalingAt(score.SurvivalTime);
-                return FormattableString.Invariant($"Health x{scaling.Health:0.00} damage x{scaling.Damage:0.00} speed x{scaling.Speed:0.00}");
-            }));
-
             return rows;
+        }
+
+        private SurvivorDebugButton[] BossButtons()
+        {
+            List<SurvivorDebugButton> buttons = new();
+            HashSet<SurvivorEnemyDefinition> seen = new();
+            foreach (SurvivorStageDefinition candidate in stageCatalog.Stages)
+            {
+                if (candidate.Boss is not SurvivorEnemyDefinition definition || !seen.Add(definition))
+                    continue;
+
+                buttons.Add(new SurvivorDebugButton(
+                    definition.DisplayName,
+                    Resume: () =>
+                    {
+                        bossWarned = true;
+                        boss = spawnDirector.SpawnBoss(definition) as SurvivorBossBase;
+                        music.BossActive = boss != null;
+                    },
+                    IsEnabled: () => !IsBossFight));
+            }
+
+            return buttons.ToArray();
         }
 
         private List<SurvivorDebugRow> EventRows()
         {
             return new List<SurvivorDebugRow>
             {
-                SurvivorDebugRow.Resume("Event magnet", () => TriggerWaveEvent(SurvivorWaveEvent.Magnet)),
-                SurvivorDebugRow.Resume("Event treasure", () => TriggerWaveEvent(SurvivorWaveEvent.Treasure)),
-                SurvivorDebugRow.Resume("Event double XP", () => TriggerWaveEvent(SurvivorWaveEvent.DoubleExperience)),
-                SurvivorDebugRow.Command("Drop heart", () => Drop(SurvivorPickupKind.Heart, new Vector2(-120f, -90f))),
-                SurvivorDebugRow.Command("Drop magnet", () => Drop(SurvivorPickupKind.Magnet, new Vector2(0f, -150f))),
-                SurvivorDebugRow.Command("Drop bomb", () => Drop(SurvivorPickupKind.Bomb, new Vector2(120f, -90f))),
+                SurvivorDebugRow.Actions(
+                    "Wave event",
+                    null,
+                    new SurvivorDebugButton("Magnet", Resume: () => TriggerWaveEvent(SurvivorWaveEvent.Magnet)),
+                    new SurvivorDebugButton("Treasure", Resume: () => TriggerWaveEvent(SurvivorWaveEvent.Treasure)),
+                    new SurvivorDebugButton("Double XP", Resume: () => TriggerWaveEvent(SurvivorWaveEvent.DoubleExperience))),
+                SurvivorDebugRow.Actions(
+                    "Drop a pickup",
+                    null,
+                    Enum.GetValues<SurvivorPickupKind>().Select((kind, index) => new SurvivorDebugButton(
+                        kind.ToString(),
+                        () => Drop(kind, Vector2.FromAngle((index * Mathf.Tau / 4f) - (Mathf.Pi / 2f)) * 140f))).ToArray()),
             };
         }
 
         private List<SurvivorDebugRow> PerfRows()
         {
-            List<SurvivorDebugRow> rows = new()
+            return new List<SurvivorDebugRow>
             {
                 SurvivorDebugRow.Toggle("Perf overlay", () => perfOverlay!.Visible, value => perfOverlay!.Visible = value),
                 SurvivorDebugRow.Toggle("Auto-cast spells", () => spellController.AutoCast, value => spellController.AutoCast = value),
@@ -300,39 +408,36 @@ namespace GameHub.Survivor
                     "Uncapped enemies",
                     () => spawnDirector.EnemyLimitOverride != null,
                     value => spawnDirector.EnemyLimitOverride = value ? int.MaxValue : null),
-            };
-
-            foreach (int count in StressCounts)
-            {
-                rows.Add(SurvivorDebugRow.Command($"Spawn {count} mixed", () =>
+                SurvivorDebugRow.Stepper("Stress count", () => Count(stressCount), step =>
                 {
-                    spawnDirector.SpawnMixed(count);
-                    return $"Spawned {count} enemies";
-                }));
-            }
-
-            return rows;
+                    stressCount = Math.Clamp(stressCount + (step * StressStep), StressStep, MaximumStressCount);
+                    return $"Stress spawns {stressCount} enemies";
+                }),
+                SurvivorDebugRow.Actions("Stress spawn", () => $"{SurvivorEnemyRegistry.Current?.Count ?? 0} alive", new SurvivorDebugButton("Spawn", StressSpawn)),
+            };
         }
 
-        private List<SurvivorDebugRow> AudioRows()
+        private SurvivorDebugCategory AudioCategory()
         {
-            int count = SurvivorAudio.AllSounds.Count();
-            return new List<SurvivorDebugRow>
+            SurvivorSound[] sounds = SurvivorAudio.AllSounds.ToArray();
+            List<SurvivorSound> ordered = new();
+            List<ChipSection> sections = new();
+            foreach (IGrouping<string, SurvivorSound> group in sounds.GroupBy(SoundGroup))
             {
-                SurvivorDebugRow.Choice("Play cue", () => debugSound.ToString(), direction =>
-                {
-                    debugSound = (SurvivorSound)(((int)debugSound + direction + count) % count);
-                    SurvivorSounds.PlayAt(debugSound, player!.GlobalPosition);
-                    return $"Playing {debugSound}";
-                }),
-                SurvivorDebugRow.Command("Replay cue", () =>
-                {
-                    SurvivorSounds.PlayAt(debugSound, player!.GlobalPosition);
-                    return $"Playing {debugSound}";
-                }),
+                ordered.AddRange(group);
+                sections.Add(new ChipSection(group.Key, group.Select(SoundName).ToArray()));
+            }
+
+            List<SurvivorDebugRow> rows = new()
+            {
                 SurvivorDebugRow.Toggle("Layered music", () => music.Layered, value => music.Layered = value),
                 SurvivorDebugRow.Toggle("Boss music layer", () => music.BossActive, value => music.BossActive = value),
             };
+            return new SurvivorDebugCategory("Audio", rows, sections, index =>
+            {
+                SurvivorSounds.PlayAt(ordered[index], player!.GlobalPosition);
+                return $"Playing {SoundName(ordered[index])}";
+            });
         }
 
         private List<SurvivorDebugRow> VoiceRows()
@@ -347,21 +452,21 @@ namespace GameHub.Survivor
                 Tune("Max extra words", () => tuning.MaxExtraWords, value => tuning.MaxExtraWords = (int)value, 1f, 5f),
                 Tune("Min peak level", () => tuning.MinPeakLevel, value => tuning.MinPeakLevel = value, 0.005f, 0.5f),
                 Tune("Stable partials", () => tuning.StablePartials, value => tuning.StablePartials = (int)value, 1f, 6f),
-                Tune("Combo grace s", () => tuning.ComboGraceSeconds, value => tuning.ComboGraceSeconds = value, 0.1f, 2f),
-                Tune("End silence s", () => tuning.EndSilenceSeconds, value => tuning.EndSilenceSeconds = value, 0.05f, 1.5f, 0.1f),
-                Tune("Cast buffer s", () => tuning.CastBufferSeconds, value => tuning.CastBufferSeconds = value, 0.05f, 1f),
-                SurvivorDebugRow.Command("Reset voice tuning", () =>
+                Tune("Combo grace (s)", () => tuning.ComboGraceSeconds, value => tuning.ComboGraceSeconds = value, 0.1f, 2f),
+                Tune("End silence (s)", () => tuning.EndSilenceSeconds, value => tuning.EndSilenceSeconds = value, 0.05f, 1.5f, 0.1f),
+                Tune("Cast buffer (s)", () => tuning.CastBufferSeconds, value => tuning.CastBufferSeconds = value, 0.05f, 1f),
+                SurvivorDebugRow.Actions("Voice tuning", null, new SurvivorDebugButton("Reset", () =>
                 {
                     voice.ResetTuning();
                     return "Voice tuning reset";
-                }),
+                })),
             };
         }
 
         private SurvivorDebugRow Tune(string label, Func<float> get, Action<float> set, float step, float maximum, float minimum = 0f)
         {
             string Text() => get().ToString("0.###", CultureInfo.InvariantCulture);
-            return SurvivorDebugRow.Choice(label, Text, direction =>
+            return SurvivorDebugRow.Stepper(label, Text, direction =>
             {
                 set(Math.Clamp(MathF.Round((get() / step) + direction) * step, minimum, maximum));
                 spellController.Voice.ApplyTuning();
@@ -369,24 +474,22 @@ namespace GameHub.Survivor
             });
         }
 
+        private static string ResetMeta()
+        {
+            SurvivorMetaProgress.Reset();
+            return "Essence, upgrades and cleared stages reset";
+        }
+
+        private string StressSpawn()
+        {
+            spawnDirector.SpawnMixed(stressCount);
+            return $"Spawned {stressCount} enemies";
+        }
+
         private static string ResetRecords()
         {
             SurvivorRecords.Reset();
             return "Best records reset";
-        }
-
-        private string HealFully()
-        {
-            playerHealth.Heal(playerHealth.MaxHealth);
-            return "Healed";
-        }
-
-        private string AddDebugCombo()
-        {
-            for (int i = 0; i < ComboStep; i++)
-                AddComboKill();
-
-            return $"Combo {combo.Count}";
         }
 
         private string CurrentTime()
@@ -425,20 +528,10 @@ namespace GameHub.Survivor
         private string SpellLevelText(string spellId)
         {
             int level = spellController.SpellLevel(spellId);
+            if (spellController.IsEvolution(spellId))
+                return level == 0 ? "Locked" : "Unlocked";
+
             return level == 0 ? "Locked" : $"Lv {level}/{SurvivorSpellController.MaximumSpellLevel}";
-        }
-
-        private string RaiseSpell(SurvivorSpellDefinition spell, int direction)
-        {
-            if (direction < 0)
-                return "Spell levels only go up";
-
-            if (spellController.CanUnlockSpell(spell.Id))
-                spellController.UnlockSpell(spell.Id);
-            else if (spellController.CanLevelUpSpell(spell.Id))
-                spellController.LevelUpSpell(spell.Id);
-
-            return $"{spell.DisplayName} {SpellLevelText(spell.Id)}";
         }
     }
 }

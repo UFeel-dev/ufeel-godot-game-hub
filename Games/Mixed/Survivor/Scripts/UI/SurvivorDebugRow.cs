@@ -1,60 +1,69 @@
 using System;
+using System.Collections.Generic;
 
 namespace GameHub.Survivor
 {
     public sealed class SurvivorDebugRow
     {
-        private SurvivorDebugRow(string label)
+        private static readonly Func<bool> Always = () => true;
+
+        private SurvivorDebugRow(string label, SurvivorDebugRowKind kind)
         {
             Label = label;
+            Kind = kind;
         }
 
         public string Label { get; }
 
+        public SurvivorDebugRowKind Kind { get; }
+
         public Func<string>? Value { get; private init; }
 
-        public Func<string>? Run { get; private init; }
+        public IReadOnlyList<SurvivorDebugButton> Buttons { get; private init; } = Array.Empty<SurvivorDebugButton>();
+
+        public Func<bool>? Get { get; private init; }
+
+        public Action<bool>? Set { get; private init; }
+
+        public Func<string>? Current { get; private init; }
 
         public Func<int, string>? Adjust { get; private init; }
 
-        public Action? ResumeAndRun { get; private init; }
+        public Func<bool> IsEnabled { get; private init; } = Always;
 
-        public Func<bool> IsEnabled { get; private init; } = () => true;
-
-        public static SurvivorDebugRow Command(string label, Func<string> run, Func<string>? value = null, Func<bool>? isEnabled = null)
+        public static SurvivorDebugRow Info(string label, Func<string> value)
         {
-            return new SurvivorDebugRow(label) { Run = run, Value = value, IsEnabled = isEnabled ?? (() => true) };
+            return new SurvivorDebugRow(label, SurvivorDebugRowKind.Info) { Value = value };
         }
 
-        public static SurvivorDebugRow Resume(string label, Action action)
+        public static SurvivorDebugRow Command(string label, Func<string> run, Func<string>? value = null, string button = "Run", Func<bool>? isEnabled = null)
         {
-            return new SurvivorDebugRow(label) { ResumeAndRun = action };
+            return Actions(label, value, new SurvivorDebugButton(button, run, IsEnabled: isEnabled));
+        }
+
+        public static SurvivorDebugRow Resume(string label, Action action, string button = "Run")
+        {
+            return Actions(label, null, new SurvivorDebugButton(button, Resume: action));
+        }
+
+        public static SurvivorDebugRow Actions(string label, Func<string>? value, params SurvivorDebugButton[] buttons)
+        {
+            return new SurvivorDebugRow(label, SurvivorDebugRowKind.Buttons) { Value = value, Buttons = buttons };
         }
 
         public static SurvivorDebugRow Toggle(string label, Func<bool> get, Action<bool> set)
         {
-            string Flip()
-            {
-                set(!get());
-                return $"{label} {(get() ? "on" : "off")}";
-            }
-
-            return new SurvivorDebugRow(label)
-            {
-                Value = () => get() ? "On" : "Off",
-                Run = Flip,
-                Adjust = _ => Flip(),
-            };
+            return new SurvivorDebugRow(label, SurvivorDebugRowKind.Toggle) { Get = get, Set = set };
         }
 
-        public static SurvivorDebugRow Choice(string label, Func<string> value, Func<int, string> adjust, Func<bool>? isEnabled = null)
+        public static SurvivorDebugRow Stepper(string label, Func<string> current, Func<int, string> adjust, Func<string>? value = null, Func<bool>? isEnabled = null)
         {
-            return new SurvivorDebugRow(label)
+            return new SurvivorDebugRow(label, SurvivorDebugRowKind.Stepper)
             {
-                Value = value,
-                Run = () => adjust(1),
+                Current = current,
                 Adjust = adjust,
-                IsEnabled = isEnabled ?? (() => true),
+                Value = value,
+                IsEnabled = isEnabled ?? Always,
             };
         }
     }

@@ -31,6 +31,10 @@ namespace GameHub.Common
 
         public bool On { get; private init; }
 
+        public int Active { get; private init; } = -1;
+
+        public IReadOnlyList<bool> Disabled { get; private init; } = Array.Empty<bool>();
+
         public IReadOnlyList<string> Labels { get; private init; } = Array.Empty<string>();
 
         public static TableCell Plain(string text, Color? tint = null, bool bold = false)
@@ -56,6 +60,11 @@ namespace GameHub.Common
         public static TableCell Buttons(params string[] labels)
         {
             return new TableCell(TableCellKind.Buttons) { Labels = labels };
+        }
+
+        public static TableCell Buttons(IReadOnlyList<string> labels, int active, IReadOnlyList<bool>? disabled = null)
+        {
+            return new TableCell(TableCellKind.Buttons) { Labels = labels, Active = active, Disabled = disabled ?? Array.Empty<bool>() };
         }
 
         public static TableCell Stepper(string value)
