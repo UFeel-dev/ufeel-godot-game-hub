@@ -1,13 +1,13 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3 uid="uid://donbe2viutix"]
 
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Game/SurvivorGameManager.cs" id="1_manager"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHealth.cs" id="2_health"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Input/SurvivorSpeechCommandAdapter.cs" id="3_speech"]
+[ext_resource type="Script" uid="uid://dau80mrtxwce0" path="res://Games/Mixed/Survivor/Scripts/Game/SurvivorGameManager.cs" id="1_manager"]
+[ext_resource type="Script" uid="uid://baalsqgxonaf5" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHealth.cs" id="2_health"]
+[ext_resource type="Script" uid="uid://f4u0gyh42g7q" path="res://Games/Mixed/Survivor/Scripts/Input/SurvivorSpeechCommandAdapter.cs" id="3_speech"]
 [ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Scenes/Player/SurvivorPlayer.tscn" id="4_player"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Enemies/SurvivorSpawnDirector.cs" id="5_spawner"]
-[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Enemies/Enemies.tres" id="6_enemy_catalog"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Game/SurvivorArena.cs" id="7_arena"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellController.cs" id="8_spell"]
+[ext_resource type="Script" uid="uid://7b3uobwrx2xm" path="res://Games/Mixed/Survivor/Scripts/Enemies/SurvivorSpawnDirector.cs" id="5_spawner"]
+[ext_resource type="Resource" uid="uid://dxq1fgenyoahs" path="res://Games/Mixed/Survivor/Resources/Enemies/Enemies.tres" id="6_enemy_catalog"]
+[ext_resource type="Script" uid="uid://db3ixcbdlsqn5" path="res://Games/Mixed/Survivor/Scripts/Game/SurvivorArena.cs" id="7_arena"]
+[ext_resource type="Script" uid="uid://0a2ror2ppom4" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellController.cs" id="8_spell"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Spells/Spells.tres" id="9_spell_catalog"]
 [ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Enemies/ExperienceOrb/ExperienceOrb.tscn" id="10_experience_orb"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Upgrades/Upgrades.tres" id="11_upgrade_catalog"]
@@ -18,47 +18,47 @@ size = Vector2(10000, 64)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical_wall"]
 size = Vector2(64, 10000)
 
-[node name="Survivor" type="Node2D"]
+[node name="Survivor" type="Node2D" unique_id=344787557]
 
-[node name="Arena" type="Node2D" parent="."]
+[node name="Arena" type="Node2D" parent="." unique_id=868478590]
 z_index = -10
 script = ExtResource("7_arena")
 
-[node name="TopWall" type="StaticBody2D" parent="Arena"]
+[node name="TopWall" type="StaticBody2D" parent="Arena" unique_id=1131966641]
 position = Vector2(0, -5000)
 collision_layer = 4
 collision_mask = 0
 
-[node name="Collision" type="CollisionShape2D" parent="Arena/TopWall"]
+[node name="Collision" type="CollisionShape2D" parent="Arena/TopWall" unique_id=1895351850]
 shape = SubResource("RectangleShape2D_horizontal_wall")
 
-[node name="BottomWall" type="StaticBody2D" parent="Arena"]
+[node name="BottomWall" type="StaticBody2D" parent="Arena" unique_id=413749525]
 position = Vector2(0, 5000)
 collision_layer = 4
 collision_mask = 0
 
-[node name="Collision" type="CollisionShape2D" parent="Arena/BottomWall"]
+[node name="Collision" type="CollisionShape2D" parent="Arena/BottomWall" unique_id=942498100]
 shape = SubResource("RectangleShape2D_horizontal_wall")
 
-[node name="LeftWall" type="StaticBody2D" parent="Arena"]
+[node name="LeftWall" type="StaticBody2D" parent="Arena" unique_id=1676018549]
 position = Vector2(-5000, 0)
 collision_layer = 4
 collision_mask = 0
 
-[node name="Collision" type="CollisionShape2D" parent="Arena/LeftWall"]
+[node name="Collision" type="CollisionShape2D" parent="Arena/LeftWall" unique_id=1133377844]
 shape = SubResource("RectangleShape2D_vertical_wall")
 
-[node name="RightWall" type="StaticBody2D" parent="Arena"]
+[node name="RightWall" type="StaticBody2D" parent="Arena" unique_id=1387455128]
 position = Vector2(5000, 0)
 collision_layer = 4
 collision_mask = 0
 
-[node name="Collision" type="CollisionShape2D" parent="Arena/RightWall"]
+[node name="Collision" type="CollisionShape2D" parent="Arena/RightWall" unique_id=663055847]
 shape = SubResource("RectangleShape2D_vertical_wall")
 
-[node name="SpawnPoint" type="Marker2D" parent="."]
+[node name="SpawnPoint" type="Marker2D" parent="." unique_id=1342594610]
 
-[node name="SurvivorPlayer" parent="." instance=ExtResource("4_player")]
+[node name="SurvivorPlayer" parent="." unique_id=1962552224 instance=ExtResource("4_player")]
 
 [node name="SurvivorGameManager" type="Node" parent="." node_paths=PackedStringArray("spawnPoint", "playerHealth", "spellController", "spawnDirector")]
 script = ExtResource("1_manager")
@@ -69,21 +69,20 @@ spawnDirector = NodePath("../SpawnDirector")
 experienceOrbScene = ExtResource("10_experience_orb")
 upgradeCatalog = ExtResource("11_upgrade_catalog")
 
-[node name="PlayerHealth" type="Node" parent="SurvivorGameManager"]
+[node name="PlayerHealth" type="Node" parent="SurvivorGameManager" unique_id=272040637]
 script = ExtResource("2_health")
-maxHealth = 5
 
-[node name="SpeechCommandAdapter" type="Node" parent="SurvivorGameManager"]
+[node name="SpeechCommandAdapter" type="Node" parent="SurvivorGameManager" unique_id=1232404081]
 script = ExtResource("3_speech")
 
-[node name="SpellController" type="Node" parent="SurvivorGameManager" node_paths=PackedStringArray("player", "speechAdapter", "playerHealth")]
+[node name="SpellController" type="Node" parent="SurvivorGameManager" unique_id=1981894836 node_paths=PackedStringArray("player", "speechAdapter", "playerHealth")]
 script = ExtResource("8_spell")
 player = NodePath("../../SurvivorPlayer")
 speechAdapter = NodePath("../SpeechCommandAdapter")
 spellCatalog = ExtResource("9_spell_catalog")
 playerHealth = NodePath("../PlayerHealth")
 
-[node name="SpawnDirector" type="Node2D" parent="." node_paths=PackedStringArray("manager", "player")]
+[node name="SpawnDirector" type="Node2D" parent="." unique_id=540981382 node_paths=PackedStringArray("manager", "player")]
 script = ExtResource("5_spawner")
 manager = NodePath("../SurvivorGameManager")
 player = NodePath("../SurvivorPlayer")
