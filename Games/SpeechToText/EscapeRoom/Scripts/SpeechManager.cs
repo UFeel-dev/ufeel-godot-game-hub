@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using GameHub.Common;
+using GameHub.Speech;
 using Godot;
 using UFeel;
 
@@ -6,8 +8,8 @@ namespace GameHub.EscapeRoom
 {
     public partial class SpeechManager : Node
     {
-        private const float RecognitionWindowSeconds = 4f;
-        private const float MinimumCommandScore = 0.75f;
+        private const int MaxExtraWords = 2;
+        private const float EndSilenceSeconds = 0.3f;
         private const float TextFadeDelay = 3f;
         private const float HintOffset = 120f;
         private const float CommandVolume = 0.5f;
@@ -41,13 +43,14 @@ namespace GameHub.EscapeRoom
         [ExportGroup("End Game")]
         [Export] private float fadeDuration = 5f;
 
-        private readonly SpeechCommandRecognizer commandRecognizer = new(RecognitionWindowSeconds, MinimumCommandScore);
+        private readonly VoiceMatchSettings voiceSettings = new() { MaxExtraWords = MaxExtraWords };
+        private readonly List<string> voiceActions = new();
 
         private EscapeRoomTexts texts = EscapeRoomTexts.French;
         private EscapeStep currentStep;
         private int hintRun;
         private int radioRun;
-        private string lastProcessedSpeech = string.Empty;
+        private VoiceListener listener = null!;
         private bool started;
         private Toast hint = null!;
         private TitleCard endCard = null!;
@@ -91,14 +94,14 @@ namespace GameHub.EscapeRoom
             if (KeyBinds.Down(KeyAction.Hint))
                 ShowHint(texts.Hint(currentStep));
 
-            string? speech = UFeelAPI.SpeechToText.Current;
-            if (string.IsNullOrWhiteSpace(speech) || speech == lastProcessedSpeech)
+            voiceActions.Clear();
+            while (UFeelAPI.SpeechToText.TryDequeueUtterance(out SpeechUtterance? utterance))
+                listener.Process(utterance, GameTime.ScaledTime, voiceActions);
+
+            string? expected = texts.CommandId(currentStep);
+            if (expected == null || !voiceActions.Contains(expected))
                 return;
 
-            if (!commandRecognizer.ProcessSpeech(speech, GameTime.ScaledTime).IsValid)
-                return;
-
-            lastProcessedSpeech = speech;
             GameSounds.Play(SoundCue.MenuConfirm, CommandVolume);
             ExecuteCurrentStep();
         }
@@ -114,6 +117,7 @@ namespace GameHub.EscapeRoom
         private void ApplyLanguage()
         {
             texts = EscapeRoomTexts.For(UFeelAPI.SpeechToText.Language);
+            listener = new VoiceListener(texts.Voice, voiceSettings);
             SetText(radioHintText, texts.RadioClue);
             SetText(windowHintText, texts.WindowClue);
             SetText(windowHintTextLeft, texts.WindowClue);
@@ -137,6 +141,7 @@ namespace GameHub.EscapeRoom
         {
             started = true;
             UFeelAPI.SpeechToText.SetVocabulary(texts.Vocabulary);
+            UFeelAPI.SpeechToText.SetEndpointer(new SpeechEndpointer(SpeechEndpointerMode.Fast, EndSilenceSeconds));
             UFeelAPI.SpeechToText.StartDetection();
             LoopRadio();
             SetStep(EscapeStep.Light);
@@ -145,11 +150,11 @@ namespace GameHub.EscapeRoom
         private void SetStep(EscapeStep step)
         {
             currentStep = step;
-            SpeechCommand? command = texts.Command(step);
-            if (command == null)
+            if (texts.CommandId(step) == null)
                 return;
-            commandRecognizer.SetCommand(command);
-            lastProcessedSpeech = string.Empty;
+
+            listener.Reset();
+            UFeelAPI.SpeechToText.ClearUtterances();
             ShowHintAfterDelay(step);
         }
 
