@@ -16,6 +16,7 @@ namespace GameHub.Survivor
         [Export] private Color burstColor = Colors.White;
 
         private readonly HashSet<SurvivorEnemyBase> struck = new();
+        private readonly List<SurvivorEnemyBase> inside = new();
         private SurvivorSpellContext context = null!;
         private SurvivorHit? hit;
         private float delay;
@@ -31,6 +32,12 @@ namespace GameHub.Survivor
 
         /// <summary>Gets how far the active window went, from 0 before it starts to 1 once it ends.</summary>
         public float ActiveProgress => Mathf.Clamp((elapsed - delay) / activeDuration, 0f, 1f);
+
+        public override void _Ready()
+        {
+            BodyEntered += OnBodyEntered;
+            BodyExited += OnBodyExited;
+        }
 
         public void Initialize(
             SurvivorSpellContext context,
@@ -93,11 +100,27 @@ namespace GameHub.Survivor
             if (hit == null)
                 return;
 
-            foreach (Node2D body in GetOverlappingBodies())
+            for (int i = inside.Count - 1; i >= 0; i--)
             {
-                if (body is SurvivorEnemyBase enemy && struck.Add(enemy))
+                if (i >= inside.Count)
+                    continue;
+
+                SurvivorEnemyBase enemy = inside[i];
+                if (enemy.IsAlive && struck.Add(enemy))
                     hit.Apply(context, enemy, GlobalPosition);
             }
+        }
+
+        private void OnBodyEntered(Node2D body)
+        {
+            if (body is SurvivorEnemyBase enemy)
+                inside.Add(enemy);
+        }
+
+        private void OnBodyExited(Node2D body)
+        {
+            if (body is SurvivorEnemyBase enemy)
+                inside.Remove(enemy);
         }
     }
 }

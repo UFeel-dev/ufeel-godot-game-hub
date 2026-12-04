@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace GameHub.Survivor
@@ -11,12 +12,19 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "0,1000,1,or_greater")] private float expirationBurstRadius;
         [Export] private Color burstColor = Colors.White;
 
+        private readonly List<SurvivorEnemyBase> inside = new();
         private SurvivorSpellContext context = null!;
         private SurvivorZoneSettings settings;
         private float elapsed;
         private float tickTimer;
         private float retargetTimer;
         private SurvivorEnemyBase? driftTarget;
+
+        public override void _Ready()
+        {
+            BodyEntered += OnBodyEntered;
+            BodyExited += OnBodyExited;
+        }
 
         public void Initialize(SurvivorSpellContext context, SurvivorZoneSettings settings)
         {
@@ -37,21 +45,20 @@ namespace GameHub.Survivor
             Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(Mathf.Min(elapsed, settings.Duration - elapsed) / FadeDuration, 0f, 1f));
             Move(deltaTime);
 
-            Godot.Collections.Array<Node2D> bodies = GetOverlappingBodies();
             if (settings.PullSpeed > 0f)
-                PullTowardCenter(bodies, deltaTime);
+                PullTowardCenter(deltaTime);
 
             tickTimer -= deltaTime;
             if (tickTimer <= 0f)
             {
                 tickTimer += settings.TickInterval;
-                HitAll(settings.TickHit, bodies);
+                HitAll(settings.TickHit);
             }
 
             if (elapsed < settings.Duration)
                 return;
 
-            HitAll(settings.ExpirationHit, bodies);
+            HitAll(settings.ExpirationHit);
             if (expirationBurstRadius > 0f)
                 SurvivorBurst.Spawn(GlobalPosition, expirationBurstRadius * Scale.X, burstColor, 0.45f);
 
@@ -80,25 +87,37 @@ namespace GameHub.Survivor
                 GlobalPosition = GlobalPosition.MoveToward(driftTarget.GlobalPosition, settings.DriftSpeed * deltaTime);
         }
 
-        private void PullTowardCenter(Godot.Collections.Array<Node2D> bodies, float deltaTime)
+        private void PullTowardCenter(float deltaTime)
         {
-            foreach (Node2D body in bodies)
+            foreach (SurvivorEnemyBase enemy in inside)
             {
-                if (body is SurvivorEnemyBase enemy)
+                if (enemy.IsAlive)
                     enemy.Pull(((GlobalPosition - enemy.GlobalPosition) / deltaTime).LimitLength(settings.PullSpeed));
             }
         }
 
-        private void HitAll(SurvivorHit? hit, Godot.Collections.Array<Node2D> bodies)
+        private void HitAll(SurvivorHit? hit)
         {
             if (hit == null)
                 return;
 
-            foreach (Node2D body in bodies)
+            for (int i = inside.Count - 1; i >= 0; i--)
             {
-                if (body is SurvivorEnemyBase enemy)
-                    hit.Apply(context, enemy, GlobalPosition);
+                if (i < inside.Count && inside[i].IsAlive)
+                    hit.Apply(context, inside[i], GlobalPosition);
             }
+        }
+
+        private void OnBodyEntered(Node2D body)
+        {
+            if (body is SurvivorEnemyBase enemy)
+                inside.Add(enemy);
+        }
+
+        private void OnBodyExited(Node2D body)
+        {
+            if (body is SurvivorEnemyBase enemy)
+                inside.Remove(enemy);
         }
     }
 }
