@@ -62,6 +62,21 @@
 - **A door shows "In progress"**
   - Its game is flagged as in progress in `Hub/CarouselLayout.tres`, or its scene file is missing.
 
+## Survivor
+
+### Testing Steps for Survivor
+
+- From the hub, enter the **Survivor** door, pick **Stage** then **Start**.
+- Say a spell name shown on the HUD, such as "fireball" in English or "boule de feu" in French. It casts once per utterance.
+- On a level-up, say a card's name, then the choose word.
+- Press **F9** in a debug build for the debug menu. The Voice tab shows what each utterance did.
+
+### Troubleshooting Survivor
+
+- **A spell is not cast?** Say its whole name in one breath, close to the microphone. The Voice overlay shows the heard words with their confidence and the reason for a rejection. Lower the confidence thresholds in the Voice tab if needed.
+- **Spells cast on their own?** Game sounds may reach the microphone: use a headset, or raise the minimum peak level in the Voice tab.
+- **Frame drops?** Run `--survivor-benchmark` from the command line and compare its frame times.
+
 ## Tips
 
 ### Recommended Testing Practices
