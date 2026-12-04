@@ -42,6 +42,7 @@ namespace GameHub.Common
         private bool eyeTrackingCalibrated;
         private bool emotionCalibrated;
         private bool resetArmed;
+        private bool shownForGamepad;
         private Task<bool>? languageSwitch;
 
         public SettingsPanel(IHubUi ui)
@@ -134,6 +135,9 @@ namespace GameHub.Common
                 if (IsVisible)
                     Refresh();
             }
+
+            if (IsVisible && shownForGamepad != HubServices.Keys.UsesGamepad)
+                Refresh();
 
             bool onTop = IsVisible && UiFocus.IsTop(this);
             screen.SetVisible(onTop);
@@ -289,6 +293,12 @@ namespace GameHub.Common
             tabs.Layout();
         }
 
+        private static string ConfirmLabel()
+        {
+            IHubKeys keys = HubServices.Keys;
+            return keys.UsesGamepad ? PadBindings.Label(PadBindings.Confirm, keys.PadStyle) : "Enter";
+        }
+
         private void Refresh()
         {
             Rebuild();
@@ -298,6 +308,7 @@ namespace GameHub.Common
 
         private void Rebuild()
         {
+            shownForGamepad = HubServices.Keys.UsesGamepad;
             eyeTrackingCalibrated = HubServices.UFeel.IsEyeTrackingCalibrated;
             emotionCalibrated = HubServices.UFeel.IsEmotionCalibrated;
 
@@ -325,7 +336,7 @@ namespace GameHub.Common
                 Row.EyeTrackingCalibration => new MenuEntry("Eye-tracking calibration", caption: eyeTrackingCalibrated ? "Calibrated" : "Not calibrated", icon: ui.PlayIcon),
                 Row.EmotionCalibration => new MenuEntry("Emotion calibration", caption: emotionCalibrated ? "Personal profile" : "General model", icon: ui.PlayIcon),
                 Row.Camera => new MenuEntry("Camera", icon: ui.ChevronIcon),
-                Row.WatchCode => new MenuEntry("Watch code", HubServices.UFeel.PairingCode, "Enter: new code"),
+                Row.WatchCode => new MenuEntry("Watch code", HubServices.UFeel.PairingCode, $"{ConfirmLabel()}: new code"),
                 Row.StartupCheck => new MenuEntry("Startup check", icon: ui.ChevronIcon),
                 Row.Privacy => new MenuEntry("Privacy", icon: ui.ChevronIcon),
                 _ => new MenuEntry("Reset emotion calibration", caption: resetArmed ? "Press again to confirm" : "Back to the general model", icon: ui.ResetIcon, isEnabled: emotionCalibrated),

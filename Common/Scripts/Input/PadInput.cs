@@ -18,6 +18,14 @@ namespace GameHub.Common
 
         public static bool IsConnected => Devices.Count > 0;
 
+        /// <summary>Gets whether the last input came from a gamepad rather than the keyboard or mouse.</summary>
+        public static bool IsActive { get; private set; }
+
+        /// <summary>Gets a number that changes each time <see cref="IsActive"/> does, so labels know to refresh.</summary>
+        public static int ActiveVersion { get; private set; }
+
+        public static event Action? ActiveChanged;
+
         public static PadStyle Style { get; private set; }
 
         /// <summary>Gets the movement, from the D-pad when pressed or else the left stick, with up as positive Y.</summary>
@@ -46,6 +54,18 @@ namespace GameHub.Common
 
             if (Devices.Count > 0)
                 Style = Devices[0].Style;
+            else
+                SetActive(false);
+        }
+
+        internal static void SetActive(bool active)
+        {
+            if (IsActive == active)
+                return;
+
+            IsActive = active;
+            ActiveVersion++;
+            ActiveChanged?.Invoke();
         }
 
         internal static void Poll()
@@ -70,7 +90,10 @@ namespace GameHub.Common
                 LeftTrigger = Mathf.Max(LeftTrigger, leftTrigger);
                 RightTrigger = Mathf.Max(RightTrigger, rightTrigger);
                 if (used || left != Vector2.Zero || right != Vector2.Zero || leftTrigger > TriggerThreshold || rightTrigger > TriggerThreshold)
+                {
                     Style = style;
+                    SetActive(true);
+                }
             }
 
             Merge(PadButton.LeftTrigger, LeftTrigger > TriggerThreshold);
