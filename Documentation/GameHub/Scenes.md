@@ -42,12 +42,6 @@ Scenes live in `Hub/Scenes` and `Games/<Category>/<Game>/Scenes`.
 
 **See also:** [Car README](../EyeTracking/Car/README.md)
 
-### Survivor
-
-**Role:** Eye-tracking survival game.
-
-**Status:** Not ported, its door shows "In progress".
-
 ## Speech-To-Text Games
 
 ### Escape Room
@@ -73,3 +67,15 @@ Scenes live in `Hub/Scenes` and `Games/<Category>/<Game>/Scenes`.
 **Role:** Proof of concept: a heartbeat sound and a red flash follow the heart rate.
 
 **Status:** Not ported, its door shows "In progress".
+
+## Mixed-Feature Games
+
+### Survivor
+
+**Role:** Minimal 2D top-down survival game.
+
+**Main scripts:** `SurvivorGameManager`, `SurvivorPlayerController`, `SurvivorSpawnDirector`, `SurvivorSpellController`, `SurvivorHealth`, `SurvivorScoreManager`
+
+**Play loop:** Survive repeated spawns and trigger spells by saying the spell's name.
+
+**Extending spells:** Add a `SurvivorSpellDefinition` resource, point it to a projectile scene rooted at `SurvivorProjectile`, and add it to the spell controller's definitions. Speech vocabulary, per-spell cooldown, and the HUD indicator are derived from that resource.
