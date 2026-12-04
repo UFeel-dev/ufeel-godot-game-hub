@@ -7,123 +7,206 @@ namespace GameHub.Survivor.Editor
 {
     public static class SurvivorMusicSynth
     {
-        public const float Tempo = 132f;
         public const int Bars = 16;
 
         private const int BeatsPerBar = 4;
         private const int StepsPerBeat = 4;
+        private const int BarSteps = BeatsPerBar * StepsPerBeat;
         private const int BarsPerChord = 2;
         private const float BasePeak = 0.5f;
         private const float LayerPeak = 0.45f;
 
-        private static readonly float[][] Chords =
+        public static IReadOnlyList<SurvivorSong> Songs { get; } = new SurvivorSong[]
         {
-            new[] { 146.83f, 174.61f, 220f },
-            new[] { 116.54f, 146.83f, 174.61f },
-            new[] { 174.61f, 220f, 261.63f },
-            new[] { 130.81f, 164.81f, 196f },
+            new(
+                "Survivor",
+                132f,
+                new[] { new[] { 146.83f, 174.61f, 220f }, new[] { 116.54f, 146.83f, 174.61f }, new[] { 174.61f, 220f, 261.63f }, new[] { 130.81f, 164.81f, 196f } },
+                new[] { 73.42f, 58.27f, 87.31f, 65.41f },
+                new[] { 0, 1, 2, 1, 0, 2, 1, 2 },
+                new[] { 0, 0, 12, 0, 0, 3, 0, 7, 0, 0, 12, 0, 10, 7, 3, 0 },
+                SurvivorDrumStyle.Rock,
+                600),
+            new(
+                "Ember",
+                144f,
+                new[] { new[] { 164.81f, 196f, 246.94f }, new[] { 174.61f, 220f, 261.63f }, new[] { 196f, 246.94f, 293.66f }, new[] { 174.61f, 220f, 261.63f } },
+                new[] { 82.41f, 87.31f, 98f, 87.31f },
+                new[] { 0, 1, 2, 0, 1, 2, 0, 2 },
+                new[] { 0, 0, 1, 0, 0, 7, 0, 1, 0, 0, 12, 0, 10, 7, 1, 0 },
+                SurvivorDrumStyle.Driving,
+                700,
+                PluckDecay: 18f),
+            new(
+                "Crypt",
+                112f,
+                new[] { new[] { 164.81f, 220f, 261.63f }, new[] { 174.61f, 220f, 261.63f }, new[] { 174.61f, 220f, 293.66f }, new[] { 164.81f, 207.65f, 246.94f } },
+                new[] { 110f, 87.31f, 73.42f, 82.41f },
+                new[] { 0, 2, 1, 2, 0, 1, 2, 1 },
+                new[] { 0, 0, 0, 1, 0, 0, 3, 0, 0, 0, 0, 1, 0, 6, 3, 0 },
+                SurvivorDrumStyle.HalfTime,
+                800,
+                PluckDecay: 6f,
+                ShakerEvery: 4),
+            new(
+                "Rift",
+                150f,
+                new[] { new[] { 138.59f, 164.81f, 207.65f }, new[] { 138.59f, 164.81f, 220f }, new[] { 164.81f, 207.65f, 246.94f }, new[] { 155.56f, 185f, 246.94f } },
+                new[] { 69.3f, 55f, 82.41f, 61.74f },
+                new[] { 0, 1, 2, 1, 2, 1, 0, 1 },
+                new[] { 0, 12, 0, 7, 0, 12, 0, 10, 0, 12, 0, 7, 3, 5, 7, 10 },
+                SurvivorDrumStyle.Club,
+                900,
+                PluckDecay: 12f,
+                ShakerEvery: 2),
         };
 
-        private static readonly float[] Roots = { 73.42f, 58.27f, 87.31f, 65.41f };
+        public static IReadOnlyList<(string Name, Func<float[]> Synthesize)> Stems { get; } = BuildStems();
 
-        private static readonly int[] ArpPattern = { 0, 1, 2, 1, 0, 2, 1, 2 };
-
-        private static readonly int[] OstinatoPattern = { 0, 0, 12, 0, 0, 3, 0, 7, 0, 0, 12, 0, 10, 7, 3, 0 };
-
-        public static IReadOnlyList<(string Name, Func<float[]> Synthesize)> Stems { get; } = new (string, Func<float[]>)[]
+        public static float[] Base(SurvivorSong song)
         {
-            ("SurvivorBase", Base),
-            ("SurvivorPulse", Pulse),
-            ("SurvivorBoss", Boss),
-        };
-
-        private static float StepSeconds => 60f / Tempo / StepsPerBeat;
-
-        private static int TotalSteps => Bars * BeatsPerBar * StepsPerBeat;
-
-        private static int Length => Count(TotalSteps * StepSeconds);
-
-        public static float[] Base()
-        {
-            float[] samples = new float[Length];
-            Random random = new(601);
+            float[] samples = new float[Length(song)];
+            Random random = new(song.Seed + 1);
+            float step = StepSeconds(song);
             for (int bar = 0; bar < Bars; bar += BarsPerChord)
             {
-                int chord = (bar / BarsPerChord) % Chords.Length;
-                float start = StepTime(bar * BeatsPerBar * StepsPerBeat);
-                float duration = BarsPerChord * BeatsPerBar * StepsPerBeat * StepSeconds;
-                foreach (float note in Chords[chord])
+                int chord = (bar / BarsPerChord) % song.Chords.Count;
+                float start = bar * BarSteps * step;
+                float duration = BarsPerChord * BarSteps * step;
+                foreach (float note in song.Chords[chord])
                     AddPadNote(samples, start, duration, note);
 
-                AddBass(samples, start, duration, Roots[chord], 0.5f, 250f);
+                AddBass(samples, start, duration, song.Roots[chord], 0.5f, 250f);
             }
 
-            for (int step = 0; step < TotalSteps; step++)
-                AddShaker(samples, StepTime(step), random, step % 2 == 0 ? 0.05f : 0.09f);
+            for (int i = 0; i < TotalSteps; i += song.ShakerEvery)
+                AddShaker(samples, i * step, random, i % 2 == 0 ? 0.05f : 0.09f);
 
             return Normalize(samples, BasePeak);
         }
 
-        public static float[] Pulse()
+        public static float[] Pulse(SurvivorSong song)
         {
-            float[] samples = new float[Length];
-            Random random = new(611);
+            float[] samples = new float[Length(song)];
+            Random random = new(song.Seed + 11);
+            float stepSeconds = StepSeconds(song);
+            int arpeggioEvery = song.Drums == SurvivorDrumStyle.HalfTime ? 2 : 1;
             for (int step = 0; step < TotalSteps; step++)
             {
-                float time = StepTime(step);
-                int inBar = step % (BeatsPerBar * StepsPerBeat);
-                int chord = (step / (BarsPerChord * BeatsPerBar * StepsPerBeat)) % Chords.Length;
+                float time = step * stepSeconds;
+                int inBar = step % BarSteps;
+                int chord = (step / (BarsPerChord * BarSteps)) % song.Chords.Count;
                 bool secondHalf = step >= TotalSteps / 2;
-                if (inBar % StepsPerBeat == 0)
-                    AddKick(samples, time);
+                AddDrums(samples, song.Drums, inBar, time, random);
 
-                if (inBar is 4 or 12)
-                    AddSnare(samples, time, random);
-
-                if (inBar % StepsPerBeat == 2)
-                    AddHat(samples, time, random, 0.35f, 30f);
-
-                float arpNote = Chords[chord][ArpPattern[step % ArpPattern.Length]] * (secondHalf ? 4f : 2f);
-                AddPluck(samples, time, arpNote, 0.22f);
+                if (step % arpeggioEvery == 0)
+                {
+                    float arpNote = song.Chords[chord][song.Arpeggio[(step / arpeggioEvery) % song.Arpeggio.Count]] * song.ArpeggioOctave * (secondHalf ? 2f : 1f);
+                    AddPluck(samples, time, arpNote, 0.22f, song.PluckDecay);
+                }
 
                 if (step % 2 == 0)
                 {
-                    float bass = Roots[chord] * (step % 4 == 2 ? 2f : 1f);
-                    AddBass(samples, time, StepSeconds * 1.8f, bass, 0.45f, 700f);
+                    float bass = song.Roots[chord] * (step % 4 == 2 ? 2f : 1f);
+                    AddBass(samples, time, stepSeconds * 1.8f, bass, 0.45f, 700f);
                 }
             }
 
             return Normalize(samples, LayerPeak);
         }
 
-        public static float[] Boss()
+        public static float[] Boss(SurvivorSong song)
         {
-            float[] samples = new float[Length];
-            Random random = new(621);
-            const int barSteps = BeatsPerBar * StepsPerBeat;
+            float[] samples = new float[Length(song)];
+            Random random = new(song.Seed + 21);
+            float stepSeconds = StepSeconds(song);
             for (int step = 0; step < TotalSteps; step++)
             {
-                float time = StepTime(step);
-                int chord = (step / (BarsPerChord * barSteps)) % Chords.Length;
-                float note = Roots[chord] * MathF.Pow(2f, OstinatoPattern[step % OstinatoPattern.Length] / 12f);
-                AddGrit(samples, time, StepSeconds * 0.9f, note);
+                float time = step * stepSeconds;
+                int chord = (step / (BarsPerChord * BarSteps)) % song.Chords.Count;
+                float note = song.Roots[chord] * MathF.Pow(2f, song.Ostinato[step % song.Ostinato.Count] / 12f);
+                AddGrit(samples, time, stepSeconds * 0.9f, note);
 
-                int bar = step / barSteps;
-                int inBar = step % barSteps;
+                int bar = step / BarSteps;
+                int inBar = step % BarSteps;
                 if (inBar == 0 && bar % BarsPerChord == 0)
-                    AddStab(samples, time, Chords[chord]);
+                    AddStab(samples, time, song.Chords[chord]);
 
                 if (bar % 4 == 3 && inBar >= 8 && inBar % 2 == 0)
                     AddTom(samples, time, 140f - (inBar * 4f));
 
                 if (bar % 4 == 3 && inBar == 0)
-                    AddSwell(samples, time, barSteps * StepSeconds, random);
+                    AddSwell(samples, time, BarSteps * stepSeconds, random);
             }
 
             return Normalize(samples, LayerPeak);
         }
 
-        private static float StepTime(int step) => step * StepSeconds;
+        private static int TotalSteps => Bars * BarSteps;
+
+        private static float StepSeconds(SurvivorSong song) => 60f / song.Tempo / StepsPerBeat;
+
+        private static int Length(SurvivorSong song) => Count(TotalSteps * StepSeconds(song));
+
+        private static (string Name, Func<float[]> Synthesize)[] BuildStems()
+        {
+            List<(string, Func<float[]>)> stems = new();
+            foreach (SurvivorSong song in Songs)
+            {
+                stems.Add(($"{song.Name}Base", () => Base(song)));
+                stems.Add(($"{song.Name}Pulse", () => Pulse(song)));
+                stems.Add(($"{song.Name}Boss", () => Boss(song)));
+            }
+
+            return stems.ToArray();
+        }
+
+        private static void AddDrums(float[] samples, SurvivorDrumStyle style, int inBar, float time, Random random)
+        {
+            switch (style)
+            {
+                case SurvivorDrumStyle.Rock:
+                    if (inBar % StepsPerBeat == 0)
+                        AddKick(samples, time);
+
+                    if (inBar is 4 or 12)
+                        AddSnare(samples, time, random);
+
+                    if (inBar % StepsPerBeat == 2)
+                        AddHat(samples, time, random, 0.35f, 30f);
+
+                    break;
+                case SurvivorDrumStyle.Driving:
+                    if (inBar % StepsPerBeat == 0 || inBar is 7 or 14)
+                        AddKick(samples, time);
+
+                    if (inBar is 4 or 12)
+                        AddSnare(samples, time, random);
+
+                    AddHat(samples, time, random, inBar % 2 == 0 ? 0.3f : 0.16f, 40f);
+                    break;
+                case SurvivorDrumStyle.HalfTime:
+                    if (inBar is 0 or 10)
+                        AddKick(samples, time);
+
+                    if (inBar == 8)
+                        AddSnare(samples, time, random);
+
+                    if (inBar % 2 == 0)
+                        AddHat(samples, time, random, 0.22f, 22f);
+
+                    break;
+                default:
+                    if (inBar % StepsPerBeat == 0)
+                        AddKick(samples, time);
+
+                    if (inBar is 4 or 12)
+                        AddSnare(samples, time, random);
+
+                    AddHat(samples, time, random, inBar % StepsPerBeat == 2 ? 0.32f : 0.1f, inBar % StepsPerBeat == 2 ? 12f : 60f);
+                    break;
+            }
+        }
 
         private static void Add(float[] samples, float start, float seconds, Func<float, float> voice)
         {
@@ -208,18 +291,18 @@ namespace GameHub.Survivor.Editor
             AddHat(samples, start, random, level, 70f);
         }
 
-        private static void AddPluck(float[] samples, float start, float note, float level)
+        private static void AddPluck(float[] samples, float start, float note, float level, float decay)
         {
             float phase = 0f;
             float state = 0f;
-            Add(samples, start, 0.25f, t =>
+            Add(samples, start, MathF.Max(0.25f, 3f / decay), t =>
             {
                 phase += note / Rate;
                 phase -= MathF.Floor(phase);
                 float square = phase < 0.5f ? 1f : -1f;
                 float cutoff = 400f + (3500f * MathF.Exp(-t * 25f));
                 state += (1f - MathF.Exp(-2f * MathF.PI * cutoff / Rate)) * (square - state);
-                return state * MathF.Exp(-t * 14f) * Clamp01(t * 2000f) * level;
+                return state * MathF.Exp(-t * decay) * Clamp01(t * 2000f) * level;
             });
         }
 
@@ -238,9 +321,9 @@ namespace GameHub.Survivor.Editor
             });
         }
 
-        private static void AddStab(float[] samples, float start, float[] chord)
+        private static void AddStab(float[] samples, float start, IReadOnlyList<float> chord)
         {
-            float[] phases = new float[chord.Length * 2];
+            float[] phases = new float[chord.Count * 2];
             float state = 0f;
             Add(samples, start, 0.9f, t =>
             {

@@ -14,9 +14,9 @@ namespace GameHub.Survivor
 
         private static readonly (string Stem, float Volume)[] Layers =
         {
-            ("SurvivorBase", 0.45f),
-            ("SurvivorPulse", 0.55f),
-            ("SurvivorBoss", 0.5f),
+            ("Base", 0.45f),
+            ("Pulse", 0.55f),
+            ("Boss", 0.5f),
         };
 
         private readonly AudioStreamPlayer[] players = new AudioStreamPlayer[Layers.Length];
@@ -43,6 +43,28 @@ namespace GameHub.Survivor
 
         public bool BossActive { get; set; }
 
+        public string Song { get; private set; } = string.Empty;
+
+        public void Play(string song)
+        {
+            if (song != Song)
+            {
+                Song = song;
+                for (int i = 0; i < Layers.Length; i++)
+                {
+                    players[i].Stream = LoadLoop(song + Layers[i].Stem);
+                    levels[i] = 0f;
+                    players[i].VolumeDb = GameAudio.Decibels(0f);
+                }
+            }
+            else if (layered)
+            {
+                return;
+            }
+
+            Layered = true;
+        }
+
         public static float Intensity(int enemies, bool lowHealth)
         {
             return lowHealth ? 1f : Mathf.Clamp(enemies / FullIntensityEnemies, 0f, 1f);
@@ -53,7 +75,7 @@ namespace GameHub.Survivor
             ProcessMode = ProcessModeEnum.Always;
             for (int i = 0; i < Layers.Length; i++)
             {
-                AudioStreamPlayer player = new() { Name = Layers[i].Stem, Stream = LoadLoop(Layers[i].Stem), VolumeDb = GameAudio.Decibels(0f) };
+                AudioStreamPlayer player = new() { Name = Layers[i].Stem, VolumeDb = GameAudio.Decibels(0f) };
                 GameAudio.Route(player, AudioChannel.Music);
                 AddChild(player);
                 players[i] = player;

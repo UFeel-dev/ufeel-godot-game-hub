@@ -109,6 +109,7 @@ DisplayName = "Rift"
 FrenchDisplayName = "Faille"
 RequiredStage = "hollow_crypt"
 Theme = ExtResource("5_theme")
+Music = "Rift"
 DurationSeconds = 600.0
 FirstSpawnSeconds = 0.7
 HealthMultiplier = 2.6

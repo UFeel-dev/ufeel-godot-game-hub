@@ -112,6 +112,7 @@ DisplayName = "Hollow Crypt"
 FrenchDisplayName = "Crypte creuse"
 RequiredStage = "ember_wastes"
 Theme = ExtResource("5_theme")
+Music = "Crypt"
 DurationSeconds = 600.0
 FirstSpawnSeconds = 0.7
 HealthMultiplier = 2.6

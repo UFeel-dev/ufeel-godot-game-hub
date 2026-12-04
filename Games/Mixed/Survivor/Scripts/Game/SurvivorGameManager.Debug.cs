@@ -430,7 +430,21 @@ namespace GameHub.Survivor
 
             List<SurvivorDebugRow> rows = new()
             {
-                SurvivorDebugRow.Toggle("Layered music", () => music.Layered, value => music.Layered = value),
+                SurvivorDebugRow.Stepper("Song", () => music.Song.Length == 0 ? stage.Music : music.Song, step =>
+                {
+                    string[] songs = stageCatalog.Stages.Select(entry => entry.Music).Distinct().ToArray();
+                    int current = Array.IndexOf(songs, music.Song.Length == 0 ? stage.Music : music.Song);
+                    string next = songs[(current + Math.Sign(step) + songs.Length) % songs.Length];
+                    music.Play(next);
+                    return $"Playing the {next} song";
+                }),
+                SurvivorDebugRow.Toggle("Layered music", () => music.Layered, value =>
+                {
+                    if (value)
+                        music.Play(music.Song.Length == 0 ? stage.Music : music.Song);
+                    else
+                        music.Layered = false;
+                }),
                 SurvivorDebugRow.Toggle("Boss music layer", () => music.BossActive, value => music.BossActive = value),
             };
             return new SurvivorDebugCategory("Audio", rows, sections, index =>

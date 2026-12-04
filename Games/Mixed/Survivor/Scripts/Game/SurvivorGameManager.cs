@@ -528,6 +528,7 @@ namespace GameHub.Survivor
             spellController.EndRun();
             ClearRunEntities();
             state = SurvivorGameState.Menu;
+            music.Layered = false;
             hud!.SetVisible(false);
             OpenRunMenu(() => (SurvivorLocalization.Text("Voice unavailable", "Voix indisponible"), RetryText(), string.Empty));
         }
@@ -541,6 +542,7 @@ namespace GameHub.Survivor
             bossIndex = 0;
             bossDefeatedTime = 0f;
             music.BossActive = false;
+            music.Play(stage.Music);
             hud!.SetBoss(null, 0f);
             pendingUpgrades = 0;
             pendingChests = 0;
@@ -577,6 +579,7 @@ namespace GameHub.Survivor
             spellController.EndRun();
             state = SurvivorGameState.GameOver;
             ClearRunEntities();
+            music.Layered = false;
             hud!.SetVisible(false);
             int seconds = Mathf.FloorToInt(score.SurvivalTime);
             bool isNewBest = SurvivorRecords.Submit(score.Score, seconds);

@@ -120,6 +120,7 @@ DisplayName = "Ember Wastes"
 FrenchDisplayName = "Terres de braise"
 RequiredStage = "verdant_grove"
 Theme = ExtResource("5_theme")
+Music = "Ember"
 DurationSeconds = 600.0
 FirstSpawnSeconds = 0.7
 HealthMultiplier = 1.7

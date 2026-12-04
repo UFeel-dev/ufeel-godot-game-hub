@@ -17,6 +17,8 @@ namespace GameHub.Survivor
 
         [Export] public SurvivorArenaTheme? Theme { get; set; }
 
+        [Export] public string Music { get; set; } = "Survivor";
+
         [Export(PropertyHint.Range, "10,3600,1,or_greater")]
         public float DurationSeconds { get; set; } = 600f;
 
