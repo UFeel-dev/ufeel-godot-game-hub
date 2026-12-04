@@ -26,9 +26,11 @@
 - Survivor: 8 evolutions. Once two paired spells reach level 5, a Legendary card unlocks their evolution, cast by saying both spell names: Armageddon, Absolute Zero, Plague Vortex, Blade Cyclone, Phantom Legion, Earthshatter, Comet Lance and Reaper's Harvest.
 - Survivor: four stages with their own look, enemies and boss. Verdant Grove ends with the Grove Warden, Ember Wastes with the Ember Wyrm, Hollow Crypt with the Void Lich, and the endless Rift sends a boss every 5 minutes. A boss warns 10 s ahead, has a health bar and changes its attacks twice, and beating it wins the stage.
 - Survivor: elites, an enemy with a colored ring and one modifier (swift, armored, vampiric, volatile, splitting or frenzied). An elite drops a chest that offers spell levels only.
-- Survivor: the music is muffled while paused or choosing an upgrade. A layered soundtrack whose drums follow the number of enemies, with a boss layer, can be tried from the debug Audio tab.
+- Survivor: each stage has its own layered song whose drums follow the number of enemies, with a boss layer. The original track plays in the menus. The music is muffled while paused or choosing an upgrade.
 - Survivor: every spell has its own cast sound, and blades, fire, arcane, quake, meteor and lightning hits their own impact. Enemy hits and deaths, pickups, combos, wave starts, level-ups, a broken shield, the low-health heartbeat, victory and defeat have their own sounds. Sounds are capped and mixed so a large fight does not clip, the music dips under heavy fights, and sounds slow down with slow motion.
-- Survivor: a debug menu on **F9** in debug builds.
+- Survivor: a debug menu on **F9** in debug builds, with steppers, toggles and a grid of every sound.
+- Survivor: bosses have animated looks with an aura that grows fiercer at each phase.
+- Table, button and chip grid UI components, and a lock icon.
 - Survivor: a Voice tab in the debug menu shows each utterance with its word confidences and what it did, and tunes the voice thresholds live (`Resources/Voice/VoiceTuning.tres`).
 - Survivor: Settings and Exit in the pause, start and end menus.
 - **Settings > Audio > Speech language** switches speech recognition between French (default) and English without restarting. The Escape Room commands, hints, clues and end card follow it. The game ships the English speech model next to the French one.
@@ -37,7 +39,11 @@
 
 - Survivor: level-up cards are picked by saying their name instead of showing an emotion. Spell levels show as pips instead of a number after the name.
 - Survivor: spells, statuses and enemies follow a [balance model](Documentation/GameHub/SurvivorBalance.md). Each spell has a role that sets what its levels raise, and every cooldown is at least 1.5 s. Enemies grow tougher and faster over the stage, and Verdant Grove ramps up in five steps with four horde moments. Poison stacks up to 5 times, a third chill freezes, damage over time follows the caster's damage, and elites and bosses resist control. The stats screen and the run summary show the damage, kills and casts of each spell.
-- Survivor: damage upgrades add a percentage instead of a flat point, waves grow larger, and the stats screen has a back button.
+- Survivor: damage upgrades add a percentage instead of a flat point, and waves grow larger.
+- Survivor: the stage select, upgrade shop and stats screen are tables. Locked stages are grayed out with a lock. The shop shows each upgrade's effect per rank, current bonus, rank and cost. The stats screen closes with **Esc**.
+- Survivor: evolutions have their own row above the spell bar, and spells keep the order they were unlocked in.
+- Survivor: confused enemies only attack enemies that are not confused, and level-up cards no longer promise damage to spells that deal none.
+- The speech language setting no longer has a caption.
 - Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic, the Escape Room speech matching, the pause menu, settings, key bindings and UFeel screens. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`).
 - Escape Room: words spoken more than 4 s apart no longer combine into a command.
 - The hub welcome screen waits until the privacy screen, the startup check and the calibrations started from it are closed.
@@ -49,6 +55,9 @@
 - Survivor: a black hole active during a level-up or pause no longer breaks enemies and floods the log with knockback errors.
 - Survivor: the score at the end of a run stays inside the menu, and hit sounds no longer pile up into a drone.
 - Survivor: level-ups always offer a choice, experience picked up during an upgrade choice is no longer lost, and the German choose prompt matches the command.
+- Survivor: the level-up menu is no longer upside down, and the start menu has no gap under its title.
+- Survivor: a spell panel no longer stays highlighted after a denied cast, and a new spell no longer looks grayed out.
+- Survivor: menus and the HUD switch language as soon as the new speech language is loaded.
 - Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.
 - Hub: a game that finishes loading after another door was picked no longer replaces the hub.
 - Hub: the Car and Escape Room no longer act inside the hub while their door is open. They load away from the hub, and the Escape Room starts its radio, hints and speech detection once the player walks in.

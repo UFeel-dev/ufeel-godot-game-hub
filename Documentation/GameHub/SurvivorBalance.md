@@ -41,7 +41,7 @@ Damage over time counts in full.
 
 ## Level scaling
 
-Each level above 1 multiplies the cooldown by 0.92, so level 5 has 72% of the base cooldown. The rest depends on the role.
+Each level above 1 multiplies the cooldown by 0.92, so level 5 has 72% of the base cooldown. The rest depends on the role. Spells that deal no damage, such as Confusion, Silence, Slow Time, Dash and Teleport, skip the damage bonus.
 
 | Role | Damage per level | Area per level | Effect per level |
 |---|---|---|---|
@@ -109,7 +109,8 @@ Expected damage multiplier: x1 at 1 min, x1.8 at 5 min (main spell level 3, one 
 | Stun | no movement or attack for 1.2 s | refreshes | half | quarter |
 | Mark | +50% damage taken for 5 s | refreshes | full | full |
 | Corrosion | -2 armor for 6 s | refreshes | full | full |
-| Confusion, Silence | target enemies, no attacks, 4 s | refreshes | half | immune |
+| Confusion | attacks the nearest enemy that is not confused, 4 s | refreshes | half | immune |
+| Silence | no attacks, 4 s | refreshes | half | immune |
 | Time slow | -70% speed for 4 s | refreshes | full | half |
 
 Damage over time scales with the caster's damage multiplier when applied.
@@ -118,7 +119,7 @@ Damage over time scales with the caster's damage multiplier when applied.
 
 - 5 health, Vitality adds 1 up to 10. A heart heals 1. Hits leave 0.85 s of invulnerability.
 - Level `L` needs `5 + 2 * (L - 1)` XP. Target 3 level-ups per minute for the first 3 minutes, then 1.5.
-- Caps per run: move speed +100%, cooldown -50%, pickup range and orb pull +200%, area +200%, projectile speed +200%, piercing 5, critical chance 35%. Damage has no cap.
+- Caps per run: move speed +100%, cooldown -50%, pickup range and orb pull +200%, area +200%, projectile speed +200%, piercing 5, critical chance 30%. Damage has no cap.
 
 ## Evolutions
 
