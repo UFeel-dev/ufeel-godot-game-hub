@@ -45,7 +45,7 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 
 ## Gamepad
 
-The layout is fixed and follows the printed labels: on Nintendo Switch pads A is the right button, on Xbox pads the bottom one. **Pause > Settings > Controls > Key bindings** shows the button of each action next to its key. Names below are the Switch ones (LB, RB, LT, RT, View and Menu on Xbox). Any controller SDL knows works, including wired Switch pads.
+The layout is fixed and follows the printed labels: on Nintendo Switch pads A is the right button, on Xbox pads the bottom one. On-screen hints show the buttons of the device used last, and keys with no button, such as 0-9, on both. **Pause > Settings > Controls > Key bindings** shows the button of each action next to its key. Names below are the Switch ones (LB, RB, LT, RT, View and Menu on Xbox). Any controller SDL knows works, including wired Switch pads.
 
 | Button | Action |
 | --- | --- |
