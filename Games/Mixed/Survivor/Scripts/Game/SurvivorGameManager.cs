@@ -21,6 +21,10 @@ namespace GameHub.Survivor
         private const float PlayerDamageCooldown = 0.85f;
         private const float PlayerHurtShake = 0.6f;
         private const float HudTargetInterval = 0.1f;
+        private const int DeathsPerFrame = 32;
+        private const float DeathBurstRadius = 42f;
+
+        private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
 
         [Export] private Node2D spawnPoint = null!;
         [Export] private SurvivorHealth playerHealth = null!;
@@ -42,6 +46,8 @@ namespace GameHub.Survivor
         private SurvivorGameState state = SurvivorGameState.Menu;
         private bool gameEntered;
         private readonly SurvivorFloatingText floatingText = new() { Name = "FloatingText" };
+        private readonly SurvivorBurst bursts = new() { Name = "Bursts" };
+        private readonly Queue<(Vector2 Position, int Experience)> pendingDeaths = new();
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
 
@@ -86,6 +92,7 @@ namespace GameHub.Survivor
             }
 
             AddChild(new SurvivorEnemyRegistry { Name = "EnemyRegistry" });
+            AddChild(bursts);
             AddChild(floatingText);
             playerHealth.Depleted += OnPlayerDepleted;
             spellController.UpgradeChoiceRequested += OnUpgradeChoiceRequested;
@@ -132,6 +139,7 @@ namespace GameHub.Survivor
             score.Tick(deltaTime);
             combo.Tick(deltaTime);
             playerDamageCooldown = Mathf.Max(0f, playerDamageCooldown - deltaTime);
+            ProcessDeaths();
             UpdateWaveEvent();
             if (score.SurvivalTime >= SurvivorWaves.VictorySeconds)
             {
@@ -173,14 +181,24 @@ namespace GameHub.Survivor
                 playerHealth.TakeDamage(unabsorbedDamage);
         }
 
-        public void RegisterEnemyDefeated(Vector2 position, int experience)
+        public void EnqueueDeath(Vector2 position, int experience)
         {
-            if (!IsPlaying)
-                return;
+            if (IsRunInProgress)
+                pendingDeaths.Enqueue((position, experience));
+        }
 
-            RegisterKillRewards(position, experience);
-            score.RegisterEnemyDefeated(combo.ScoreMultiplier);
-            SpawnOrb(position, experience);
+        private void ProcessDeaths()
+        {
+            for (int i = 0; i < DeathsPerFrame && pendingDeaths.Count > 0; i++)
+            {
+                (Vector2 position, int experience) = pendingDeaths.Dequeue();
+                SurvivorBurst.Spawn(position, DeathBurstRadius, DeathBurstColor);
+                RegisterKillRewards(position, experience);
+                score.RegisterEnemyDefeated(combo.ScoreMultiplier);
+                SpawnOrb(position, experience);
+            }
+
+            SurvivorPerfCounters.QueuedDeaths = pendingDeaths.Count;
         }
 
         public void CollectExperience(int amount)
@@ -525,6 +543,8 @@ namespace GameHub.Survivor
                 entity.QueueFree();
 
             floatingText.Clear();
+            bursts.Clear();
+            pendingDeaths.Clear();
         }
 
         private List<string> CreateStatLines()

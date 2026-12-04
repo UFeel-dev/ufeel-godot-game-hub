@@ -57,7 +57,7 @@ namespace GameHub.Survivor
 
             hit.Apply(context, enemy, GlobalPosition);
             if (impactBurstRadius > 0f)
-                SurvivorBurst.Spawn(GetParent(), GlobalPosition, impactBurstRadius, burstColor, 0.25f);
+                SurvivorBurst.Spawn(GlobalPosition, impactBurstRadius, burstColor, 0.25f);
 
             hitsLeft--;
             if (hitsLeft == 0)

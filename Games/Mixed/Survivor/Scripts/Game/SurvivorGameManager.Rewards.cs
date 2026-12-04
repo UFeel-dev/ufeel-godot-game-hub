@@ -140,7 +140,7 @@ namespace GameHub.Survivor
             foreach (SurvivorEnemyBase enemy in enemyQuery)
                 enemy.RepulseFrom(center, LevelUpRepulse);
 
-            SurvivorBurst.Spawn(GetParent(), center, LevelUpRadius, LevelUpColor, 0.5f);
+            SurvivorBurst.Spawn(center, LevelUpRadius, LevelUpColor, 0.5f);
             Shout(SurvivorLocalization.Text("LEVEL UP!", "NIVEAU SUPÉRIEUR !"), LevelUpColor);
             player.Shake(0.3f);
             SurvivorSounds.Fanfare(1.35f);
@@ -158,7 +158,7 @@ namespace GameHub.Survivor
                 enemy.TakeDamage(BombDamage, critical: true);
             }
 
-            SurvivorBurst.Spawn(GetParent(), center, BombRadius, BombColor, 0.6f);
+            SurvivorBurst.Spawn(center, BombRadius, BombColor, 0.6f);
             Shout("BOOM!", BombColor);
             player!.Shake(0.9f);
         }

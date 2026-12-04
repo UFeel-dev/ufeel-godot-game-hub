@@ -19,7 +19,7 @@ namespace GameHub.Survivor
             if (!context.EchoLastSpell(damageMultiplier))
                 return false;
 
-            SurvivorBurst.Spawn(context.Caster.GetParent(), context.Caster.GlobalPosition, 90f, burstColor);
+            SurvivorBurst.Spawn(context.Caster.GlobalPosition, 90f, burstColor);
             return true;
         }
     }

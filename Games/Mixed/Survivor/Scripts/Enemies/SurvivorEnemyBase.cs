@@ -13,8 +13,6 @@ namespace GameHub.Survivor
         private const float ConfusedRetargetInterval = 0.5f;
         private const float DefaultBodyRadius = 16f;
 
-        private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
-
         [Export] private SurvivorHealth health = null!;
         [Export(PropertyHint.Range, "1,100,1,or_greater")] private int experienceReward = 1;
         [Export(PropertyHint.Range, "1,200,1,or_greater")] private float contactDamageRadius = 36f;
@@ -222,8 +220,10 @@ namespace GameHub.Survivor
         private void OnDepleted()
         {
             SurvivorEnemyRegistry.Current?.Unregister(this);
-            SurvivorBurst.Spawn(GetParent(), GlobalPosition, 42f, DeathBurstColor);
-            Manager?.RegisterEnemyDefeated(GlobalPosition, experienceReward);
+            Visible = false;
+            CollisionLayer = 0;
+            SetPhysicsProcess(false);
+            Manager?.EnqueueDeath(GlobalPosition, experienceReward);
             QueueFree();
         }
     }

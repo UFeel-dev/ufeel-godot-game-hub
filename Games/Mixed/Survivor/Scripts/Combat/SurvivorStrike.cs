@@ -85,7 +85,7 @@ namespace GameHub.Survivor
             activated = true;
             Modulate = Colors.White;
             if (activationBurstRadius > 0f)
-                SurvivorBurst.Spawn(GetParent(), GlobalPosition, activationBurstRadius * areaMultiplier, burstColor);
+                SurvivorBurst.Spawn(GlobalPosition, activationBurstRadius * areaMultiplier, burstColor);
         }
 
         private void StrikeOverlappingEnemies()

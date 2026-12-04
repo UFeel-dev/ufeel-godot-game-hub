@@ -53,7 +53,7 @@ namespace GameHub.Survivor
 
             HitAll(settings.ExpirationHit, bodies);
             if (expirationBurstRadius > 0f)
-                SurvivorBurst.Spawn(GetParent(), GlobalPosition, expirationBurstRadius * Scale.X, burstColor, 0.45f);
+                SurvivorBurst.Spawn(GlobalPosition, expirationBurstRadius * Scale.X, burstColor, 0.45f);
 
             QueueFree();
         }

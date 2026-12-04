@@ -4,56 +4,140 @@ namespace GameHub.Survivor
 {
     public partial class SurvivorBurst : Node2D
     {
+        private const int Capacity = 64;
         private const int ShardCount = 8;
+        private const int ArcSegments = 32;
 
-        private readonly float[] shardAngles = new float[ShardCount];
-        private float radius;
-        private float lifetime;
-        private Color color;
-        private float elapsed;
+        private readonly Entry[] entries = new Entry[Capacity];
+        private int activeCount;
+        private bool drawnEmpty = true;
 
-        public static void Spawn(Node parent, Vector2 globalPosition, float radius, Color color, float lifetime = 0.35f)
+        private static SurvivorBurst? Current { get; set; }
+
+        public static void Spawn(Vector2 globalPosition, float radius, Color color, float lifetime = 0.35f)
         {
-            SurvivorBurst burst = new()
-            {
-                radius = radius,
-                color = color,
-                lifetime = lifetime,
-                ZIndex = 10,
-            };
-            for (int i = 0; i < ShardCount; i++)
-                burst.shardAngles[i] = (i * Mathf.Tau / ShardCount) + (float)GD.RandRange(-0.3, 0.3);
+            Current?.Add(globalPosition, radius, color, lifetime);
+        }
 
-            burst.AddToGroup(SurvivorGameManager.RunEntityGroup);
-            parent.AddChild(burst);
-            burst.GlobalPosition = globalPosition;
+        public override void _EnterTree()
+        {
+            Current = this;
+            ZIndex = 10;
+        }
+
+        public override void _ExitTree()
+        {
+            if (Current == this)
+                Current = null;
+        }
+
+        public void Clear()
+        {
+            for (int i = 0; i < Capacity; i++)
+                entries[i].Active = false;
+
+            activeCount = 0;
+            QueueRedraw();
         }
 
         public override void _Process(double delta)
         {
-            elapsed += (float)delta;
-            if (elapsed >= lifetime)
+            float deltaTime = (float)delta;
+            activeCount = 0;
+            for (int i = 0; i < Capacity; i++)
             {
-                QueueFree();
-                return;
+                ref Entry entry = ref entries[i];
+                if (!entry.Active)
+                    continue;
+
+                entry.Elapsed += deltaTime;
+                if (entry.Elapsed >= entry.Lifetime)
+                    entry.Active = false;
+                else
+                    activeCount++;
             }
 
-            QueueRedraw();
+            SurvivorPerfCounters.Effects = activeCount;
+            if (activeCount > 0)
+            {
+                drawnEmpty = false;
+                QueueRedraw();
+            }
+            else if (!drawnEmpty)
+            {
+                drawnEmpty = true;
+                QueueRedraw();
+            }
         }
 
         public override void _Draw()
         {
-            float progress = elapsed / lifetime;
-            float easeOut = 1f - ((1f - progress) * (1f - progress));
-            Color faded = new(color, 1f - progress);
-            float width = Mathf.Max(2f, radius * 0.07f);
-            DrawCircle(Vector2.Zero, radius * 0.4f * (1f - progress), faded);
-            DrawArc(Vector2.Zero, radius * easeOut, 0f, Mathf.Tau, 48, faded, width, true);
-            foreach (float angle in shardAngles)
+            for (int i = 0; i < Capacity; i++)
             {
-                Vector2 direction = Vector2.FromAngle(angle);
-                DrawLine(direction * radius * 1.3f * easeOut * 0.5f, direction * radius * 1.3f * easeOut, faded, width, true);
+                ref Entry entry = ref entries[i];
+                if (entry.Active)
+                    DrawBurst(ref entry);
             }
+        }
+
+        private void Add(Vector2 position, float radius, Color color, float lifetime)
+        {
+            int slot = 0;
+            float oldest = -1f;
+            for (int i = 0; i < Capacity; i++)
+            {
+                if (!entries[i].Active)
+                {
+                    slot = i;
+                    break;
+                }
+
+                float progress = entries[i].Elapsed / entries[i].Lifetime;
+                if (progress > oldest)
+                {
+                    slot = i;
+                    oldest = progress;
+                }
+            }
+
+            entries[slot] = new Entry
+            {
+                Active = true,
+                Position = position,
+                Radius = radius,
+                Color = color,
+                Lifetime = lifetime,
+                ShardOffset = (float)GD.RandRange(0.0, Mathf.Tau),
+            };
+        }
+
+        private void DrawBurst(ref Entry entry)
+        {
+            float progress = entry.Elapsed / entry.Lifetime;
+            float easeOut = 1f - ((1f - progress) * (1f - progress));
+            Color faded = new(entry.Color, 1f - progress);
+            float radius = entry.Radius;
+            float width = Mathf.Max(2f, radius * 0.07f);
+            Vector2 center = entry.Position;
+            DrawCircle(center, radius * 0.4f * (1f - progress), faded);
+            DrawArc(center, radius * easeOut, 0f, Mathf.Tau, ArcSegments, faded, width);
+            for (int i = 0; i < ShardCount; i++)
+            {
+                float angle = entry.ShardOffset + (i * Mathf.Tau / ShardCount) + (Mathf.Sin(entry.ShardOffset * (i + 1)) * 0.3f);
+                Vector2 direction = Vector2.FromAngle(angle);
+                DrawLine(center + (direction * radius * 0.65f * easeOut), center + (direction * radius * 1.3f * easeOut), faded, width);
+            }
+        }
+
+        private struct Entry
+        {
+            public bool Active;
+            public Vector2 Position;
+            public float Radius;
+            public Color Color;
+            public float Lifetime;
+            public float Elapsed;
+            public float ShardOffset;
         }
     }
 }
