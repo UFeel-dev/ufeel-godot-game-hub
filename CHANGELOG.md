@@ -50,6 +50,7 @@
 - The mouse stays free under the startup check. Starting a scene no longer locks it, which lost it when the window lost focus.
 - Car: the car starts on the ground under the arrow, also when the game is entered from the hub.
 - Escape Room: a command acts only when its whole phrase is said in one breath. A single word, talk around the command or speech the room does not know no longer opens the next step. UFeel 2.3 gives each spoken word with its confidence.
+- Survivor: the French Cleaver, Thrust and Arcane Nova can be cast again: their names used words the speech model does not know. They are now Hachoir, Transpercer and Nova. Scythe and Leap became Coup de faux and Bondir, so "faut" and "bon" no longer cast them. Two French upgrade names changed for the same reason.
 - Survivor: a spell is cast only when its whole name is said in one breath, and once per utterance. Talk, a single word of a longer name, a locked spell or an upgrade name no longer casts a spell, and saying the same spell twice in a row always works. A spell said up to 0.35 s before it is ready is cast as soon as it is, and an earlier one shows its remaining cooldown with a sound.
 
 ### Changed
