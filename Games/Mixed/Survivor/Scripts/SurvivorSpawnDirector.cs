@@ -9,7 +9,7 @@ namespace GameHub.Survivor
 
         [Export] private SurvivorGameManager manager = null!;
         [Export] private SurvivorPlayerController player = null!;
-        [Export] private PackedScene enemyScene = null!;
+        [Export] private SurvivorEnemyCatalog enemyCatalog = null!;
 
         private readonly RandomNumberGenerator random = new();
         private float enemyTimer;
@@ -17,11 +17,21 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            if (manager == null || player == null || enemyScene == null)
+            if (manager == null || player == null || enemyCatalog == null || enemyCatalog.Enemies.Count == 0)
             {
-                GD.PushError($"{nameof(SurvivorSpawnDirector)} needs a manager, player, and enemy scene.");
+                GD.PushError($"{nameof(SurvivorSpawnDirector)} needs a manager, player, and non-empty enemy catalog.");
                 SetProcess(false);
                 return;
+            }
+
+            foreach (PackedScene? scene in enemyCatalog.Enemies)
+            {
+                if (scene == null)
+                {
+                    GD.PushError($"{nameof(SurvivorEnemyCatalog)} contains an empty enemy scene.");
+                    SetProcess(false);
+                    return;
+                }
             }
 
             random.Randomize();
@@ -42,7 +52,7 @@ namespace GameHub.Survivor
             if (enemyTimer <= 0f)
             {
                 if (GetTree().GetNodesInGroup("SurvivorEnemies").Count < EnemyLimit)
-                    Spawn(enemyScene, 680f, 900f);
+                    Spawn(enemyCatalog.Enemies[random.RandiRange(0, enemyCatalog.Enemies.Count - 1)], 680f, 900f);
 
                 enemyTimer = Mathf.Max(1f, 3.1f - (manager.SurvivalTime * 0.018f));
             }

@@ -11,7 +11,7 @@ namespace GameHub.Survivor
     {
         [Export] private SurvivorPlayerController player = null!;
         [Export] private SurvivorSpeechCommandAdapter speechAdapter = null!;
-        [Export] private Godot.Collections.Array<SurvivorSpellDefinition> spellDefinitions = new();
+        [Export] private SurvivorSpellCatalog spellCatalog = null!;
 
         private readonly List<SpellRuntime> spells = new();
         private readonly Dictionary<string, SpellRuntime> spellsById = new(StringComparer.OrdinalIgnoreCase);
@@ -26,9 +26,9 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            if (player == null || speechAdapter == null)
+            if (player == null || speechAdapter == null || spellCatalog == null)
             {
-                GD.PushError($"{nameof(SurvivorSpellController)} needs its player and speech adapter assigned.");
+                GD.PushError($"{nameof(SurvivorSpellController)} needs its player, speech adapter, and spell catalog assigned.");
                 SetProcess(false);
                 return;
             }
@@ -94,9 +94,9 @@ namespace GameHub.Survivor
 
         private bool TryConfigureSpells()
         {
-            if (spellDefinitions.Count == 0)
+            if (spellCatalog.Spells.Count == 0)
             {
-                GD.PushError($"{nameof(SurvivorSpellController)} needs at least one spell definition.");
+                GD.PushError($"{nameof(SurvivorSpellCatalog)} needs at least one spell definition.");
                 return false;
             }
 
@@ -105,7 +105,7 @@ namespace GameHub.Survivor
             List<SpellRuntime> configuredSpells = new();
             List<string> configuredVocabulary = new();
 
-            foreach (SurvivorSpellDefinition? definition in spellDefinitions)
+            foreach (SurvivorSpellDefinition? definition in spellCatalog.Spells)
             {
                 if (definition == null ||
                     string.IsNullOrWhiteSpace(definition.Id) ||

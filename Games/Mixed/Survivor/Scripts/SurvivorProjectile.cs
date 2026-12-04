@@ -9,7 +9,10 @@ namespace GameHub.Survivor
         [Export] private float lifetime = 1.8f;
         [Export] private int damage = 2;
 
-        private Vector2 direction = Vector2.Right;
+        protected Vector2 Direction { get; private set; } = Vector2.Right;
+
+        protected float Speed => speed;
+
         private float timeLeft;
 
         public override void _Ready()
@@ -29,13 +32,13 @@ namespace GameHub.Survivor
 
         public override void _PhysicsProcess(double delta)
         {
-            GlobalPosition += direction * speed * (float)delta;
+            GlobalPosition += Direction * speed * (float)delta;
             timeLeft -= (float)delta;
             if (timeLeft <= 0f)
                 QueueFree();
         }
 
-        public void Initialize(Vector2 travelDirection)
+        public virtual void Initialize(Vector2 travelDirection)
         {
             if (!float.IsFinite(travelDirection.X) ||
                 !float.IsFinite(travelDirection.Y) ||
@@ -44,10 +47,10 @@ namespace GameHub.Survivor
                 throw new ArgumentException("A projectile needs a finite, non-zero travel direction.", nameof(travelDirection));
             }
 
-            direction = travelDirection.Normalized();
+            Direction = travelDirection.Normalized();
         }
 
-        private void OnBodyEntered(Node2D body)
+        protected virtual void OnBodyEntered(Node2D body)
         {
             if (!body.IsInGroup("SurvivorEnemies"))
                 return;
