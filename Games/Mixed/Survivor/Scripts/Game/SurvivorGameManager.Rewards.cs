@@ -24,6 +24,7 @@ namespace GameHub.Survivor
 
         private readonly SurvivorCombo combo = new();
         private readonly Queue<float> recentKillTimes = new();
+        private readonly List<SurvivorEnemyBase> enemyQuery = new();
         private float slowMotionRemaining;
         private int eventWave;
         private SurvivorWaveEvent waveEvent;
@@ -135,11 +136,9 @@ namespace GameHub.Survivor
         private void LevelUpBurst()
         {
             Vector2 center = player!.GlobalPosition;
-            foreach (Node node in GetTree().GetNodesInGroup(EnemyGroup))
-            {
-                if (node is SurvivorEnemyBase enemy && enemy.GlobalPosition.DistanceSquaredTo(center) <= LevelUpRadius * LevelUpRadius)
-                    enemy.RepulseFrom(center, LevelUpRepulse);
-            }
+            SurvivorTargeting.EnemiesWithin(center, LevelUpRadius, enemyQuery);
+            foreach (SurvivorEnemyBase enemy in enemyQuery)
+                enemy.RepulseFrom(center, LevelUpRepulse);
 
             SurvivorBurst.Spawn(GetParent(), center, LevelUpRadius, LevelUpColor, 0.5f);
             Shout(SurvivorLocalization.Text("LEVEL UP!", "NIVEAU SUPÉRIEUR !"), LevelUpColor);
@@ -149,13 +148,11 @@ namespace GameHub.Survivor
 
         private void Detonate(Vector2 center)
         {
-            foreach (Node node in GetTree().GetNodesInGroup(EnemyGroup))
+            SurvivorTargeting.EnemiesWithin(center, BombRadius, enemyQuery);
+            foreach (SurvivorEnemyBase enemy in enemyQuery)
             {
-                if (node is not SurvivorEnemyBase enemy || !enemy.IsAlive ||
-                    enemy.GlobalPosition.DistanceSquaredTo(center) > BombRadius * BombRadius)
-                {
+                if (!enemy.IsAlive)
                     continue;
-                }
 
                 enemy.RepulseFrom(center, LevelUpRepulse);
                 enemy.TakeDamage(BombDamage, critical: true);

@@ -20,6 +20,7 @@ namespace GameHub.Survivor
         private const int UpgradeChoiceCount = 3;
         private const float PlayerDamageCooldown = 0.85f;
         private const float PlayerHurtShake = 0.6f;
+        private const float HudTargetInterval = 0.1f;
 
         [Export] private Node2D spawnPoint = null!;
         [Export] private SurvivorHealth playerHealth = null!;
@@ -40,6 +41,8 @@ namespace GameHub.Survivor
         private float playerDamageCooldown;
         private SurvivorGameState state = SurvivorGameState.Menu;
         private bool gameEntered;
+        private SurvivorEnemyBase? hudTarget;
+        private float hudTargetTimer;
 
         public SurvivorRunStats Stats { get; } = new();
 
@@ -49,6 +52,8 @@ namespace GameHub.Survivor
             state is SurvivorGameState.Playing or SurvivorGameState.UpgradeSelection or SurvivorGameState.Paused;
 
         public float SurvivalTime => score.SurvivalTime;
+
+        public SurvivorSpawnDirector SpawnDirector => spawnDirector;
 
         public override void _EnterTree()
         {
@@ -79,6 +84,7 @@ namespace GameHub.Survivor
                 return;
             }
 
+            AddChild(new SurvivorEnemyRegistry { Name = "EnemyRegistry" });
             playerHealth.Depleted += OnPlayerDepleted;
             spellController.UpgradeChoiceRequested += OnUpgradeChoiceRequested;
             spellController.ChoiceSpeechRecognized += OnChoiceSpeechRecognized;
@@ -235,7 +241,14 @@ namespace GameHub.Survivor
             activeHud.SetCombo(combo.Count);
             activeHud.SetControlMode(player!.IsMouseControl);
             activeHud.SetVoiceInput(spellController.IsVoiceInputEnabled);
-            activeHud.SetTarget(SurvivorTargeting.FindNearestEnemy(player));
+            hudTargetTimer -= GameTime.UnscaledDelta;
+            if (hudTargetTimer <= 0f || hudTarget is not { IsAlive: true, RegistryIndex: >= 0 })
+            {
+                hudTargetTimer = HudTargetInterval;
+                hudTarget = SurvivorTargeting.FindNearestEnemy(player);
+            }
+
+            activeHud.SetTarget(hudTarget);
             foreach (SurvivorSpellDefinition spell in spellController.SpellDefinitions)
             {
                 activeHud.SetSpellCooldown(

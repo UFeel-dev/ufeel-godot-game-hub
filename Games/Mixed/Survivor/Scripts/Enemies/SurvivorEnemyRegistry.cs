@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using Godot;
+
+namespace GameHub.Survivor
+{
+    public partial class SurvivorEnemyRegistry : Node
+    {
+        public const float CellSize = 128f;
+
+        private const int Columns = (int)(SurvivorArena.WorldExtent * 2f / CellSize) + 1;
+        private const int CellCount = Columns * Columns;
+
+        private readonly List<SurvivorEnemyBase> enemies = new();
+        private readonly List<SurvivorDecoy> decoys = new();
+        private readonly int[] cellHeads = new int[CellCount];
+        private SurvivorEnemyBase[] gridEnemies = new SurvivorEnemyBase[256];
+        private Vector2[] gridPositions = new Vector2[256];
+        private int[] gridNext = new int[256];
+        private int gridCount;
+
+        public static SurvivorEnemyRegistry? Current { get; private set; }
+
+        public IReadOnlyList<SurvivorEnemyBase> Enemies => enemies;
+
+        public int Count => enemies.Count;
+
+        public int GridCount => gridCount;
+
+        public override void _EnterTree()
+        {
+            Current = this;
+            ProcessPhysicsPriority = -100;
+            Array.Fill(cellHeads, -1);
+        }
+
+        public override void _ExitTree()
+        {
+            if (Current == this)
+                Current = null;
+        }
+
+        public override void _PhysicsProcess(double delta)
+        {
+            Rebuild();
+        }
+
+        public void Register(SurvivorEnemyBase enemy)
+        {
+            if (enemy.RegistryIndex >= 0)
+                return;
+
+            enemy.RegistryIndex = enemies.Count;
+            enemies.Add(enemy);
+        }
+
+        public void Unregister(SurvivorEnemyBase enemy)
+        {
+            int index = enemy.RegistryIndex;
+            if (index < 0)
+                return;
+
+            int last = enemies.Count - 1;
+            SurvivorEnemyBase moved = enemies[last];
+            enemies[index] = moved;
+            moved.RegistryIndex = index;
+            enemies.RemoveAt(last);
+            enemy.RegistryIndex = -1;
+        }
+
+        public void RegisterDecoy(SurvivorDecoy decoy)
+        {
+            if (!decoys.Contains(decoy))
+                decoys.Add(decoy);
+        }
+
+        public void UnregisterDecoy(SurvivorDecoy decoy)
+        {
+            decoys.Remove(decoy);
+        }
+
+        public SurvivorDecoy? FindAttractingDecoy(Vector2 position)
+        {
+            SurvivorDecoy? nearest = null;
+            float nearestDistance = float.PositiveInfinity;
+            foreach (SurvivorDecoy decoy in decoys)
+            {
+                if (!decoy.IsAttracting)
+                    continue;
+
+                float distance = decoy.GlobalPosition.DistanceSquaredTo(position);
+                if (distance <= decoy.AttractRadius * decoy.AttractRadius && distance < nearestDistance)
+                {
+                    nearest = decoy;
+                    nearestDistance = distance;
+                }
+            }
+
+            return nearest;
+        }
+
+        public SurvivorEnemyBase? FindNearest(Vector2 from, float maxDistance, Predicate<SurvivorEnemyBase>? accept = null)
+        {
+            if (gridCount == 0 || maxDistance <= 0f)
+                return null;
+
+            float limitSquared = float.IsFinite(maxDistance) ? maxDistance * maxDistance : float.PositiveInfinity;
+            int maxRing = float.IsFinite(maxDistance) ? Mathf.CeilToInt(maxDistance / CellSize) + 1 : Columns;
+            (int centerX, int centerY) = CellOf(from);
+            SurvivorEnemyBase? nearest = null;
+            float nearestDistance = limitSquared;
+            for (int ring = 0; ring <= maxRing; ring++)
+            {
+                VisitRing(centerX, centerY, ring, from, accept, ref nearest, ref nearestDistance);
+                float reach = ring * CellSize;
+                if (nearest != null && nearestDistance <= reach * reach)
+                    break;
+            }
+
+            return nearest;
+        }
+
+        public void QueryRadius(Vector2 center, float radius, List<SurvivorEnemyBase> results)
+        {
+            results.Clear();
+            if (gridCount == 0 || radius <= 0f)
+                return;
+
+            float radiusSquared = radius * radius;
+            (int minX, int minY) = CellOf(center - (Vector2.One * radius));
+            (int maxX, int maxY) = CellOf(center + (Vector2.One * radius));
+            for (int y = minY; y <= maxY; y++)
+            {
+                for (int x = minX; x <= maxX; x++)
+                {
+                    for (int i = cellHeads[(y * Columns) + x]; i >= 0; i = gridNext[i])
+                    {
+                        SurvivorEnemyBase enemy = gridEnemies[i];
+                        if (IsTargetable(enemy) && gridPositions[i].DistanceSquaredTo(center) <= radiusSquared)
+                            results.Add(enemy);
+                    }
+                }
+            }
+        }
+
+        private static bool IsTargetable(SurvivorEnemyBase enemy)
+        {
+            return enemy.RegistryIndex >= 0 && enemy.IsAlive;
+        }
+
+        private static int CellIndex(Vector2 position)
+        {
+            (int x, int y) = CellOf(position);
+            return (y * Columns) + x;
+        }
+
+        private static (int X, int Y) CellOf(Vector2 position)
+        {
+            int x = (int)((position.X + SurvivorArena.WorldExtent) / CellSize);
+            int y = (int)((position.Y + SurvivorArena.WorldExtent) / CellSize);
+            return (Math.Clamp(x, 0, Columns - 1), Math.Clamp(y, 0, Columns - 1));
+        }
+
+        private void Rebuild()
+        {
+            long start = Stopwatch.GetTimestamp();
+            Array.Fill(cellHeads, -1);
+            gridCount = enemies.Count;
+            if (gridEnemies.Length < gridCount)
+            {
+                int capacity = Math.Max(gridCount, gridEnemies.Length * 2);
+                gridEnemies = new SurvivorEnemyBase[capacity];
+                gridPositions = new Vector2[capacity];
+                gridNext = new int[capacity];
+            }
+
+            for (int i = 0; i < gridCount; i++)
+            {
+                SurvivorEnemyBase enemy = enemies[i];
+                Vector2 position = enemy.GlobalPosition;
+                int cell = CellIndex(position);
+                gridEnemies[i] = enemy;
+                gridPositions[i] = position;
+                gridNext[i] = cellHeads[cell];
+                cellHeads[cell] = i;
+            }
+
+            SurvivorPerfCounters.Enemies = gridCount;
+            SurvivorPerfCounters.GridRebuildMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        }
+
+        private void VisitRing(
+            int centerX,
+            int centerY,
+            int ring,
+            Vector2 from,
+            Predicate<SurvivorEnemyBase>? accept,
+            ref SurvivorEnemyBase? nearest,
+            ref float nearestDistance)
+        {
+            int minX = centerX - ring;
+            int maxX = centerX + ring;
+            int minY = centerY - ring;
+            int maxY = centerY + ring;
+            for (int y = Math.Max(0, minY); y <= Math.Min(Columns - 1, maxY); y++)
+            {
+                bool edgeRow = y == minY || y == maxY;
+                int step = edgeRow || ring == 0 ? 1 : maxX - minX;
+                for (int x = minX; x <= maxX; x += step)
+                {
+                    if (x < 0 || x >= Columns)
+                        continue;
+
+                    for (int i = cellHeads[(y * Columns) + x]; i >= 0; i = gridNext[i])
+                    {
+                        SurvivorEnemyBase enemy = gridEnemies[i];
+                        if (!IsTargetable(enemy))
+                            continue;
+
+                        float distance = gridPositions[i].DistanceSquaredTo(from);
+                        if (distance > nearestDistance || (accept != null && !accept(enemy)))
+                            continue;
+
+                        nearest = enemy;
+                        nearestDistance = distance;
+                    }
+                }
+            }
+        }
+    }
+}

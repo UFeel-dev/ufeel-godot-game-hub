@@ -58,7 +58,7 @@ namespace GameHub.Survivor
                 string.Format(c, "Draw calls {0:0}", Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)),
                 string.Format(c, "Nodes {0:0}", Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)),
                 string.Format(c, "2D physics objects {0:0}", Performance.GetMonitor(Performance.Monitor.Physics2DActiveObjects)),
-                string.Format(c, "Enemies {0}", tree.GetNodeCountInGroup(SurvivorGameManager.EnemyGroup)),
+                string.Format(c, "Enemies {0}", SurvivorEnemyRegistry.Current?.Count ?? 0),
                 string.Format(c, "Orbs {0}", SurvivorPerfCounters.Orbs + tree.GetNodeCountInGroup(SurvivorGameManager.OrbGroup)),
                 string.Format(c, "Texts {0} - FX {1}", SurvivorPerfCounters.FloatingTexts, SurvivorPerfCounters.Effects),
                 string.Format(c, "Queued deaths {0}", SurvivorPerfCounters.QueuedDeaths),

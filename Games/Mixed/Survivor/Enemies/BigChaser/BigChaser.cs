@@ -7,6 +7,8 @@ namespace GameHub.Survivor
         [Export] private float speed = 90f;
         [Export] public SurvivorEnemyDefinition Enemy;
         [Export] private float elapsedTime = 0;
+        private const float MinionDistance = 50f;
+
         private readonly RandomNumberGenerator random = new();
 
         protected override bool ValidateArchetypeConfiguration()
@@ -21,28 +23,11 @@ namespace GameHub.Survivor
             elapsedTime += (float)deltaTime;
             if (elapsedTime >= 10)
             {
-                Spawn(Enemy);
+                Vector2 offset = Vector2.FromAngle(random.RandfRange(0f, Mathf.Tau)) * MinionDistance;
+                Manager?.SpawnDirector.TrySpawnMinion(Enemy, GlobalPosition + offset);
                 elapsedTime = 0;
             }
             return direction.LengthSquared() < 1f ? Vector2.Zero : direction.Normalized() * speed;
-        }
-
-        private void Spawn(SurvivorEnemyDefinition enemy)
-        {
-            Node enemyInstance = enemy.Scene!.Instantiate();
-            if (enemyInstance is not SurvivorEnemyBase instance)
-            {
-                GD.PushError($"{nameof(SurvivorSpawnDirector)} enemy scenes must have a {nameof(SurvivorEnemyBase)} root.");
-                enemyInstance.Free();
-                return;
-            }
-
-            float angle = random.RandfRange(0f, Mathf.Tau);
-            const float distance = 50;
-            instance.AddToGroup(SurvivorGameManager.EnemyGroup);
-            instance.AddToGroup(SurvivorGameManager.RunEntityGroup);
-            GetParent().AddChild(instance);
-            instance.GlobalPosition = SurvivorArena.ClampInside(GlobalPosition + (Vector2.FromAngle(angle) * distance), 80f);
         }
     }
 }

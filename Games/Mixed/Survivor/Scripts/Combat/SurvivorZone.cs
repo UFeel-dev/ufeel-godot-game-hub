@@ -6,6 +6,7 @@ namespace GameHub.Survivor
     public partial class SurvivorZone : Area2D
     {
         private const float FadeDuration = 0.25f;
+        private const float DriftRetargetInterval = 0.25f;
 
         [Export(PropertyHint.Range, "0,1000,1,or_greater")] private float expirationBurstRadius;
         [Export] private Color burstColor = Colors.White;
@@ -14,6 +15,8 @@ namespace GameHub.Survivor
         private SurvivorZoneSettings settings;
         private float elapsed;
         private float tickTimer;
+        private float retargetTimer;
+        private SurvivorEnemyBase? driftTarget;
 
         public void Initialize(SurvivorSpellContext context, SurvivorZoneSettings settings)
         {
@@ -66,9 +69,15 @@ namespace GameHub.Survivor
             if (settings.DriftSpeed <= 0f)
                 return;
 
-            SurvivorEnemyBase? target = SurvivorTargeting.FindNearestEnemy(GetTree(), GlobalPosition, float.PositiveInfinity);
-            if (target != null)
-                GlobalPosition = GlobalPosition.MoveToward(target.GlobalPosition, settings.DriftSpeed * deltaTime);
+            retargetTimer -= deltaTime;
+            if (retargetTimer <= 0f || driftTarget is not { IsAlive: true, RegistryIndex: >= 0 })
+            {
+                retargetTimer = DriftRetargetInterval;
+                driftTarget = SurvivorTargeting.FindNearestEnemy(GlobalPosition, float.PositiveInfinity);
+            }
+
+            if (driftTarget != null)
+                GlobalPosition = GlobalPosition.MoveToward(driftTarget.GlobalPosition, settings.DriftSpeed * deltaTime);
         }
 
         private void PullTowardCenter(Godot.Collections.Array<Node2D> bodies, float deltaTime)

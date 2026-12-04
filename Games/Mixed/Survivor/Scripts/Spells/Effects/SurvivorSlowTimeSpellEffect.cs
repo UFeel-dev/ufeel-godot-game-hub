@@ -20,10 +20,13 @@ namespace GameHub.Survivor
             if (warp == null)
                 return false;
 
-            foreach (Node node in context.Tree.GetNodesInGroup(SurvivorGameManager.EnemyGroup))
+            if (SurvivorEnemyRegistry.Current is SurvivorEnemyRegistry registry)
             {
-                if (node is SurvivorEnemyBase { IsAlive: true } enemy)
-                    enemy.Statuses.Apply(status!);
+                foreach (SurvivorEnemyBase enemy in registry.Enemies)
+                {
+                    if (enemy.IsAlive)
+                        enemy.Statuses.Apply(status!);
+                }
             }
 
             warp.Initialize(context.Caster, status!.Duration);

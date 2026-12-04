@@ -10,6 +10,7 @@ namespace GameHub.Survivor
         private const float MaximumRepulsionSpeed = 1000f;
         private const float MovingSpeedThreshold = 10f;
         private const float StatusRingWidth = 3f;
+        private const float ConfusedRetargetInterval = 0.5f;
 
         private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
 
@@ -24,10 +25,14 @@ namespace GameHub.Survivor
         private Vector2 pullVelocity;
         private float contactDamageCooldown;
         private Color? statusRingColor;
+        private SurvivorEnemyBase? confusedTarget;
+        private float confusedRetargetTimer;
 
         public SurvivorStatusEffects Statuses { get; } = new();
 
         public bool IsAlive => health.CurrentHealth > 0;
+
+        internal int RegistryIndex { get; set; } = -1;
 
         public bool IsMoving => GetRealVelocity().LengthSquared() > MovingSpeedThreshold * MovingSpeedThreshold;
 
@@ -57,8 +62,14 @@ namespace GameHub.Survivor
             health.Depleted += OnDepleted;
         }
 
+        public override void _EnterTree()
+        {
+            SurvivorEnemyRegistry.Current?.Register(this);
+        }
+
         public override void _ExitTree()
         {
+            SurvivorEnemyRegistry.Current?.Unregister(this);
             if (health != null)
                 health.Depleted -= OnDepleted;
         }
@@ -76,7 +87,7 @@ namespace GameHub.Survivor
             if (!Statuses.BlocksRegeneration)
                 health.Regenerate(deltaTime);
 
-            Target = ResolveTarget();
+            Target = ResolveTarget(deltaTime);
             Velocity = (Steer(deltaTime) * Statuses.MoveSpeedMultiplier) + repulsionVelocity + pullVelocity;
             MoveAndSlide();
             repulsionVelocity = repulsionVelocity.MoveToward(Vector2.Zero, RepulsionDeceleration * deltaTime);
@@ -140,16 +151,25 @@ namespace GameHub.Survivor
             return true;
         }
 
-        private Node2D ResolveTarget()
+        private Node2D ResolveTarget(float deltaTime)
         {
             SurvivorEnemyTarget? targetOverride = Statuses.TargetOverride;
             if (targetOverride == SurvivorEnemyTarget.NearestEnemy)
             {
-                return SurvivorTargeting.FindNearestEnemy(GetTree(), GlobalPosition, float.PositiveInfinity, enemy => enemy != this)
-                    ?? (Node2D)Player!;
+                confusedRetargetTimer -= deltaTime;
+                if (confusedRetargetTimer <= 0f || confusedTarget is not { IsAlive: true, RegistryIndex: >= 0 })
+                {
+                    confusedRetargetTimer = ConfusedRetargetInterval;
+                    confusedTarget = SurvivorTargeting.FindNearestEnemy(GlobalPosition, float.PositiveInfinity, enemy => enemy != this);
+                }
+
+                return confusedTarget ?? (Node2D)Player!;
             }
 
-            return targetOverride == null ? SurvivorDecoy.FindAttracting(GetTree(), GlobalPosition) ?? (Node2D)Player! : Player!;
+            confusedTarget = null;
+            return targetOverride == null
+                ? SurvivorEnemyRegistry.Current?.FindAttractingDecoy(GlobalPosition) ?? (Node2D)Player!
+                : Player!;
         }
 
         private void ResolveContactDamage(float deltaTime)
@@ -182,6 +202,7 @@ namespace GameHub.Survivor
 
         private void OnDepleted()
         {
+            SurvivorEnemyRegistry.Current?.Unregister(this);
             SurvivorBurst.Spawn(GetParent(), GlobalPosition, 42f, DeathBurstColor);
             Manager?.RegisterEnemyDefeated(GlobalPosition, experienceReward);
             QueueFree();

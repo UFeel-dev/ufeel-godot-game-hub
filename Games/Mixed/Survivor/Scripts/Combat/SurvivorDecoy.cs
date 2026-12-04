@@ -5,7 +5,6 @@ namespace GameHub.Survivor
     /// <summary>A copy of the player that draws nearby enemies, takes their hits, and explodes when it expires or breaks.</summary>
     public partial class SurvivorDecoy : Node2D
     {
-        private const string DecoyGroup = "SurvivorDecoys";
         private const float FadeDuration = 0.2f;
         private const float HitFlashDuration = 0.12f;
 
@@ -17,24 +16,18 @@ namespace GameHub.Survivor
         private float attractRadius;
         private float hitFlashRemaining;
 
-        public static SurvivorDecoy? FindAttracting(SceneTree tree, Vector2 position)
+        public bool IsAttracting => healthLeft > 0;
+
+        public float AttractRadius => attractRadius;
+
+        public override void _EnterTree()
         {
-            SurvivorDecoy? nearest = null;
-            float nearestDistance = float.PositiveInfinity;
-            foreach (Node node in tree.GetNodesInGroup(DecoyGroup))
-            {
-                if (node is not SurvivorDecoy decoy || decoy.healthLeft <= 0)
-                    continue;
+            SurvivorEnemyRegistry.Current?.RegisterDecoy(this);
+        }
 
-                float distance = decoy.GlobalPosition.DistanceSquaredTo(position);
-                if (distance <= decoy.attractRadius * decoy.attractRadius && distance < nearestDistance)
-                {
-                    nearest = decoy;
-                    nearestDistance = distance;
-                }
-            }
-
-            return nearest;
+        public override void _ExitTree()
+        {
+            SurvivorEnemyRegistry.Current?.UnregisterDecoy(this);
         }
 
         public void Initialize(SurvivorSpellContext context, float duration, int health, float attractRadius, SurvivorStrikeSpellEffect? explosion)
@@ -45,7 +38,6 @@ namespace GameHub.Survivor
             this.attractRadius = attractRadius * context.AreaMultiplier;
             timeLeft = duration;
             healthLeft = health;
-            AddToGroup(DecoyGroup);
         }
 
         public void TakeHit(int damage)

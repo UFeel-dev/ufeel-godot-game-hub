@@ -26,7 +26,6 @@ namespace GameHub.Survivor
             for (int i = 0; i < jumps; i++)
             {
                 SurvivorEnemyBase? next = SurvivorTargeting.FindNearestEnemy(
-                    hit.Context.Tree,
                     current.GlobalPosition,
                     jumpRange,
                     enemy => !struck.Contains(enemy));

@@ -277,7 +277,10 @@ namespace GameHub.Survivor
 
         private void KillAllEnemies()
         {
-            foreach (SurvivorEnemyBase enemy in GetTree().GetNodesInGroup(EnemyGroup).OfType<SurvivorEnemyBase>().Where(enemy => enemy.IsAlive).ToList())
+            if (SurvivorEnemyRegistry.Current is not SurvivorEnemyRegistry registry)
+                return;
+
+            foreach (SurvivorEnemyBase enemy in registry.Enemies.Where(enemy => enemy.IsAlive).ToList())
                 enemy.TakeDamage(LethalDamage);
         }
 

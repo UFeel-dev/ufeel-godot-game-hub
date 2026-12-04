@@ -27,6 +27,8 @@ namespace GameHub.Survivor
 
         public IReadOnlyList<SurvivorEnemyDefinition> EnemyTypes => enemyCatalog.Enemies;
 
+        private static int LivingEnemies => SurvivorEnemyRegistry.Current?.Count ?? 0;
+
         public override void _Ready()
         {
             if (manager == null || player == null || enemyCatalog == null || enemyCatalog.Enemies.Count == 0 ||
@@ -94,7 +96,7 @@ namespace GameHub.Survivor
             enemyTimer -= (float)delta;
             if (enemyTimer <= 0f)
             {
-                int room = EnemyLimit - GetTree().GetNodesInGroup(SurvivorGameManager.EnemyGroup).Count;
+                int room = EnemyLimit - LivingEnemies;
                 int groupSize = 1 + Mathf.FloorToInt(manager.SurvivalTime / groupGrowthSeconds);
                 for (int i = 0; i < Mathf.Min(room, groupSize); i++)
                 {
@@ -134,6 +136,19 @@ namespace GameHub.Survivor
                     }
                 }
             }
+        }
+
+        public bool TrySpawnMinion(SurvivorEnemyDefinition enemy, Vector2 position)
+        {
+            if (LivingEnemies >= EnemyLimit)
+                return false;
+
+            SurvivorEnemyBase? instance = Spawn(enemy);
+            if (instance == null)
+                return false;
+
+            instance.GlobalPosition = SurvivorArena.ClampInside(position, 80f);
+            return true;
         }
 
         private void BeginRun()
@@ -176,14 +191,14 @@ namespace GameHub.Survivor
             return null;
         }
 
-        private void Spawn(SurvivorEnemyDefinition enemy)
+        private SurvivorEnemyBase? Spawn(SurvivorEnemyDefinition enemy)
         {
             Node enemyInstance = enemy.Scene!.Instantiate();
             if (enemyInstance is not SurvivorEnemyBase instance)
             {
                 GD.PushError($"{nameof(SurvivorSpawnDirector)} enemy scenes must have a {nameof(SurvivorEnemyBase)} root.");
                 enemyInstance.Free();
-                return;
+                return null;
             }
 
             float angle = random.RandfRange(0f, Mathf.Tau);
@@ -192,6 +207,7 @@ namespace GameHub.Survivor
             instance.AddToGroup(SurvivorGameManager.RunEntityGroup);
             AddChild(instance);
             instance.GlobalPosition = SurvivorArena.ClampInside(player.GlobalPosition + (Vector2.FromAngle(angle) * distance), 80f);
+            return instance;
         }
     }
 }
