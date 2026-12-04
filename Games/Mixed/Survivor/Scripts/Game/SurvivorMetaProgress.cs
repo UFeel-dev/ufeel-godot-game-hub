@@ -71,6 +71,19 @@ namespace GameHub.Survivor
             };
         }
 
+        public static float Amount(SurvivorMetaUpgrade upgrade)
+        {
+            return upgrade switch
+            {
+                SurvivorMetaUpgrade.Might => 0.05f,
+                SurvivorMetaUpgrade.Focus => 0.03f,
+                SurvivorMetaUpgrade.Reach => 0.1f,
+                SurvivorMetaUpgrade.Wisdom => 0.08f,
+                SurvivorMetaUpgrade.Greed => 0.1f,
+                _ => 1f,
+            };
+        }
+
         public static int Cost(SurvivorMetaUpgrade upgrade)
         {
             int baseCost = upgrade switch

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GameHub.Common;
 using Godot;
 
@@ -9,87 +10,101 @@ namespace GameHub.Survivor
     {
         private const int ConfirmAction = 1;
         private const int BackAction = 2;
-        private const float PanelOpacity = 0.78f;
-        private const float DetailsHeight = 64f;
-
-        private static KeyHint[] CreateHints()
-        {
-            return new[]
-            {
-                new KeyHint(SurvivorLocalization.Text("Select", "S\u00e9lectionner"), 0, KeyHint.Up, KeyHint.Down),
-                new KeyHint(SurvivorLocalization.Text("Choose", "Choisir"), ConfirmAction, "Enter"),
-                new KeyHint(SurvivorLocalization.Text("Back", "Retour"), BackAction, "Esc"),
-            };
-        }
+        private const float PanelOpacity = 0.86f;
+        private const float Padding = 36f;
+        private const float TextInset = 22f;
+        private const float TitleHeight = 56f;
+        private const float DetailsGap = 10f;
+        private const float ListGap = 18f;
+        private const float RowHeight = 56f;
+        private const float MinimumRowHeight = 30f;
 
         private readonly Control canvas;
-        private readonly ListScreen screen;
+        private readonly MenuList list;
         private readonly KeyBar keyBar;
         private readonly PointerInput mouse = new();
         private readonly int backSelection;
 
-        public SurvivorMenu(
-            UiKit kit,
-            Node owner,
-            string heading,
-            IReadOnlyList<string> actions,
-            int backSelection,
-            string details = "",
-            int selected = 0)
+        public SurvivorMenu(UiKit kit, Node owner, string heading, IReadOnlyList<string> actions, int backSelection, string details = "", int selected = 0)
+            : this(kit, owner, heading, actions.Select(action => new MenuEntry(action)).ToList(), backSelection, details, selected)
         {
-            ArgumentNullException.ThrowIfNull(actions);
-            if (actions.Count == 0 || (uint)backSelection >= (uint)actions.Count)
+        }
+
+        public SurvivorMenu(UiKit kit, Node owner, string heading, IReadOnlyList<MenuEntry> entries, int backSelection, string details = "", int selected = 0)
+        {
+            ArgumentNullException.ThrowIfNull(entries);
+            if (entries.Count == 0 || (uint)backSelection >= (uint)entries.Count)
                 throw new ArgumentOutOfRangeException(nameof(backSelection));
 
             this.backSelection = backSelection;
             canvas = UiCanvas.Create("SurvivorMenu", owner, UiCanvas.FullScreenGameOrder);
-            Vector2 center = new(0.5f, 0.5f);
             Vector2 viewport = canvas.GetViewportRect().Size;
-            float menuWidth = Mathf.Min(760f, viewport.X * 0.9f);
-            float detailsHeight = details.Length > 0 ? DetailsHeight : 0f;
-            float rowHeight = Mathf.Min(60f, Mathf.Max(24f, ((viewport.Y * 0.9f) - 124f - detailsHeight) / actions.Count));
-            float menuHeight = Mathf.Min(viewport.Y * 0.9f, 124f + detailsHeight + (actions.Count * rowHeight));
-            Panel panel = kit.NewRounded("Panel", canvas, UiTheme.Fade(UiTheme.Backdrop, PanelOpacity), 20f);
-            UiLayout.Place(panel, center, Vector2.Zero, new Vector2(menuWidth, menuHeight));
+            float width = Mathf.Min(720f, viewport.X * 0.9f);
+            float innerWidth = width - (2f * Padding);
 
-            screen = new ListScreen(
-                kit,
-                canvas,
-                "Actions",
-                actions.Count,
-                center,
-                Vector2.Zero,
-                Mathf.Max(1f, menuWidth - 100f),
-                rowHeight,
-                detailsHeight);
-            screen.List.AllowBack = false;
-            List<MenuEntry> entries = new(actions.Count);
-            foreach (string action in actions)
-                entries.Add(new MenuEntry(action));
+            Label title = kit.NewText("Title", canvas, UiTheme.Title, true, TextAlign.Left, UiTheme.Text);
+            title.Text = heading;
 
-            screen.Show(heading, entries, Mathf.Clamp(selected, 0, actions.Count - 1));
+            Label? detailsLabel = null;
+            float detailsHeight = 0f;
             if (details.Length > 0)
-                screen.SetHeaderText(details);
+            {
+                detailsLabel = kit.NewText("Details", canvas, UiTheme.Small, false, TextAlign.TopLeft, UiTheme.TextDim);
+                detailsLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+                detailsLabel.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+                detailsLabel.Text = details;
+                detailsHeight = UiKit.Measure(detailsLabel, details, innerWidth - TextInset).Y + DetailsGap;
+            }
+
+            float fixedHeight = (2f * Padding) + TitleHeight + detailsHeight + ListGap;
+            float rowHeight = Mathf.Clamp(((viewport.Y * 0.9f) - fixedHeight) / entries.Count, MinimumRowHeight, RowHeight);
+            float height = fixedHeight + (entries.Count * rowHeight);
+            Rect2 frame = UiBox.Centered(viewport, new Vector2(width, height));
+
+            Panel panel = kit.NewRounded("Panel", canvas, UiTheme.Fade(UiTheme.Backdrop, PanelOpacity), 20f);
+            UiBox.Set(panel, frame);
+            canvas.MoveChild(panel, 0);
+
+            float x = frame.Position.X + Padding;
+            float y = frame.Position.Y + Padding;
+            UiBox.Set(title, x + TextInset, y, innerWidth - TextInset, TitleHeight);
+            y += TitleHeight;
+            if (detailsLabel != null)
+            {
+                UiBox.Set(detailsLabel, x + TextInset, y, innerWidth - TextInset, detailsHeight);
+                y += detailsHeight;
+            }
+
+            y += ListGap;
+            Control area = UiKit.NewRect("List", canvas);
+            UiBox.Set(area, x, y, innerWidth, entries.Count * rowHeight);
+            list = new MenuList(kit, area, entries.Count, rowHeight, UiTheme.Heading) { AllowBack = false };
+            list.SetItems(entries, Mathf.Clamp(selected, 0, entries.Count - 1));
 
             keyBar = new KeyBar(kit, canvas);
-            keyBar.Set(CreateHints());
+            keyBar.Set(new[]
+            {
+                new KeyHint(SurvivorLocalization.Text("Select", "Sélectionner"), 0, KeyHint.Up, KeyHint.Down),
+                new KeyHint(SurvivorLocalization.Text("Choose", "Choisir"), ConfirmAction, "Enter"),
+                new KeyHint(SurvivorLocalization.Text("Back", "Retour"), BackAction, "Esc"),
+            });
         }
 
         public int? Tick(float deltaTime)
         {
             mouse.Tick();
-            screen.Tick(deltaTime);
+            list.Tick(deltaTime);
             if (!UiFocus.IsFree)
                 return null;
 
             int clicked = keyBar.Clicked(mouse);
             if (clicked == ConfirmAction)
-                return screen.List.Selected;
+                return list.Selected;
             if (clicked == BackAction)
                 return backSelection;
 
-            if (screen.List.HandleInput(deltaTime, mouse) == MenuAction.Confirmed)
-                return screen.List.Selected;
+            if (list.HandleInput(deltaTime, mouse) == MenuAction.Confirmed)
+                return list.Selected;
 
             return MenuKeys.Back() ? backSelection : null;
         }

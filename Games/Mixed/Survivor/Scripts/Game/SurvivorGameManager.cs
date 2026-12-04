@@ -23,7 +23,6 @@ namespace GameHub.Survivor
         private const int DeathsPerFrame = 32;
         private const float DeathBurstRadius = 42f;
         private const float HeartbeatInterval = 0.85f;
-        private const int MaxSpellLines = 6;
         private const float AnnounceAfterSeconds = 5f;
         private const int RecentDeathCapacity = 32;
         private const float BossWarningSeconds = 10f;
@@ -153,6 +152,7 @@ namespace GameHub.Survivor
             spellController.ChoiceVoiceRecognized += OnChoiceVoiceRecognized;
             spellController.CastDenied += OnCastDenied;
             spellController.SpellChanged += OnSpellChanged;
+            UFeelAPI.SpeechToText.LanguageChanged += OnLanguageChanged;
         }
 
         public override void _Process(double delta)
@@ -330,8 +330,14 @@ namespace GameHub.Survivor
                 spellController.EndRun();
             }
 
+            UFeelAPI.SpeechToText.LanguageChanged -= OnLanguageChanged;
             HubServices.Clock.TimeScale = 1f;
             activeScreen?.Close();
+        }
+
+        private void OnLanguageChanged()
+        {
+            hud?.RefreshLanguage();
         }
 
         public void DamagePlayer(int amount, Vector2 sourcePosition)
@@ -430,7 +436,7 @@ namespace GameHub.Survivor
         private bool TryEnterGame()
         {
             float? benchmarkSeconds = BenchmarkSeconds();
-            if (benchmarkSeconds == null && !SimulationRequested && (SceneLoader.Instance == null || PlayerScene.Name == SceneNames.Hub))
+            if (benchmarkSeconds == null && !SimulationRequested && PreviewRequest() == null && (SceneLoader.Instance == null || PlayerScene.Name == SceneNames.Hub))
                 return false;
 
             player = GetTree().GetFirstNodeInGroup(SurvivorPlayerController.PlayerGroup) as SurvivorPlayerController;
@@ -446,7 +452,7 @@ namespace GameHub.Survivor
             enemyProjectiles.Initialize(this, player);
             telegraphs.Initialize(this);
             hazards.Initialize(this);
-            hud = new SurvivorHud(UiKit.Shared, this, playerHealth.MaxHealth, spellController.SpellDefinitions, spellController.HudName);
+            hud = new SurvivorHud(UiKit.Shared, this, playerHealth.MaxHealth, spellController.SpellDefinitions, spellController.HudName, spell => spellController.IsEvolution(spell.Id));
             perfOverlay = new SurvivorPerfOverlay(UiKit.Shared, this);
             voiceOverlay = new SurvivorVoiceDebugOverlay(UiKit.Shared, this, spellController.Voice);
             if (SimulationRequested)
@@ -461,7 +467,13 @@ namespace GameHub.Survivor
                 return true;
             }
 
-            OpenRunMenu("Survivor", SurvivorLocalization.Text("Start", "Démarrer"), SurvivorLocalization.BestLine());
+            if (PreviewRequest() is string preview)
+            {
+                StartPreview(preview);
+                return true;
+            }
+
+            OpenMainMenu();
             return true;
         }
 
@@ -517,7 +529,7 @@ namespace GameHub.Survivor
             ClearRunEntities();
             state = SurvivorGameState.Menu;
             hud!.SetVisible(false);
-            OpenRunMenu(SurvivorLocalization.Text("Voice unavailable", "Voix indisponible"), RetryText(), string.Empty);
+            OpenRunMenu(() => (SurvivorLocalization.Text("Voice unavailable", "Voix indisponible"), RetryText(), string.Empty));
         }
 
         private void BeginRunState()
@@ -569,15 +581,23 @@ namespace GameHub.Survivor
             int seconds = Mathf.FloorToInt(score.SurvivalTime);
             bool isNewBest = SurvivorRecords.Submit(score.Score, seconds);
             int essence = AwardEssence(victory, seconds);
-            string heading = SurvivorLocalization.Text("Defeat", "Défaite");
-            if (victory)
-                heading = SurvivorLocalization.Text("Victory", "Victoire");
-            else if (stage.Endless)
-                heading = SurvivorLocalization.Text("Run over", "Fin de partie");
-            (string Name, SurvivorSpellStats.Entry Stats) top = SpellLines().FirstOrDefault();
-            string summary = SurvivorLocalization.RunSummary(score.Score, seconds, isNewBest, top.Name, top.Stats?.Damage ?? 0) +
-                "\n" + SurvivorLocalization.Text($"+{essence} essence ({SurvivorMetaProgress.Essence})", $"+{essence} essence ({SurvivorMetaProgress.Essence})");
-            OpenRunMenu(heading, RetryText(), summary);
+            bool endless = stage.Endless;
+            int finalScore = score.Score;
+            string? topSpellId = SpellStats.ByDamage.Select(entry => entry.SpellId).FirstOrDefault();
+            int topDamage = topSpellId == null ? 0 : SpellStats.For(topSpellId)!.Damage;
+            OpenRunMenu(() =>
+            {
+                string heading = SurvivorLocalization.Text("Defeat", "Défaite");
+                if (victory)
+                    heading = SurvivorLocalization.Text("Victory", "Victoire");
+                else if (endless)
+                    heading = SurvivorLocalization.Text("Run over", "Fin de partie");
+
+                string? topName = topSpellId == null ? null : spellController.HudName(spellController.Definition(topSpellId));
+                string summary = SurvivorLocalization.RunSummary(finalScore, seconds, isNewBest, topName, topDamage) +
+                    "\n" + SurvivorLocalization.Text($"+{essence} essence, {SurvivorMetaProgress.Essence} in total", $"+{essence} essence, {SurvivorMetaProgress.Essence} au total");
+                return (heading, RetryText(), summary);
+            });
             SurvivorSounds.Play(victory ? SurvivorSound.Victory : SurvivorSound.Defeat);
         }
 
@@ -607,7 +627,7 @@ namespace GameHub.Survivor
                         state = SurvivorGameState.Playing;
                         break;
                     case 1:
-                        OpenScreen(new SurvivorStatsMenu(UiKit.Shared, this, CreateStatLines()), _ => OpenPauseMenu());
+                        OpenScreen(new SurvivorStatsMenu(UiKit.Shared, this, CreateStatsSnapshot()), _ => OpenPauseMenu());
                         break;
                     case 2:
                         OpenScreen(new SurvivorSettingsMenu(UiKit.Shared, this), _ => OpenPauseMenu());
@@ -697,7 +717,7 @@ namespace GameHub.Survivor
                             cards,
                             progression.Level,
                             spellController.ChoosePrompt,
-                            CreateStatLines(),
+                            CreateStatsSnapshot(),
                             ShufflePrompt()),
                         CompleteUpgrade);
                     return;
@@ -786,26 +806,37 @@ namespace GameHub.Survivor
             pendingDeaths.Clear();
         }
 
-        private List<string> CreateStatLines()
+        private SurvivorStatsSnapshot CreateStatsSnapshot()
         {
-            return SurvivorLocalization.StatLines(
+            List<(SurvivorStat, float)> stats = SurvivorRunStats.Stats.Select(stat => (stat, Stats.Bonus(stat))).ToList();
+            List<SurvivorSpellLine> spells = new();
+            foreach (SurvivorSpellDefinition spell in spellController.SpellDefinitions)
+            {
+                int level = spellController.SpellLevel(spell.Id);
+                if (level == 0)
+                    continue;
+
+                SurvivorSpellStats.Entry? entry = SpellStats.For(spell.Id);
+                spells.Add(new SurvivorSpellLine(
+                    spellController.HudName(spell),
+                    spell.IconColor,
+                    level,
+                    spellController.IsEvolution(spell.Id),
+                    entry?.Damage ?? 0,
+                    entry?.Kills ?? 0,
+                    entry?.Casts ?? 0));
+            }
+
+            spells.Sort((first, second) => second.Damage != first.Damage ? second.Damage.CompareTo(first.Damage) : second.Casts.CompareTo(first.Casts));
+            return new SurvivorStatsSnapshot(
                 playerHealth.CurrentHealth,
                 playerHealth.MaxHealth,
-                Stats,
+                progression.Level,
                 score.EnemiesDefeated,
                 Mathf.FloorToInt(score.SurvivalTime),
-                SpellLines().Take(MaxSpellLines));
-        }
-
-        private IEnumerable<(string Name, SurvivorSpellStats.Entry Stats)> SpellLines()
-        {
-            SpeechLanguage language = UFeelAPI.SpeechToText.Language;
-            foreach ((string spellId, SurvivorSpellStats.Entry stats) in SpellStats.ByDamage)
-            {
-                SurvivorSpellDefinition? spell = spellController.SpellDefinitions.FirstOrDefault(definition => definition.Id == spellId);
-                if (spell != null)
-                    yield return (spell.DisplayNameFor(language), stats);
-            }
+                score.Score,
+                stats,
+                spells);
         }
 
         private static string RetryText()

@@ -8,11 +8,6 @@ namespace GameHub.Survivor
 {
     public partial class SurvivorGameManager
     {
-        private const float MightPerRank = 0.05f;
-        private const float FocusPerRank = 0.03f;
-        private const float ReachPerRank = 0.1f;
-        private const float WisdomPerRank = 0.08f;
-        private const float GreedPerRank = 0.1f;
         private const int SecondChanceHealth = 2;
         private const float SecondChanceInvulnerability = 2f;
         private const int KillsPerEssence = 10;
@@ -29,6 +24,11 @@ namespace GameHub.Survivor
         private int elitesDefeated;
         private int bossesDefeated;
 
+        private static float MetaBonus(SurvivorMetaUpgrade upgrade)
+        {
+            return SurvivorMetaProgress.Amount(upgrade) * SurvivorMetaProgress.Rank(upgrade);
+        }
+
         private void ResetMetaRun()
         {
             experienceMultiplier = 1f;
@@ -44,10 +44,10 @@ namespace GameHub.Survivor
             if (vitality > 0)
                 playerHealth.IncreaseMaxHealth(vitality);
 
-            Stats.Add(SurvivorStat.Damage, MightPerRank * SurvivorMetaProgress.Rank(SurvivorMetaUpgrade.Might));
-            Stats.Add(SurvivorStat.CooldownReduction, FocusPerRank * SurvivorMetaProgress.Rank(SurvivorMetaUpgrade.Focus));
-            Stats.Add(SurvivorStat.PickupRange, ReachPerRank * SurvivorMetaProgress.Rank(SurvivorMetaUpgrade.Reach));
-            experienceMultiplier = 1f + (WisdomPerRank * SurvivorMetaProgress.Rank(SurvivorMetaUpgrade.Wisdom));
+            Stats.Add(SurvivorStat.Damage, MetaBonus(SurvivorMetaUpgrade.Might));
+            Stats.Add(SurvivorStat.CooldownReduction, MetaBonus(SurvivorMetaUpgrade.Focus));
+            Stats.Add(SurvivorStat.PickupRange, MetaBonus(SurvivorMetaUpgrade.Reach));
+            experienceMultiplier = 1f + MetaBonus(SurvivorMetaUpgrade.Wisdom);
             secondChances = SurvivorMetaProgress.Rank(SurvivorMetaUpgrade.SecondChance);
             shuffles = SurvivorMetaProgress.Rank(SurvivorMetaUpgrade.Reroll);
 
@@ -79,7 +79,7 @@ namespace GameHub.Survivor
         {
             int earned = (score.EnemiesDefeated / KillsPerEssence) + (seconds / SecondsPerEssence) +
                 (elitesDefeated * EliteEssence) + (bossesDefeated * BossEssence) + (victory ? ClearEssence : 0);
-            earned = Mathf.RoundToInt(earned * (1f + (GreedPerRank * SurvivorMetaProgress.Rank(SurvivorMetaUpgrade.Greed))));
+            earned = Mathf.RoundToInt(earned * (1f + MetaBonus(SurvivorMetaUpgrade.Greed)));
             SurvivorMetaProgress.AddEssence(earned);
             if (victory && !stage.Endless)
                 SurvivorMetaProgress.MarkCleared(stage.Id);

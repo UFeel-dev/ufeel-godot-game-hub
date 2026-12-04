@@ -20,30 +20,6 @@ namespace GameHub.Survivor
             return $"{(seconds / 60).ToString("00", CultureInfo.InvariantCulture)}:{(seconds % 60).ToString("00", CultureInfo.InvariantCulture)}";
         }
 
-        public static List<string> StatLines(
-            int health,
-            int maxHealth,
-            SurvivorRunStats stats,
-            int enemiesDefeated,
-            int survivalSeconds,
-            IEnumerable<(string Name, SurvivorSpellStats.Entry Stats)> spells)
-        {
-            List<string> lines = new() { $"{Text("HP", "PV")} {health}/{maxHealth}" };
-            foreach (SurvivorStat stat in SurvivorRunStats.Stats)
-                lines.Add($"{StatLabel(stat)} {StatValue(stat, stats.Bonus(stat))}");
-
-            lines.Add($"{Text("KILLS", "ÉLIM.")} {enemiesDefeated}");
-            lines.Add($"{Text("TIME", "TEMPS")} {Time(survivalSeconds)}");
-            foreach ((string name, SurvivorSpellStats.Entry spell) in spells)
-            {
-                lines.Add(Text(
-                    $"{name} {spell.Damage} dmg - {spell.Kills} kills - {spell.Casts} casts",
-                    $"{name} {spell.Damage} dég. - {spell.Kills} élim. - {spell.Casts} lancers"));
-            }
-
-            return lines;
-        }
-
         public static string RunSummary(int score, int seconds, bool isNewBest, string? topSpell, int topSpellDamage)
         {
             string best = isNewBest ? Text("NEW BEST!", "NOUVEAU RECORD !") : BestLine();
@@ -51,24 +27,60 @@ namespace GameHub.Survivor
             return $"Score {score} - {Time(seconds)}{spell}\n{best}";
         }
 
-        public static string MetaLine(SurvivorMetaUpgrade upgrade)
+        public static string MetaName(SurvivorMetaUpgrade upgrade)
         {
-            (string english, string french) = upgrade switch
+            return upgrade switch
             {
-                SurvivorMetaUpgrade.Vitality => ("Vitality - +1 health", "Vitalité - +1 PV"),
-                SurvivorMetaUpgrade.Might => ("Might - +5% damage", "Puissance - +5 % de dégâts"),
-                SurvivorMetaUpgrade.Focus => ("Focus - -3% cooldown", "Concentration - -3 % de recharge"),
-                SurvivorMetaUpgrade.Reach => ("Reach - +10% pickup range", "Portée - +10 % de ramassage"),
-                SurvivorMetaUpgrade.Wisdom => ("Wisdom - +8% XP", "Sagesse - +8 % d'XP"),
-                SurvivorMetaUpgrade.Greed => ("Greed - +10% essence", "Avidité - +10 % d'essence"),
-                SurvivorMetaUpgrade.SecondChance => ("Second chance - revive once", "Seconde chance - une résurrection"),
-                SurvivorMetaUpgrade.Reroll => ("Shuffle - redraw level-up cards", "Mélange - retirer les cartes"),
-                _ => ("Arsenal - start with a spell", "Arsenal - un sort de départ"),
+                SurvivorMetaUpgrade.Vitality => Text("Vitality", "Vitalité"),
+                SurvivorMetaUpgrade.Might => Text("Might", "Puissance"),
+                SurvivorMetaUpgrade.Focus => Text("Focus", "Concentration"),
+                SurvivorMetaUpgrade.Reach => Text("Reach", "Portée"),
+                SurvivorMetaUpgrade.Wisdom => Text("Wisdom", "Sagesse"),
+                SurvivorMetaUpgrade.Greed => Text("Greed", "Avidité"),
+                SurvivorMetaUpgrade.SecondChance => Text("Second chance", "Seconde chance"),
+                SurvivorMetaUpgrade.Reroll => Text("Shuffle", "Mélange"),
+                _ => "Arsenal",
             };
-            int rank = SurvivorMetaProgress.Rank(upgrade);
-            int max = SurvivorMetaProgress.MaxRank(upgrade);
-            string state = rank >= max ? "MAX" : $"{SurvivorMetaProgress.Cost(upgrade)} essence";
-            return $"{Text(english, french)} - {rank}/{max} - {state}";
+        }
+
+        public static string MetaEffect(SurvivorMetaUpgrade upgrade, int ranks)
+        {
+            int count = Mathf.RoundToInt(SurvivorMetaProgress.Amount(upgrade) * ranks);
+            int percent = Mathf.RoundToInt(SurvivorMetaProgress.Amount(upgrade) * ranks * 100f);
+            return upgrade switch
+            {
+                SurvivorMetaUpgrade.Vitality => Text($"+{count} health", $"+{count} PV"),
+                SurvivorMetaUpgrade.Might => Text($"+{percent}% damage", $"+{percent} % de dégâts"),
+                SurvivorMetaUpgrade.Focus => Text($"-{percent}% cooldown", $"-{percent} % de recharge"),
+                SurvivorMetaUpgrade.Reach => Text($"+{percent}% pickup range", $"+{percent} % de ramassage"),
+                SurvivorMetaUpgrade.Wisdom => Text($"+{percent}% XP", $"+{percent} % d'XP"),
+                SurvivorMetaUpgrade.Greed => Text($"+{percent}% essence", $"+{percent} % d'essence"),
+                SurvivorMetaUpgrade.SecondChance => Text(Plural(count, "revive", "revives"), Plural(count, "résurrection", "résurrections")),
+                SurvivorMetaUpgrade.Reroll => Text(Plural(count, "shuffle per run", "shuffles per run"), Plural(count, "mélange par partie", "mélanges par partie")),
+                _ => Text(Plural(count, "starting spell", "starting spells"), Plural(count, "sort de départ", "sorts de départ")),
+            };
+        }
+
+        public static string Plural(int count, string one, string many)
+        {
+            return $"{count} {(count == 1 ? one : many)}";
+        }
+
+        public static string StatName(SurvivorStat stat)
+        {
+            return stat switch
+            {
+                SurvivorStat.MoveSpeed => Text("Move speed", "Vitesse"),
+                SurvivorStat.Damage => Text("Damage", "Dégâts"),
+                SurvivorStat.CooldownReduction => Text("Cooldown", "Recharge"),
+                SurvivorStat.PickupRange => Text("Pickup range", "Ramassage"),
+                SurvivorStat.OrbPull => Text("Orb pull", "Attraction"),
+                SurvivorStat.Area => Text("Area", "Zone"),
+                SurvivorStat.ProjectileSpeed => Text("Projectile speed", "Vitesse des tirs"),
+                SurvivorStat.Piercing => Text("Piercing", "Pénétration"),
+                SurvivorStat.CriticalChance => Text("Critical chance", "Coup critique"),
+                _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, null),
+            };
         }
 
         public static string BestLine()

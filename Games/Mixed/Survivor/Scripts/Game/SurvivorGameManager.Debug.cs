@@ -64,6 +64,12 @@ namespace GameHub.Survivor
             if (!IsDebugAvailable || !UiFocus.IsFree || !FrameInput.KeyDown(DebugKey))
                 return false;
 
+            OpenDebugMenu();
+            return true;
+        }
+
+        private void OpenDebugMenu()
+        {
             state = SurvivorGameState.Paused;
             hud!.SetTarget(null);
             SurvivorDebugMenu menu = new(UiKit.Shared, this, DebugCategories(), debugTab, debugRow);
@@ -76,7 +82,6 @@ namespace GameHub.Survivor
                 state = SurvivorGameState.Playing;
                 pending?.Invoke();
             });
-            return true;
         }
 
         private List<(string Name, IReadOnlyList<SurvivorDebugRow> Rows)> DebugCategories()

@@ -12,6 +12,8 @@ namespace GameHub.Survivor
 
         public void Reset() => entries.Clear();
 
+        public Entry? For(string spellId) => entries.GetValueOrDefault(spellId);
+
         public void RecordCast(string spellId) => Get(spellId).Casts++;
 
         public void RecordDamage(string spellId, int damage, bool killed)

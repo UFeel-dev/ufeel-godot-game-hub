@@ -69,7 +69,7 @@ namespace GameHub.Survivor
 
         private float Multiplier(SurvivorStat stat) => 1f + Bonus(stat);
 
-        private static float Cap(SurvivorStat stat)
+        public static float Cap(SurvivorStat stat)
         {
             return stat switch
             {

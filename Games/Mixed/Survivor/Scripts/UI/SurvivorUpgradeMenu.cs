@@ -24,7 +24,8 @@ namespace GameHub.Survivor
 
         private readonly Control canvas;
         private readonly Control panel;
-        private readonly SurvivorStatsPanel statsPanel;
+        private readonly Panel statsOverlay;
+        private readonly SurvivorStatsView statsView;
         private readonly Control statsButton;
         private readonly Control[] cards;
         private readonly TextureRect[] selectionAccents;
@@ -45,7 +46,7 @@ namespace GameHub.Survivor
             IReadOnlyList<SurvivorUpgradeCard> choices,
             int level,
             string choosePrompt,
-            IReadOnlyList<string> statLines,
+            SurvivorStatsSnapshot stats,
             string? shufflePrompt = null)
         {
             ArgumentNullException.ThrowIfNull(choices);
@@ -77,32 +78,19 @@ namespace GameHub.Survivor
             UiLayout.Place(panel, center, Vector2.Zero, new Vector2(panelWidth, panelHeight));
 
             Label title = kit.NewText("Title", panel, UiTheme.Title, true, TextAlign.Center, UiTheme.Text);
-            UiLayout.Place(
-                title,
-                new Vector2(0.5f, 0f),
-                new Vector2(0f, titleTop),
-                new Vector2(Mathf.Max(1f, panelWidth - 48f), titleHeight));
+            UiBox.Set(title, 24f, titleTop, Mathf.Max(1f, panelWidth - 48f), titleHeight);
             title.Text = SurvivorLocalization.Text(
                 $"LEVEL {level}",
                 $"NIV {level}");
 
             Label instruction = kit.NewText("Instruction", panel, UiTheme.Small, false, TextAlign.Center, UiTheme.TextDim);
-            UiLayout.Place(
-                instruction,
-                new Vector2(0.5f, 0f),
-                new Vector2(0f, instructionTop),
-                new Vector2(Mathf.Max(1f, panelWidth - 48f), instructionHeight));
+            UiBox.Set(instruction, 24f, instructionTop, Mathf.Max(1f, panelWidth - 48f), instructionHeight);
             instruction.Text = SurvivorLocalization.Text(
                 $"SAY A NAME, THEN {choosePrompt}",
                 $"DITES UN NOM, PUIS {choosePrompt}") + (shufflePrompt == null ? string.Empty : $" - {shufflePrompt}");
             statsButton = kit.NewRounded("StatsButton", panel, ButtonColor, 10f);
             float statsButtonWidth = Mathf.Max(1f, Mathf.Min(280f, panelWidth - 32f));
-            UiLayout.Place(
-                statsButton,
-                new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f),
-                new Vector2(0f, -statsButtonBottom),
-                new Vector2(statsButtonWidth, statsButtonHeight));
+            UiBox.Set(statsButton, (panelWidth - statsButtonWidth) / 2f, panelHeight - statsButtonBottom - statsButtonHeight, statsButtonWidth, statsButtonHeight);
             Label statsButtonLabel = kit.NewText("StatsButtonLabel", statsButton, UiTheme.Tiny, true, TextAlign.Center, UiTheme.Accent);
             UiLayout.Stretch(statsButtonLabel, 8f);
             statsButtonLabel.Text = "STATS";
@@ -122,21 +110,11 @@ namespace GameHub.Survivor
             {
                 float x = ((i * (cardWidth + cardGap)) - (cardRowWidth / 2f)) + (cardWidth / 2f);
                 Panel card = kit.NewRounded($"Card_{i}", panel, UnselectedCard, 14f);
-                UiLayout.Place(
-                    card,
-                    new Vector2(0.5f, 0f),
-                    new Vector2(0.5f, 0f),
-                    new Vector2(x, cardTop),
-                    new Vector2(cardWidth, cardHeight));
+                UiBox.Set(card, (panelWidth / 2f) + x - (cardWidth / 2f), cardTop, cardWidth, cardHeight);
                 cards[i] = card;
 
                 selectionAccents[i] = kit.NewSolid("SelectedAccent", card, UiTheme.Accent);
-                UiLayout.Place(
-                    selectionAccents[i],
-                    new Vector2(0.5f, 0f),
-                    new Vector2(0.5f, 0f),
-                    Vector2.Zero,
-                    new Vector2(Mathf.Max(1f, cardWidth - 24f), 5f));
+                UiBox.Set(selectionAccents[i], 12f, 0f, Mathf.Max(1f, cardWidth - 24f), 5f);
                 selectionAccents[i].Visible = false;
 
                 Label rarity = kit.NewText(
@@ -146,49 +124,33 @@ namespace GameHub.Survivor
                     true,
                     TextAlign.Center,
                     SurvivorLocalization.RarityColor(choices[i].Definition.Rarity));
-                UiLayout.Place(
-                    rarity,
-                    new Vector2(0.5f, 0f),
-                    new Vector2(0f, Mathf.Min(12f, cardHeight * 0.04f)),
-                    new Vector2(Mathf.Max(1f, cardWidth - 28f), Mathf.Min(24f, cardHeight * 0.12f)));
+                UiBox.Set(rarity, 14f, Mathf.Min(12f, cardHeight * 0.04f), Mathf.Max(1f, cardWidth - 28f), Mathf.Min(24f, cardHeight * 0.12f));
                 rarity.Text = SurvivorLocalization.RarityName(choices[i].Definition.Rarity);
 
                 Label name = kit.NewText("Name", card, UiTheme.Heading, true, TextAlign.Center, UiTheme.Text);
-                UiLayout.Place(
-                    name,
-                    new Vector2(0.5f, 0f),
-                    new Vector2(0f, nameTop),
-                    new Vector2(Mathf.Max(1f, cardWidth - 28f), nameHeight));
+                UiBox.Set(name, 14f, nameTop, Mathf.Max(1f, cardWidth - 28f), nameHeight);
                 name.Text = choices[i].Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
                 name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 
                 Label description = kit.NewText("Description", card, UiTheme.Small, false, TextAlign.Center, UiTheme.TextDim);
-                UiLayout.Place(
-                    description,
-                    new Vector2(0.5f, 0f),
-                    new Vector2(0f, descriptionTop),
-                    new Vector2(Mathf.Max(1f, cardWidth - 34f), descriptionHeight));
+                UiBox.Set(description, 17f, descriptionTop, Mathf.Max(1f, cardWidth - 34f), descriptionHeight);
                 description.Text = choices[i].Definition.DescriptionFor(UFeelAPI.SpeechToText.Language);
                 description.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 
                 if (choices[i].SpellLevel > 0)
-                    AddLevelPips(kit, card, pipTop, choices[i].SpellLevel);
+                    AddLevelPips(kit, card, cardWidth, pipTop, choices[i].SpellLevel);
 
                 phraseLabels[i] = kit.NewText("Phrase", card, UiTheme.Body, true, TextAlign.Center, UiTheme.Accent);
-                UiLayout.Place(
-                    phraseLabels[i],
-                    new Vector2(0.5f, 0f),
-                    new Vector2(0f, phraseTop),
-                    new Vector2(Mathf.Max(1f, cardWidth - 28f), phraseHeight));
+                UiBox.Set(phraseLabels[i], 14f, phraseTop, Mathf.Max(1f, cardWidth - 28f), phraseHeight);
                 phraseLabels[i].AutowrapMode = TextServer.AutowrapMode.WordSmart;
                 phraseLabels[i].Text = SurvivorLocalization.Text("SAY", "DITES") +
                     $" \"{choices[i].Phrases[0].ToUpperInvariant()}\"";
             }
 
-            statsPanel = new SurvivorStatsPanel(kit, canvas, new Vector2(panelWidth - 48f, panelHeight - 48f), statLines)
-            {
-                Visible = false,
-            };
+            statsOverlay = kit.NewRounded("StatsOverlay", panel, UiTheme.Backdrop, 14f);
+            UiBox.Set(statsOverlay, 16f, 16f, panelWidth - 32f, panelHeight - 32f - cardBottomPadding);
+            statsView = new SurvivorStatsView(kit, statsOverlay, new Rect2(16f, 16f, panelWidth - 64f, panelHeight - 64f - cardBottomPadding), stats);
+            statsOverlay.Visible = false;
             RefreshCardSelection();
         }
 
@@ -202,17 +164,22 @@ namespace GameHub.Survivor
             if (!UiFocus.IsFree)
                 return null;
 
-            if (statsPanel.Visible)
+            if (mouse.Pressed && mouse.IsOver(statsButton))
             {
-                if (statsPanel.BackRequested(mouse))
-                    statsPanel.Visible = false;
-
+                statsOverlay.Visible = !statsOverlay.Visible;
+                GameSounds.Play(statsOverlay.Visible ? SoundCue.MenuConfirm : SoundCue.MenuBack);
                 return null;
             }
 
-            if (mouse.Pressed && mouse.IsOver(statsButton))
+            if (statsOverlay.Visible)
             {
-                statsPanel.Visible = true;
+                statsView.Tick(deltaTime, mouse);
+                if (MenuKeys.Back())
+                {
+                    statsOverlay.Visible = false;
+                    GameSounds.Play(SoundCue.MenuBack);
+                }
+
                 return null;
             }
 
@@ -235,7 +202,7 @@ namespace GameHub.Survivor
 
         public int? ConfirmSelection()
         {
-            if (selectedIndex < 0 || statsPanel.Visible)
+            if (selectedIndex < 0 || statsOverlay.Visible)
                 return null;
 
             SurvivorSounds.Play(SurvivorSound.UpgradePick);
@@ -249,7 +216,7 @@ namespace GameHub.Survivor
 
         public int? HandleVoice(IReadOnlyList<string> commandIds, string chooseId)
         {
-            if (statsPanel.Visible)
+            if (statsOverlay.Visible)
                 return null;
 
             int best = -1;
@@ -281,7 +248,7 @@ namespace GameHub.Survivor
             return -1;
         }
 
-        private void AddLevelPips(UiKit kit, Control card, float top, int level)
+        private void AddLevelPips(UiKit kit, Control card, float cardWidth, float top, int level)
         {
             const int count = SurvivorSpellController.MaximumSpellLevel;
             const float rowWidth = (count * PipSize) + ((count - 1) * PipGap);
@@ -289,12 +256,7 @@ namespace GameHub.Survivor
             {
                 Color color = i < level ? UiTheme.Accent : EmptyPip;
                 TextureRect pip = UiKit.NewImage("LevelPip", card, kit.Sprites.Circle, color);
-                UiLayout.Place(
-                    pip,
-                    new Vector2(0.5f, 0f),
-                    new Vector2(0.5f, 0f),
-                    new Vector2((-rowWidth / 2f) + (PipSize / 2f) + (i * (PipSize + PipGap)), top + ((PipRowHeight - PipSize) / 2f)),
-                    new Vector2(PipSize, PipSize));
+                UiBox.Set(pip, (cardWidth / 2f) - (rowWidth / 2f) + (i * (PipSize + PipGap)), top + ((PipRowHeight - PipSize) / 2f), PipSize, PipSize);
                 if (i == level)
                 {
                     pip.SelfModulate = UiTheme.Warning;
