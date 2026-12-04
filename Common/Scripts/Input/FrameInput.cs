@@ -39,6 +39,13 @@ namespace GameHub.Common
         {
             ProcessMode = ProcessModeEnum.Always;
             ProcessPriority = int.MinValue;
+            Input.Singleton.JoyConnectionChanged += OnJoyConnectionChanged;
+            PadInput.RefreshDevices();
+        }
+
+        public override void _ExitTree()
+        {
+            Input.Singleton.JoyConnectionChanged -= OnJoyConnectionChanged;
         }
 
         public override void _Input(InputEvent inputEvent)
@@ -94,6 +101,12 @@ namespace GameHub.Common
             pendingMotion = Vector2.Zero;
             pendingScroll = 0f;
             pendingClick = false;
+            PadInput.Poll();
+        }
+
+        private static void OnJoyConnectionChanged(long device, bool connected)
+        {
+            PadInput.RefreshDevices();
         }
 
         private static void Swap(HashSet<Key> current, HashSet<Key> pending)

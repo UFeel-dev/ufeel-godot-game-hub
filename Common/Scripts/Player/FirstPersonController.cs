@@ -6,6 +6,7 @@ namespace GameHub.Common
     {
         private const float MaxPitch = 89f;
         private const float MouseScale = 0.07f;
+        private const float PadLookDegreesPerSecond = 70f;
         private const float StepHeight = 0.3f;
         private const float StepProbe = 0.05f;
         private const float StepClearance = 0.01f;
@@ -54,7 +55,7 @@ namespace GameHub.Common
             if (isMouseLookEnabled)
             {
                 Move((float)delta);
-                Look();
+                Look((float)delta);
             }
 
             if (KeyBinds.Down(KeyAction.FreeMouse))
@@ -124,9 +125,9 @@ namespace GameHub.Common
             GlobalPosition += Vector3.Up * rise;
         }
 
-        private void Look()
+        private void Look(float deltaTime)
         {
-            Vector2 mouse = FrameInput.MouseDelta * MouseScale;
+            Vector2 mouse = (FrameInput.MouseDelta * MouseScale) + (new Vector2(PadInput.Look.X, -PadInput.Look.Y) * (PadLookDegreesPerSecond * deltaTime));
             Vector2 delta = new Vector2(mouse.X, GameSettings.InvertLook ? mouse.Y : -mouse.Y) * (mouseSensitivity * GameSettings.LookMultiplier);
 
             pitch = Mathf.Clamp(pitch - delta.Y, -MaxPitch, MaxPitch);

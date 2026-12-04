@@ -133,11 +133,7 @@ namespace GameHub.Survivor
             if (IsMovementOverridden)
                 return;
 
-            Vector2 movement = new(KeyBinds.HorizontalAxis(), -KeyBinds.VerticalAxis());
-            if (IsMouseControl)
-                movement = GetMouseMovement();
-            else if (GazePoint.HasValue)
-                movement = ApplyDeadZone(gazeDirection);
+            Vector2 movement = ReadMovement();
             if (movement.LengthSquared() > 1f)
                 movement = movement.Normalized();
 
@@ -258,6 +254,19 @@ namespace GameHub.Survivor
                 return HitFlashTint;
 
             return Buffs.IsInvulnerable ? InvulnerableTint : Colors.White;
+        }
+
+        /// <summary>Gets the movement from the gamepad when it moves, else from the mouse, the gaze or the keys.</summary>
+        private Vector2 ReadMovement()
+        {
+            Vector2 keys = new(KeyBinds.HorizontalAxis(), -KeyBinds.VerticalAxis());
+            if (PadInput.Move != Vector2.Zero)
+                return keys;
+
+            if (IsMouseControl)
+                return GetMouseMovement();
+
+            return GazePoint.HasValue ? ApplyDeadZone(gazeDirection) : keys;
         }
 
         private void LeaveHasteAfterimage(float deltaTime, Vector2 movement)
