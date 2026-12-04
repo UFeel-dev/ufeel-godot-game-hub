@@ -29,6 +29,8 @@ namespace GameHub.Survivor
 
         public int Count => orbs.Count;
 
+        public static SurvivorOrbField? Current { get; private set; }
+
         public void Initialize(SurvivorGameManager owner, SurvivorPlayerController target)
         {
             manager = owner;
@@ -38,6 +40,49 @@ namespace GameHub.Survivor
         public override void _EnterTree()
         {
             ZIndex = 4;
+            Current = this;
+        }
+
+        public override void _ExitTree()
+        {
+            if (Current == this)
+                Current = null;
+        }
+
+        public bool TryFindNearest(Vector2 from, float radius, out Vector2 position)
+        {
+            position = Vector2.Zero;
+            float best = radius * radius;
+            bool found = false;
+            foreach (Orb orb in orbs)
+            {
+                float distance = orb.Position.DistanceSquaredTo(from);
+                if (orb.Attracted || distance > best)
+                    continue;
+
+                best = distance;
+                position = orb.Position;
+                found = true;
+            }
+
+            return found;
+        }
+
+        public int TakeNear(Vector2 center, float radius)
+        {
+            int taken = 0;
+            for (int i = orbs.Count - 1; i >= 0; i--)
+            {
+                if (orbs[i].Attracted || orbs[i].Position.DistanceSquaredTo(center) > radius * radius)
+                    continue;
+
+                taken += orbs[i].Amount;
+                orbs[i] = orbs[^1];
+                orbs.RemoveAt(orbs.Count - 1);
+                dirty = true;
+            }
+
+            return taken;
         }
 
         public void Spawn(Vector2 position, int amount)
