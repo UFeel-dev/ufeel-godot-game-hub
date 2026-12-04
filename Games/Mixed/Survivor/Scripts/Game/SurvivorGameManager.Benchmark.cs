@@ -81,11 +81,11 @@ namespace GameHub.Survivor
             benchmarkElapsed += unscaledDelta;
             benchmarkReportTimer -= unscaledDelta;
 
-            if (stage.Boss != null && !bossSpawned && benchmarkElapsed >= BenchmarkBossSeconds)
+            if (bossIndex == 0 && stage.BossAt(0) is SurvivorEnemyDefinition benchmarkBoss && benchmarkElapsed >= BenchmarkBossSeconds)
             {
                 bossWarned = true;
-                bossSpawned = true;
-                boss = spawnDirector.SpawnBoss(stage.Boss) as SurvivorBossBase;
+                bossIndex = 1;
+                boss = spawnDirector.SpawnBoss(benchmarkBoss) as SurvivorBossBase;
                 GD.Print(FormattableString.Invariant($"Survivor benchmark: boss {boss?.Definition?.DisplayName ?? "missing"} with {boss?.MaxHealth ?? 0} health"));
             }
 

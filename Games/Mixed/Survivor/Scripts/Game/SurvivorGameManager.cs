@@ -29,6 +29,7 @@ namespace GameHub.Survivor
         private const float BossWarningSeconds = 10f;
         private const float BossVictoryDelay = 2.5f;
         private const float BossPhaseShake = 0.6f;
+        private const string StageArgument = "--survivor-stage=";
 
         private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
 
@@ -38,7 +39,7 @@ namespace GameHub.Survivor
         [Export] private SurvivorUpgradeCatalog upgradeCatalog = null!;
         [Export] private SurvivorSpawnDirector spawnDirector = null!;
         [Export] private SurvivorCueLibrary cueLibrary = null!;
-        [Export] private SurvivorStageDefinition stage = null!;
+        [Export] private SurvivorStageCatalog stageCatalog = null!;
 
         private readonly SurvivorScoreManager score = new();
         private readonly SurvivorRunProgression progression = new();
@@ -66,9 +67,11 @@ namespace GameHub.Survivor
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
         private float heartbeatTimer;
+        private SurvivorStageDefinition stage = null!;
         private SurvivorBossBase? boss;
         private bool bossWarned;
-        private bool bossSpawned;
+        private bool bossDefeated;
+        private int bossIndex;
         private float bossDefeatedTime;
 
         public SurvivorRunStats Stats { get; } = new();
@@ -97,20 +100,26 @@ namespace GameHub.Survivor
         {
             ProcessMode = ProcessModeEnum.Always;
             if (spawnPoint == null || playerHealth == null || playerHealth.MaxHealth <= 0 ||
-                spellController == null || upgradeCatalog == null || spawnDirector == null || cueLibrary == null || stage == null)
+                spellController == null || upgradeCatalog == null || spawnDirector == null || cueLibrary == null ||
+                stageCatalog == null || stageCatalog.Stages.Count == 0)
             {
-                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, spawn director, upgrade catalog, cue library, stage, and player health with a positive maximum.");
+                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, spawn director, upgrade catalog, cue library, stages, and player health with a positive maximum.");
                 SetProcess(false);
                 return;
             }
 
-            string? stageError = stage.ValidationError();
-            if (stageError != null)
+            foreach (SurvivorStageDefinition? candidate in stageCatalog.Stages)
             {
-                GD.PushError($"Survivor stage '{stage.Id}' is invalid: {stageError}.");
-                SetProcess(false);
-                return;
+                string? stageError = candidate == null ? "it is empty" : candidate.ValidationError();
+                if (stageError != null)
+                {
+                    GD.PushError($"Survivor stage '{candidate?.Id}' is invalid: {stageError}.");
+                    SetProcess(false);
+                    return;
+                }
             }
+
+            stage = StageFromArguments() ?? stageCatalog.Stages[0];
 
             try
             {
@@ -125,8 +134,7 @@ namespace GameHub.Survivor
                 return;
             }
 
-            if (SurvivorArena.Current != null && stage.Theme != null)
-                SurvivorArena.Current.Theme = stage.Theme;
+            SelectStage(stage);
 
             AddChild(new SurvivorEnemyRegistry { Name = "EnemyRegistry" });
             AddChild(new SurvivorAudio { Name = "Audio", Library = cueLibrary });
@@ -187,7 +195,8 @@ namespace GameHub.Survivor
             playerDamageCooldown = Mathf.Max(0f, playerDamageCooldown - deltaTime);
             ProcessDeaths();
             UpdateWaveEvent();
-            if (((stage.Boss == null && score.SurvivalTime >= stage.DurationSeconds) || UpdateBoss(deltaTime)) && !IsBenchmark)
+            bool timeUp = stage.Boss == null && !stage.Endless && score.SurvivalTime >= stage.DurationSeconds;
+            if ((timeUp || UpdateBoss(deltaTime)) && !IsBenchmark)
             {
                 EndRun(victory: true);
                 return;
@@ -197,6 +206,31 @@ namespace GameHub.Survivor
             TickHeartbeat(deltaTime);
         }
 
+        private void SelectStage(SurvivorStageDefinition selected)
+        {
+            stage = selected;
+            if (SurvivorArena.Current != null && stage.Theme != null)
+                SurvivorArena.Current.Theme = stage.Theme;
+        }
+
+        private SurvivorStageDefinition? StageFromArguments()
+        {
+            foreach (string argument in OS.GetCmdlineUserArgs())
+            {
+                if (!argument.StartsWith(StageArgument, StringComparison.Ordinal))
+                    continue;
+
+                string id = argument[StageArgument.Length..];
+                SurvivorStageDefinition? found = stageCatalog.Stages.FirstOrDefault(candidate => candidate.Id == id);
+                if (found == null)
+                    GD.PushWarning($"No Survivor stage has the id '{id}'.");
+
+                return found;
+            }
+
+            return null;
+        }
+
         private static string BossName(SurvivorEnemyBase enemy)
         {
             return (enemy.Definition?.DisplayNameFor(UFeelAPI.SpeechToText.Language) ?? "Boss").ToUpperInvariant();
@@ -204,40 +238,56 @@ namespace GameHub.Survivor
 
         private bool UpdateBoss(float deltaTime)
         {
-            if (stage.Boss == null)
-                return false;
-
-            float time = score.SurvivalTime;
-            if (!bossWarned && time >= stage.BossSeconds - BossWarningSeconds)
-            {
-                bossWarned = true;
-                hud!.ShowBanner(SurvivorLocalization.Text("BOSS INCOMING", "BOSS EN APPROCHE"), UiTheme.Danger);
-                SurvivorSounds.Play(SurvivorSound.WaveHorn);
-            }
-
-            if (!bossSpawned && time >= stage.BossSeconds)
-            {
-                bossSpawned = true;
-                boss = spawnDirector.SpawnBoss(stage.Boss) as SurvivorBossBase;
-                if (boss == null)
-                    GD.PushError($"Survivor stage '{stage.Id}' names a boss whose scene is not a {nameof(SurvivorBossBase)}.");
-
-                music.BossActive = true;
-            }
-
-            if (!bossSpawned)
-                return false;
-
             if (IsBossFight)
             {
                 hud!.SetBoss(BossName(boss!), boss!.HealthRatio);
                 return false;
             }
 
-            hud!.SetBoss(null, 0f);
-            music.BossActive = false;
-            bossDefeatedTime += deltaTime;
-            return bossDefeatedTime >= BossVictoryDelay;
+            if (boss != null || bossDefeated)
+            {
+                if (boss != null)
+                {
+                    boss = null;
+                    bossDefeated = true;
+                    bossWarned = false;
+                    hud!.SetBoss(null, 0f);
+                    music.BossActive = false;
+                }
+
+                if (!stage.Endless)
+                {
+                    bossDefeatedTime += deltaTime;
+                    return bossDefeatedTime >= BossVictoryDelay;
+                }
+
+                bossDefeated = false;
+            }
+
+            SurvivorEnemyDefinition? next = stage.BossAt(bossIndex);
+            if (next == null)
+                return false;
+
+            float time = score.SurvivalTime;
+            float bossTime = stage.BossTime(bossIndex);
+            if (!bossWarned && time >= bossTime - BossWarningSeconds)
+            {
+                bossWarned = true;
+                hud!.ShowBanner(SurvivorLocalization.Text("BOSS INCOMING", "BOSS EN APPROCHE"), UiTheme.Danger);
+                SurvivorSounds.Play(SurvivorSound.WaveHorn);
+            }
+
+            if (time < bossTime)
+                return false;
+
+            bossIndex++;
+            boss = spawnDirector.SpawnBoss(next) as SurvivorBossBase;
+            if (boss == null)
+                GD.PushError($"Survivor stage '{stage.Id}' names a boss whose scene is not a {nameof(SurvivorBossBase)}.");
+            else
+                music.BossActive = true;
+
+            return false;
         }
 
         private void TickMusic(float unscaledDelta)
@@ -454,7 +504,8 @@ namespace GameHub.Survivor
         {
             boss = null;
             bossWarned = false;
-            bossSpawned = false;
+            bossDefeated = false;
+            bossIndex = 0;
             bossDefeatedTime = 0f;
             music.BossActive = false;
             hud!.SetBoss(null, 0f);
@@ -472,6 +523,7 @@ namespace GameHub.Survivor
             player!.ResetForRun(spawnPoint.GlobalPosition);
             state = SurvivorGameState.Playing;
             hud!.SetVisible(true);
+            hud.ShowBanner(stage.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant(), UiTheme.Accent);
             GameSounds.Play(SoundCue.Start);
         }
 

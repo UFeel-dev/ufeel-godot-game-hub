@@ -113,8 +113,15 @@ namespace GameHub.Survivor
                     isEnabled: () => score.SurvivalTime < stage.DurationSeconds - VictoryTestLead),
                 SurvivorDebugRow.Command(
                     "Jump to boss warning",
-                    () => Skip(stage.BossSeconds - BossWarningSeconds - 2f - score.SurvivalTime),
-                    isEnabled: () => stage.Boss != null && !bossSpawned && score.SurvivalTime < stage.BossSeconds - BossWarningSeconds - 2f),
+                    () => Skip(stage.BossTime(bossIndex) - BossWarningSeconds - 2f - score.SurvivalTime),
+                    isEnabled: () => stage.BossAt(bossIndex) != null && !IsBossFight && score.SurvivalTime < stage.BossTime(bossIndex) - BossWarningSeconds - 2f),
+                SurvivorDebugRow.Choice("Stage", () => stage.DisplayName, direction =>
+                {
+                    int count = stageCatalog.Stages.Count;
+                    int index = (stageCatalog.Stages.IndexOf(stage) + direction + count) % count;
+                    SelectStage(stageCatalog.Stages[index]);
+                    return $"Stage {stage.DisplayName}";
+                }),
                 SurvivorDebugRow.Resume("Win now", () => EndRun(victory: true)),
                 SurvivorDebugRow.Resume("Lose now", () => EndRun(victory: false)),
                 SurvivorDebugRow.Choice("Arena theme", () => ThemeNames[debugTheme], direction =>

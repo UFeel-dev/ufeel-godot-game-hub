@@ -53,6 +53,16 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "0,3600,1,or_greater")]
         public float BossSeconds { get; set; }
 
+        [Export] public bool Endless { get; set; }
+
+        [Export] public Godot.Collections.Array<SurvivorEnemyDefinition> BossCycle { get; private set; } = new();
+
+        [Export(PropertyHint.Range, "0,3600,1,or_greater")]
+        public float BossInterval { get; set; } = 300f;
+
+        [Export(PropertyHint.Range, "0,2,0.01")]
+        public float EndlessHealthPerMinute { get; set; }
+
         public string DisplayNameFor(SpeechLanguage language)
         {
             return language == SpeechLanguage.French && !string.IsNullOrWhiteSpace(FrenchDisplayName) ? FrenchDisplayName : DisplayName;
@@ -62,10 +72,23 @@ namespace GameHub.Survivor
         {
             float minutes = Mathf.Max(0f, seconds) / 60f;
             float health = HealthMultiplier * (1f + (HealthPerMinute * minutes) + (HealthPerMinuteSquared * minutes * minutes));
+            if (Endless)
+                health *= 1f + (EndlessHealthPerMinute * Mathf.Max(0f, minutes - (DurationSeconds / 60f)));
+
             float damage = DamageMultiplier * (1f + (DamagePerMinute * minutes));
             float speed = 1f + Mathf.Min(MaxSpeedBonus, SpeedPerMinute * minutes);
             return new SurvivorEnemyScaling(health, damage, speed);
         }
+
+        public SurvivorEnemyDefinition? BossAt(int index)
+        {
+            if (!Endless)
+                return index == 0 ? Boss : null;
+
+            return BossCycle.Count == 0 ? null : BossCycle[index % BossCycle.Count];
+        }
+
+        public float BossTime(int index) => BossSeconds + (Endless ? index * BossInterval : 0f);
 
         public SurvivorWaveSegment? SegmentAt(float seconds)
         {
@@ -109,6 +132,16 @@ namespace GameHub.Survivor
             foreach (SurvivorScriptedSpawn? spawn in ScriptedSpawns)
             {
                 string? error = spawn == null ? "a stage lists an empty scripted spawn" : spawn.ValidationError();
+                if (error != null)
+                    return error;
+            }
+
+            if (Endless && (BossCycle.Count == 0 || !SurvivorValidation.IsPositive(BossInterval)))
+                return "an endless stage needs a boss cycle and a positive boss interval";
+
+            foreach (SurvivorEnemyDefinition? boss in BossCycle)
+            {
+                string? error = boss == null ? "a stage lists an empty boss" : boss.ValidationError();
                 if (error != null)
                     return error;
             }
