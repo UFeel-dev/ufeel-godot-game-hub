@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
@@ -66,6 +67,34 @@ namespace UFeel
                     CancellationToken.None,
                     TaskContinuationOptions.OnlyOnFaulted,
                     TaskScheduler.Default);
+            }
+
+            /// <summary>
+            /// Takes the oldest utterance event heard while detection runs: partials while the player speaks, then
+            /// one final per <see cref="SpeechUtterance.Id"/>. The 64 latest events are kept.
+            /// </summary>
+            public static bool TryDequeueUtterance([NotNullWhen(true)] out SpeechUtterance? utterance)
+            {
+                utterance = null;
+                return session != null && session.TryDequeueSpeechUtterance(out utterance);
+            }
+
+            public static void ClearUtterances() => session?.ClearSpeechUtterances();
+
+            /// <summary>Sets how fast an utterance ends once the player stops speaking. Kept across language changes.</summary>
+            public static void SetEndpointer(SpeechEndpointer endpointer)
+            {
+                session?.SetSpeechEndpointerAsync(endpointer).ContinueWith(
+                    task => LogException(task.Exception!),
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted,
+                    TaskScheduler.Default);
+            }
+
+            /// <summary>Whether the speech model of the current language can recognize this lowercase word. False while UFeel is not running.</summary>
+            public static Task<bool> IsWordKnownAsync(string word)
+            {
+                return session?.IsSpeechWordKnownAsync(word) ?? Task.FromResult(false);
             }
 
             public static Task<IReadOnlyList<MicrophoneDevice>> GetMicrophonesAsync()
