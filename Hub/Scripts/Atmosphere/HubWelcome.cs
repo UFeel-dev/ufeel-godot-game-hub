@@ -10,7 +10,7 @@ namespace GameHub.Hub
         private const float Width = 1100f;
         private const int ContinueAction = 1;
 
-        private static readonly KeyHint[] Hints = { new("Continue", ContinueAction, "Enter") };
+        private static readonly KeyHint[] Hints = { new("Continue", ContinueAction, HintKey.Confirm) };
 
         private readonly Control canvas;
         private readonly Scrim scrim;

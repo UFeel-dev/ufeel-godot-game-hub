@@ -20,11 +20,11 @@ namespace GameHub.Survivor
 
         private static readonly KeyHint[] Hints =
         {
-            new("Category", 0, "Tab"),
+            new("Category", 0, HintKey.Tabs),
             new("Select", 0, KeyHint.Up, KeyHint.Down),
             new("Adjust", 0, KeyHint.Left, KeyHint.Right),
-            new("Run", 0, "Enter"),
-            new("Resume", ResumeAction, "Esc"),
+            new("Run", 0, HintKey.Confirm),
+            new("Resume", ResumeAction, HintKey.Back),
         };
 
         private readonly IReadOnlyList<(string Name, IReadOnlyList<SurvivorDebugRow> Rows)> categories;

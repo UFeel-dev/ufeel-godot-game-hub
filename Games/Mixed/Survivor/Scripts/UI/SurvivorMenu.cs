@@ -17,8 +17,8 @@ namespace GameHub.Survivor
             return new[]
             {
                 new KeyHint(SurvivorLocalization.Text("Select", "S\u00e9lectionner"), 0, KeyHint.Up, KeyHint.Down),
-                new KeyHint(SurvivorLocalization.Text("Choose", "Choisir"), ConfirmAction, "Enter"),
-                new KeyHint(SurvivorLocalization.Text("Back", "Retour"), BackAction, "Esc"),
+                new KeyHint(SurvivorLocalization.Text("Choose", "Choisir"), ConfirmAction, HintKey.Confirm),
+                new KeyHint(SurvivorLocalization.Text("Back", "Retour"), BackAction, HintKey.Back),
             };
         }
 
