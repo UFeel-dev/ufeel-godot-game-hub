@@ -29,6 +29,7 @@ namespace GameHub.Survivor
         private int spawnCount = 10;
         private SurvivorSound debugSound;
         private SurvivorSpawnPattern debugPattern;
+        private SurvivorEliteModifier debugElite;
         private int debugTheme;
         private int debugTab;
         private int debugRow;
@@ -214,6 +215,14 @@ namespace GameHub.Survivor
                 }));
             }
 
+            rows.Add(SurvivorDebugRow.Choice("Spawn elite", () => debugElite.ToString(), direction =>
+            {
+                int count = Enum.GetValues<SurvivorEliteModifier>().Length;
+                debugElite = (SurvivorEliteModifier)(((int)debugElite + direction + count) % count);
+                SurvivorEnemyDefinition enemy = spawnDirector.EnemyTypes[(int)debugElite % spawnDirector.EnemyTypes.Count];
+                spawnDirector.SpawnElite(enemy, debugElite);
+                return $"Spawned a {debugElite} {enemy.DisplayName}";
+            }));
             rows.Add(SurvivorDebugRow.Choice("Spawn pattern", () => debugPattern.ToString(), direction =>
             {
                 int count = Enum.GetValues<SurvivorSpawnPattern>().Length;

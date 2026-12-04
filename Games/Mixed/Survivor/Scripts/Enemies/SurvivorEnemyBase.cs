@@ -11,6 +11,18 @@ namespace GameHub.Survivor
         private const float StatusRingWidth = 3f;
         private const float ConfusedRetargetInterval = 0.5f;
         private const float DefaultBodyRadius = 16f;
+        private const int ArmoredBonus = 2;
+        private const float ArmoredKnockbackResistance = 0.8f;
+        private const float SwiftSpeed = 1.5f;
+        private const float FrenzyThreshold = 0.5f;
+        private const float FrenzySpeed = 1.6f;
+        private const float VampiricRegeneration = 0.03f;
+        private const float VolatileRadius = 100f;
+        private const float VolatileWarning = 0.8f;
+        private const int VolatileDamage = 2;
+        private const int SplittingCopies = 2;
+        private const float EliteRingGap = 6f;
+        private const float EliteRingWidth = 3f;
 
         [Export] private SurvivorHealth health = null!;
         [Export(PropertyHint.Range, "1,100,1,or_greater")] private int experienceReward = 1;
@@ -31,6 +43,7 @@ namespace GameHub.Survivor
         private int scaledContactDamage = 1;
         private float speedScale = 1f;
         private float damageScale = 1f;
+        private float vampiricHealing;
 
         public SurvivorStatusEffects Statuses { get; } = new();
 
@@ -41,6 +54,12 @@ namespace GameHub.Survivor
         public int MaxHealth => health.MaxHealth;
 
         public bool IsHurt => IsAlive && health.CurrentHealth < health.MaxHealth;
+
+        public SurvivorEliteModifier? Elite { get; private set; }
+
+        private bool IsFrenzied => Elite == SurvivorEliteModifier.Frenzied && health.CurrentHealth < health.MaxHealth * FrenzyThreshold;
+
+        private SurvivorEnemyTier StatusTier => Elite != null ? SurvivorEnemyTier.Elite : Definition?.Tier ?? SurvivorEnemyTier.Fodder;
 
         protected int BonusExperience { get; set; }
 
@@ -81,13 +100,31 @@ namespace GameHub.Survivor
             health.Depleted += OnDepleted;
         }
 
-        public void Configure(SurvivorEnemyDefinition definition, SurvivorEnemyScaling scaling)
+        public void Configure(SurvivorEnemyDefinition definition, SurvivorEnemyScaling scaling, SurvivorEliteModifier? elite = null)
         {
             Definition = definition;
-            health.ScaleMaximum(scaling.Health);
+            Elite = elite;
             damageScale = scaling.Damage;
             scaledContactDamage = ScaledDamage(contactDamage);
             speedScale = scaling.Speed;
+            if (elite is SurvivorEliteModifier modifier)
+            {
+                health.ScaleMaximum(scaling.Health * SurvivorElites.HealthMultiplier);
+                scaledContactDamage += SurvivorElites.ExtraDamage;
+                speedScale *= SurvivorElites.SpeedMultiplier * (modifier == SurvivorEliteModifier.Swift ? SwiftSpeed : 1f);
+                if (modifier == SurvivorEliteModifier.Armored)
+                {
+                    armor += ArmoredBonus;
+                    knockbackResistance = Mathf.Max(knockbackResistance, ArmoredKnockbackResistance);
+                }
+
+                QueueRedraw();
+            }
+            else
+            {
+                health.ScaleMaximum(scaling.Health);
+            }
+
             OnSpawned();
         }
 
@@ -114,10 +151,13 @@ namespace GameHub.Survivor
                 return;
 
             if (!Statuses.BlocksRegeneration)
+            {
                 health.Regenerate(deltaTime);
+                RegenerateVampiric(deltaTime);
+            }
 
             Target = ResolveTarget(deltaTime);
-            movedVelocity = (Steer(deltaTime) * Statuses.MoveSpeedMultiplier * speedScale) + repulsionVelocity + pullVelocity + SeparationVelocity;
+            movedVelocity = (Steer(deltaTime) * Statuses.MoveSpeedMultiplier * speedScale * (IsFrenzied ? FrenzySpeed : 1f)) + repulsionVelocity + pullVelocity + SeparationVelocity;
             GlobalPosition = SurvivorArena.ClampInside(GlobalPosition + (movedVelocity * deltaTime), BodyRadius);
             repulsionVelocity = repulsionVelocity.MoveToward(Vector2.Zero, RepulsionDeceleration * deltaTime);
             pullVelocity = Vector2.Zero;
@@ -129,11 +169,14 @@ namespace GameHub.Survivor
         {
             if (statusRingColor is Color color)
                 DrawArc(Vector2.Zero, statusRingRadius, 0f, Mathf.Tau, 32, color, StatusRingWidth, true);
+
+            if (Elite is SurvivorEliteModifier modifier)
+                DrawArc(Vector2.Zero, statusRingRadius + EliteRingGap, 0f, Mathf.Tau, 40, SurvivorElites.Color(modifier), EliteRingWidth, true);
         }
 
         public void ApplyStatus(SurvivorStatus status, float durationScale = 1f, float damageMultiplier = 1f, string? source = null)
         {
-            SurvivorEnemyTier tier = Definition?.Tier ?? SurvivorEnemyTier.Fodder;
+            SurvivorEnemyTier tier = StatusTier;
             float resistance = SurvivorStatusResistance.For(tier, status.Kind);
             if (IsAlive && resistance > 0f)
                 Statuses.Apply(status, durationScale * resistance, damageMultiplier, source, tier != SurvivorEnemyTier.Boss);
@@ -281,13 +324,53 @@ namespace GameHub.Survivor
                 return;
             }
 
-            contactDamageCooldown = contactDamageInterval;
+            contactDamageCooldown = contactDamageInterval * (IsFrenzied ? 0.5f : 1f);
             if (Target is SurvivorEnemyBase enemy)
                 enemy.TakeDamage(scaledContactDamage);
             else if (Target is SurvivorDecoy decoy)
                 decoy.TakeHit(scaledContactDamage);
             else
                 Manager!.DamagePlayer(scaledContactDamage, GlobalPosition);
+        }
+
+        private void RegenerateVampiric(float deltaTime)
+        {
+            if (Elite != SurvivorEliteModifier.Vampiric || !IsHurt)
+                return;
+
+            vampiricHealing += health.MaxHealth * VampiricRegeneration * deltaTime;
+            int whole = Mathf.FloorToInt(vampiricHealing);
+            if (whole <= 0)
+                return;
+
+            vampiricHealing -= whole;
+            health.Heal(whole);
+        }
+
+        private void OnEliteDeath(SurvivorEliteModifier modifier)
+        {
+            if (Manager is not SurvivorGameManager manager || Definition == null)
+                return;
+
+            Vector2 position = GlobalPosition;
+            if (modifier == SurvivorEliteModifier.Volatile)
+            {
+                int damage = ScaledDamage(VolatileDamage);
+                Color color = SurvivorElites.Color(modifier);
+                SurvivorTelegraphField.Circle(position, VolatileRadius, VolatileWarning, color, () =>
+                {
+                    SurvivorSounds.PlayAt(SurvivorSound.Explosion, position);
+                    SurvivorAreaAttack.Strike(manager, position, VolatileRadius, damage, color, false);
+                });
+            }
+            else if (modifier == SurvivorEliteModifier.Splitting)
+            {
+                for (int i = 0; i < SplittingCopies; i++)
+                {
+                    Vector2 direction = Vector2.FromAngle(Mathf.Tau * i / SplittingCopies);
+                    manager.SpawnDirector.SpawnAtDeferred(Definition, position + (direction * 8f), position + (direction * 90f));
+                }
+            }
         }
 
         private void UpdateStatusRing()
@@ -307,7 +390,11 @@ namespace GameHub.Survivor
             CollisionLayer = 0;
             SetPhysicsProcess(false);
             OnDeath();
-            Manager?.EnqueueDeath(GlobalPosition, experienceReward + BonusExperience, Definition?.DeathSound ?? SurvivorSound.EnemyDeath);
+            if (Elite is SurvivorEliteModifier modifier)
+                OnEliteDeath(modifier);
+
+            int experience = (experienceReward * (Elite != null ? SurvivorElites.ExperienceMultiplier : 1)) + BonusExperience;
+            Manager?.EnqueueDeath(GlobalPosition, experience, Definition?.DeathSound ?? SurvivorSound.EnemyDeath, Elite != null);
             QueueFree();
         }
     }

@@ -32,13 +32,16 @@ namespace GameHub.Survivor
 
         public IReadOnlyList<SurvivorUpgradeDefinition> CreateChoices(
             SurvivorUpgradeContext context,
-            int choiceCount)
+            int choiceCount,
+            Func<SurvivorUpgradeDefinition, bool>? filter = null)
         {
             ArgumentNullException.ThrowIfNull(context);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(choiceCount);
 
             List<SurvivorUpgradeDefinition> eligible = Eligible(context, fallback: false);
-            if (eligible.Count == 0)
+            if (filter != null)
+                eligible.RemoveAll(definition => !filter(definition));
+            else if (eligible.Count == 0)
                 eligible = Eligible(context, fallback: true);
 
             List<SurvivorUpgradeDefinition> choices = new(Math.Min(choiceCount, eligible.Count));

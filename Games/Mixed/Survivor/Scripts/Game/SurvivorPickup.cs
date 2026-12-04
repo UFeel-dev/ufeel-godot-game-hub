@@ -7,6 +7,7 @@ namespace GameHub.Survivor
         Heart,
         Magnet,
         Bomb,
+        Chest,
     }
 
     public partial class SurvivorPickup : Node2D
@@ -22,6 +23,8 @@ namespace GameHub.Survivor
         private static readonly Color BombColor = new(0.16f, 0.16f, 0.2f);
         private static readonly Color FuseColor = new(1f, 0.75f, 0.2f);
         private static readonly Color GlowColor = new(1f, 1f, 1f, 0.18f);
+        private static readonly Color ChestColor = new(0.55f, 0.32f, 0.15f);
+        private static readonly Color ChestTrimColor = new(1f, 0.82f, 0.3f);
 
         private SurvivorGameManager manager = null!;
         private SurvivorPlayerController player = null!;
@@ -86,6 +89,12 @@ namespace GameHub.Survivor
                     DrawLine(center + new Vector2(9f, -2f), center + new Vector2(9f, -10f), MagnetColor, 6f);
                     DrawRect(new Rect2(center + new Vector2(-12f, -14f), new Vector2(6f, 5f)), MagnetTipColor);
                     DrawRect(new Rect2(center + new Vector2(6f, -14f), new Vector2(6f, 5f)), MagnetTipColor);
+                    break;
+                case SurvivorPickupKind.Chest:
+                    DrawCircle(center, 26f, new Color(ChestTrimColor, 0.25f + (0.15f * Mathf.Sin(elapsed * 5f))));
+                    DrawRect(new Rect2(center + new Vector2(-14f, -8f), new Vector2(28f, 18f)), ChestColor);
+                    DrawRect(new Rect2(center + new Vector2(-14f, -12f), new Vector2(28f, 6f)), ChestTrimColor);
+                    DrawRect(new Rect2(center + new Vector2(-3f, -4f), new Vector2(6f, 7f)), ChestTrimColor);
                     break;
                 default:
                     DrawCircle(center + new Vector2(0f, 2f), 10f, BombColor);

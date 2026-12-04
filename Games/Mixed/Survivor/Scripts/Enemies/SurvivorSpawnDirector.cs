@@ -12,6 +12,7 @@ namespace GameHub.Survivor
         private const float ClusterRadius = 90f;
         private const float SurroundArc = 1.75f;
         private const float PackSpread = 40f;
+        private const float MixedEliteChance = 0.03f;
 
         [Export] private SurvivorGameManager manager = null!;
         [Export] private SurvivorPlayerController player = null!;
@@ -91,8 +92,18 @@ namespace GameHub.Survivor
             for (int i = 0; i < groups && room > 0; i++)
             {
                 SurvivorEnemyDefinition? enemy = Choose(segment.Enemies);
-                if (enemy != null)
+                if (enemy == null)
+                    continue;
+
+                if (random.Randf() < segment.EliteChance)
+                {
+                    SpawnElite(enemy, null);
+                    room--;
+                }
+                else
+                {
                     room -= SpawnPack(enemy, room);
+                }
             }
 
             enemyTimer = segment.SpawnInterval(time);
@@ -110,11 +121,18 @@ namespace GameHub.Survivor
             {
                 SurvivorEnemyDefinition? enemy = Choose(enemyCatalog.Enemies);
                 if (enemy != null)
-                    Spawn(enemy, null);
+                    Spawn(enemy, null, random.Randf() < MixedEliteChance ? SurvivorElites.Random() : null);
             }
         }
 
-        public void SpawnPattern(SurvivorEnemyDefinition enemy, int count, SurvivorSpawnPattern pattern, float distance)
+        public void SpawnElite(SurvivorEnemyDefinition enemy, SurvivorEliteModifier? modifier)
+        {
+            SurvivorEliteModifier elite = modifier ?? SurvivorElites.Random();
+            if (Spawn(enemy, null, elite) != null)
+                manager.AnnounceElite(enemy, elite);
+        }
+
+        public void SpawnPattern(SurvivorEnemyDefinition enemy, int count, SurvivorSpawnPattern pattern, float distance, bool elite = false)
         {
             Vector2 center = player.GlobalPosition;
             float axis = random.RandfRange(0f, Mathf.Tau);
@@ -129,7 +147,9 @@ namespace GameHub.Survivor
                     SurvivorSpawnPattern.Cluster => center + (direction * distance) + (Vector2.FromAngle(random.RandfRange(0f, Mathf.Tau)) * random.RandfRange(0f, ClusterRadius)),
                     _ => center + (Vector2.FromAngle(axis + (i % 2 == 0 ? 0f : Mathf.Pi) + ((share - 0.5f) * SurroundArc)) * distance),
                 };
-                Spawn(enemy, position);
+                SurvivorEliteModifier? modifier = elite ? SurvivorElites.Random() : null;
+                if (Spawn(enemy, position, modifier) != null && modifier is SurvivorEliteModifier announced && i == 0)
+                    manager.AnnounceElite(enemy, announced);
             }
         }
 
@@ -163,7 +183,7 @@ namespace GameHub.Survivor
             {
                 SurvivorScriptedSpawn spawn = scripted[nextScripted++];
                 if (SpawningEnabled)
-                    SpawnPattern(spawn.Enemy!, spawn.Count, spawn.Pattern, spawn.Distance);
+                    SpawnPattern(spawn.Enemy!, spawn.Count, spawn.Pattern, spawn.Distance, spawn.Elite);
             }
         }
 
@@ -198,7 +218,7 @@ namespace GameHub.Survivor
             return enemies.Count > 0 ? enemies[^1] : null;
         }
 
-        private SurvivorEnemyBase? Spawn(SurvivorEnemyDefinition enemy, Vector2? position)
+        private SurvivorEnemyBase? Spawn(SurvivorEnemyDefinition enemy, Vector2? position, SurvivorEliteModifier? elite = null)
         {
             Node enemyInstance = enemy.Scene!.Instantiate();
             if (enemyInstance is not SurvivorEnemyBase instance)
@@ -214,7 +234,7 @@ namespace GameHub.Survivor
             instance.AddToGroup(SurvivorGameManager.RunEntityGroup);
             AddChild(instance);
             instance.GlobalPosition = SurvivorArena.ClampInside(target, ArenaMargin);
-            instance.Configure(enemy, manager.Stage.ScalingAt(manager.SurvivalTime));
+            instance.Configure(enemy, manager.Stage.ScalingAt(manager.SurvivalTime), elite);
             manager.AnnounceEnemy(enemy);
             return instance;
         }

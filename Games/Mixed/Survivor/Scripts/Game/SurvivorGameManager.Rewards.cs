@@ -21,6 +21,7 @@ namespace GameHub.Survivor
         private static readonly Color BombColor = new(1f, 0.6f, 0.2f);
         private static readonly Color HeartColor = new(1f, 0.35f, 0.42f);
         private static readonly Color MagnetColor = new(0.55f, 0.85f, 1f);
+        private static readonly Color ChestColor = new(1f, 0.82f, 0.3f);
 
         private readonly SurvivorCombo combo = new();
         private readonly Queue<float> recentKillTimes = new();
@@ -45,6 +46,12 @@ namespace GameHub.Survivor
                     SurvivorSounds.Play(SurvivorSound.MagnetPickup);
                     AttractAllOrbs();
                     Shout(SurvivorLocalization.WaveEventName(SurvivorWaveEvent.Magnet), MagnetColor);
+                    break;
+                case SurvivorPickupKind.Chest:
+                    SurvivorSounds.Play(SurvivorSound.ChestOpen);
+                    Shout(SurvivorLocalization.Text("CHEST!", "COFFRE !"), ChestColor);
+                    pendingChests++;
+                    OpenNextUpgrade();
                     break;
                 default:
                     Detonate(position);

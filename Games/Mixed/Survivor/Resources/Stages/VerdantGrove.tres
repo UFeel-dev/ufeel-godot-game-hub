@@ -52,6 +52,7 @@ SpawnIntervalEnd = 0.7
 GroupSizeStart = 4.0
 GroupSizeEnd = 5.0
 EnemyLimit = 65
+EliteChance = 0.01
 
 [sub_resource type="Resource" id="segment_4"]
 script = ExtResource("2_segment")
@@ -63,6 +64,7 @@ SpawnIntervalEnd = 0.6
 GroupSizeStart = 5.0
 GroupSizeEnd = 6.0
 EnemyLimit = 80
+EliteChance = 0.01
 
 [sub_resource type="Resource" id="horde_0"]
 script = ExtResource("3_scripted")
@@ -96,6 +98,15 @@ Count = 24
 Pattern = 0
 Distance = 560.0
 
+[sub_resource type="Resource" id="elite_wave"]
+script = ExtResource("3_scripted")
+TimeSeconds = 300.0
+Enemy = ExtResource("6_brute")
+Count = 3
+Pattern = 0
+Distance = 520.0
+Elite = true
+
 [resource]
 script = ExtResource("1_stage")
 Id = "verdant_grove"
@@ -110,4 +121,4 @@ DamagePerMinute = 0.1
 SpeedPerMinute = 0.015
 MaxSpeedBonus = 0.15
 Segments = Array[ExtResource("2_segment")]([SubResource("segment_0"), SubResource("segment_1"), SubResource("segment_2"), SubResource("segment_3"), SubResource("segment_4")])
-ScriptedSpawns = Array[ExtResource("3_scripted")]([SubResource("horde_0"), SubResource("horde_1"), SubResource("horde_2"), SubResource("horde_3")])
+ScriptedSpawns = Array[ExtResource("3_scripted")]([SubResource("horde_0"), SubResource("horde_1"), SubResource("horde_2"), SubResource("horde_3"), SubResource("elite_wave")])

@@ -26,6 +26,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "100,2000,10,or_greater")]
         public float Distance { get; set; } = 560f;
 
+        [Export] public bool Elite { get; set; }
+
         public string? ValidationError()
         {
             if (!SurvivorValidation.IsNonNegative(TimeSeconds) || Count <= 0 || !SurvivorValidation.IsPositive(Distance))

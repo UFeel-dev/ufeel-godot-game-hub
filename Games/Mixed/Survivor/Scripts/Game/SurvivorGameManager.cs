@@ -46,6 +46,7 @@ namespace GameHub.Survivor
         private Action<int>? screenSelected;
         private IReadOnlyList<SurvivorUpgradeDefinition> currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
         private int pendingUpgrades;
+        private int pendingChests;
         private float playerDamageCooldown;
         private SurvivorGameState state = SurvivorGameState.Menu;
         private bool gameEntered;
@@ -57,7 +58,7 @@ namespace GameHub.Survivor
         private readonly SurvivorTelegraphField telegraphs = new() { Name = "Telegraphs" };
         private readonly HashSet<string> seenEnemies = new();
         private readonly Queue<(Vector2 Position, float Time)> recentDeaths = new();
-        private readonly Queue<(Vector2 Position, int Experience, SurvivorSound Sound)> pendingDeaths = new();
+        private readonly Queue<(Vector2 Position, int Experience, SurvivorSound Sound, bool Chest)> pendingDeaths = new();
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
         private float heartbeatTimer;
@@ -256,12 +257,19 @@ namespace GameHub.Survivor
             }
         }
 
-        public void EnqueueDeath(Vector2 position, int experience, SurvivorSound sound)
+        public void AnnounceElite(SurvivorEnemyDefinition definition, SurvivorEliteModifier modifier)
+        {
+            string name = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
+            string text = SurvivorLocalization.Text($"Elite - {SurvivorElites.Name(modifier)} {name}", $"Élite - {name} {SurvivorElites.Name(modifier)}");
+            hud?.ShowBanner(text.ToUpperInvariant(), SurvivorElites.Color(modifier));
+        }
+
+        public void EnqueueDeath(Vector2 position, int experience, SurvivorSound sound, bool chest)
         {
             if (!IsRunInProgress)
                 return;
 
-            pendingDeaths.Enqueue((position, experience, sound));
+            pendingDeaths.Enqueue((position, experience, sound, chest));
             recentDeaths.Enqueue((position, score.SurvivalTime));
             if (recentDeaths.Count > RecentDeathCapacity)
                 recentDeaths.Dequeue();
@@ -271,7 +279,10 @@ namespace GameHub.Survivor
         {
             for (int i = 0; i < DeathsPerFrame && pendingDeaths.Count > 0; i++)
             {
-                (Vector2 position, int experience, SurvivorSound sound) = pendingDeaths.Dequeue();
+                (Vector2 position, int experience, SurvivorSound sound, bool chest) = pendingDeaths.Dequeue();
+                if (chest)
+                    SurvivorPickup.Spawn(GetParent(), position, SurvivorPickupKind.Chest);
+
                 SurvivorBurst.Spawn(position, DeathBurstRadius, DeathBurstColor);
                 SurvivorSounds.PlayAt(sound, position);
                 RegisterKillRewards(position, experience);
@@ -380,6 +391,7 @@ namespace GameHub.Survivor
         private void BeginRunState()
         {
             pendingUpgrades = 0;
+            pendingChests = 0;
             playerDamageCooldown = 0f;
             ResetRewards();
             Stats.Reset();
@@ -533,12 +545,22 @@ namespace GameHub.Survivor
 
         private void OpenNextUpgrade()
         {
-            if (pendingUpgrades > 0)
+            if (pendingChests > 0 || pendingUpgrades > 0)
             {
-                currentUpgradeChoices = upgradeController!.CreateChoices(CreateUpgradeContext(), UpgradeChoiceCount);
+                bool chest = pendingChests > 0;
+                currentUpgradeChoices = chest
+                    ? upgradeController!.CreateChoices(CreateUpgradeContext(), UpgradeChoiceCount, definition => definition.Effect is SurvivorSpellLevelUpgradeEffect)
+                    : upgradeController!.CreateChoices(CreateUpgradeContext(), UpgradeChoiceCount);
+                if (chest && currentUpgradeChoices.Count == 0)
+                    currentUpgradeChoices = upgradeController.CreateChoices(CreateUpgradeContext(), UpgradeChoiceCount);
+
                 if (currentUpgradeChoices.Count > 0)
                 {
-                    pendingUpgrades--;
+                    if (chest)
+                        pendingChests--;
+                    else
+                        pendingUpgrades--;
+
                     hud!.SetTarget(null);
                     state = SurvivorGameState.UpgradeSelection;
                     List<SurvivorUpgradeCard> cards = currentUpgradeChoices.Select(CreateUpgradeCard).ToList();
@@ -557,6 +579,7 @@ namespace GameHub.Survivor
             }
 
             pendingUpgrades = 0;
+            pendingChests = 0;
             spellController.ResetVoice();
             if (state == SurvivorGameState.UpgradeSelection)
             {

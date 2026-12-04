@@ -28,6 +28,9 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "1,500,1,or_greater")]
         public int EnemyLimit { get; set; } = 40;
 
+        [Export(PropertyHint.Range, "0,1,0.005")]
+        public float EliteChance { get; set; }
+
         public bool Contains(float seconds) => seconds >= StartSeconds && seconds < EndSeconds;
 
         public float SpawnInterval(float seconds) => Mathf.Lerp(SpawnIntervalStart, SpawnIntervalEnd, Progress(seconds));
@@ -40,7 +43,7 @@ namespace GameHub.Survivor
                 return "a wave segment must end after it starts";
 
             if (!SurvivorValidation.IsPositive(SpawnIntervalStart) || !SurvivorValidation.IsPositive(SpawnIntervalEnd) ||
-                GroupSizeStart < 1f || GroupSizeEnd < 1f || EnemyLimit <= 0)
+                GroupSizeStart < 1f || GroupSizeEnd < 1f || EnemyLimit <= 0 || EliteChance is < 0f or > 1f)
             {
                 return "a wave segment needs positive spawn intervals, group sizes of at least 1 and a positive enemy limit";
             }
