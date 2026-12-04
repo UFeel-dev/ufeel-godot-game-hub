@@ -41,6 +41,11 @@ namespace GameHub.Survivor
         private const float BannerPopDuration = 0.15f;
 
         private int shownCombo;
+        private (bool Mouse, string Language)? shownControlMode;
+        private (bool Enabled, string Language)? shownVoiceInput;
+        private (int Seconds, int Score, int Health, int MaxHealth)? shownStats;
+        private (int Level, int Experience, int Needed, string Language)? shownProgression;
+        private (int Wave, bool IsBreak, SurvivorWaveEvent Event, string Language)? shownWave;
         private float comboPop;
         private float bannerTime = BannerDuration;
 
@@ -149,6 +154,11 @@ namespace GameHub.Survivor
 
             foreach (SpellIndicator indicator in orderedSpellIndicators)
                 indicator.RefreshName();
+
+            shownControlMode = null;
+            shownVoiceInput = null;
+            shownProgression = null;
+            shownWave = null;
         }
 
         public void Tick(float deltaTime)
@@ -205,6 +215,11 @@ namespace GameHub.Survivor
 
         public void SetControlMode(bool mouseControl)
         {
+            (bool, string) key = (mouseControl, LanguageKey);
+            if (shownControlMode == key)
+                return;
+
+            shownControlMode = key;
             string mode = mouseControl
                 ? SurvivorLocalization.Text("MOUSE", "SOURIS")
                 : SurvivorLocalization.Text("EYE / KEYS", "YEUX / CLAV.");
@@ -215,6 +230,11 @@ namespace GameHub.Survivor
 
         public void SetVoiceInput(bool enabled)
         {
+            (bool, string) shown = (enabled, LanguageKey);
+            if (shownVoiceInput == shown)
+                return;
+
+            shownVoiceInput = shown;
             string key = KeyBinds.Label(KeyAction.ToggleVoiceInput);
             voiceInput.Text = enabled
                 ? SurvivorLocalization.Text(
@@ -229,6 +249,11 @@ namespace GameHub.Survivor
         public void SetStats(float survivalTime, int score, int health, int maxHealth)
         {
             int totalSeconds = Mathf.FloorToInt(survivalTime);
+            (int, int, int, int) key = (totalSeconds, score, health, maxHealth);
+            if (shownStats == key)
+                return;
+
+            shownStats = key;
             string time = $"{(totalSeconds / 60).ToString("00", CultureInfo.InvariantCulture)}:{(totalSeconds % 60).ToString("00", CultureInfo.InvariantCulture)}";
             stats.Text = $"{time}   {score.ToString("0000", CultureInfo.InvariantCulture)}";
 
@@ -246,6 +271,11 @@ namespace GameHub.Survivor
 
         public void SetProgression(int level, int experience, int experienceToNextLevel)
         {
+            (int, int, int, string) key = (level, experience, experienceToNextLevel, LanguageKey);
+            if (shownProgression == key)
+                return;
+
+            shownProgression = key;
             string levelLabel = SurvivorLocalization.Text("LVL", "NIV");
             progression.Text = $"{levelLabel} {level}  {experience}/{experienceToNextLevel} XP";
             float progress = Mathf.Clamp((float)experience / experienceToNextLevel, 0f, 1f);
@@ -255,6 +285,11 @@ namespace GameHub.Survivor
         public void SetWave(float survivalTime, SurvivorWaveEvent waveEvent)
         {
             bool isBreak = SurvivorWaves.IsBreak(survivalTime);
+            (int, bool, SurvivorWaveEvent, string) key = (SurvivorWaves.Number(survivalTime), isBreak, waveEvent, LanguageKey);
+            if (shownWave == key)
+                return;
+
+            shownWave = key;
             encounter.Text = SurvivorLocalization.WaveLabel(SurvivorWaves.Number(survivalTime), isBreak, waveEvent);
             Color color = isBreak ? UiTheme.TextDim : UiTheme.Accent;
             encounter.SelfModulate = waveEvent == SurvivorWaveEvent.DoubleExperience ? UiTheme.Warning : color;
@@ -276,6 +311,8 @@ namespace GameHub.Survivor
             indicator.SetLevel(level);
             LayoutSpellIndicators();
         }
+
+        private static string LanguageKey => SurvivorLocalization.Text("en", "fr");
 
         private void BuildSpellIndicators(UiKit kit, IReadOnlyList<SurvivorSpellDefinition> spells)
         {
@@ -369,6 +406,8 @@ namespace GameHub.Survivor
             private readonly TextureRect[] pips;
             private readonly SurvivorSpellDefinition definition;
             private int level;
+            private int shownSeconds = -1;
+            private int shownChargeWidth = -1;
 
             public SpellIndicator(
                 Panel panel,
@@ -404,6 +443,7 @@ namespace GameHub.Survivor
 
             public void RefreshName()
             {
+                shownSeconds = -1;
                 nameLabel.Text = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
             }
 
@@ -419,14 +459,24 @@ namespace GameHub.Survivor
 
                 float cooldown = Mathf.Clamp(remaining, 0f, duration);
                 bool ready = cooldown <= 0f;
-                cooldownLabel.Text = ready
-                    ? SurvivorLocalization.Text("READY", "PR\u00caT")
-                    : $"{Mathf.CeilToInt(cooldown)}s";
-                cooldownLabel.SelfModulate = ready ? UiTheme.Accent : UiTheme.TextDim;
-                icon.SelfModulate = ready ? definition.IconColor : UiTheme.TextFaint;
+                int seconds = Mathf.CeilToInt(cooldown);
+                if (seconds != shownSeconds)
+                {
+                    shownSeconds = seconds;
+                    cooldownLabel.Text = ready
+                        ? SurvivorLocalization.Text("READY", "PR\u00caT")
+                        : $"{seconds}s";
+                    cooldownLabel.SelfModulate = ready ? UiTheme.Accent : UiTheme.TextDim;
+                    icon.SelfModulate = ready ? definition.IconColor : UiTheme.TextFaint;
+                }
 
                 float chargeProgress = duration <= 0f ? 1f : 1f - (cooldown / duration);
-                UiLayout.SetSize(charge, new Vector2(SpellChargeWidth * chargeProgress, SpellChargeHeight));
+                int chargeWidth = Mathf.RoundToInt(SpellChargeWidth * chargeProgress);
+                if (chargeWidth == shownChargeWidth)
+                    return;
+
+                shownChargeWidth = chargeWidth;
+                UiLayout.SetSize(charge, new Vector2(chargeWidth, SpellChargeHeight));
             }
         }
     }
