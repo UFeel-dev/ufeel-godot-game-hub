@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using GameHub.Common;
 using Godot;
@@ -10,18 +11,44 @@ namespace GameHub.Survivor
     {
         private const Key DebugKey = Key.F9;
         private const string DebugArgument = "--survivor-debug";
-        private const int DebugSpawnCount = 10;
         private const float VictoryTestLead = 10f;
+        private const float SkipSeconds = 30f;
         private const int LethalDamage = 100000;
+        private const int ComboStep = 10;
 
-        private static readonly float[] DebugSpeeds = { 1f, 2f, 4f, 0.5f };
+        private static readonly float[] DebugSpeeds = { 0.25f, 0.5f, 1f, 2f, 4f };
+        private static readonly int[] SpawnCounts = { 1, 5, 10, 25 };
 
         private bool debugGodMode;
         private float debugSpeed = 1f;
-        private int debugSelection;
-        private string debugStatus = string.Empty;
+        private int spawnCount = 10;
+        private int debugTab;
+        private int debugRow;
 
         private static bool IsDebugAvailable => OS.IsDebugBuild() || OS.GetCmdlineUserArgs().Contains(DebugArgument);
+
+        private static T Step<T>(T[] values, T current, int direction)
+            where T : IEquatable<T>
+        {
+            int index = Math.Max(0, Array.FindIndex(values, value => value.Equals(current)));
+            return values[Math.Clamp(index + direction, 0, values.Length - 1)];
+        }
+
+        private static string SpeedText(float speed)
+        {
+            return FormattableString.Invariant($"x{speed}");
+        }
+
+        private static float StatStep(SurvivorStat stat)
+        {
+            return stat switch
+            {
+                SurvivorStat.Piercing => 1f,
+                SurvivorStat.Damage => 0.25f,
+                SurvivorStat.CriticalChance or SurvivorStat.CooldownReduction => 0.05f,
+                _ => 0.1f,
+            };
+        }
 
         private bool TryOpenDebugMenu()
         {
@@ -30,122 +57,227 @@ namespace GameHub.Survivor
 
             state = SurvivorGameState.Paused;
             hud!.SetTarget(null);
-            debugStatus = string.Empty;
-            OpenDebugMenu();
+            SurvivorDebugMenu menu = new(UiKit.Shared, this, DebugCategories(), debugTab, debugRow);
+            OpenScreen(menu, _ =>
+            {
+                debugTab = menu.Tab;
+                debugRow = menu.Row;
+                Action? pending = menu.Pending;
+                CloseScreen();
+                state = SurvivorGameState.Playing;
+                pending?.Invoke();
+            });
             return true;
         }
 
-        private void OpenDebugMenu()
+        private List<(string Name, IReadOnlyList<SurvivorDebugRow> Rows)> DebugCategories()
         {
-            List<(string Label, Func<string?> Run)> actions = DebugActions();
-            string[] labels = actions.Select(action => action.Label).ToArray();
-            OpenScreen(new SurvivorMenu(UiKit.Shared, this, "Debug", labels, 0, debugStatus, debugSelection), selection =>
+            return new List<(string, IReadOnlyList<SurvivorDebugRow>)>
             {
-                debugSelection = selection;
-                string? status = actions[selection].Run();
-                if (status == null)
-                    return;
-
-                debugStatus = status;
-                OpenDebugMenu();
-            });
+                ("Run", RunRows()),
+                ("Player", PlayerRows()),
+                ("Spells", SpellRows()),
+                ("Enemies", EnemyRows()),
+                ("Events", EventRows()),
+            };
         }
 
-        private List<(string Label, Func<string?> Run)> DebugActions()
+        private List<SurvivorDebugRow> RunRows()
         {
-            List<(string Label, Func<string?> Run)> actions = new()
+            return new List<SurvivorDebugRow>
             {
-                ("Resume", () => ResumeFromDebug(() => { })),
-                ($"God mode: {(debugGodMode ? "ON" : "OFF")}", () => (debugGodMode = !debugGodMode) ? "God mode on" : "God mode off"),
-                ($"Game speed: x{debugSpeed}", CycleDebugSpeed),
-                ($"Enemy spawns: {(spawnDirector.SpawningEnabled ? "ON" : "OFF")}", () => (spawnDirector.SpawningEnabled = !spawnDirector.SpawningEnabled) ? "Spawns on" : "Spawns off"),
-                ("Level up", () => ResumeFromDebug(() => CollectExperience(progression.ExperienceToNextLevel - progression.Experience))),
-                ("Unlock all spells", () => Run(spellController.UnlockAllSpells, "All spells unlocked")),
-                ("Max spell levels", () => Run(spellController.MaximizeSpellLevels, "Unlocked spells at max level")),
-                ("Reset cooldowns", () => Run(spellController.ResetCooldowns, "Cooldowns reset")),
-                ("Max all stats", () => Run(Stats.Maximize, "Stats at their caps")),
-                ("Heal to full", () => Run(() => playerHealth.Heal(playerHealth.MaxHealth), "Healed")),
-                ("Kill all enemies", () => ResumeFromDebug(KillAllEnemies)),
+                SurvivorDebugRow.Resume("Resume", () => { }),
+                SurvivorDebugRow.Toggle("God mode", () => debugGodMode, value => debugGodMode = value),
+                SurvivorDebugRow.Choice("Game speed", () => SpeedText(debugSpeed), direction =>
+                {
+                    debugSpeed = Step(DebugSpeeds, debugSpeed, direction);
+                    return $"Game speed {SpeedText(debugSpeed)}";
+                }),
+                SurvivorDebugRow.Command($"Skip {SkipSeconds:0} seconds", () => Skip(SkipSeconds), CurrentTime),
+                SurvivorDebugRow.Command("Next wave", SkipToNextWave, () => $"Wave {SurvivorWaves.Number(score.SurvivalTime)}"),
+                SurvivorDebugRow.Command(
+                    $"Jump to {SurvivorLocalization.Time((int)(SurvivorWaves.VictorySeconds - VictoryTestLead))}",
+                    () => Skip(SurvivorWaves.VictorySeconds - VictoryTestLead - score.SurvivalTime),
+                    isEnabled: () => score.SurvivalTime < SurvivorWaves.VictorySeconds - VictoryTestLead),
+                SurvivorDebugRow.Resume("Win now", () => EndRun(victory: true)),
+                SurvivorDebugRow.Resume("Lose now", () => EndRun(victory: false)),
+                SurvivorDebugRow.Command("Reset best records", ResetRecords, () => $"{SurvivorRecords.BestScore} - {SurvivorLocalization.Time(SurvivorRecords.BestSeconds)}"),
+            };
+        }
+
+        private List<SurvivorDebugRow> PlayerRows()
+        {
+            List<SurvivorDebugRow> rows = new()
+            {
+                SurvivorDebugRow.Resume("Level up", () => CollectExperience(progression.ExperienceToNextLevel - progression.Experience)),
+                SurvivorDebugRow.Command("Heal to full", HealFully, () => $"{playerHealth.CurrentHealth} / {playerHealth.MaxHealth}"),
+                SurvivorDebugRow.Command("Max all stats", () =>
+                {
+                    Stats.Maximize();
+                    return "Stats at their caps";
+                }),
+                SurvivorDebugRow.Command("Reset stats", () =>
+                {
+                    Stats.Reset();
+                    return "Stats reset";
+                }),
+                SurvivorDebugRow.Command($"Combo +{ComboStep}", AddDebugCombo, () => combo.Count.ToString(CultureInfo.InvariantCulture)),
+            };
+
+            foreach (SurvivorStat stat in SurvivorRunStats.Stats)
+            {
+                rows.Add(SurvivorDebugRow.Choice(
+                    $"Stat {SurvivorLocalization.StatLabel(stat)}",
+                    () => SurvivorLocalization.StatValue(stat, Stats.Bonus(stat)),
+                    direction =>
+                    {
+                        Stats.Add(stat, direction * StatStep(stat));
+                        return $"{SurvivorLocalization.StatLabel(stat)} {SurvivorLocalization.StatValue(stat, Stats.Bonus(stat))}";
+                    }));
+            }
+
+            return rows;
+        }
+
+        private List<SurvivorDebugRow> SpellRows()
+        {
+            List<SurvivorDebugRow> rows = new()
+            {
+                SurvivorDebugRow.Command("Unlock all spells", () =>
+                {
+                    spellController.UnlockAllSpells();
+                    return "All spells unlocked";
+                }),
+                SurvivorDebugRow.Command("Max spell levels", () =>
+                {
+                    spellController.MaximizeSpellLevels();
+                    return "Unlocked spells at max level";
+                }),
+                SurvivorDebugRow.Command("Reset cooldowns", () =>
+                {
+                    spellController.ResetCooldowns();
+                    return "Cooldowns reset";
+                }),
+            };
+
+            foreach (SurvivorSpellDefinition spell in spellController.SpellDefinitions)
+            {
+                rows.Add(SurvivorDebugRow.Choice(
+                    spell.DisplayName,
+                    () => SpellLevelText(spell.Id),
+                    direction => RaiseSpell(spell, direction),
+                    () => spellController.CanUnlockSpell(spell.Id) || spellController.CanLevelUpSpell(spell.Id)));
+            }
+
+            return rows;
+        }
+
+        private List<SurvivorDebugRow> EnemyRows()
+        {
+            List<SurvivorDebugRow> rows = new()
+            {
+                SurvivorDebugRow.Toggle("Enemy spawns", () => spawnDirector.SpawningEnabled, value => spawnDirector.SpawningEnabled = value),
+                SurvivorDebugRow.Resume("Kill all enemies", KillAllEnemies),
+                SurvivorDebugRow.Choice("Spawn count", () => spawnCount.ToString(CultureInfo.InvariantCulture), direction =>
+                {
+                    spawnCount = Step(SpawnCounts, spawnCount, direction);
+                    return $"Spawns {spawnCount} at a time";
+                }),
             };
 
             foreach (SurvivorEnemyDefinition enemy in spawnDirector.EnemyTypes)
             {
                 string name = enemy.Scene?.ResourcePath.GetFile().GetBaseName() ?? "enemy";
-                actions.Add(($"Spawn {DebugSpawnCount} {name}", () => ResumeFromDebug(() => spawnDirector.SpawnNow(enemy, DebugSpawnCount))));
+                rows.Add(SurvivorDebugRow.Command($"Spawn {name}", () =>
+                {
+                    spawnDirector.SpawnNow(enemy, spawnCount);
+                    return $"Spawned {spawnCount} {name}";
+                }));
             }
 
-            actions.AddRange(new (string, Func<string?>)[]
+            return rows;
+        }
+
+        private List<SurvivorDebugRow> EventRows()
+        {
+            return new List<SurvivorDebugRow>
             {
-                ("Next wave", () => ResumeFromDebug(SkipToNextWave)),
-                ("Event: magnet", () => ResumeFromDebug(() => TriggerWaveEvent(SurvivorWaveEvent.Magnet))),
-                ("Event: treasure", () => ResumeFromDebug(() => TriggerWaveEvent(SurvivorWaveEvent.Treasure))),
-                ("Event: double XP", () => ResumeFromDebug(() => TriggerWaveEvent(SurvivorWaveEvent.DoubleExperience))),
-                ("Drop heart, magnet and bomb", () => ResumeFromDebug(DropAllPickups)),
-                ("Combo +10", () => ResumeFromDebug(AddDebugCombo)),
-                ($"Jump to {SurvivorLocalization.Time((int)(SurvivorWaves.VictorySeconds - VictoryTestLead))}", () => ResumeFromDebug(() => score.Skip(Math.Max(0.1f, SurvivorWaves.VictorySeconds - VictoryTestLead - score.SurvivalTime)))),
-                ("Win now", () => EndFromDebug(victory: true)),
-                ("Lose now", () => EndFromDebug(victory: false)),
-                ("Reset best records", () => Run(SurvivorRecords.Reset, "Records reset")),
-            });
-            return actions;
+                SurvivorDebugRow.Resume("Event magnet", () => TriggerWaveEvent(SurvivorWaveEvent.Magnet)),
+                SurvivorDebugRow.Resume("Event treasure", () => TriggerWaveEvent(SurvivorWaveEvent.Treasure)),
+                SurvivorDebugRow.Resume("Event double XP", () => TriggerWaveEvent(SurvivorWaveEvent.DoubleExperience)),
+                SurvivorDebugRow.Command("Drop heart", () => Drop(SurvivorPickupKind.Heart, new Vector2(-120f, -90f))),
+                SurvivorDebugRow.Command("Drop magnet", () => Drop(SurvivorPickupKind.Magnet, new Vector2(0f, -150f))),
+                SurvivorDebugRow.Command("Drop bomb", () => Drop(SurvivorPickupKind.Bomb, new Vector2(120f, -90f))),
+            };
         }
 
-        private static string Run(Action action, string status)
+        private static string ResetRecords()
         {
-            action();
-            return status;
+            SurvivorRecords.Reset();
+            return "Best records reset";
         }
 
-        private string? ResumeFromDebug(Action action)
+        private string HealFully()
         {
-            CloseScreen();
-            state = SurvivorGameState.Playing;
-            action();
-            return null;
+            playerHealth.Heal(playerHealth.MaxHealth);
+            return "Healed";
         }
 
-        private string? EndFromDebug(bool victory)
+        private string AddDebugCombo()
         {
-            CloseScreen();
-            state = SurvivorGameState.Playing;
-            EndRun(victory);
-            return null;
+            for (int i = 0; i < ComboStep; i++)
+                AddComboKill();
+
+            return $"Combo {combo.Count}";
         }
 
-        private string CycleDebugSpeed()
+        private string CurrentTime()
         {
-            int next = (Array.IndexOf(DebugSpeeds, debugSpeed) + 1) % DebugSpeeds.Length;
-            debugSpeed = DebugSpeeds[next];
-            return $"Game speed x{debugSpeed}";
+            return SurvivorLocalization.Time((int)score.SurvivalTime);
+        }
+
+        private string Skip(float seconds)
+        {
+            score.Skip(Math.Max(0.1f, seconds));
+            return $"Time {CurrentTime()}";
+        }
+
+        private string SkipToNextWave()
+        {
+            float next = (SurvivorWaves.Number(score.SurvivalTime) * SurvivorWaves.CycleSeconds) + 0.01f;
+            Skip(next - score.SurvivalTime);
+            return $"Wave {SurvivorWaves.Number(score.SurvivalTime)}";
         }
 
         private void KillAllEnemies()
         {
-            foreach (Node node in GetTree().GetNodesInGroup(EnemyGroup))
-            {
-                if (node is SurvivorEnemyBase enemy && enemy.IsAlive)
-                    enemy.TakeDamage(LethalDamage);
-            }
+            foreach (SurvivorEnemyBase enemy in GetTree().GetNodesInGroup(EnemyGroup).OfType<SurvivorEnemyBase>().Where(enemy => enemy.IsAlive).ToList())
+                enemy.TakeDamage(LethalDamage);
         }
 
-        private void SkipToNextWave()
+        private string Drop(SurvivorPickupKind kind, Vector2 offset)
         {
-            float next = (SurvivorWaves.Number(score.SurvivalTime) * SurvivorWaves.CycleSeconds) + 0.01f;
-            score.Skip(next - score.SurvivalTime);
+            SurvivorPickup.Spawn(GetParent(), player!.GlobalPosition + offset, kind);
+            return $"Dropped a {kind.ToString().ToLowerInvariant()}";
         }
 
-        private void DropAllPickups()
+        private string SpellLevelText(string spellId)
         {
-            Vector2 center = player!.GlobalPosition;
-            SurvivorPickup.Spawn(GetParent(), center + new Vector2(-120f, -90f), SurvivorPickupKind.Heart);
-            SurvivorPickup.Spawn(GetParent(), center + new Vector2(0f, -150f), SurvivorPickupKind.Magnet);
-            SurvivorPickup.Spawn(GetParent(), center + new Vector2(120f, -90f), SurvivorPickupKind.Bomb);
+            int level = spellController.SpellLevel(spellId);
+            return level == 0 ? "Locked" : $"Lv {level}/{SurvivorSpellController.MaximumSpellLevel}";
         }
 
-        private void AddDebugCombo()
+        private string RaiseSpell(SurvivorSpellDefinition spell, int direction)
         {
-            for (int i = 0; i < 10; i++)
-                AddComboKill();
+            if (direction < 0)
+                return "Spell levels only go up";
+
+            if (spellController.CanUnlockSpell(spell.Id))
+                spellController.UnlockSpell(spell.Id);
+            else if (spellController.CanLevelUpSpell(spell.Id))
+                spellController.LevelUpSpell(spell.Id);
+
+            return $"{spell.DisplayName} {SpellLevelText(spell.Id)}";
         }
     }
 }

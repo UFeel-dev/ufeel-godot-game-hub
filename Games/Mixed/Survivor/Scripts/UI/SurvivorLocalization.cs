@@ -127,7 +127,7 @@ namespace GameHub.Survivor
             };
         }
 
-        private static string StatLabel(SurvivorStat stat)
+        public static string StatLabel(SurvivorStat stat)
         {
             return stat switch
             {
@@ -144,7 +144,7 @@ namespace GameHub.Survivor
             };
         }
 
-        private static string StatValue(SurvivorStat stat, float bonus)
+        public static string StatValue(SurvivorStat stat, float bonus)
         {
             if (SurvivorRunStats.IsWhole(stat))
                 return Mathf.RoundToInt(bonus).ToString(CultureInfo.InvariantCulture);

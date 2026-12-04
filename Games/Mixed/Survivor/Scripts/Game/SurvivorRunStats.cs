@@ -48,6 +48,11 @@ namespace GameHub.Survivor
             bonuses[(int)stat] += amount;
         }
 
+        public void Add(SurvivorStat stat, float amount)
+        {
+            bonuses[(int)stat] = Math.Clamp(Bonus(stat) + amount, 0f, Cap(stat));
+        }
+
         public void Maximize()
         {
             foreach (SurvivorStat stat in Stats)
