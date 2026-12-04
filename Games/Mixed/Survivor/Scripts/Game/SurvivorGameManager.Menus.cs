@@ -30,7 +30,8 @@ namespace GameHub.Survivor
                 new(SurvivorLocalization.Text("Hub", "Accueil")),
                 new(ExitText()),
             };
-            OpenScreen(new SurvivorMenu(UiKit.Shared, this, heading, entries, 4, details, selected), selection =>
+            SurvivorMenu menu = new(UiKit.Shared, this, heading, entries, 4, details, selected);
+            OpenScreen(menu, selection =>
             {
                 switch (selection)
                 {
@@ -57,6 +58,7 @@ namespace GameHub.Survivor
                         break;
                 }
             });
+            reopenScreen = () => OpenRunMenu(texts, menu.Selected);
         }
 
         private static string StageName(SurvivorStageDefinition definition)
@@ -114,6 +116,7 @@ namespace GameHub.Survivor
                 SurvivorMetaProgress.LastStage = chosen.Id;
                 back();
             });
+            reopenScreen = () => OpenStageSelect(back);
         }
 
         private TableRow StageRow(SurvivorStageDefinition candidate)
@@ -167,7 +170,7 @@ namespace GameHub.Survivor
             return candidate.RequiredStage;
         }
 
-        private void OpenShop(Action back)
+        private void OpenShop(Action back, int selected = 0)
         {
             TableColumn[] columns =
             {
@@ -184,7 +187,7 @@ namespace GameHub.Survivor
                 SurvivorLocalization.Text("Permanent bonuses, bought with the essence of every run.", "Bonus permanents, achetés avec l'essence de chaque partie."),
                 columns,
                 ShopRows(),
-                0,
+                selected,
                 SurvivorLocalization.Text("Buy", "Acheter"),
                 ShopSize,
                 ShopDescription);
@@ -202,6 +205,7 @@ namespace GameHub.Survivor
                 screen.SetRows(ShopRows());
                 screen.SetInfo(EssenceText());
             });
+            reopenScreen = () => OpenShop(back, screen.Selected);
         }
 
         private static List<TableRow> ShopRows()

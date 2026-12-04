@@ -90,6 +90,8 @@ namespace GameHub.Survivor
             });
         }
 
+        public int Selected => list.Selected;
+
         public int? Tick(float deltaTime)
         {
             mouse.Tick();

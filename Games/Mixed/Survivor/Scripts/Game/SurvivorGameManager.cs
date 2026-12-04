@@ -46,6 +46,7 @@ namespace GameHub.Survivor
         private SurvivorPlayerController? player;
         private SurvivorHud? hud;
         private ISurvivorScreen? activeScreen;
+        private Action? reopenScreen;
         private Action<int>? screenSelected;
         private IReadOnlyList<SurvivorUpgradeDefinition> currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
         private int pendingUpgrades;
@@ -338,6 +339,7 @@ namespace GameHub.Survivor
         private void OnLanguageChanged()
         {
             hud?.RefreshLanguage();
+            reopenScreen?.Invoke();
         }
 
         public void DamagePlayer(int amount, Vector2 sourcePosition)
@@ -611,7 +613,7 @@ namespace GameHub.Survivor
             OpenPauseMenu();
         }
 
-        private void OpenPauseMenu()
+        private void OpenPauseMenu(int selected = 0)
         {
             string[] actions =
             {
@@ -621,7 +623,8 @@ namespace GameHub.Survivor
                 SurvivorLocalization.Text("Hub", "Accueil"),
                 ExitText(),
             };
-            OpenScreen(new SurvivorMenu(UiKit.Shared, this, "Pause", actions, 0), selection =>
+            SurvivorMenu menu = new(UiKit.Shared, this, "Pause", actions, 0, selected: selected);
+            OpenScreen(menu, selection =>
             {
                 switch (selection)
                 {
@@ -630,10 +633,10 @@ namespace GameHub.Survivor
                         state = SurvivorGameState.Playing;
                         break;
                     case 1:
-                        OpenScreen(new SurvivorStatsMenu(UiKit.Shared, this, CreateStatsSnapshot()), _ => OpenPauseMenu());
+                        OpenScreen(new SurvivorStatsMenu(UiKit.Shared, this, CreateStatsSnapshot()), _ => OpenPauseMenu(1));
                         break;
                     case 2:
-                        OpenScreen(new SurvivorSettingsMenu(UiKit.Shared, this), _ => OpenPauseMenu());
+                        OpenScreen(new SurvivorSettingsMenu(UiKit.Shared, this), _ => OpenPauseMenu(2));
                         break;
                     case 3:
                         CloseScreen();
@@ -647,6 +650,7 @@ namespace GameHub.Survivor
                         throw new ArgumentOutOfRangeException(nameof(selection));
                 }
             });
+            reopenScreen = () => OpenPauseMenu(menu.Selected);
         }
 
         private static string SettingsText()
@@ -680,6 +684,7 @@ namespace GameHub.Survivor
             activeScreen?.Close();
             activeScreen = screen;
             screenSelected = onSelected;
+            reopenScreen = null;
             PointerInput.ShowCursor(true);
         }
 
@@ -688,6 +693,7 @@ namespace GameHub.Survivor
             activeScreen?.Close();
             activeScreen = null;
             screenSelected = null;
+            reopenScreen = null;
             PointerInput.ShowCursor(player?.IsMouseControl == true);
         }
 
