@@ -9,6 +9,8 @@ namespace GameHub.Survivor
 
         [Export] private float spawnOffset = 26f;
 
+        [Export] private bool autoAim = true;
+
         public override bool Cast(SurvivorSpellContext context)
         {
             if (projectileScene == null || !float.IsFinite(spawnOffset) || spawnOffset < 0f)
@@ -25,7 +27,9 @@ namespace GameHub.Survivor
                 return false;
             }
 
-            Vector2 direction = context.Caster.LookDirection;
+            Vector2 direction = autoAim
+                ? context.DirectionToNearestEnemy()
+                : context.Caster.LookDirection;
             context.SpawnRunEntity(projectile, context.Caster.GlobalPosition + (direction * spawnOffset));
             projectile.Initialize(direction, context.DamageBonus);
             return true;

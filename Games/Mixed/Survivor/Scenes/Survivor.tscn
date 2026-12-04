@@ -26,32 +26,32 @@ script = ExtResource("7_arena")
 
 [node name="TopWall" type="StaticBody2D" parent="Arena"]
 position = Vector2(0, -5000)
-collision_layer = 1
-collision_mask = 1
+collision_layer = 4
+collision_mask = 0
 
 [node name="Collision" type="CollisionShape2D" parent="Arena/TopWall"]
 shape = SubResource("RectangleShape2D_horizontal_wall")
 
 [node name="BottomWall" type="StaticBody2D" parent="Arena"]
 position = Vector2(0, 5000)
-collision_layer = 1
-collision_mask = 1
+collision_layer = 4
+collision_mask = 0
 
 [node name="Collision" type="CollisionShape2D" parent="Arena/BottomWall"]
 shape = SubResource("RectangleShape2D_horizontal_wall")
 
 [node name="LeftWall" type="StaticBody2D" parent="Arena"]
 position = Vector2(-5000, 0)
-collision_layer = 1
-collision_mask = 1
+collision_layer = 4
+collision_mask = 0
 
 [node name="Collision" type="CollisionShape2D" parent="Arena/LeftWall"]
 shape = SubResource("RectangleShape2D_vertical_wall")
 
 [node name="RightWall" type="StaticBody2D" parent="Arena"]
 position = Vector2(5000, 0)
-collision_layer = 1
-collision_mask = 1
+collision_layer = 4
+collision_mask = 0
 
 [node name="Collision" type="CollisionShape2D" parent="Arena/RightWall"]
 shape = SubResource("RectangleShape2D_vertical_wall")

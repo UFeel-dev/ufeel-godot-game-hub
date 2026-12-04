@@ -50,6 +50,7 @@ namespace GameHub.Survivor
             }
 
             Direction = travelDirection.Normalized();
+            Rotation = Direction.Angle();
             damageBonus = bonusDamage;
         }
 

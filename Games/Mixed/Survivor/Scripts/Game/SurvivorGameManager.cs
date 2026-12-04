@@ -35,6 +35,8 @@ namespace GameHub.Survivor
 
         public bool IsPlaying => state == SurvivorGameState.Playing;
 
+        public bool IsRunInProgress => state is SurvivorGameState.Playing or SurvivorGameState.UpgradeSelection;
+
         public float SurvivalTime => score.SurvivalTime;
 
         public int EnemiesDefeated => score.EnemiesDefeated;
@@ -145,7 +147,6 @@ namespace GameHub.Survivor
             if (playerHealth != null)
                 playerHealth.Depleted -= OnPlayerDepleted;
 
-            GetTree().Paused = false;
             spellController?.EndRun();
             menu?.Close();
             upgradeMenu?.Close();
@@ -189,7 +190,6 @@ namespace GameHub.Survivor
             if (player == null || hud == null)
                 throw new InvalidOperationException("The Survivor game has not entered its room yet.");
 
-            GetTree().Paused = false;
             pendingUpgrades = 0;
             progression.Reset();
             upgradeController!.Reset();
@@ -207,7 +207,6 @@ namespace GameHub.Survivor
                 return;
 
             spellController.EndRun();
-            GetTree().Paused = false;
             ClearRunEntities();
             ChangeState(SurvivorGameState.Menu);
             hud.SetVisible(false);
@@ -222,7 +221,6 @@ namespace GameHub.Survivor
             spellController!.EndRun();
             upgradeMenu?.Close();
             upgradeMenu = null;
-            GetTree().Paused = false;
             ChangeState(SurvivorGameState.GameOver);
             ClearRunEntities();
             hud!.SetVisible(false);
@@ -247,7 +245,7 @@ namespace GameHub.Survivor
 
         private void OpenNextUpgrade()
         {
-            if (pendingUpgrades <= 0 || !IsPlaying || hud == null || player == null)
+            if (pendingUpgrades <= 0 || !IsRunInProgress || hud == null || player == null)
                 return;
 
             currentUpgradeChoices = upgradeController!.CreateChoices(CreateUpgradeContext(), 3);
@@ -260,7 +258,7 @@ namespace GameHub.Survivor
 
             pendingUpgrades--;
             spellController.PauseRun();
-            GetTree().Paused = true;
+            ChangeState(SurvivorGameState.UpgradeSelection);
             upgradeMenu = new SurvivorUpgradeMenu(UiKit.Shared, this, currentUpgradeChoices, progression.Level);
         }
 
@@ -286,7 +284,9 @@ namespace GameHub.Survivor
 
         private void ResumeRunAfterUpgrade()
         {
-            GetTree().Paused = false;
+            if (state == SurvivorGameState.UpgradeSelection)
+                ChangeState(SurvivorGameState.Playing);
+
             spellController.ResumeRun();
             PointerInput.ShowCursor(player?.IsMouseControl == true);
         }

@@ -65,7 +65,7 @@ namespace GameHub.Survivor
 
         public override void _Process(double delta)
         {
-            if (!manager.IsPlaying)
+            if (!manager.IsRunInProgress)
             {
                 wasPlaying = false;
                 return;
@@ -73,6 +73,9 @@ namespace GameHub.Survivor
 
             if (!wasPlaying)
                 BeginRun();
+
+            if (!manager.IsPlaying)
+                return;
 
             if (IsBreather)
             {

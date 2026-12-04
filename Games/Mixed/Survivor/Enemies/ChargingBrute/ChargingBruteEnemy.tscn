@@ -8,10 +8,11 @@ radius = 21.0
 
 [node name="ChargingBrute" type="CharacterBody2D" node_paths=PackedStringArray("health")]
 collision_layer = 2
-collision_mask = 1
+collision_mask = 4
 script = ExtResource("1_enemy")
 health = NodePath("Health")
 experienceReward = 3
+contactDamageRadius = 42.0
 approachSpeed = 68.0
 chargeTriggerDistance = 250.0
 telegraphDuration = 0.8

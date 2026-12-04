@@ -73,7 +73,6 @@ namespace GameHub.Survivor
                 case AttackState.Charge:
                     Velocity = chargeDirection * chargeSpeed;
                     MoveAndSlide();
-                    ResolveContactDamage(step, ref damageCooldown, damageInterval);
                     stateTime -= step;
                     if (stateTime <= 0f)
                     {
@@ -92,8 +91,7 @@ namespace GameHub.Survivor
                     break;
             }
 
-            if (state != AttackState.Charge)
-                ResolveContactDamage(step, ref damageCooldown, damageInterval);
+            ResolveContactDamage(step, ref damageCooldown, damageInterval);
         }
     }
 }

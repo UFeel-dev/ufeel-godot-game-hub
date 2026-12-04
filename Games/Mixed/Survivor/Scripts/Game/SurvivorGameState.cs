@@ -4,6 +4,7 @@ namespace GameHub.Survivor
     {
         Menu,
         Playing,
+        UpgradeSelection,
         GameOver,
     }
 }

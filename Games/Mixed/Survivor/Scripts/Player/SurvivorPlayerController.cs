@@ -55,7 +55,14 @@ namespace GameHub.Survivor
 
         public override void _Process(double delta)
         {
-            if (manager?.IsPlaying == true && KeyBinds.Down(KeyAction.FreeMouse))
+            if (manager?.IsPlaying != true)
+            {
+                GazePoint = null;
+                gazeDirection = Vector2.Zero;
+                return;
+            }
+
+            if (KeyBinds.Down(KeyAction.FreeMouse))
                 SetMouseControl(!IsMouseControl);
 
             EyeTrackingResult eyeTracking = UFeelAPI.EyeTracking.Current;
