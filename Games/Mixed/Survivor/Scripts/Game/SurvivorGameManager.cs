@@ -30,6 +30,7 @@ namespace GameHub.Survivor
         [Export] private SurvivorSpellController spellController = null!;
         [Export] private SurvivorUpgradeCatalog upgradeCatalog = null!;
         [Export] private SurvivorSpawnDirector spawnDirector = null!;
+        [Export] private SurvivorCueLibrary cueLibrary = null!;
 
         private readonly SurvivorScoreManager score = new();
         private readonly SurvivorRunProgression progression = new();
@@ -70,9 +71,9 @@ namespace GameHub.Survivor
         {
             ProcessMode = ProcessModeEnum.Always;
             if (spawnPoint == null || playerHealth == null || playerHealth.MaxHealth <= 0 ||
-                spellController == null || upgradeCatalog == null || spawnDirector == null)
+                spellController == null || upgradeCatalog == null || spawnDirector == null || cueLibrary == null)
             {
-                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, spawn director, upgrade catalog, and player health with a positive maximum.");
+                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, spawn director, upgrade catalog, cue library, and player health with a positive maximum.");
                 SetProcess(false);
                 return;
             }
@@ -91,6 +92,7 @@ namespace GameHub.Survivor
             }
 
             AddChild(new SurvivorEnemyRegistry { Name = "EnemyRegistry" });
+            AddChild(new SurvivorAudio { Name = "Audio", Library = cueLibrary });
             AddChild(orbs);
             AddChild(bursts);
             AddChild(floatingText);

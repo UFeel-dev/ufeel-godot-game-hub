@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Spells/Spells.tres" id="9_spell_catalog"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Upgrades/Upgrades.tres" id="11_upgrade_catalog"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Voice/VoiceTuning.tres" id="20_voice_tuning"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Audio/Cues.tres" id="21_cues"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
 size = Vector2(10000, 64)
@@ -67,6 +68,7 @@ playerHealth = NodePath("PlayerHealth")
 spellController = NodePath("SpellController")
 spawnDirector = NodePath("../SpawnDirector")
 upgradeCatalog = ExtResource("11_upgrade_catalog")
+cueLibrary = ExtResource("21_cues")
 
 [node name="PlayerHealth" type="Node" parent="SurvivorGameManager" unique_id=272040637]
 script = ExtResource("2_health")

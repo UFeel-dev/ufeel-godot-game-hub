@@ -23,6 +23,7 @@ namespace GameHub.Survivor
         private bool debugGodMode;
         private float debugSpeed = 1f;
         private int spawnCount = 10;
+        private SurvivorSound debugSound;
         private int debugTab;
         private int debugRow;
 
@@ -82,6 +83,7 @@ namespace GameHub.Survivor
                 ("Events", EventRows()),
                 ("Perf", PerfRows()),
                 ("Voice", VoiceRows()),
+                ("Audio", AudioRows()),
             };
         }
 
@@ -236,6 +238,25 @@ namespace GameHub.Survivor
             }
 
             return rows;
+        }
+
+        private List<SurvivorDebugRow> AudioRows()
+        {
+            int count = SurvivorAudio.AllSounds.Count();
+            return new List<SurvivorDebugRow>
+            {
+                SurvivorDebugRow.Choice("Play cue", () => debugSound.ToString(), direction =>
+                {
+                    debugSound = (SurvivorSound)(((int)debugSound + direction + count) % count);
+                    SurvivorSounds.PlayAt(debugSound, player!.GlobalPosition);
+                    return $"Playing {debugSound}";
+                }),
+                SurvivorDebugRow.Command("Replay cue", () =>
+                {
+                    SurvivorSounds.PlayAt(debugSound, player!.GlobalPosition);
+                    return $"Playing {debugSound}";
+                }),
+            };
         }
 
         private List<SurvivorDebugRow> VoiceRows()
