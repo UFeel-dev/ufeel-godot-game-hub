@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SurvivorUpgradeCatalog" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="SurvivorUpgradeCatalog" load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeCatalog.cs" id="1_catalog"]
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="2_definition"]
@@ -30,7 +30,10 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/UnlockShield/UpgradeDefinition.tres" id="28_unlock_shield"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/UnlockHaste/UpgradeDefinition.tres" id="29_unlock_haste"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/UnlockTaunt/UpgradeDefinition.tres" id="30_unlock_taunt"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/SecondWind/UpgradeDefinition.tres" id="31_second_wind"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/Bounty/UpgradeDefinition.tres" id="32_bounty"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/LuckyStrike/UpgradeDefinition.tres" id="33_lucky_strike"]
 
 [resource]
 script = ExtResource("1_catalog")
-Upgrades = Array[ExtResource("2_definition")]([ExtResource("3_arcane_force"), ExtResource("4_quick_thinking"), ExtResource("5_fleet_foot"), ExtResource("6_vitality"), ExtResource("7_magnetism"), ExtResource("8_orb_pull"), ExtResource("9_spell_area"), ExtResource("10_swift_projectiles"), ExtResource("11_piercing"), ExtResource("12_unlock_whirlwind"), ExtResource("13_unlock_thrust"), ExtResource("14_unlock_scythe"), ExtResource("15_unlock_shockwave"), ExtResource("16_unlock_cleaver"), ExtResource("17_unlock_blizzard"), ExtResource("18_unlock_black_hole"), ExtResource("19_unlock_toxic_cloud"), ExtResource("20_unlock_meteor_shower"), ExtResource("21_unlock_dash"), ExtResource("22_unlock_teleport"), ExtResource("23_unlock_leap"), ExtResource("24_unlock_grapple"), ExtResource("25_unlock_shadow_step"), ExtResource("26_unlock_silence"), ExtResource("27_unlock_confusion"), ExtResource("28_unlock_shield"), ExtResource("29_unlock_haste"), ExtResource("30_unlock_taunt")])
+Upgrades = Array[ExtResource("2_definition")]([ExtResource("3_arcane_force"), ExtResource("4_quick_thinking"), ExtResource("5_fleet_foot"), ExtResource("6_vitality"), ExtResource("7_magnetism"), ExtResource("8_orb_pull"), ExtResource("9_spell_area"), ExtResource("10_swift_projectiles"), ExtResource("11_piercing"), ExtResource("12_unlock_whirlwind"), ExtResource("13_unlock_thrust"), ExtResource("14_unlock_scythe"), ExtResource("15_unlock_shockwave"), ExtResource("16_unlock_cleaver"), ExtResource("17_unlock_blizzard"), ExtResource("18_unlock_black_hole"), ExtResource("19_unlock_toxic_cloud"), ExtResource("20_unlock_meteor_shower"), ExtResource("21_unlock_dash"), ExtResource("22_unlock_teleport"), ExtResource("23_unlock_leap"), ExtResource("24_unlock_grapple"), ExtResource("25_unlock_shadow_step"), ExtResource("26_unlock_silence"), ExtResource("27_unlock_confusion"), ExtResource("28_unlock_shield"), ExtResource("29_unlock_haste"), ExtResource("30_unlock_taunt"), ExtResource("31_second_wind"), ExtResource("32_bounty"), ExtResource("33_lucky_strike")])

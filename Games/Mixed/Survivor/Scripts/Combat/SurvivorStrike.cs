@@ -45,9 +45,6 @@ namespace GameHub.Survivor
 
         public override void _PhysicsProcess(double delta)
         {
-            if (context.IsPaused)
-                return;
-
             elapsed += (float)delta;
             if (followCaster)
                 GlobalPosition = context.Caster.GlobalPosition;

@@ -8,18 +8,19 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "1,2000,1,or_greater")] private float attractionSpeed = 520f;
         [Export(PropertyHint.Range, "1,100,1,or_greater")] private float collectionDistance = 20f;
 
-        private SurvivorGameManager? manager;
+        private SurvivorGameManager manager = null!;
         private SurvivorPlayerController? player;
         private int experienceAmount = 1;
+        private bool isAttracted;
 
         public override void _Ready()
         {
-            manager = GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager;
+            manager = (GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager)!;
             player = GetTree().GetFirstNodeInGroup(SurvivorPlayerController.PlayerGroup) as SurvivorPlayerController;
             if (manager == null || player == null ||
-                !float.IsFinite(pickupRadius) || pickupRadius <= 0f ||
-                !float.IsFinite(attractionSpeed) || attractionSpeed <= 0f ||
-                !float.IsFinite(collectionDistance) || collectionDistance <= 0f)
+                !SurvivorValidation.IsPositive(pickupRadius) ||
+                !SurvivorValidation.IsPositive(attractionSpeed) ||
+                !SurvivorValidation.IsPositive(collectionDistance))
             {
                 GD.PushError($"{nameof(SurvivorExperienceOrb)} needs the Survivor player and manager, plus positive pickup settings.");
                 SetProcess(false);
@@ -28,32 +29,38 @@ namespace GameHub.Survivor
 
         public override void _Process(double delta)
         {
-            if (manager?.IsPlaying != true || player == null || !GodotObject.IsInstanceValid(player))
+            if (player == null || !GodotObject.IsInstanceValid(player))
                 return;
 
             Vector2 toPlayer = player.GlobalPosition - GlobalPosition;
             float distance = toPlayer.Length();
-            if (distance > pickupRadius * manager.PickupRangeMultiplier)
+            if (!isAttracted && distance > pickupRadius * manager.Stats.PickupRangeMultiplier)
                 return;
 
             if (distance <= collectionDistance)
             {
+                SurvivorSounds.Pickup();
                 manager.CollectExperience(experienceAmount);
                 QueueFree();
                 return;
             }
 
-            float currentAttractionSpeed = attractionSpeed * manager.OrbAttractionMultiplier;
+            float currentAttractionSpeed = attractionSpeed * manager.Stats.OrbPullMultiplier * (isAttracted ? 2f : 1f);
             GlobalPosition += toPlayer * (Mathf.Min(currentAttractionSpeed * (float)delta, distance) / distance);
             Rotation += (float)delta * 1.8f;
         }
 
         public void Initialize(int amount)
         {
-            if (amount <= 0)
-                throw new System.ArgumentOutOfRangeException(nameof(amount));
+            System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
 
             experienceAmount = amount;
+            Scale = Vector2.One * Mathf.Min(2.5f, 1f + (Mathf.Log(amount) * 0.35f));
+        }
+
+        public void Attract()
+        {
+            isAttracted = true;
         }
 
         public override void _Draw()

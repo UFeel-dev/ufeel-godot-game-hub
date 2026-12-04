@@ -12,6 +12,7 @@ namespace GameHub.Common
 
         [Export] private float moveSpeed = 5f;
         [Export] private float gravity = -9.81f;
+        [Export(PropertyHint.Range, "0,5,0.05,or_greater")] private float jumpHeight;
         [Export] private Node3D cameraRoot = null!;
         [Export] private float mouseSensitivity = 2f;
 
@@ -89,6 +90,8 @@ namespace GameHub.Common
         {
             Vector3 move = (GlobalBasis.X * KeyBinds.HorizontalAxis()) - (GlobalBasis.Z * KeyBinds.VerticalAxis());
             verticalVelocity += gravity * deltaTime;
+            if (jumpHeight > 0f && IsOnFloor() && KeyBinds.Down(KeyAction.Jump))
+                verticalVelocity = Mathf.Sqrt(2f * -gravity * jumpHeight / moveSpeed);
             move.Y = verticalVelocity;
 
             Velocity = moveSpeed * move;

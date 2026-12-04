@@ -38,3 +38,4 @@ GermanCommandPhrases = Array[String](["sense"])
 Effect = SubResource("SurvivorStrikeSpellEffect_scythe")
 CooldownSeconds = 6.0
 IconColor = Color(0.75, 0.2, 0.3, 1)
+CastPitch = 0.9

@@ -39,9 +39,6 @@ namespace GameHub.Survivor
 
         public override void _PhysicsProcess(double delta)
         {
-            if (context.IsPaused)
-                return;
-
             SurvivorPlayerController caster = context.Caster;
             Vector2 start = caster.GlobalPosition;
             caster.MoveOverridden(velocity);

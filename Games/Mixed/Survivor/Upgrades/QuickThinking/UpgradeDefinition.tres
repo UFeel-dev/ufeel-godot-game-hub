@@ -1,20 +1,21 @@
 [gd_resource type="Resource" script_class="SurvivorUpgradeDefinition" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="1_definition"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorCooldownUpgradeEffect.cs" id="2_effect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorStatUpgradeEffect.cs" id="2_effect"]
 
-[sub_resource type="Resource" id="SurvivorCooldownUpgradeEffect_quick_thinking"]
+[sub_resource type="Resource" id="SurvivorStatUpgradeEffect_QuickThinking"]
 script = ExtResource("2_effect")
-reduction = 0.1
+stat = 2
+amount = 0.1
 
 [resource]
 script = ExtResource("1_definition")
 Id = "quick_thinking"
 DisplayName = "Quick thinking"
-FrenchDisplayName = "Reflexes rapides"
-Description = "Cast every spell 10% faster"
-FrenchDescription = "Lance chaque sort 10 % plus rapidement"
-Effect = SubResource("SurvivorCooldownUpgradeEffect_quick_thinking")
+FrenchDisplayName = "Réflexes rapides"
+Description = "Spell cooldowns are 10% shorter"
+FrenchDescription = "Les temps de recharge des sorts sont 10 % plus courts"
+Effect = SubResource("SurvivorStatUpgradeEffect_QuickThinking")
 MaximumStacks = 5
 ChoiceWeight = 1.0
 Rarity = 2

@@ -19,10 +19,10 @@ namespace GameHub.Survivor
             if (strikeScene == null)
                 return "strike effect needs a strike scene";
 
-            if (!float.IsFinite(autoAimRange) || autoAimRange < 0f ||
-                !float.IsFinite(windup) || windup < 0f ||
+            if (!SurvivorValidation.IsNonNegative(autoAimRange) ||
+                !SurvivorValidation.IsNonNegative(windup) ||
                 !float.IsFinite(activeDuration) || activeDuration < SurvivorStrike.MinimumActiveDuration ||
-                !float.IsFinite(startScale) || startScale <= 0f || startScale > 1f)
+                !SurvivorValidation.IsPositive(startScale) || startScale > 1f)
             {
                 return $"strike effect needs a non-negative auto-aim range and windup, an active duration of at least {SurvivorStrike.MinimumActiveDuration}s, and a start scale in (0, 1]";
             }

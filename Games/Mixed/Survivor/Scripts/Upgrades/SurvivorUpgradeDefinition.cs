@@ -26,6 +26,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "0.01,100,0.01,or_greater")]
         public float ChoiceWeight { get; set; } = 1f;
 
+        [Export] public bool IsFallback { get; set; }
+
         public string DisplayNameFor(SpeechLanguage language)
         {
             return language == SpeechLanguage.French && !string.IsNullOrWhiteSpace(FrenchDisplayName)

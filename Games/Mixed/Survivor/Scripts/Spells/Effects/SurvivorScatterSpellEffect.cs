@@ -16,7 +16,7 @@ namespace GameHub.Survivor
             if (strike == null)
                 return "scatter effect needs a strike";
 
-            if (count <= 0 || !float.IsFinite(radius) || radius <= 0f || !float.IsFinite(interval) || interval < 0f)
+            if (count <= 0 || !SurvivorValidation.IsPositive(radius) || !SurvivorValidation.IsNonNegative(interval))
                 return "scatter effect needs a positive count and radius, and a non-negative interval";
 
             return strike.ValidationError();

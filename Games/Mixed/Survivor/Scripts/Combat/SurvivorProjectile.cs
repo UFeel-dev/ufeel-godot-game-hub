@@ -18,9 +18,6 @@ namespace GameHub.Survivor
 
         public override void _PhysicsProcess(double delta)
         {
-            if (context.IsPaused)
-                return;
-
             GlobalPosition += velocity * (float)delta;
             timeLeft -= (float)delta;
             if (timeLeft <= 0f)

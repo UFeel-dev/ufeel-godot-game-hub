@@ -1,20 +1,21 @@
 [gd_resource type="Resource" script_class="SurvivorUpgradeDefinition" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="1_definition"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorSpellPowerUpgradeEffect.cs" id="2_effect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorStatUpgradeEffect.cs" id="2_effect"]
 
-[sub_resource type="Resource" id="SurvivorSpellPowerUpgradeEffect_arcane_force"]
+[sub_resource type="Resource" id="SurvivorStatUpgradeEffect_ArcaneForce"]
 script = ExtResource("2_effect")
-damageIncrease = 1
+stat = 1
+amount = 0.15
 
 [resource]
 script = ExtResource("1_definition")
 Id = "arcane_force"
 DisplayName = "Arcane force"
 FrenchDisplayName = "Puissance arcanique"
-Description = "+1 damage to every spell"
-FrenchDescription = "+1 degat pour chaque sort"
-Effect = SubResource("SurvivorSpellPowerUpgradeEffect_arcane_force")
+Description = "+15% damage to every spell"
+FrenchDescription = "+15 % de dégâts pour chaque sort"
+Effect = SubResource("SurvivorStatUpgradeEffect_ArcaneForce")
 MaximumStacks = 8
 ChoiceWeight = 1.0
 Rarity = 2

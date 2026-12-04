@@ -12,6 +12,8 @@ namespace GameHub.Survivor
         private const float GazeDeadZone = 0.1f;
         private const float MouseStopDistance = 16f;
         private const float ArenaMargin = 64f;
+        private const float ShakeDecay = 2.5f;
+        private const float MaximumShakeOffset = 18f;
 
         private static readonly Color HitFlashTint = new(1f, 0.52f, 0.48f);
         private static readonly Color InvulnerableTint = new(1f, 1f, 1f, 0.45f);
@@ -25,7 +27,7 @@ namespace GameHub.Survivor
         public (float X, float Y)? GazePoint { get; private set; }
         public bool IsMouseControl { get; private set; }
 
-        public float MovementSpeed => (moveSpeed + runMoveSpeedBonus) * Buffs.MoveSpeedMultiplier;
+        public float MovementSpeed => moveSpeed * (manager?.Stats.MoveSpeedMultiplier ?? 1f) * Buffs.MoveSpeedMultiplier;
 
         public SurvivorPlayerBuffs Buffs { get; } = new();
 
@@ -47,9 +49,9 @@ namespace GameHub.Survivor
             }
         }
 
-        private float runMoveSpeedBonus;
         private Vector2 knockbackVelocity;
         private float hitFlashRemaining;
+        private float shake;
         private SurvivorGameManager? manager;
         private Vector2 gazeDirection;
 
@@ -61,7 +63,7 @@ namespace GameHub.Survivor
         public override void _Ready()
         {
             manager = GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager;
-            if (!float.IsFinite(moveSpeed) || moveSpeed <= 0f ||
+            if (!SurvivorValidation.IsPositive(moveSpeed) ||
                 camera == null || facingMarker == null || shieldVisual == null || manager == null)
             {
                 GD.PushError($"{nameof(SurvivorPlayerController)} needs a game manager, finite positive movement speed, camera, facing marker, and shield visual.");
@@ -114,10 +116,12 @@ namespace GameHub.Survivor
             {
                 Velocity = Vector2.Zero;
                 knockbackVelocity = Vector2.Zero;
+                camera.Offset = Vector2.Zero;
                 return;
             }
 
             float deltaTime = (float)delta;
+            UpdateShake(deltaTime);
             Buffs.Tick(deltaTime);
             hitFlashRemaining = Mathf.Max(0f, hitFlashRemaining - deltaTime);
             Modulate = CurrentTint();
@@ -125,11 +129,11 @@ namespace GameHub.Survivor
             if (IsMovementOverridden)
                 return;
 
-            Vector2 movement = IsMouseControl
-                ? GetMouseMovement()
-                : GazePoint.HasValue
-                    ? ApplyDeadZone(gazeDirection)
-                    : new Vector2(KeyBinds.HorizontalAxis(), -KeyBinds.VerticalAxis());
+            Vector2 movement = new(KeyBinds.HorizontalAxis(), -KeyBinds.VerticalAxis());
+            if (IsMouseControl)
+                movement = GetMouseMovement();
+            else if (GazePoint.HasValue)
+                movement = ApplyDeadZone(gazeDirection);
             if (movement.LengthSquared() > 1f)
                 movement = movement.Normalized();
 
@@ -143,9 +147,9 @@ namespace GameHub.Survivor
 
         public void ResetForRun(Vector2 position)
         {
-            runMoveSpeedBonus = 0f;
             knockbackVelocity = Vector2.Zero;
             hitFlashRemaining = 0f;
+            shake = 0f;
             Buffs.Reset();
             IsMovementOverridden = false;
             shieldVisual.Visible = false;
@@ -193,19 +197,21 @@ namespace GameHub.Survivor
             Velocity = Vector2.Zero;
         }
 
-        public void IncreaseRunMoveSpeed(float amount)
+        public void Shake(float strength)
         {
-            if (!CanIncreaseRunMoveSpeed(amount))
-                throw new ArgumentOutOfRangeException(nameof(amount), "The movement speed bonus is invalid or has reached its run limit.");
-
-            runMoveSpeedBonus += amount;
+            shake = Mathf.Max(shake, Mathf.Clamp(strength, 0f, 1f));
         }
 
-        public bool CanIncreaseRunMoveSpeed(float amount)
+        private void UpdateShake(float deltaTime)
         {
-            return float.IsFinite(amount) &&
-                   amount > 0f &&
-                   runMoveSpeedBonus + amount <= moveSpeed;
+            if (deltaTime <= 0f)
+                return;
+
+            shake = Mathf.Max(0f, shake - (ShakeDecay * deltaTime));
+            float offset = shake * shake * MaximumShakeOffset;
+            camera.Offset = offset > 0f
+                ? new Vector2((float)GD.RandRange(-1f, 1f), (float)GD.RandRange(-1f, 1f)) * offset
+                : Vector2.Zero;
         }
 
         private Vector2 GetMouseMovement()

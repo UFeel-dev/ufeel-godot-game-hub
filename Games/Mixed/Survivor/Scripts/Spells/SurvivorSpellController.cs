@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using GameHub.Common;
@@ -11,6 +12,11 @@ namespace GameHub.Survivor
 {
     public partial class SurvivorSpellController : Node
     {
+        public const int MaximumSpellLevel = 5;
+        public const float DamagePerLevel = 0.25f;
+        public const float AreaPerLevel = 0.1f;
+        public const float CooldownReductionPerLevel = 0.1f;
+
         [Export] private SurvivorPlayerController player = null!;
         [Export] private SurvivorSpeechCommandAdapter speechAdapter = null!;
         [Export] private SurvivorSpellCatalog spellCatalog = null!;
@@ -19,51 +25,30 @@ namespace GameHub.Survivor
         private readonly List<SpellRuntime> spells = new();
         private readonly Dictionary<string, SpellRuntime> spellsById = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<SurvivorSpellDefinition> configuredDefinitions = new();
+        private SurvivorGameManager manager = null!;
         private float elapsedTime;
-        private float cooldownMultiplier = 1f;
-        private float projectileSpeedMultiplier = 1f;
-        private float areaMultiplier = 1f;
-        private int damageBonus;
         private float pendingHealing;
-        private int projectilePiercingBonus;
         private int runGeneration;
         private string chooseCommand = string.Empty;
         private bool isConfigured;
         private bool isActive;
-        private bool isPaused;
 
         public IReadOnlyList<SurvivorSpellDefinition> SpellDefinitions => configuredDefinitions;
 
-        public float CooldownMultiplier => cooldownMultiplier;
-
-        public float ProjectileSpeedMultiplier => projectileSpeedMultiplier;
-
-        public float AreaMultiplier => areaMultiplier;
-
-        public int DamageBonus => damageBonus;
-
-        public int ProjectilePiercingBonus => projectilePiercingBonus;
-
-        public bool IsRunPaused => isPaused;
-
         public bool IsVoiceInputEnabled => speechAdapter?.IsVoiceInputEnabled == true;
 
-        public event Action<SurvivorSpellDefinition, bool>? SpellAvailabilityChanged;
+        public string ChoosePrompt => $"\"{CultureInfo.InvariantCulture.TextInfo.ToTitleCase(chooseCommand)}\"";
 
-        public string ChoosePrompt => chooseCommand switch
-        {
-            "choose" => "\"Choose\"",
-            "choisir" => "\"Choisir\"",
-            _ => "\"W\u00e4hle\"",
-        };
+        public event Action<SurvivorSpellDefinition>? SpellChanged;
 
         public event Action? UpgradeChoiceRequested;
 
         public override void _Ready()
         {
-            if (player == null || speechAdapter == null || spellCatalog == null || playerHealth == null)
+            manager = (GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager)!;
+            if (player == null || speechAdapter == null || spellCatalog == null || playerHealth == null || manager == null)
             {
-                GD.PushError($"{nameof(SurvivorSpellController)} needs its player, player health, speech adapter, and spell catalog assigned.");
+                GD.PushError($"{nameof(SurvivorSpellController)} needs its game manager, player, player health, speech adapter, and spell catalog.");
                 SetProcess(false);
                 return;
             }
@@ -81,7 +66,7 @@ namespace GameHub.Survivor
         public override void _Process(double delta)
         {
             elapsedTime += (float)delta;
-            if (!isActive || isPaused)
+            if (!isActive)
                 return;
 
             float cooldownDelta = (float)delta * player.Buffs.CooldownRateMultiplier;
@@ -103,32 +88,20 @@ namespace GameHub.Survivor
                 return false;
 
             int generation = ++runGeneration;
-            cooldownMultiplier = 1f;
-            projectileSpeedMultiplier = 1f;
-            areaMultiplier = 1f;
-            damageBonus = 0;
             pendingHealing = 0f;
-            projectilePiercingBonus = 0;
-            isPaused = false;
             foreach (SpellRuntime spell in spells)
             {
                 spell.Reset();
-                SpellAvailabilityChanged?.Invoke(spell.Definition, spell.IsUnlocked);
+                SpellChanged?.Invoke(spell.Definition);
             }
 
             SpeechLanguage selectedLanguage = UFeelAPI.SpeechToText.Language;
-            if (!TryConfigureLanguage(selectedLanguage, out List<string> activeVocabulary))
-                return false;
-
-            bool listeningStarted = await speechAdapter.StartListeningAsync(activeVocabulary);
+            bool listeningStarted = await speechAdapter.StartListeningAsync(ConfigureLanguage(selectedLanguage));
             if (generation != runGeneration)
                 return false;
 
             if (selectedLanguage != UFeelAPI.SpeechToText.Language)
-            {
-                TryConfigureLanguage(UFeelAPI.SpeechToText.Language, out activeVocabulary);
-                speechAdapter.UpdateVocabulary(activeVocabulary);
-            }
+                speechAdapter.UpdateVocabulary(ConfigureLanguage(UFeelAPI.SpeechToText.Language));
 
             isActive = listeningStarted;
             return listeningStarted;
@@ -138,7 +111,6 @@ namespace GameHub.Survivor
         {
             runGeneration++;
             isActive = false;
-            isPaused = false;
             chooseCommand = string.Empty;
             speechAdapter?.StopListening();
             foreach (SpellRuntime spell in spells)
@@ -147,104 +119,95 @@ namespace GameHub.Survivor
 
         public float CooldownRemaining(string spellId)
         {
-            if (!spellsById.TryGetValue(spellId, out SpellRuntime? spell))
-                throw new KeyNotFoundException($"No Survivor spell is configured with id '{spellId}'.");
-
-            return spell.CooldownRemaining;
+            return Find(spellId).CooldownRemaining;
         }
 
         public float CooldownDuration(string spellId)
         {
-            if (!spellsById.TryGetValue(spellId, out SpellRuntime? spell))
-                throw new KeyNotFoundException($"No Survivor spell is configured with id '{spellId}'.");
-
-            return spell.Definition.CooldownSeconds * cooldownMultiplier;
+            SpellRuntime spell = Find(spellId);
+            float levelMultiplier = 1f - (CooldownReductionPerLevel * (spell.Level - 1));
+            return spell.Definition.CooldownSeconds * manager.Stats.CooldownMultiplier * levelMultiplier;
         }
 
-        public void IncreaseDamage(int amount)
+        public int SpellLevel(string spellId)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
-            damageBonus = checked(damageBonus + amount);
-        }
-
-        public bool CanIncreaseProjectileSpeed(float increase)
-        {
-            return float.IsFinite(increase) && increase > 0f && projectileSpeedMultiplier + increase <= 3f;
-        }
-
-        public void IncreaseProjectileSpeed(float increase)
-        {
-            if (!CanIncreaseProjectileSpeed(increase))
-                throw new ArgumentOutOfRangeException(nameof(increase));
-
-            projectileSpeedMultiplier += increase;
-        }
-
-        public bool CanIncreaseArea(float increase)
-        {
-            return float.IsFinite(increase) && increase > 0f && areaMultiplier + increase <= 3f;
-        }
-
-        public void IncreaseArea(float increase)
-        {
-            if (!CanIncreaseArea(increase))
-                throw new ArgumentOutOfRangeException(nameof(increase));
-
-            areaMultiplier += increase;
-        }
-
-        public bool CanIncreasePiercing(int increase)
-        {
-            return increase > 0 && projectilePiercingBonus + increase <= 5;
-        }
-
-        public void IncreasePiercing(int increase)
-        {
-            if (!CanIncreasePiercing(increase))
-                throw new ArgumentOutOfRangeException(nameof(increase));
-
-            projectilePiercingBonus = checked(projectilePiercingBonus + increase);
+            return Find(spellId).Level;
         }
 
         public bool CanUnlockSpell(string spellId)
         {
-            return spellsById.TryGetValue(spellId, out SpellRuntime? spell) && !spell.IsUnlocked;
+            return spellsById.TryGetValue(spellId, out SpellRuntime? spell) && spell.Level == 0;
         }
 
         public void UnlockSpell(string spellId)
         {
-            if (!spellsById.TryGetValue(spellId, out SpellRuntime? spell))
-                throw new KeyNotFoundException($"No Survivor spell is configured with id '{spellId}'.");
-
-            if (spell.IsUnlocked)
+            SpellRuntime spell = Find(spellId);
+            if (spell.Level > 0)
                 throw new InvalidOperationException($"Survivor spell '{spellId}' is already unlocked.");
 
-            spell.IsUnlocked = true;
+            spell.Level = 1;
             if (isActive)
+                speechAdapter.UpdateVocabulary(ConfigureLanguage(UFeelAPI.SpeechToText.Language));
+
+            SpellChanged?.Invoke(spell.Definition);
+        }
+
+        public bool CanLevelUpSpell(string spellId)
+        {
+            return spellsById.TryGetValue(spellId, out SpellRuntime? spell) &&
+                   spell.Level > 0 && spell.Level < MaximumSpellLevel;
+        }
+
+        public void LevelUpSpell(string spellId)
+        {
+            if (!CanLevelUpSpell(spellId))
+                throw new InvalidOperationException($"Survivor spell '{spellId}' cannot level up.");
+
+            SpellRuntime spell = Find(spellId);
+            spell.Level++;
+            SpellChanged?.Invoke(spell.Definition);
+        }
+
+        public void UnlockAllSpells()
+        {
+            foreach (SpellRuntime spell in spells)
             {
-                TryConfigureLanguage(UFeelAPI.SpeechToText.Language, out List<string> activeVocabulary);
-                speechAdapter.UpdateVocabulary(activeVocabulary);
+                if (spell.Level == 0)
+                    UnlockSpell(spell.Definition.Id);
             }
-
-            SpellAvailabilityChanged?.Invoke(spell.Definition, true);
         }
 
-        public void ReduceCooldowns(float reduction)
+        public void MaximizeSpellLevels()
         {
-            if (!float.IsFinite(reduction) || reduction <= 0f || reduction >= 1f)
-                throw new ArgumentOutOfRangeException(nameof(reduction));
-
-            cooldownMultiplier = Mathf.Max(0.5f, cooldownMultiplier * (1f - reduction));
+            foreach (SpellRuntime spell in spells)
+            {
+                while (CanLevelUpSpell(spell.Definition.Id))
+                    LevelUpSpell(spell.Definition.Id);
+            }
         }
 
-        public void PauseRun()
+        public void ResetCooldowns()
         {
-            isPaused = true;
+            foreach (SpellRuntime spell in spells)
+                spell.StartCooldown(0f);
         }
 
-        public void ResumeRun()
+        internal void HealPlayer(float amount)
         {
-            isPaused = false;
+            pendingHealing += amount;
+            int wholeHealing = Mathf.FloorToInt(pendingHealing);
+            if (wholeHealing <= 0)
+                return;
+
+            pendingHealing -= wholeHealing;
+            playerHealth.Heal(wholeHealing);
+        }
+
+        private SpellRuntime Find(string spellId)
+        {
+            return spellsById.TryGetValue(spellId, out SpellRuntime? spell)
+                ? spell
+                : throw new KeyNotFoundException($"No Survivor spell is configured with id '{spellId}'.");
         }
 
         private bool TryConfigureSpells()
@@ -255,37 +218,29 @@ namespace GameHub.Survivor
                 return false;
             }
 
-            HashSet<string> ids = new(StringComparer.OrdinalIgnoreCase);
             Dictionary<SpeechLanguage, HashSet<string>> phrasesByLanguage = new();
             foreach (SpeechLanguage language in Enum.GetValues<SpeechLanguage>())
-                phrasesByLanguage.Add(language, new HashSet<string>(StringComparer.Ordinal));
-
-            foreach ((SpeechLanguage language, HashSet<string> phrases) in phrasesByLanguage)
-                phrases.Add(ChooseCommand(language));
-
-            List<SpellRuntime> configuredSpells = new();
+                phrasesByLanguage.Add(language, new HashSet<string>(StringComparer.Ordinal) { ChooseCommand(language) });
 
             foreach (SurvivorSpellDefinition? definition in spellCatalog.Spells)
             {
                 if (definition == null ||
-                    string.IsNullOrWhiteSpace(definition.Id) ||
                     string.IsNullOrWhiteSpace(definition.DisplayName) ||
                     definition.Effect == null ||
-                    !float.IsFinite(definition.CooldownSeconds) ||
-                    definition.CooldownSeconds <= 0f)
+                    !SurvivorValidation.IsPositive(definition.CooldownSeconds) ||
+                    !SurvivorValidation.IsPositive(definition.CastPitch))
                 {
                     GD.PushError($"{nameof(SurvivorSpellController)} contains an incomplete spell definition.");
                     return false;
                 }
 
-                if (definition.Id.Any(character =>
-                    !char.IsLetterOrDigit(character) && character != '_' && character != '-'))
+                if (!SurvivorValidation.IsValidId(definition.Id))
                 {
                     GD.PushError($"Survivor spell id '{definition.Id}' may only contain letters, numbers, underscores, and hyphens.");
                     return false;
                 }
 
-                if (!ids.Add(definition.Id))
+                if (spellsById.ContainsKey(definition.Id))
                 {
                     GD.PushError($"Duplicate Survivor spell id '{definition.Id}'.");
                     return false;
@@ -307,7 +262,7 @@ namespace GameHub.Survivor
                         return false;
                     }
 
-                    foreach (string phrase in sourcePhrases.Select(value => value.Trim().ToLowerInvariant()).Distinct(StringComparer.Ordinal))
+                    foreach (string phrase in NormalizedPhrases(definition, language))
                     {
                         if (!phrases.Add(phrase))
                         {
@@ -317,39 +272,39 @@ namespace GameHub.Survivor
                     }
                 }
 
-                configuredSpells.Add(new SpellRuntime(definition));
-            }
-
-            spells.AddRange(configuredSpells);
-            foreach (SpellRuntime spell in spells)
-            {
-                spellsById.Add(spell.Definition.Id, spell);
-                configuredDefinitions.Add(spell.Definition);
+                SpellRuntime spell = new(definition);
+                spells.Add(spell);
+                spellsById.Add(definition.Id, spell);
+                configuredDefinitions.Add(definition);
             }
 
             isConfigured = true;
             return true;
         }
 
-        private bool TryConfigureLanguage(SpeechLanguage language, out List<string> activeVocabulary)
+        private List<string> ConfigureLanguage(SpeechLanguage language)
         {
             chooseCommand = ChooseCommand(language);
-            activeVocabulary = new List<string> { chooseCommand };
+            List<string> activeVocabulary = new() { chooseCommand };
 
             foreach (SpellRuntime spell in spells)
             {
-                string[] commandPhrases = spell.Definition.PhrasesFor(language)
-                    .Select(phrase => phrase.Trim().ToLowerInvariant())
-                    .Distinct(StringComparer.Ordinal)
-                    .ToArray();
-                VoiceCommand voiceCommand = new(spell.Definition.Id, VoicePart.Of(spell.Definition.Id, commandPhrases));
+                string id = spell.Definition.Id;
+                VoiceCommand voiceCommand = new(id, VoicePart.Of(id, NormalizedPhrases(spell.Definition, language)));
                 spell.SetCommand(voiceCommand.ToSpeechCommand());
-                if (spell.IsUnlocked)
+                if (spell.Level > 0)
                     activeVocabulary.AddRange(voiceCommand.Phrases());
             }
 
-            activeVocabulary = activeVocabulary.Distinct(StringComparer.Ordinal).ToList();
-            return true;
+            return activeVocabulary.Distinct(StringComparer.Ordinal).ToList();
+        }
+
+        private static string[] NormalizedPhrases(SurvivorSpellDefinition definition, SpeechLanguage language)
+        {
+            return definition.PhrasesFor(language)
+                .Select(phrase => phrase.Trim().ToLowerInvariant())
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
         }
 
         private void OnCommandRecognized(string speech)
@@ -357,22 +312,21 @@ namespace GameHub.Survivor
             if (!isActive)
                 return;
 
-            if (isPaused)
+            if (string.Equals(
+                SpeechNormalizer.NormalizeForComparison(speech),
+                SpeechNormalizer.NormalizeForComparison(chooseCommand),
+                StringComparison.Ordinal))
             {
-                if (string.Equals(
-                    SpeechNormalizer.NormalizeForComparison(speech),
-                    SpeechNormalizer.NormalizeForComparison(chooseCommand),
-                    StringComparison.Ordinal))
-                {
-                    UpgradeChoiceRequested?.Invoke();
-                }
-
+                UpgradeChoiceRequested?.Invoke();
                 return;
             }
 
+            if (!manager.IsPlaying)
+                return;
+
             foreach (SpellRuntime spell in spells)
             {
-                if (!spell.IsUnlocked)
+                if (spell.Level == 0)
                     continue;
 
                 SpeechRecognitionResult result = spell.ProcessSpeech(speech, elapsedTime);
@@ -380,21 +334,17 @@ namespace GameHub.Survivor
                     continue;
 
                 spell.ResetRecognition();
-                if (spell.CooldownRemaining > 0f)
-                    return;
+                if (spell.CooldownRemaining <= 0f)
+                    Cast(spell);
 
-                Cast(spell);
                 return;
             }
         }
 
         private void OnSpeechLanguageChanged()
         {
-            if (!isActive)
-                return;
-
-            TryConfigureLanguage(UFeelAPI.SpeechToText.Language, out List<string> activeVocabulary);
-            speechAdapter.UpdateVocabulary(activeVocabulary);
+            if (isActive)
+                speechAdapter.UpdateVocabulary(ConfigureLanguage(UFeelAPI.SpeechToText.Language));
         }
 
         private static string ChooseCommand(SpeechLanguage language)
@@ -403,7 +353,7 @@ namespace GameHub.Survivor
             {
                 SpeechLanguage.English => "choose",
                 SpeechLanguage.French => "choisir",
-                SpeechLanguage.German => "w\u00e4hlen",
+                SpeechLanguage.German => "wählen",
                 _ => throw new ArgumentOutOfRangeException(nameof(language), language, null),
             };
         }
@@ -417,23 +367,21 @@ namespace GameHub.Survivor
                 return;
             }
 
-            SurvivorSpellContext context = new(this, player, entityOwner);
+            float levelBonus = spell.Level - 1;
+            SurvivorSpellContext context = new(
+                this,
+                player,
+                entityOwner,
+                manager.Stats,
+                1f + (DamagePerLevel * levelBonus),
+                1f + (AreaPerLevel * levelBonus));
             if (!spell.Definition.Effect!.Cast(context))
                 return;
 
-            GameSounds.Play(SoundCue.Shot, 0.7f);
+            SurvivorSounds.Cast(spell.Definition.CastPitch);
+            string shout = spell.Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant() + "!";
+            SurvivorFloatingText.Shout(entityOwner, player.GlobalPosition, shout, spell.Definition.IconColor);
             spell.StartCooldown(CooldownDuration(spell.Definition.Id));
-        }
-
-        internal void HealPlayer(float amount)
-        {
-            pendingHealing += amount;
-            int wholeHealing = Mathf.FloorToInt(pendingHealing);
-            if (wholeHealing <= 0)
-                return;
-
-            pendingHealing -= wholeHealing;
-            playerHealth.Heal(wholeHealing);
         }
 
         private sealed class SpellRuntime
@@ -443,19 +391,19 @@ namespace GameHub.Survivor
             public SpellRuntime(SurvivorSpellDefinition definition)
             {
                 Definition = definition;
-                IsUnlocked = definition.StartsUnlocked;
+                Reset();
             }
+
+            public SurvivorSpellDefinition Definition { get; }
+
+            public int Level { get; set; }
+
+            public float CooldownRemaining { get; private set; }
 
             public void SetCommand(SpeechCommand command)
             {
                 recognizer.SetCommand(command);
             }
-
-            public SurvivorSpellDefinition Definition { get; }
-
-            public bool IsUnlocked { get; set; }
-
-            public float CooldownRemaining { get; private set; }
 
             public SpeechRecognitionResult ProcessSpeech(string speech, float time)
             {
@@ -475,7 +423,7 @@ namespace GameHub.Survivor
             public void Reset()
             {
                 CooldownRemaining = 0f;
-                IsUnlocked = Definition.StartsUnlocked;
+                Level = Definition.StartsUnlocked ? 1 : 0;
                 ResetRecognition();
             }
 

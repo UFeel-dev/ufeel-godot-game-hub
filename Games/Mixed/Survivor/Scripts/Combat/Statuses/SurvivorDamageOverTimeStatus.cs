@@ -16,7 +16,7 @@ namespace GameHub.Survivor
 
         public override string? ValidationError()
         {
-            if (!float.IsFinite(tickInterval) || tickInterval <= 0f || damage <= 0 || damageWhileMoving < damage)
+            if (!SurvivorValidation.IsPositive(tickInterval) || damage <= 0 || damageWhileMoving < damage)
                 return "damage over time needs a positive tick interval and damage, and moving damage at least as high";
 
             return base.ValidationError();

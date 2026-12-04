@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
 using Godot;
 using UFeel;
 
@@ -12,44 +15,69 @@ namespace GameHub.Survivor
             return IsFrench ? french : english;
         }
 
-        public static string[] StatLines(SurvivorStatSnapshot snapshot)
+        public static string Time(int seconds)
         {
-            return new[]
+            return $"{(seconds / 60).ToString("00", CultureInfo.InvariantCulture)}:{(seconds % 60).ToString("00", CultureInfo.InvariantCulture)}";
+        }
+
+        public static List<string> StatLines(int health, int maxHealth, SurvivorRunStats stats, int enemiesDefeated, int survivalSeconds)
+        {
+            List<string> lines = new() { $"{Text("HP", "PV")} {health}/{maxHealth}" };
+            foreach (SurvivorStat stat in SurvivorRunStats.Stats)
+                lines.Add($"{StatLabel(stat)} {StatValue(stat, stats.Bonus(stat))}");
+
+            lines.Add($"{Text("KILLS", "ÉLIM.")} {enemiesDefeated}");
+            lines.Add($"{Text("TIME", "TEMPS")} {Time(survivalSeconds)}");
+            return lines;
+        }
+
+        public static string RunSummary(int score, int seconds, bool isNewBest)
+        {
+            string best = isNewBest ? Text("NEW BEST!", "NOUVEAU RECORD !") : BestLine();
+            return $"Score {score} - {Time(seconds)}\n{best}";
+        }
+
+        public static string BestLine()
+        {
+            if (SurvivorRecords.BestScore == 0 && SurvivorRecords.BestSeconds == 0)
+                return string.Empty;
+
+            string time = Time(SurvivorRecords.BestSeconds);
+            return Text($"Best {SurvivorRecords.BestScore} - {time}", $"Record {SurvivorRecords.BestScore} - {time}");
+        }
+
+        public static string WaveLabel(int wave, bool isBreak, SurvivorWaveEvent waveEvent)
+        {
+            string label = $"{Text("WAVE", "VAGUE")} {wave}";
+            if (isBreak)
+                label += Text(" - BREAK", " - ACCALMIE");
+
+            bool showEvent = waveEvent == SurvivorWaveEvent.DoubleExperience || (isBreak && waveEvent != SurvivorWaveEvent.None);
+            return showEvent ? $"{label} - {WaveEventName(waveEvent)}" : label;
+        }
+
+        public static string WaveEventName(SurvivorWaveEvent waveEvent)
+        {
+            return waveEvent switch
             {
-                $"{Text("HP", "PV")} {snapshot.Health}/{snapshot.MaxHealth}",
-                $"{Text("MOVE", "VIT.")} {snapshot.MovementSpeed:0}",
-                $"{Text("DMG", "DEG.")} +{snapshot.SpellDamageBonus}",
-                $"{Text("CD", "RECH.")} -{snapshot.CooldownReductionPercent}%",
-                $"{Text("GRAB", "RAM.")} +{snapshot.GrabRangeBonusPercent}%",
-                $"{Text("ORB", "ORBES")} +{snapshot.OrbSpeedBonusPercent}%",
-                $"{Text("AREA", "ZONE")} +{snapshot.SpellAreaBonusPercent}%",
-                $"{Text("SHOTS", "TIRS")} +{snapshot.ProjectileSpeedBonusPercent}%",
-                $"{Text("PIERCE", "PEN.")} {snapshot.ProjectilePiercing}",
-                $"{Text("KILLS", "ELIM.")} {snapshot.EnemiesDefeated}",
-                $"{Text("TIME", "TEMPS")} {snapshot.SurvivalSeconds / 60:00}:{snapshot.SurvivalSeconds % 60:00}",
+                SurvivorWaveEvent.Magnet => Text("MAGNET!", "AIMANT !"),
+                SurvivorWaveEvent.Treasure => Text("TREASURE!", "TR\u00c9SOR !"),
+                SurvivorWaveEvent.DoubleExperience => Text("DOUBLE XP!", "XP DOUBLE !"),
+                _ => string.Empty,
             };
         }
 
-        public static string MenuText(string english)
+        public static string ComboMilestone(int count)
         {
-            if (!IsFrench)
-                return english;
-
-            return english switch
+            string title = count switch
             {
-                "Start" => "D\u00e9marrer",
-                "Hub" => "Accueil",
-                "Pause" => "Pause",
-                "Resume" => "Reprendre",
-                "Stats" => "Stats",
-                "Voice unavailable" => "Voix indisponible",
-                "Defeat" => "D\u00e9faite",
-                "Retry" => "Recommencer",
-                "Select" => "S\u00e9lectionner",
-                "Choose" => "Choisir",
-                "Back" => "Retour",
-                _ => english,
+                < 25 => Text("NICE!", "PAS MAL !"),
+                < 50 => Text("SPICY!", "\u00c7A CHAUFFE !"),
+                < 100 => Text("RAMPAGE!", "CARNAGE !"),
+                < 200 => Text("UNSTOPPABLE!", "INARR\u00caTABLE !"),
+                _ => Text("ARCHMAGE!", "ARCHIMAGE !"),
             };
+            return $"{title} x{count}";
         }
 
         public static string EmotionName(EmotionType emotion)
@@ -59,9 +87,9 @@ namespace GameHub.Survivor
 
             return emotion switch
             {
-                EmotionType.Angry => "EN COL\u00c8RE",
-                EmotionType.Disgusted => "D\u00c9GO\u00dbT",
-                EmotionType.Fearful => "EFFRAY\u00c9",
+                EmotionType.Angry => "EN COLÈRE",
+                EmotionType.Disgusted => "DÉGOÛT",
+                EmotionType.Fearful => "EFFRAYÉ",
                 EmotionType.Happy => "HEUREUX",
                 EmotionType.Neutral => "NEUTRE",
                 EmotionType.Sad => "TRISTE",
@@ -80,8 +108,8 @@ namespace GameHub.Survivor
                 SurvivorUpgradeRarity.Common => "COMMUN",
                 SurvivorUpgradeRarity.Uncommon => "PEU COMMUN",
                 SurvivorUpgradeRarity.Rare => "RARE",
-                SurvivorUpgradeRarity.Epic => "\u00c9PIQUE",
-                SurvivorUpgradeRarity.Legendary => "L\u00c9GENDAIRE",
+                SurvivorUpgradeRarity.Epic => "ÉPIQUE",
+                SurvivorUpgradeRarity.Legendary => "LÉGENDAIRE",
                 _ => rarity.ToString().ToUpperInvariant(),
             };
         }
@@ -97,6 +125,32 @@ namespace GameHub.Survivor
                 SurvivorUpgradeRarity.Legendary => new Color(1f, 0.75f, 0.24f),
                 _ => Colors.White,
             };
+        }
+
+        private static string StatLabel(SurvivorStat stat)
+        {
+            return stat switch
+            {
+                SurvivorStat.MoveSpeed => Text("MOVE", "VIT."),
+                SurvivorStat.Damage => Text("DMG", "DÉG."),
+                SurvivorStat.CooldownReduction => Text("CD", "RECH."),
+                SurvivorStat.PickupRange => Text("GRAB", "RAM."),
+                SurvivorStat.OrbPull => Text("ORB", "ORBES"),
+                SurvivorStat.Area => Text("AREA", "ZONE"),
+                SurvivorStat.ProjectileSpeed => Text("SHOTS", "TIRS"),
+                SurvivorStat.Piercing => Text("PIERCE", "PÉN."),
+                SurvivorStat.CriticalChance => Text("CRIT", "CRIT."),
+                _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, null),
+            };
+        }
+
+        private static string StatValue(SurvivorStat stat, float bonus)
+        {
+            if (SurvivorRunStats.IsWhole(stat))
+                return Mathf.RoundToInt(bonus).ToString(CultureInfo.InvariantCulture);
+
+            string sign = stat == SurvivorStat.CooldownReduction ? "-" : "+";
+            return $"{sign}{Mathf.RoundToInt(bonus * 100f).ToString(CultureInfo.InvariantCulture)}%";
         }
     }
 }

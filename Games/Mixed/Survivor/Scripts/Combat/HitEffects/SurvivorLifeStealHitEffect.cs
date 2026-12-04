@@ -9,7 +9,7 @@ namespace GameHub.Survivor
 
         public override string? ValidationError()
         {
-            return float.IsFinite(healingPerDamage) && healingPerDamage > 0f
+            return SurvivorValidation.IsPositive(healingPerDamage)
                 ? null
                 : "life steal healing per damage must be finite and positive";
         }

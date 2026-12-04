@@ -4,28 +4,37 @@ namespace GameHub.Survivor
 {
     public sealed class SurvivorSpellContext
     {
+        private const int CriticalMultiplier = 2;
+
         private readonly SurvivorSpellController controller;
         private readonly Node entityOwner;
+        private readonly SurvivorRunStats stats;
 
-        internal SurvivorSpellContext(SurvivorSpellController controller, SurvivorPlayerController caster, Node entityOwner)
+        internal SurvivorSpellContext(
+            SurvivorSpellController controller,
+            SurvivorPlayerController caster,
+            Node entityOwner,
+            SurvivorRunStats stats,
+            float spellDamageMultiplier,
+            float spellAreaMultiplier)
         {
             this.controller = controller;
-            Caster = caster;
             this.entityOwner = entityOwner;
+            this.stats = stats;
+            Caster = caster;
+            DamageMultiplier = stats.DamageMultiplier * spellDamageMultiplier;
+            AreaMultiplier = stats.AreaMultiplier * spellAreaMultiplier;
         }
 
         public SurvivorPlayerController Caster { get; }
 
-        public int DamageBonus => controller.DamageBonus;
+        public float DamageMultiplier { get; }
 
-        public int ProjectilePiercingBonus => controller.ProjectilePiercingBonus;
+        public float AreaMultiplier { get; }
 
-        public float ProjectileSpeedMultiplier => controller.ProjectileSpeedMultiplier;
+        public int ProjectilePiercingBonus => stats.ProjectilePiercing;
 
-        public float AreaMultiplier => controller.AreaMultiplier;
-
-        /// <summary>Gets whether the run is paused, for example while the player picks an upgrade.</summary>
-        public bool IsPaused => controller.IsRunPaused;
+        public float ProjectileSpeedMultiplier => stats.ProjectileSpeedMultiplier;
 
         public SceneTree Tree => entityOwner.GetTree();
 
@@ -40,6 +49,20 @@ namespace GameHub.Survivor
             SurvivorEnemyBase? target = FindNearestEnemy(autoAimRange);
             Vector2 toTarget = target == null ? Vector2.Zero : target.GlobalPosition - Caster.GlobalPosition;
             return toTarget.LengthSquared() > 0f ? toTarget.Normalized() : Caster.LookDirection;
+        }
+
+        public (int Damage, bool Critical) RollDamage(int baseDamage)
+        {
+            bool critical = GD.Randf() < stats.CriticalChance;
+            int damage = ScaleDamage(baseDamage);
+            return critical ? (damage * CriticalMultiplier, true) : (damage, false);
+        }
+
+        public int ScaleDamage(int baseDamage)
+        {
+            float scaled = baseDamage * DamageMultiplier;
+            int whole = Mathf.FloorToInt(scaled);
+            return GD.Randf() < scaled - whole ? whole + 1 : whole;
         }
 
         public static T? Instantiate<T>(PackedScene scene) where T : Node
@@ -67,7 +90,7 @@ namespace GameHub.Survivor
             return entity;
         }
 
-        /// <summary>Heals the caster; fractions add up across hits until they make a whole point.</summary>
+        /// <summary>Heals the caster. Fractions add up across hits until they make a whole point.</summary>
         public void HealCaster(float amount)
         {
             controller.HealPlayer(amount);

@@ -16,10 +16,18 @@
 - UFeel reads paired Bluetooth heart-rate straps and watches. Their heart-rate variability is shown in the F1 panel, and gives `UFeelAPI.HeartRate.Stress`.
 - **Settings > Sensors > Camera** and the startup check pick the camera, and can ask it for 1280x720 in MJPG for sharper eyes. The menu shows the size the camera delivers. The choice is saved. An infrared default camera is skipped. Each camera and microphone is listed once, with the default one marked.
 - Room menu eye control (**N**) shows the selected room on a large card, with the previous and next rooms on the sides of the screen. A quick glance to a side and back changes room, and keeping the eyes closed for 1 s opens it. Slow eye-tracking drift and blinks do nothing. A ring like in the Car shows the glance and fills while the eyes are closed. It needs no calibration.
+- Jump in the hub with **Space**.
+- Survivor: spells level up to 5, a run is won after 10 minutes, and waves bring magnet, treasure and double XP events. Best score and time are saved.
+- Survivor: damage numbers, death bursts, screen shake, slow motion on multi-kills and a cast pitch per spell.
+- Survivor: kill combos with milestone banners, critical hits and a Lucky strike upgrade, heart, magnet and bomb drops, a level-up nova, the spell name shouted on cast, a low-health warning and a decorated arena.
+- Survivor: its own upbeat music.
+- Survivor: a debug menu on **F9** in debug builds.
+- Survivor: settings in the pause menu.
 - **Settings > Audio > Speech language** switches speech recognition between French (default) and English without restarting. The Escape Room commands, hints, clues and end card follow it. The game ships the English speech model next to the French one.
 
 ### Changed
 
+- Survivor: damage upgrades add a percentage instead of a flat point, waves grow larger, and the stats screen has a back button.
 - Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic, the Escape Room speech matching, the pause menu, settings, key bindings and UFeel screens. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`).
 - Escape Room: words spoken more than 4 s apart no longer combine into a command.
 - The hub welcome screen waits until the privacy screen, the startup check and the calibrations started from it are closed.
@@ -28,6 +36,8 @@
 
 ### Fixed
 
+- Survivor: the score at the end of a run stays inside the menu, and hit sounds no longer pile up into a drone.
+- Survivor: level-ups always offer a choice, experience picked up during an upgrade choice is no longer lost, and the German choose prompt matches the command.
 - Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.
 - Hub: a game that finishes loading after another door was picked no longer replaces the hub.
 - Hub: the Car and Escape Room no longer act inside the hub while their door is open. They load away from the hub, and the Escape Room starts its radio, hints and speech detection once the player walks in.

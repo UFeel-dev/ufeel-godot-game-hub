@@ -4,6 +4,8 @@ namespace GameHub.Survivor
 {
     public sealed class SurvivorScoreManager
     {
+        private const int PointsPerKill = 10;
+
         public float SurvivalTime { get; private set; }
 
         public int EnemiesDefeated { get; private set; }
@@ -24,10 +26,23 @@ namespace GameHub.Survivor
             SurvivalTime += deltaTime;
         }
 
-        public void RegisterEnemyDefeated()
+        public void RegisterEnemyDefeated(float multiplier)
         {
+            ArgumentOutOfRangeException.ThrowIfLessThan(multiplier, 1f);
             EnemiesDefeated++;
-            Score += 10;
+            Score = checked(Score + (int)MathF.Round(PointsPerKill * multiplier));
+        }
+
+        public void Skip(float seconds)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(seconds);
+            SurvivalTime += seconds;
+        }
+
+        public void AddBonus(int points)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(points);
+            Score = checked(Score + points);
         }
     }
 }

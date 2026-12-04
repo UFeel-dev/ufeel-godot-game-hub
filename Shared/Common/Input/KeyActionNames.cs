@@ -14,6 +14,7 @@ namespace GameHub.Common
                 KeyAction.MoveBack => "Move back",
                 KeyAction.MoveLeft => "Move left",
                 KeyAction.MoveRight => "Move right",
+                KeyAction.Jump => "Jump (hub)",
                 KeyAction.Interact => "Interact",
                 KeyAction.Flashlight => "Flashlight",
                 KeyAction.FreeMouse => "Free the mouse",

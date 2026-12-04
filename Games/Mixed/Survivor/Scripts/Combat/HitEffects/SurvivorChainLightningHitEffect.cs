@@ -13,7 +13,7 @@ namespace GameHub.Survivor
 
         public override string? ValidationError()
         {
-            return jumps > 0 && float.IsFinite(jumpRange) && jumpRange > 0f && damage > 0
+            return jumps > 0 && SurvivorValidation.IsPositive(jumpRange) && damage > 0
                 ? null
                 : "chain lightning needs positive jumps, jump range, and damage";
         }
@@ -35,7 +35,7 @@ namespace GameHub.Survivor
 
                 struck.Add(next);
                 arcPoints.Add(next.GlobalPosition);
-                next.TakeDamage(damage);
+                next.TakeDamage(hit.Context.ScaleDamage(damage));
                 current = next;
             }
 

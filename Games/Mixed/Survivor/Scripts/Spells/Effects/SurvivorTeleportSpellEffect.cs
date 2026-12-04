@@ -13,7 +13,7 @@ namespace GameHub.Survivor
 
         public override string? ValidationError()
         {
-            if (!float.IsFinite(maxDistance) || maxDistance <= 0f || !float.IsFinite(enemyStopDistance) || enemyStopDistance < 0f)
+            if (!SurvivorValidation.IsPositive(maxDistance) || !SurvivorValidation.IsNonNegative(enemyStopDistance))
                 return "teleport effect needs a positive maximum distance and a non-negative enemy stop distance";
 
             return flash?.ValidationError();

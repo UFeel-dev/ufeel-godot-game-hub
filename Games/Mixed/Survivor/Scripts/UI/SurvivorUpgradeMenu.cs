@@ -6,7 +6,7 @@ using UFeel;
 
 namespace GameHub.Survivor
 {
-    public sealed class SurvivorUpgradeMenu
+    public sealed class SurvivorUpgradeMenu : ISurvivorScreen
     {
         private const float MaximumPanelWidth = 1320f;
         private const float MaximumPanelHeight = 740f;
@@ -14,20 +14,18 @@ namespace GameHub.Survivor
         private const float RepeatInterval = 0.12f;
         private static readonly Color UnselectedCard = new(0.045f, 0.055f, 0.065f, 1f);
         private static readonly Color SelectedCard = new(0.035f, 0.15f, 0.095f, 1f);
+        private static readonly Color ButtonColor = new(0.1f, 0.15f, 0.13f);
 
         private readonly Control canvas;
         private readonly Control panel;
-        private readonly Panel statsPanel;
-        private readonly Label statsValues;
+        private readonly SurvivorStatsPanel statsPanel;
         private readonly Control statsButton;
-        private readonly Control statsCloseButton;
         private readonly Control[] cards;
         private readonly TextureRect[] selectionAccents;
         private readonly Label[] emotionLabels;
         private readonly PointerInput mouse = new();
         private readonly IReadOnlyList<SurvivorUpgradeDefinition> choices;
         private readonly EmotionType[] cardEmotions;
-        private readonly string choosePrompt;
 
         private int selectedIndex = -1;
         private int repeatDirection;
@@ -40,14 +38,13 @@ namespace GameHub.Survivor
             IReadOnlyList<SurvivorUpgradeDefinition> choices,
             int level,
             string choosePrompt,
-            SurvivorStatSnapshot statsSnapshot)
+            IReadOnlyList<string> statLines)
         {
             ArgumentNullException.ThrowIfNull(choices);
             if (choices.Count == 0)
                 throw new ArgumentException("At least one upgrade choice is required.", nameof(choices));
 
             this.choices = choices;
-            this.choosePrompt = choosePrompt;
             cardEmotions = RandomEmotions(choices.Count);
             canvas = UiCanvas.Create("SurvivorUpgradeMenu", owner, UiCanvas.FullScreenGameOrder);
             Vector2 center = new(0.5f, 0.5f);
@@ -91,7 +88,7 @@ namespace GameHub.Survivor
             instruction.Text = SurvivorLocalization.Text(
                 $"SAY {choosePrompt}",
                 $"DITES {choosePrompt}");
-            statsButton = kit.NewRounded("StatsButton", panel, new Color(0.1f, 0.15f, 0.13f), 10f);
+            statsButton = kit.NewRounded("StatsButton", panel, ButtonColor, 10f);
             float statsButtonWidth = Mathf.Max(1f, Mathf.Min(280f, panelWidth - 32f));
             UiLayout.Place(
                 statsButton,
@@ -101,7 +98,7 @@ namespace GameHub.Survivor
                 new Vector2(statsButtonWidth, statsButtonHeight));
             Label statsButtonLabel = kit.NewText("StatsButtonLabel", statsButton, UiTheme.Tiny, true, TextAlign.Center, UiTheme.Accent);
             UiLayout.Stretch(statsButtonLabel, 8f);
-            statsButtonLabel.Text = SurvivorLocalization.Text("STATS", "STATS");
+            statsButtonLabel.Text = "STATS";
 
             cards = new Control[choices.Count];
             selectionAccents = new TextureRect[choices.Count];
@@ -176,40 +173,10 @@ namespace GameHub.Survivor
                     $" {SurvivorLocalization.EmotionName(cardEmotions[i])}";
             }
 
-            statsPanel = kit.NewRounded("StatsOverlay", canvas, UiTheme.Backdrop, 18f);
-            float statsPanelWidth = Mathf.Max(1f, Mathf.Min(720f, panelWidth - 48f));
-            float statsPanelHeight = Mathf.Max(1f, Mathf.Min(600f, panelHeight - 48f));
-            UiLayout.Place(statsPanel, center, Vector2.Zero, new Vector2(statsPanelWidth, statsPanelHeight));
-            statsPanel.Visible = false;
-            Label statsTitle = kit.NewText("StatsTitle", statsPanel, UiTheme.Title, true, TextAlign.Center, UiTheme.Text);
-            UiLayout.Place(
-                statsTitle,
-                new Vector2(0.5f, 0f),
-                new Vector2(0f, Mathf.Min(20f, statsPanelHeight * 0.08f)),
-                new Vector2(Mathf.Max(1f, statsPanelWidth - 48f), Mathf.Min(42f, statsPanelHeight * 0.16f)));
-            statsTitle.Text = SurvivorLocalization.Text("STATS", "STATS");
-            statsValues = kit.NewText("StatsValues", statsPanel, UiTheme.Small, true, TextAlign.Left, UiTheme.Text);
-            UiLayout.Place(
-                statsValues,
-                new Vector2(0.5f, 0f),
-                new Vector2(0f, Mathf.Min(78f, statsPanelHeight * 0.22f)),
-                new Vector2(
-                    Mathf.Max(1f, statsPanelWidth - 64f),
-                    Mathf.Max(1f, statsPanelHeight - Mathf.Min(78f, statsPanelHeight * 0.22f) - 72f)));
-            statsValues.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            statsValues.Text = string.Join("\n", SurvivorLocalization.StatLines(statsSnapshot));
-            statsCloseButton = kit.NewRounded("StatsCloseButton", statsPanel, new Color(0.1f, 0.15f, 0.13f), 10f);
-            UiLayout.Place(
-                statsCloseButton,
-                new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f),
-                new Vector2(0f, -12f),
-                new Vector2(Mathf.Max(1f, Mathf.Min(300f, statsPanelWidth - 48f)), Mathf.Min(40f, statsPanelHeight * 0.15f)));
-            Label statsCloseLabel = kit.NewText("StatsCloseLabel", statsCloseButton, UiTheme.Tiny, true, TextAlign.Center, UiTheme.Text);
-            UiLayout.Stretch(statsCloseLabel, 8f);
-            statsCloseLabel.Text = SurvivorLocalization.Text("BACK", "RETOUR");
-
-            PointerInput.ShowCursor(true);
+            statsPanel = new SurvivorStatsPanel(kit, canvas, new Vector2(panelWidth - 48f, panelHeight - 48f), statLines)
+            {
+                Visible = false,
+            };
             RefreshCardSelection();
         }
 
@@ -221,7 +188,7 @@ namespace GameHub.Survivor
 
             if (statsPanel.Visible)
             {
-                if (mouse.Pressed && mouse.IsOver(statsCloseButton))
+                if (statsPanel.BackRequested(mouse))
                     statsPanel.Visible = false;
 
                 return null;
@@ -263,7 +230,6 @@ namespace GameHub.Survivor
         public void Close()
         {
             canvas.GetParent().QueueFree();
-            PointerInput.ShowCursor(false);
         }
 
         private static EmotionType[] RandomEmotions(int count)
@@ -299,18 +265,10 @@ namespace GameHub.Survivor
             {
                 if (cardEmotions[i] == emotion.Dominant.Value)
                 {
-                    Select(i);
+                    selectedIndex = i;
                     return;
                 }
             }
-        }
-
-        private void Select(int index)
-        {
-            if (selectedIndex == index)
-                return;
-
-            selectedIndex = index;
         }
 
         private void UpdatePointerSelection()
@@ -322,7 +280,7 @@ namespace GameHub.Survivor
             {
                 if (mouse.IsOver(cards[i]))
                 {
-                    Select(i);
+                    selectedIndex = i;
                     return;
                 }
             }
@@ -330,7 +288,7 @@ namespace GameHub.Survivor
 
         private void UpdateKeyboardSelection(float deltaTime)
         {
-            int direction = MenuKeys.Left() ? -1 : MenuKeys.Right() ? 1 : 0;
+            int direction = (MenuKeys.Right() ? 1 : 0) - (MenuKeys.Left() ? 1 : 0);
             if (direction == 0)
             {
                 repeatDirection = 0;
@@ -355,10 +313,9 @@ namespace GameHub.Survivor
 
         private void MoveSelection(int direction)
         {
-            int nextIndex = selectedIndex < 0
-                ? (direction > 0 ? 0 : choices.Count - 1)
-                : (selectedIndex + direction + choices.Count) % choices.Count;
-            Select(nextIndex);
+            int start = direction > 0 ? -1 : 0;
+            int current = selectedIndex < 0 ? start : selectedIndex;
+            selectedIndex = (current + direction + choices.Count) % choices.Count;
         }
 
         private void RefreshCardSelection()

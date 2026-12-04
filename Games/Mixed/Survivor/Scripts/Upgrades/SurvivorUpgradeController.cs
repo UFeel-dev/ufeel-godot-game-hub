@@ -13,44 +13,18 @@ namespace GameHub.Survivor
         private readonly List<SurvivorUpgradeDefinition> definitions = new();
         private readonly Random random = new();
 
-        public SurvivorUpgradeController(SurvivorUpgradeCatalog catalog)
+        public SurvivorUpgradeController(
+            SurvivorUpgradeCatalog catalog,
+            IEnumerable<SurvivorUpgradeDefinition> generatedDefinitions)
         {
             ArgumentNullException.ThrowIfNull(catalog);
-            if (catalog.Upgrades.Count == 0)
-                throw new ArgumentException("The Survivor upgrade catalog must contain at least one definition.", nameof(catalog));
+            ArgumentNullException.ThrowIfNull(generatedDefinitions);
 
-            foreach (SurvivorUpgradeDefinition? definition in catalog.Upgrades)
-            {
-                if (definition == null ||
-                    string.IsNullOrWhiteSpace(definition.Id) ||
-                    string.IsNullOrWhiteSpace(definition.DisplayName) ||
-                    string.IsNullOrWhiteSpace(definition.Description) ||
-                    definition.Effect == null ||
-                    definition.MaximumStacks <= 0 ||
-                    !Enum.IsDefined(definition.Rarity) ||
-                    !float.IsFinite(definition.ChoiceWeight) ||
-                    definition.ChoiceWeight <= 0f)
-                {
-                    throw new ArgumentException("The Survivor upgrade catalog contains an incomplete or invalid definition.", nameof(catalog));
-                }
+            foreach (SurvivorUpgradeDefinition? definition in catalog.Upgrades.Concat(generatedDefinitions))
+                Register(definition);
 
-                if (definition.Id.Any(character =>
-                    !char.IsLetterOrDigit(character) && character != '_' && character != '-'))
-                {
-                    throw new ArgumentException(
-                        $"Survivor upgrade id '{definition.Id}' may only contain letters, numbers, underscores, and hyphens.",
-                        nameof(catalog));
-                }
-
-                string? error = definition.Effect.ValidationError();
-                if (error != null)
-                    throw new ArgumentException($"Survivor upgrade '{definition.Id}' has an invalid effect: {error}", nameof(catalog));
-
-                if (!definitionsById.TryAdd(definition.Id, definition))
-                    throw new ArgumentException($"Duplicate Survivor upgrade id '{definition.Id}'.", nameof(catalog));
-
-                definitions.Add(definition);
-            }
+            if (!definitions.Any(definition => definition.IsFallback))
+                throw new ArgumentException("The Survivor upgrade catalog needs at least one fallback upgrade.", nameof(catalog));
 
             if (!double.IsFinite(definitions.Sum(definition => definition.ChoiceWeight)))
                 throw new ArgumentException("Survivor upgrade choice weights have an invalid total.", nameof(catalog));
@@ -63,22 +37,19 @@ namespace GameHub.Survivor
             ArgumentNullException.ThrowIfNull(context);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(choiceCount);
 
-            List<SurvivorUpgradeDefinition> eligible = definitions
-                .Where(definition =>
-                    GetStackCount(definition.Id) < definition.MaximumStacks &&
-                    definition.Effect!.CanApply(context))
-                .ToList();
-            List<SurvivorUpgradeDefinition> choices = new(Math.Min(choiceCount, eligible.Count));
+            List<SurvivorUpgradeDefinition> eligible = Eligible(context, fallback: false);
+            if (eligible.Count == 0)
+                eligible = Eligible(context, fallback: true);
 
+            List<SurvivorUpgradeDefinition> choices = new(Math.Min(choiceCount, eligible.Count));
             while (choices.Count < choiceCount && eligible.Count > 0)
             {
-                double totalWeight = eligible.Sum(definition =>
-                    definition.ChoiceWeight * RarityWeight(definition.Rarity));
+                double totalWeight = eligible.Sum(Weight);
                 double draw = random.NextDouble() * totalWeight;
                 int selectedIndex = eligible.Count - 1;
                 for (int i = 0; i < eligible.Count; i++)
                 {
-                    draw -= eligible[i].ChoiceWeight * RarityWeight(eligible[i].Rarity);
+                    draw -= Weight(eligible[i]);
                     if (draw < 0d)
                     {
                         selectedIndex = i;
@@ -103,12 +74,11 @@ namespace GameHub.Survivor
                 throw new ArgumentException("The selected upgrade is not part of this run's catalog.", nameof(definition));
             }
 
-            int currentStacks = GetStackCount(definition.Id);
-            if (currentStacks >= definition.MaximumStacks || !definition.Effect!.CanApply(context))
+            if (!CanApply(definition, context))
                 throw new InvalidOperationException($"Survivor upgrade '{definition.Id}' can no longer be applied.");
 
-            definition.Effect.Apply(context);
-            stacksById[definition.Id] = checked(currentStacks + 1);
+            definition.Effect!.Apply(context);
+            stacksById[definition.Id] = checked(GetStackCount(definition.Id) + 1);
         }
 
         public int GetStackCount(string id)
@@ -121,16 +91,54 @@ namespace GameHub.Survivor
             stacksById.Clear();
         }
 
-        private static double RarityWeight(SurvivorUpgradeRarity rarity)
+        private void Register(SurvivorUpgradeDefinition? definition)
         {
-            return rarity switch
+            if (definition == null ||
+                string.IsNullOrWhiteSpace(definition.DisplayName) ||
+                string.IsNullOrWhiteSpace(definition.Description) ||
+                definition.Effect == null ||
+                definition.MaximumStacks <= 0 ||
+                !Enum.IsDefined(definition.Rarity) ||
+                !SurvivorValidation.IsPositive(definition.ChoiceWeight))
+            {
+                throw new ArgumentException("The Survivor upgrade catalog contains an incomplete or invalid definition.");
+            }
+
+            if (!SurvivorValidation.IsValidId(definition.Id))
+                throw new ArgumentException($"Survivor upgrade id '{definition.Id}' may only contain letters, numbers, underscores, and hyphens.");
+
+            string? error = definition.Effect.ValidationError();
+            if (error != null)
+                throw new ArgumentException($"Survivor upgrade '{definition.Id}' has an invalid effect: {error}");
+
+            if (!definitionsById.TryAdd(definition.Id, definition))
+                throw new ArgumentException($"Duplicate Survivor upgrade id '{definition.Id}'.");
+
+            definitions.Add(definition);
+        }
+
+        private List<SurvivorUpgradeDefinition> Eligible(SurvivorUpgradeContext context, bool fallback)
+        {
+            return definitions
+                .Where(definition => definition.IsFallback == fallback && CanApply(definition, context))
+                .ToList();
+        }
+
+        private bool CanApply(SurvivorUpgradeDefinition definition, SurvivorUpgradeContext context)
+        {
+            return GetStackCount(definition.Id) < definition.MaximumStacks && definition.Effect!.CanApply(context);
+        }
+
+        private static double Weight(SurvivorUpgradeDefinition definition)
+        {
+            return definition.ChoiceWeight * definition.Rarity switch
             {
                 SurvivorUpgradeRarity.Common => 1d,
                 SurvivorUpgradeRarity.Uncommon => 0.5d,
                 SurvivorUpgradeRarity.Rare => 0.22d,
                 SurvivorUpgradeRarity.Epic => 0.09d,
                 SurvivorUpgradeRarity.Legendary => 0.035d,
-                _ => throw new ArgumentOutOfRangeException(nameof(rarity), rarity, null),
+                _ => throw new ArgumentOutOfRangeException(nameof(definition), definition.Rarity, null),
             };
         }
     }

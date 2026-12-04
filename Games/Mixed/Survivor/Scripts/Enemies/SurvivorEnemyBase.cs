@@ -1,5 +1,4 @@
 using System;
-using GameHub.Common;
 using Godot;
 
 namespace GameHub.Survivor
@@ -11,6 +10,8 @@ namespace GameHub.Survivor
         private const float MaximumRepulsionSpeed = 1000f;
         private const float MovingSpeedThreshold = 10f;
         private const float StatusRingWidth = 3f;
+
+        private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
 
         [Export] private SurvivorHealth health = null!;
         [Export(PropertyHint.Range, "1,100,1,or_greater")] private int experienceReward = 1;
@@ -90,7 +91,7 @@ namespace GameHub.Survivor
                 DrawArc(Vector2.Zero, statusRingRadius, 0f, Mathf.Tau, 32, color, StatusRingWidth, true);
         }
 
-        public int TakeDamage(int amount)
+        public int TakeDamage(int amount, bool critical = false)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
             if (!IsAlive)
@@ -98,8 +99,12 @@ namespace GameHub.Survivor
 
             int effectiveArmor = Math.Max(0, armor - Statuses.ArmorReduction);
             int damage = Mathf.CeilToInt(amount * Statuses.DamageTakenMultiplier) - effectiveArmor;
-            GameSounds.Play(SoundCue.Hit, 0.45f);
-            return health.TakeDamage(Math.Max(1, damage));
+            SurvivorSounds.Hit(critical);
+            int dealt = health.TakeDamage(Math.Max(1, damage));
+            if (dealt > 0)
+                SurvivorFloatingText.Damage(GetParent(), GlobalPosition, dealt, critical);
+
+            return dealt;
         }
 
         public void RepulseFrom(Vector2 origin, float strength)
@@ -173,6 +178,7 @@ namespace GameHub.Survivor
 
         private void OnDepleted()
         {
+            SurvivorBurst.Spawn(GetParent(), GlobalPosition, 42f, DeathBurstColor);
             Manager?.RegisterEnemyDefeated(GlobalPosition, experienceReward);
             QueueFree();
         }

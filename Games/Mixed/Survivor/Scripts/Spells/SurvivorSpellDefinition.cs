@@ -28,6 +28,9 @@ namespace GameHub.Survivor
 
         [Export] public Color IconColor { get; set; } = new(1f, 0.44f, 0.12f, 1f);
 
+        [Export(PropertyHint.Range, "0.25,4,0.05")]
+        public float CastPitch { get; set; } = 1f;
+
         public Godot.Collections.Array<string> PhrasesFor(SpeechLanguage language)
         {
             return language switch

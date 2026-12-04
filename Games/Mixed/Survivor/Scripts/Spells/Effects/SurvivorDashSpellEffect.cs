@@ -15,9 +15,9 @@ namespace GameHub.Survivor
 
         public override string? ValidationError()
         {
-            if (!float.IsFinite(distance) || distance <= 0f ||
-                !float.IsFinite(duration) || duration <= 0f ||
-                !float.IsFinite(trailSpacing) || trailSpacing <= 0f)
+            if (!SurvivorValidation.IsPositive(distance) ||
+                !SurvivorValidation.IsPositive(duration) ||
+                !SurvivorValidation.IsPositive(trailSpacing))
             {
                 return "dash effect needs a positive distance, duration, and trail spacing";
             }

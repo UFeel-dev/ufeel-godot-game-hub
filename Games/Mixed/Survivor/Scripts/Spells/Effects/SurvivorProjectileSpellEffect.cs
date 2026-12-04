@@ -18,10 +18,10 @@ namespace GameHub.Survivor
             if (projectileScene == null || hit == null)
                 return "projectile effect needs a projectile scene and a hit";
 
-            if (!float.IsFinite(spawnOffset) || spawnOffset < 0f ||
-                !float.IsFinite(autoAimRange) || autoAimRange < 0f ||
-                !float.IsFinite(speed) || speed <= 0f ||
-                !float.IsFinite(lifetime) || lifetime <= 0f ||
+            if (!SurvivorValidation.IsNonNegative(spawnOffset) ||
+                !SurvivorValidation.IsNonNegative(autoAimRange) ||
+                !SurvivorValidation.IsPositive(speed) ||
+                !SurvivorValidation.IsPositive(lifetime) ||
                 maxHits <= 0)
             {
                 return "projectile effect needs a non-negative spawn offset and auto-aim range, and a positive speed, lifetime, and hit count";

@@ -20,8 +20,8 @@ namespace GameHub.Survivor
 
         public override string? ValidationError()
         {
-            if (!float.IsFinite(moveSpeedMultiplier) || moveSpeedMultiplier < 0f ||
-                !float.IsFinite(damageTakenMultiplier) || damageTakenMultiplier <= 0f ||
+            if (!SurvivorValidation.IsNonNegative(moveSpeedMultiplier) ||
+                !SurvivorValidation.IsPositive(damageTakenMultiplier) ||
                 armorReduction < 0)
             {
                 return "modifier needs a non-negative speed multiplier and armor reduction, and a positive damage multiplier";

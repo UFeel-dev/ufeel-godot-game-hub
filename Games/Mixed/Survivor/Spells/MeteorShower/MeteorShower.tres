@@ -9,6 +9,7 @@
 
 [sub_resource type="Resource" id="SurvivorHit_meteor"]
 script = ExtResource("3_survivorhit")
+ShakeStrength = 0.3
 Damage = 3
 Statuses = Array[SurvivorStatus]([ExtResource("2_burn")])
 
@@ -38,3 +39,4 @@ GermanCommandPhrases = Array[String](["meteorschauer"])
 Effect = SubResource("SurvivorScatterSpellEffect_meteor_shower")
 CooldownSeconds = 14.0
 IconColor = Color(1, 0.55, 0.2, 1)
+CastPitch = 0.65

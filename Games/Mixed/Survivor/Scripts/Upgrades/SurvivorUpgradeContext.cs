@@ -3,23 +3,23 @@ namespace GameHub.Survivor
     public sealed class SurvivorUpgradeContext
     {
         internal SurvivorUpgradeContext(
-            SurvivorPlayerController player,
+            SurvivorRunStats stats,
             SurvivorHealth health,
             SurvivorSpellController spellController,
-            SurvivorGameManager gameManager)
+            SurvivorScoreManager score)
         {
-            Player = player;
+            Stats = stats;
             Health = health;
             SpellController = spellController;
-            GameManager = gameManager;
+            Score = score;
         }
 
-        public SurvivorPlayerController Player { get; }
+        public SurvivorRunStats Stats { get; }
 
         public SurvivorHealth Health { get; }
 
         public SurvivorSpellController SpellController { get; }
 
-        public SurvivorGameManager GameManager { get; }
+        public SurvivorScoreManager Score { get; }
     }
 }

@@ -29,3 +29,4 @@ GermanCommandPhrases = Array[String](["wirbelwind"])
 Effect = SubResource("SurvivorStrikeSpellEffect_whirlwind")
 CooldownSeconds = 4.0
 IconColor = Color(0.75, 0.85, 1, 1)
+CastPitch = 1.05

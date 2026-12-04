@@ -8,6 +8,7 @@
 
 [sub_resource type="Resource" id="SurvivorHit_cleaver"]
 script = ExtResource("3_survivorhit")
+ShakeStrength = 0.45
 Damage = 8
 Statuses = Array[SurvivorStatus]([ExtResource("2_corrosion")])
 
@@ -32,3 +33,4 @@ GermanCommandPhrases = Array[String](["hackbeil"])
 Effect = SubResource("SurvivorStrikeSpellEffect_cleaver")
 CooldownSeconds = 10.0
 IconColor = Color(0.7, 0.25, 0.15, 1)
+CastPitch = 0.7

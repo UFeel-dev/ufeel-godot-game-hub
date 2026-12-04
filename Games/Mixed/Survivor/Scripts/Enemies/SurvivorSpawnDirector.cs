@@ -1,34 +1,38 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace GameHub.Survivor
 {
     public partial class SurvivorSpawnDirector : Node2D
     {
-        public const float EncounterCycleSeconds = 45f;
-        public const float BreatherDurationSeconds = 5f;
-
         [Export] private SurvivorGameManager manager = null!;
         [Export] private SurvivorPlayerController player = null!;
         [Export] private SurvivorEnemyCatalog enemyCatalog = null!;
-        [Export(PropertyHint.Range, "1,128,1,or_greater")] private int enemyLimit = 16;
+        [Export(PropertyHint.Range, "1,128,1,or_greater")] private int enemyLimit = 40;
         [Export(PropertyHint.Range, "0,60,0.1,or_greater")] private float initialEnemyDelay = 0.7f;
         [Export(PropertyHint.Range, "0.1,60,0.1,or_greater")] private float baseSpawnInterval = 3.1f;
         [Export(PropertyHint.Range, "0.1,60,0.1,or_greater")] private float minimumSpawnInterval = 1f;
         [Export(PropertyHint.Range, "0,1,0.001,or_greater")] private float spawnAccelerationPerSecond = 0.018f;
+        [Export(PropertyHint.Range, "1,600,1,or_greater")] private float groupGrowthSeconds = 60f;
 
         private readonly RandomNumberGenerator random = new();
         private float enemyTimer;
         private bool wasPlaying;
 
+        public bool SpawningEnabled { get; set; } = true;
+
+        public IReadOnlyList<SurvivorEnemyDefinition> EnemyTypes => enemyCatalog.Enemies;
+
         public override void _Ready()
         {
             if (manager == null || player == null || enemyCatalog == null || enemyCatalog.Enemies.Count == 0 ||
                 enemyLimit <= 0 ||
-                !float.IsFinite(initialEnemyDelay) || initialEnemyDelay < 0f ||
-                !float.IsFinite(baseSpawnInterval) || baseSpawnInterval <= 0f ||
-                !float.IsFinite(minimumSpawnInterval) || minimumSpawnInterval <= 0f ||
+                !SurvivorValidation.IsNonNegative(initialEnemyDelay) ||
+                !SurvivorValidation.IsPositive(baseSpawnInterval) ||
+                !SurvivorValidation.IsPositive(minimumSpawnInterval) ||
                 minimumSpawnInterval > baseSpawnInterval ||
-                !float.IsFinite(spawnAccelerationPerSecond) || spawnAccelerationPerSecond < 0f)
+                !SurvivorValidation.IsNonNegative(spawnAccelerationPerSecond) ||
+                !SurvivorValidation.IsPositive(groupGrowthSeconds))
             {
                 GD.PushError($"{nameof(SurvivorSpawnDirector)} needs valid references, a non-empty enemy catalog, and valid spawn settings.");
                 SetProcess(false);
@@ -39,11 +43,11 @@ namespace GameHub.Survivor
             foreach (SurvivorEnemyDefinition? enemy in enemyCatalog.Enemies)
             {
                 if (enemy == null || enemy.Scene == null ||
-                    !float.IsFinite(enemy.SpawnWeight) || enemy.SpawnWeight <= 0f ||
-                    !float.IsFinite(enemy.MinimumSpawnDistance) || enemy.MinimumSpawnDistance < 0f ||
+                    !SurvivorValidation.IsPositive(enemy.SpawnWeight) ||
+                    !SurvivorValidation.IsNonNegative(enemy.MinimumSpawnDistance) ||
                     !float.IsFinite(enemy.MaximumSpawnDistance) ||
                     enemy.MaximumSpawnDistance < enemy.MinimumSpawnDistance ||
-                    !float.IsFinite(enemy.MinimumSurvivalTime) || enemy.MinimumSurvivalTime < 0f)
+                    !SurvivorValidation.IsNonNegative(enemy.MinimumSurvivalTime))
                 {
                     GD.PushError($"{nameof(SurvivorEnemyCatalog)} contains an invalid enemy definition.");
                     SetProcess(false);
@@ -77,7 +81,7 @@ namespace GameHub.Survivor
             if (!manager.IsPlaying)
                 return;
 
-            if (IsBreather)
+            if (!SpawningEnabled || SurvivorWaves.IsBreak(manager.SurvivalTime))
             {
                 enemyTimer = Mathf.Max(enemyTimer, 0.2f);
                 return;
@@ -86,7 +90,9 @@ namespace GameHub.Survivor
             enemyTimer -= (float)delta;
             if (enemyTimer <= 0f)
             {
-                if (GetTree().GetNodesInGroup(SurvivorGameManager.EnemyGroup).Count < enemyLimit)
+                int room = enemyLimit - GetTree().GetNodesInGroup(SurvivorGameManager.EnemyGroup).Count;
+                int groupSize = 1 + Mathf.FloorToInt(manager.SurvivalTime / groupGrowthSeconds);
+                for (int i = 0; i < Mathf.Min(room, groupSize); i++)
                 {
                     SurvivorEnemyDefinition? enemy = ChooseEnemy();
                     if (enemy != null)
@@ -99,16 +105,17 @@ namespace GameHub.Survivor
             }
         }
 
-        public int EncounterNumber => Mathf.FloorToInt(manager.SurvivalTime / EncounterCycleSeconds) + 1;
-
-        public bool IsBreather =>
-            manager.SurvivalTime > 0f &&
-            manager.SurvivalTime % EncounterCycleSeconds < BreatherDurationSeconds;
+        public void SpawnNow(SurvivorEnemyDefinition enemy, int count)
+        {
+            for (int i = 0; i < count; i++)
+                Spawn(enemy);
+        }
 
         private void BeginRun()
         {
             enemyTimer = initialEnemyDelay;
             wasPlaying = true;
+            SpawningEnabled = true;
         }
 
         private SurvivorEnemyDefinition? ChooseEnemy()

@@ -11,7 +11,7 @@ namespace GameHub.Survivor
 
         public override string? ValidationError()
         {
-            return float.IsFinite(duration) && duration > 0f &&
+            return SurvivorValidation.IsPositive(duration) &&
                    float.IsFinite(moveSpeedMultiplier) && moveSpeedMultiplier >= 1f &&
                    float.IsFinite(cooldownRateMultiplier) && cooldownRateMultiplier >= 1f
                 ? null

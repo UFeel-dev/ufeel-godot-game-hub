@@ -20,11 +20,11 @@ namespace GameHub.Survivor
             if (zoneScene == null)
                 return "zone effect needs a zone scene";
 
-            if (!float.IsFinite(autoAimRange) || autoAimRange < 0f ||
-                !float.IsFinite(castDistance) || castDistance < 0f ||
-                !float.IsFinite(duration) || duration <= 0f ||
-                !float.IsFinite(tickInterval) || tickInterval <= 0f ||
-                !float.IsFinite(pullSpeed) || pullSpeed < 0f)
+            if (!SurvivorValidation.IsNonNegative(autoAimRange) ||
+                !SurvivorValidation.IsNonNegative(castDistance) ||
+                !SurvivorValidation.IsPositive(duration) ||
+                !SurvivorValidation.IsPositive(tickInterval) ||
+                !SurvivorValidation.IsNonNegative(pullSpeed))
             {
                 return "zone effect needs a non-negative auto-aim range, cast distance, and pull speed, and a positive duration and tick interval";
             }

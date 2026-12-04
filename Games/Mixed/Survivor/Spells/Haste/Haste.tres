@@ -21,3 +21,4 @@ GermanCommandPhrases = Array[String](["eile"])
 Effect = SubResource("SurvivorHasteSpellEffect_haste")
 CooldownSeconds = 15.0
 IconColor = Color(1, 0.9, 0.35, 1)
+CastPitch = 1.5

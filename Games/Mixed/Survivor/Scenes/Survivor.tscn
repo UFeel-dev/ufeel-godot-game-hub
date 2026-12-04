@@ -60,11 +60,12 @@ shape = SubResource("RectangleShape2D_vertical_wall")
 
 [node name="SurvivorPlayer" parent="." instance=ExtResource("4_player")]
 
-[node name="SurvivorGameManager" type="Node" parent="." node_paths=PackedStringArray("spawnPoint", "playerHealth", "spellController")]
+[node name="SurvivorGameManager" type="Node" parent="." node_paths=PackedStringArray("spawnPoint", "playerHealth", "spellController", "spawnDirector")]
 script = ExtResource("1_manager")
 spawnPoint = NodePath("../SpawnPoint")
 playerHealth = NodePath("PlayerHealth")
 spellController = NodePath("SpellController")
+spawnDirector = NodePath("../SpawnDirector")
 experienceOrbScene = ExtResource("10_experience_orb")
 upgradeCatalog = ExtResource("11_upgrade_catalog")
 
@@ -87,8 +88,8 @@ script = ExtResource("5_spawner")
 manager = NodePath("../SurvivorGameManager")
 player = NodePath("../SurvivorPlayer")
 enemyCatalog = ExtResource("6_enemy_catalog")
-enemyLimit = 16
+enemyLimit = 40
 initialEnemyDelay = 0.7
-baseSpawnInterval = 3.1
+baseSpawnInterval = 2.4
 minimumSpawnInterval = 1.0
 spawnAccelerationPerSecond = 0.018

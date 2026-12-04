@@ -7,6 +7,7 @@
 
 [sub_resource type="Resource" id="SurvivorHit_arcane_nova"]
 script = ExtResource("2_survivorhit")
+ShakeStrength = 0.2
 RepulseStrength = 700.0
 
 [sub_resource type="Resource" id="SurvivorStrikeSpellEffect_arcane_nova"]
@@ -28,3 +29,4 @@ GermanCommandPhrases = Array[String](["arkane nova", "nova"])
 Effect = SubResource("SurvivorStrikeSpellEffect_arcane_nova")
 CooldownSeconds = 2.0
 IconColor = Color(0.35, 0.72, 1, 1)
+CastPitch = 1.1

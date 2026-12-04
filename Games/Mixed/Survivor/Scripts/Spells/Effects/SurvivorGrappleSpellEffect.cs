@@ -15,9 +15,9 @@ namespace GameHub.Survivor
 
         public override string? ValidationError()
         {
-            if (!float.IsFinite(range) || range <= 0f ||
-                !float.IsFinite(stopDistance) || stopDistance < 0f ||
-                !float.IsFinite(pullDuration) || pullDuration <= 0f)
+            if (!SurvivorValidation.IsPositive(range) ||
+                !SurvivorValidation.IsNonNegative(stopDistance) ||
+                !SurvivorValidation.IsPositive(pullDuration))
             {
                 return "grapple effect needs a positive range and pull duration, and a non-negative stop distance";
             }

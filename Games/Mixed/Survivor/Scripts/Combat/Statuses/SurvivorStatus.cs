@@ -26,7 +26,7 @@ namespace GameHub.Survivor
 
         public virtual string? ValidationError()
         {
-            return float.IsFinite(Duration) && Duration > 0f ? null : "status duration must be finite and positive";
+            return SurvivorValidation.IsPositive(Duration) ? null : "status duration must be finite and positive";
         }
 
         public virtual void OnTick(SurvivorEnemyBase target)

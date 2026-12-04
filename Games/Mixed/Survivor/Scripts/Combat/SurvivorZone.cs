@@ -37,9 +37,6 @@ namespace GameHub.Survivor
 
         public override void _PhysicsProcess(double delta)
         {
-            if (context.IsPaused)
-                return;
-
             float deltaTime = (float)delta;
             elapsed += deltaTime;
             Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(Mathf.Min(elapsed, duration - elapsed) / FadeDuration, 0f, 1f));

@@ -10,7 +10,7 @@ namespace GameHub.Survivor
 
         public override string? ValidationError()
         {
-            return absorbedDamage > 0 && float.IsFinite(duration) && duration > 0f
+            return absorbedDamage > 0 && SurvivorValidation.IsPositive(duration)
                 ? null
                 : "shield effect needs positive absorbed damage and duration";
         }

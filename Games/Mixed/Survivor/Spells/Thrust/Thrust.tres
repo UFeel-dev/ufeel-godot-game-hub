@@ -30,3 +30,4 @@ GermanCommandPhrases = Array[String](["stoß"])
 Effect = SubResource("SurvivorStrikeSpellEffect_thrust")
 CooldownSeconds = 3.0
 IconColor = Color(0.55, 0.82, 1, 1)
+CastPitch = 1.15

@@ -16,6 +16,9 @@ namespace GameHub.Survivor
         private readonly Label voiceInput;
         private readonly Label encounter;
         private readonly Label progression;
+        private readonly Label combo;
+        private readonly Label banner;
+        private readonly SurvivorLowHealthVignette vignette;
         private readonly Panel progressionPanel;
         private readonly TextureRect experienceFill;
         private readonly SurvivorTargetIndicator targetIndicator;
@@ -32,6 +35,13 @@ namespace GameHub.Survivor
         private const float SpellChargeWidth = 108f;
         private const float SpellChargeHeight = 4f;
         private const float ExperienceBarWidth = 320f;
+        private const int ComboVisibleCount = 3;
+        private const float BannerDuration = 1.4f;
+        private const float BannerPopDuration = 0.15f;
+
+        private int shownCombo;
+        private float comboPop;
+        private float bannerTime = BannerDuration;
 
         public SurvivorHud(UiKit kit, Node owner, int maxHealth, IReadOnlyList<SurvivorSpellDefinition> spells)
         {
@@ -98,6 +108,23 @@ namespace GameHub.Survivor
                 new Vector2(-ExperienceBarWidth / 2f, -10f),
                 new Vector2(ExperienceBarWidth, 6f));
 
+            combo = kit.NewText("Combo", statsCanvas, UiTheme.Heading, true, TextAlign.Center, UiTheme.Accent);
+            UiLayout.Place(
+                combo,
+                new Vector2(1f, 0f),
+                new Vector2(1f, 0f),
+                new Vector2(-UiTheme.Margin, UiTheme.Margin),
+                new Vector2(260f, 44f));
+            combo.Visible = false;
+
+            banner = kit.NewText("Banner", statsCanvas, UiTheme.Display, true, TextAlign.Center, UiTheme.Warning);
+            UiLayout.Place(banner, new Vector2(0.5f, 0.3f), Vector2.Zero, new Vector2(900f, 110f));
+            banner.Visible = false;
+
+            vignette = new SurvivorLowHealthVignette();
+            statsCanvas.AddChild(vignette);
+            UiLayout.Stretch(vignette);
+
             targetCanvas = UiCanvas.Create("SurvivorTarget", owner, UiCanvas.GameOrder - 1);
             targetCanvas.Visible = false;
             targetIndicator = new SurvivorTargetIndicator();
@@ -113,7 +140,56 @@ namespace GameHub.Survivor
             statsCanvas.Visible = visible;
             targetCanvas.Visible = visible;
             if (!visible)
+            {
                 targetIndicator.Track(null);
+                banner.Visible = false;
+                bannerTime = BannerDuration;
+            }
+
+            foreach (SpellIndicator indicator in orderedSpellIndicators)
+                indicator.RefreshName();
+        }
+
+        public void Tick(float deltaTime)
+        {
+            vignette.Tick(deltaTime);
+
+            comboPop = Mathf.Max(0f, comboPop - deltaTime);
+            combo.PivotOffset = combo.Size / 2f;
+            combo.Scale = Vector2.One * (1f + (comboPop * 2.5f));
+
+            if (bannerTime >= BannerDuration)
+                return;
+
+            bannerTime += deltaTime;
+            banner.PivotOffset = banner.Size / 2f;
+            float pop = Mathf.Clamp(bannerTime / BannerPopDuration, 0f, 1f);
+            banner.Scale = Vector2.One * Mathf.Lerp(1.8f, 1f, pop);
+            banner.Modulate = new Color(1f, 1f, 1f, Mathf.Clamp((BannerDuration - bannerTime) / 0.4f, 0f, 1f));
+            banner.Visible = bannerTime < BannerDuration;
+        }
+
+        public void SetCombo(int count)
+        {
+            combo.Visible = count >= ComboVisibleCount;
+            if (count == shownCombo)
+                return;
+
+            if (count > shownCombo)
+                comboPop = 0.08f;
+
+            shownCombo = count;
+            combo.Text = $"COMBO x{count}";
+            Color color = count >= 50 ? UiTheme.Danger : UiTheme.Warning;
+            combo.SelfModulate = count >= 10 ? color : UiTheme.Accent;
+        }
+
+        public void ShowBanner(string text, Color color)
+        {
+            banner.Text = text;
+            banner.SelfModulate = color;
+            banner.Visible = true;
+            bannerTime = 0f;
         }
 
         public void SetTarget(Node2D? target)
@@ -163,6 +239,8 @@ namespace GameHub.Survivor
                 healthIcons[i].Visible = i < maxHealth;
                 healthIcons[i].SelfModulate = i < health ? UiTheme.Danger : UiTheme.TextFaint;
             }
+
+            vignette.Visible = health == 1;
         }
 
         public void SetProgression(int level, int experience, int experienceToNextLevel)
@@ -173,18 +251,12 @@ namespace GameHub.Survivor
             UiLayout.SetSize(experienceFill, new Vector2(ExperienceBarWidth * progress, 6f));
         }
 
-        public void SetEncounter(float survivalTime)
+        public void SetWave(float survivalTime, SurvivorWaveEvent waveEvent)
         {
-            int encounterNumber = Mathf.FloorToInt(survivalTime / SurvivorSpawnDirector.EncounterCycleSeconds) + 1;
-            bool breather = survivalTime > 0f &&
-                            survivalTime % SurvivorSpawnDirector.EncounterCycleSeconds < SurvivorSpawnDirector.BreatherDurationSeconds;
-            string waveLabel = SurvivorLocalization.Text("WAVE", "VAGUE");
-            encounter.Text = breather
-                ? SurvivorLocalization.Text(
-                    $"{waveLabel} {encounterNumber} - BREAK",
-                    $"{waveLabel} {encounterNumber} - ACCALMIE")
-                : $"{waveLabel} {encounterNumber}";
-            encounter.SelfModulate = breather ? UiTheme.TextDim : UiTheme.Accent;
+            bool isBreak = SurvivorWaves.IsBreak(survivalTime);
+            encounter.Text = SurvivorLocalization.WaveLabel(SurvivorWaves.Number(survivalTime), isBreak, waveEvent);
+            Color color = isBreak ? UiTheme.TextDim : UiTheme.Accent;
+            encounter.SelfModulate = waveEvent == SurvivorWaveEvent.DoubleExperience ? UiTheme.Warning : color;
         }
 
         public void SetSpellCooldown(string spellId, float remaining, float duration)
@@ -195,12 +267,12 @@ namespace GameHub.Survivor
             indicator.SetCooldown(remaining, duration);
         }
 
-        public void SetSpellUnlocked(string spellId, bool unlocked)
+        public void SetSpellLevel(string spellId, int level)
         {
             if (!spellIndicators.TryGetValue(spellId, out SpellIndicator? indicator))
                 throw new KeyNotFoundException($"No Survivor HUD indicator exists for spell '{spellId}'.");
 
-            indicator.SetUnlocked(unlocked);
+            indicator.SetLevel(level);
             LayoutSpellIndicators();
         }
 
@@ -287,6 +359,7 @@ namespace GameHub.Survivor
             private readonly TextureRect icon;
             private readonly TextureRect charge;
             private readonly SurvivorSpellDefinition definition;
+            private int level;
 
             public SpellIndicator(
                 Panel panel,
@@ -302,15 +375,23 @@ namespace GameHub.Survivor
                 this.icon = icon;
                 this.charge = charge;
                 this.definition = definition;
-                SetUnlocked(definition.StartsUnlocked);
+                SetLevel(definition.StartsUnlocked ? 1 : 0);
                 SetCooldown(0f, 1f);
             }
 
-            public bool IsUnlocked => panel.Visible;
+            public bool IsUnlocked => level > 0;
 
-            public void SetUnlocked(bool unlocked)
+            public void SetLevel(int newLevel)
             {
-                panel.Visible = unlocked;
+                level = newLevel;
+                panel.Visible = IsUnlocked;
+                RefreshName();
+            }
+
+            public void RefreshName()
+            {
+                string name = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
+                nameLabel.Text = level > 1 ? $"{name} {level}" : name;
             }
 
             public void Place(Vector2 position, Vector2 size)
@@ -323,7 +404,6 @@ namespace GameHub.Survivor
                 if (!IsUnlocked)
                     return;
 
-                nameLabel.Text = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
                 float cooldown = Mathf.Clamp(remaining, 0f, duration);
                 bool ready = cooldown <= 0f;
                 cooldownLabel.Text = ready

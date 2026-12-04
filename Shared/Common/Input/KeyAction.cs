@@ -6,6 +6,7 @@ namespace GameHub.Common
         MoveBack,
         MoveLeft,
         MoveRight,
+        Jump,
         Interact,
         Flashlight,
         FreeMouse,

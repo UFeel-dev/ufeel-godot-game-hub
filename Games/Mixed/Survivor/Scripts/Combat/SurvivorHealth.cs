@@ -20,7 +20,7 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            if (maxHealth <= 0 || !float.IsFinite(regenerationInterval) || regenerationInterval < 0f)
+            if (maxHealth <= 0 || !SurvivorValidation.IsNonNegative(regenerationInterval))
             {
                 GD.PushError($"{Name} must have a positive maximum health and a non-negative regeneration interval.");
                 return;
