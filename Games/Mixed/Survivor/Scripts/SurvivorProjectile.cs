@@ -52,14 +52,10 @@ namespace GameHub.Survivor
 
         protected virtual void OnBodyEntered(Node2D body)
         {
-            if (!body.IsInGroup("SurvivorEnemies"))
+            if (!body.IsInGroup("SurvivorEnemies") || body is not ISurvivorDamageable damageable)
                 return;
 
-            SurvivorHealth? health = body.GetNodeOrNull<SurvivorHealth>("Health");
-            if (health == null)
-                return;
-
-            health.TakeDamage(damage);
+            damageable.TakeDamage(damage);
             QueueFree();
         }
     }

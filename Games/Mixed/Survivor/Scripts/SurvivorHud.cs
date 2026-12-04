@@ -17,6 +17,7 @@ namespace GameHub.Survivor
         private const float SpellPanelWidth = 180f;
         private const float SpellPanelHeight = 120f;
         private const float SpellPanelGap = 12f;
+        private const int MaxSpellColumns = 5;
         private const float SpellChargeWidth = 120f;
         private const float SpellChargeHeight = 5f;
 
@@ -84,13 +85,25 @@ namespace GameHub.Survivor
             if (spells.Count == 0)
                 return;
 
-            float rowWidth = (spells.Count * SpellPanelWidth) + ((spells.Count - 1) * SpellPanelGap);
+            float availableWidth = Mathf.Max(
+                SpellPanelWidth,
+                statsCanvas.GetViewport().GetVisibleRect().Size.X - (UiTheme.Margin * 2f));
+            int columns = Math.Min(
+                spells.Count,
+                Math.Min(
+                    MaxSpellColumns,
+                    Math.Max(1, Mathf.FloorToInt((availableWidth + SpellPanelGap) / (SpellPanelWidth + SpellPanelGap)))));
+            float rowWidth = (columns * SpellPanelWidth) + ((columns - 1) * SpellPanelGap);
+
             for (int i = 0; i < spells.Count; i++)
             {
                 SurvivorSpellDefinition spell = spells[i];
-                float x = (-rowWidth / 2f) + (SpellPanelWidth / 2f) + (i * (SpellPanelWidth + SpellPanelGap));
+                int column = i % columns;
+                int row = i / columns;
+                float x = (-rowWidth / 2f) + (SpellPanelWidth / 2f) + (column * (SpellPanelWidth + SpellPanelGap));
+                float y = UiTheme.Margin + (row * (SpellPanelHeight + SpellPanelGap));
                 Panel panel = kit.NewRounded($"Spell_{spell.Id}", statsCanvas, UiTheme.Fade(UiTheme.Backdrop, 0.88f), 12f);
-                UiLayout.Place(panel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(x, UiTheme.Margin), new Vector2(SpellPanelWidth, SpellPanelHeight));
+                UiLayout.Place(panel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(x, y), new Vector2(SpellPanelWidth, SpellPanelHeight));
 
                 TextureRect glow = UiKit.NewImage("Glow", panel, kit.Sprites.Glow, UiTheme.Fade(spell.IconColor, 0.65f));
                 UiLayout.Place(glow, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(42f, 42f));

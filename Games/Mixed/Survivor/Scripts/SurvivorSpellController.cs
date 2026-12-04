@@ -110,7 +110,7 @@ namespace GameHub.Survivor
                 if (definition == null ||
                     string.IsNullOrWhiteSpace(definition.Id) ||
                     string.IsNullOrWhiteSpace(definition.DisplayName) ||
-                    definition.ProjectileScene == null ||
+                    definition.Effect == null ||
                     !float.IsFinite(definition.CooldownSeconds) ||
                     definition.CooldownSeconds <= 0f ||
                     definition.CommandPhrases.Count == 0)
@@ -192,26 +192,9 @@ namespace GameHub.Survivor
 
         private void Cast(SpellRuntime spell)
         {
-            Node projectileInstance = spell.Definition.ProjectileScene!.Instantiate();
-            if (projectileInstance is not SurvivorProjectile projectile)
-            {
-                GD.PushError($"Projectile scene for Survivor spell '{spell.Definition.Id}' must have a {nameof(SurvivorProjectile)} root.");
-                projectileInstance.Free();
+            if (!spell.Definition.Effect!.Cast(player))
                 return;
-            }
 
-            Node? parent = player.GetParent();
-            if (parent == null)
-            {
-                GD.PushError("The Survivor player has no parent to own spell projectiles.");
-                projectile.Free();
-                return;
-            }
-
-            Vector2 direction = player.LookDirection;
-            parent.AddChild(projectile);
-            projectile.GlobalPosition = player.GlobalPosition + (direction * 26f);
-            projectile.Initialize(direction);
             spell.StartCooldown();
         }
 

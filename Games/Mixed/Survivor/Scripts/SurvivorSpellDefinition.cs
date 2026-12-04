@@ -11,7 +11,7 @@ namespace GameHub.Survivor
 
         [Export] public Godot.Collections.Array<string> CommandPhrases { get; private set; } = new();
 
-        [Export] public PackedScene? ProjectileScene { get; set; }
+        [Export] public SurvivorSpellEffect? Effect { get; set; }
 
         [Export(PropertyHint.Range, "0.1,60,0.1,or_greater")]
         public float CooldownSeconds { get; set; } = 4f;

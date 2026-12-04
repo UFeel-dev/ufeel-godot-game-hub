@@ -1,8 +1,16 @@
-[gd_resource type="Resource" script_class="SurvivorEnemyCatalog" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SurvivorEnemyCatalog" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/SurvivorEnemyCatalog.cs" id="1_catalog"]
-[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Scenes/ExampleChaserEnemy.tscn" id="2_chaser"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/SurvivorEnemyDefinition.cs" id="2_definition"]
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Scenes/ExampleChaserEnemy.tscn" id="3_chaser"]
+
+[sub_resource type="Resource" id="SurvivorEnemyDefinition_chaser"]
+script = ExtResource("2_definition")
+Scene = ExtResource("3_chaser")
+SpawnWeight = 1.0
+MinimumSpawnDistance = 680.0
+MaximumSpawnDistance = 900.0
 
 [resource]
 script = ExtResource("1_catalog")
-Enemies = Array[PackedScene]([ExtResource("2_chaser")])
+Enemies = Array[ExtResource("2_definition")]([SubResource("SurvivorEnemyDefinition_chaser")])

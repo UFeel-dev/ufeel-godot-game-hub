@@ -24,14 +24,28 @@ namespace GameHub.Survivor
                 return;
             }
 
-            foreach (PackedScene? scene in enemyCatalog.Enemies)
+            float totalSpawnWeight = 0f;
+            foreach (SurvivorEnemyDefinition? enemy in enemyCatalog.Enemies)
             {
-                if (scene == null)
+                if (enemy == null || enemy.Scene == null ||
+                    !float.IsFinite(enemy.SpawnWeight) || enemy.SpawnWeight <= 0f ||
+                    !float.IsFinite(enemy.MinimumSpawnDistance) || enemy.MinimumSpawnDistance < 0f ||
+                    !float.IsFinite(enemy.MaximumSpawnDistance) ||
+                    enemy.MaximumSpawnDistance < enemy.MinimumSpawnDistance)
                 {
-                    GD.PushError($"{nameof(SurvivorEnemyCatalog)} contains an empty enemy scene.");
+                    GD.PushError($"{nameof(SurvivorEnemyCatalog)} contains an invalid enemy definition.");
                     SetProcess(false);
                     return;
                 }
+
+                totalSpawnWeight += enemy.SpawnWeight;
+            }
+
+            if (!float.IsFinite(totalSpawnWeight))
+            {
+                GD.PushError($"{nameof(SurvivorEnemyCatalog)} has a total spawn weight that is too large.");
+                SetProcess(false);
+                return;
             }
 
             random.Randomize();
@@ -52,7 +66,7 @@ namespace GameHub.Survivor
             if (enemyTimer <= 0f)
             {
                 if (GetTree().GetNodesInGroup("SurvivorEnemies").Count < EnemyLimit)
-                    Spawn(enemyCatalog.Enemies[random.RandiRange(0, enemyCatalog.Enemies.Count - 1)], 680f, 900f);
+                    Spawn(ChooseEnemy());
 
                 enemyTimer = Mathf.Max(1f, 3.1f - (manager.SurvivalTime * 0.018f));
             }
@@ -65,16 +79,35 @@ namespace GameHub.Survivor
             wasPlaying = true;
         }
 
-        private void Spawn(PackedScene scene, float minDistance, float maxDistance)
+        private SurvivorEnemyDefinition ChooseEnemy()
         {
-            if (scene.Instantiate() is not Node2D instance)
+            float totalWeight = 0f;
+            foreach (SurvivorEnemyDefinition enemy in enemyCatalog.Enemies)
+                totalWeight += enemy.SpawnWeight;
+
+            float choice = random.RandfRange(0f, totalWeight);
+            foreach (SurvivorEnemyDefinition enemy in enemyCatalog.Enemies)
+            {
+                choice -= enemy.SpawnWeight;
+                if (choice <= 0f)
+                    return enemy;
+            }
+
+            return enemyCatalog.Enemies[^1];
+        }
+
+        private void Spawn(SurvivorEnemyDefinition enemy)
+        {
+            Node enemyInstance = enemy.Scene!.Instantiate();
+            if (enemyInstance is not Node2D instance)
             {
                 GD.PushError($"{nameof(SurvivorSpawnDirector)} can only spawn 2D scenes.");
+                enemyInstance.Free();
                 return;
             }
 
             float angle = random.RandfRange(0f, Mathf.Tau);
-            float distance = random.RandfRange(minDistance, maxDistance);
+            float distance = random.RandfRange(enemy.MinimumSpawnDistance, enemy.MaximumSpawnDistance);
             AddChild(instance);
             Vector2 bounds = Vector2.One * (SurvivorArena.WorldExtent - 80f);
             instance.GlobalPosition = (player.GlobalPosition + (Vector2.FromAngle(angle) * distance)).Clamp(-bounds, bounds);

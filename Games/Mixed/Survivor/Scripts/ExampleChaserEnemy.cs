@@ -3,7 +3,7 @@ using Godot;
 
 namespace GameHub.Survivor
 {
-    public partial class ExampleChaserEnemy : CharacterBody2D
+    public partial class ExampleChaserEnemy : CharacterBody2D, ISurvivorDamageable
     {
         [Export] private float speed = 90f;
         [Export] private float damageInterval = 1f;
@@ -28,6 +28,11 @@ namespace GameHub.Survivor
         {
             if (health != null)
                 health.Depleted -= OnDepleted;
+        }
+
+        public void TakeDamage(int amount)
+        {
+            health.TakeDamage(amount);
         }
 
         public override void _PhysicsProcess(double delta)
