@@ -8,6 +8,8 @@ namespace GameHub.Survivor
     public partial class SurvivorGameManager : Node
     {
         public const string ManagerGroup = "SurvivorGameManager";
+        public const string EnemyGroup = "SurvivorEnemies";
+        public const string RunEntityGroup = "SurvivorRunEntities";
 
         [Export] private Node2D spawnPoint = null!;
         [Export] private SurvivorHealth playerHealth = null!;
@@ -37,9 +39,9 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            if (spawnPoint == null || playerHealth == null || spellController == null)
+            if (spawnPoint == null || playerHealth == null || playerHealth.MaxHealth <= 0 || spellController == null)
             {
-                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, player health, and spell controller assigned.");
+                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, and player health with a positive maximum.");
                 SetProcess(false);
                 return;
             }
@@ -120,13 +122,23 @@ namespace GameHub.Survivor
             if (player == null || hud == null)
                 throw new InvalidOperationException("The Survivor game has not entered its room yet.");
 
+            ClearRunEntities();
             score.BeginRun();
             playerHealth.Reset();
             player.ResetForRun(spawnPoint.GlobalPosition);
             ChangeState(SurvivorGameState.Playing);
             hud.SetVisible(true);
             GameSounds.Play(SoundCue.Start);
-            await spellController.BeginRunAsync();
+
+            bool spellInputReady = await spellController.BeginRunAsync();
+            if (!IsInsideTree() || !IsPlaying || spellInputReady)
+                return;
+
+            spellController.EndRun();
+            ClearRunEntities();
+            ChangeState(SurvivorGameState.Menu);
+            hud.SetVisible(false);
+            OpenMenu("Voice input unavailable", "Retry", "Hub");
         }
 
         private void OnPlayerDepleted()
@@ -136,6 +148,7 @@ namespace GameHub.Survivor
 
             spellController!.EndRun();
             ChangeState(SurvivorGameState.GameOver);
+            ClearRunEntities();
             hud!.SetVisible(false);
             OpenMenu("Run over", "Retry", "Hub");
             GameSounds.Play(SoundCue.Fail);
@@ -154,6 +167,12 @@ namespace GameHub.Survivor
 
             state = next;
             StateChanged?.Invoke(state);
+        }
+
+        private void ClearRunEntities()
+        {
+            foreach (Node entity in GetTree().GetNodesInGroup(RunEntityGroup))
+                entity.QueueFree();
         }
     }
 }

@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/SurvivorPlayerController.cs" id="1_player"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Player/SurvivorPlayerController.cs" id="1_player"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_player"]
 radius = 16.0

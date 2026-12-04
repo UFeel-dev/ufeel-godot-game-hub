@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SurvivorEnemyCatalog" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Enemies/SurvivorEnemyCatalog.cs" id="1_catalog"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/ExampleChaser/EnemyDefinition.tres" id="2_chaser"]
+
+[resource]
+script = ExtResource("1_catalog")
+Enemies = Array[SurvivorEnemyDefinition]([ExtResource("2_chaser")])

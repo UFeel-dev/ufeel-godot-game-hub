@@ -15,7 +15,13 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            Reset();
+            if (maxHealth <= 0)
+            {
+                GD.PushError($"{Name} must have a positive maximum health.");
+                return;
+            }
+
+            CurrentHealth = maxHealth;
         }
 
         public void Reset()

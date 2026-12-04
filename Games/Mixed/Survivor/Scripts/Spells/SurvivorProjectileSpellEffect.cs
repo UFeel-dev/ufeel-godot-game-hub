@@ -9,7 +9,7 @@ namespace GameHub.Survivor
 
         [Export] private float spawnOffset = 26f;
 
-        public override bool Cast(SurvivorPlayerController caster)
+        public override bool Cast(SurvivorSpellContext context)
         {
             if (projectileScene == null || !float.IsFinite(spawnOffset) || spawnOffset < 0f)
             {
@@ -25,17 +25,8 @@ namespace GameHub.Survivor
                 return false;
             }
 
-            Node? parent = caster.GetParent();
-            if (parent == null)
-            {
-                GD.PushError("The Survivor player has no parent to own spell projectiles.");
-                projectile.Free();
-                return false;
-            }
-
-            Vector2 direction = caster.LookDirection;
-            parent.AddChild(projectile);
-            projectile.GlobalPosition = caster.GlobalPosition + (direction * spawnOffset);
+            Vector2 direction = context.Caster.LookDirection;
+            context.SpawnRunEntity(projectile, context.Caster.GlobalPosition + (direction * spawnOffset));
             projectile.Initialize(direction);
             return true;
         }

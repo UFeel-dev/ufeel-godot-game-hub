@@ -4,12 +4,14 @@ namespace GameHub.Survivor
 {
     public partial class SurvivorSpawnDirector : Node2D
     {
-        private const int EnemyLimit = 16;
-        private const float InitialEnemyDelay = 0.7f;
-
         [Export] private SurvivorGameManager manager = null!;
         [Export] private SurvivorPlayerController player = null!;
         [Export] private SurvivorEnemyCatalog enemyCatalog = null!;
+        [Export(PropertyHint.Range, "1,128,1,or_greater")] private int enemyLimit = 16;
+        [Export(PropertyHint.Range, "0,60,0.1,or_greater")] private float initialEnemyDelay = 0.7f;
+        [Export(PropertyHint.Range, "0.1,60,0.1,or_greater")] private float baseSpawnInterval = 3.1f;
+        [Export(PropertyHint.Range, "0.1,60,0.1,or_greater")] private float minimumSpawnInterval = 1f;
+        [Export(PropertyHint.Range, "0,1,0.001,or_greater")] private float spawnAccelerationPerSecond = 0.018f;
 
         private readonly RandomNumberGenerator random = new();
         private float enemyTimer;
@@ -17,9 +19,15 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            if (manager == null || player == null || enemyCatalog == null || enemyCatalog.Enemies.Count == 0)
+            if (manager == null || player == null || enemyCatalog == null || enemyCatalog.Enemies.Count == 0 ||
+                enemyLimit <= 0 ||
+                !float.IsFinite(initialEnemyDelay) || initialEnemyDelay < 0f ||
+                !float.IsFinite(baseSpawnInterval) || baseSpawnInterval <= 0f ||
+                !float.IsFinite(minimumSpawnInterval) || minimumSpawnInterval <= 0f ||
+                minimumSpawnInterval > baseSpawnInterval ||
+                !float.IsFinite(spawnAccelerationPerSecond) || spawnAccelerationPerSecond < 0f)
             {
-                GD.PushError($"{nameof(SurvivorSpawnDirector)} needs a manager, player, and non-empty enemy catalog.");
+                GD.PushError($"{nameof(SurvivorSpawnDirector)} needs valid references, a non-empty enemy catalog, and valid spawn settings.");
                 SetProcess(false);
                 return;
             }
@@ -65,17 +73,18 @@ namespace GameHub.Survivor
             enemyTimer -= (float)delta;
             if (enemyTimer <= 0f)
             {
-                if (GetTree().GetNodesInGroup("SurvivorEnemies").Count < EnemyLimit)
+                if (GetTree().GetNodesInGroup(SurvivorGameManager.EnemyGroup).Count < enemyLimit)
                     Spawn(ChooseEnemy());
 
-                enemyTimer = Mathf.Max(1f, 3.1f - (manager.SurvivalTime * 0.018f));
+                enemyTimer = Mathf.Max(
+                    minimumSpawnInterval,
+                    baseSpawnInterval - (manager.SurvivalTime * spawnAccelerationPerSecond));
             }
         }
 
         private void BeginRun()
         {
-            ClearGroup("SurvivorEnemies");
-            enemyTimer = InitialEnemyDelay;
+            enemyTimer = initialEnemyDelay;
             wasPlaying = true;
         }
 
@@ -99,26 +108,20 @@ namespace GameHub.Survivor
         private void Spawn(SurvivorEnemyDefinition enemy)
         {
             Node enemyInstance = enemy.Scene!.Instantiate();
-            if (enemyInstance is not Node2D instance)
+            if (enemyInstance is not Node2D instance || enemyInstance is not ISurvivorDamageable)
             {
-                GD.PushError($"{nameof(SurvivorSpawnDirector)} can only spawn 2D scenes.");
+                GD.PushError($"{nameof(SurvivorSpawnDirector)} enemy scenes must have a 2D root that implements {nameof(ISurvivorDamageable)}.");
                 enemyInstance.Free();
                 return;
             }
 
             float angle = random.RandfRange(0f, Mathf.Tau);
             float distance = random.RandfRange(enemy.MinimumSpawnDistance, enemy.MaximumSpawnDistance);
+            instance.AddToGroup(SurvivorGameManager.EnemyGroup);
+            instance.AddToGroup(SurvivorGameManager.RunEntityGroup);
             AddChild(instance);
             Vector2 bounds = Vector2.One * (SurvivorArena.WorldExtent - 80f);
             instance.GlobalPosition = (player.GlobalPosition + (Vector2.FromAngle(angle) * distance)).Clamp(-bounds, bounds);
-        }
-
-        private void ClearGroup(string group)
-        {
-            foreach (Node node in GetTree().GetNodesInGroup(group))
-            {
-                node.QueueFree();
-            }
         }
     }
 }

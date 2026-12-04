@@ -192,7 +192,15 @@ namespace GameHub.Survivor
 
         private void Cast(SpellRuntime spell)
         {
-            if (!spell.Definition.Effect!.Cast(player))
+            Node? entityOwner = player.GetParent();
+            if (entityOwner == null)
+            {
+                GD.PushError("The Survivor player has no parent to own spell entities.");
+                return;
+            }
+
+            SurvivorSpellContext context = new(player, entityOwner);
+            if (!spell.Definition.Effect!.Cast(context))
                 return;
 
             spell.StartCooldown();

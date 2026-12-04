@@ -17,6 +17,7 @@ namespace GameHub.Survivor
         public Vector2 LookDirection { get; private set; } = Vector2.Right;
         public (float X, float Y)? GazePoint { get; private set; }
 
+        private SurvivorGameManager? manager;
         private Vector2 gazeDirection;
 
         public override void _EnterTree()
@@ -26,9 +27,11 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            if (moveSpeed <= 0f || camera == null || facingMarker == null)
+            manager = GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager;
+            if (!float.IsFinite(moveSpeed) || moveSpeed <= 0f ||
+                camera == null || facingMarker == null || manager == null)
             {
-                GD.PushError($"{nameof(SurvivorPlayerController)} needs a positive movement speed, camera, and facing marker.");
+                GD.PushError($"{nameof(SurvivorPlayerController)} needs a game manager, finite positive movement speed, camera, and facing marker.");
                 SetPhysicsProcess(false);
                 SetProcess(false);
                 return;
@@ -58,8 +61,7 @@ namespace GameHub.Survivor
 
         public override void _PhysicsProcess(double delta)
         {
-            SurvivorGameManager? manager = GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager;
-            if (manager == null || !manager.IsPlaying)
+            if (manager?.IsPlaying != true)
             {
                 Velocity = Vector2.Zero;
                 return;

@@ -52,7 +52,7 @@ namespace GameHub.Survivor
 
         protected virtual void OnBodyEntered(Node2D body)
         {
-            if (!body.IsInGroup("SurvivorEnemies") || body is not ISurvivorDamageable damageable)
+            if (!body.IsInGroup(SurvivorGameManager.EnemyGroup) || body is not ISurvivorDamageable damageable)
                 return;
 
             damageable.TakeDamage(damage);

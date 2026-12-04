@@ -1,14 +1,14 @@
 [gd_scene load_steps=12 format=3]
 
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/SurvivorGameManager.cs" id="1_manager"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/SurvivorHealth.cs" id="2_health"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/SurvivorSpeechCommandAdapter.cs" id="3_speech"]
-[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Scenes/SurvivorPlayer.tscn" id="4_player"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/SurvivorSpawnDirector.cs" id="5_spawner"]
-[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Enemies.tres" id="6_enemy_catalog"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/SurvivorArena.cs" id="7_arena"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/SurvivorSpellController.cs" id="8_spell"]
-[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Spells.tres" id="9_spell_catalog"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Game/SurvivorGameManager.cs" id="1_manager"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHealth.cs" id="2_health"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Input/SurvivorSpeechCommandAdapter.cs" id="3_speech"]
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Scenes/Player/SurvivorPlayer.tscn" id="4_player"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Enemies/SurvivorSpawnDirector.cs" id="5_spawner"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Enemies/Enemies.tres" id="6_enemy_catalog"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Game/SurvivorArena.cs" id="7_arena"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellController.cs" id="8_spell"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Spells/Spells.tres" id="9_spell_catalog"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
 size = Vector2(10000, 64)
@@ -82,3 +82,8 @@ script = ExtResource("5_spawner")
 manager = NodePath("../SurvivorGameManager")
 player = NodePath("../SurvivorPlayer")
 enemyCatalog = ExtResource("6_enemy_catalog")
+enemyLimit = 16
+initialEnemyDelay = 0.7
+baseSpawnInterval = 3.1
+minimumSpawnInterval = 1.0
+spawnAccelerationPerSecond = 0.018

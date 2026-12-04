@@ -9,14 +9,19 @@ namespace GameHub.Survivor
         [Export] private float damageInterval = 1f;
         [Export] private SurvivorHealth health = null!;
 
+        private SurvivorGameManager? manager;
         private SurvivorPlayerController? target;
         private float damageCooldown;
 
         public override void _Ready()
         {
-            if (health == null || speed <= 0f || damageInterval <= 0f)
+            manager = GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager;
+            target = GetTree().GetFirstNodeInGroup(SurvivorPlayerController.PlayerGroup) as SurvivorPlayerController;
+            if (health == null || manager == null || target == null ||
+                !float.IsFinite(speed) || speed <= 0f ||
+                !float.IsFinite(damageInterval) || damageInterval <= 0f)
             {
-                GD.PushError($"{nameof(ExampleChaserEnemy)} needs a health component, positive speed, and positive damage interval.");
+                GD.PushError($"{nameof(ExampleChaserEnemy)} needs health, a game manager, a player, and finite positive speed and damage interval values.");
                 SetPhysicsProcess(false);
                 return;
             }
@@ -37,12 +42,7 @@ namespace GameHub.Survivor
 
         public override void _PhysicsProcess(double delta)
         {
-            SurvivorGameManager? manager = GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager;
-            if (manager == null || !manager.IsPlaying)
-                return;
-
-            target ??= GetTree().GetFirstNodeInGroup(SurvivorPlayerController.PlayerGroup) as SurvivorPlayerController;
-            if (target == null)
+            if (manager?.IsPlaying != true || target == null || !GodotObject.IsInstanceValid(target))
                 return;
 
             damageCooldown = Math.Max(0f, damageCooldown - (float)delta);
