@@ -184,6 +184,11 @@ namespace GameHub.Survivor
                     spellController.MaximizeSpellLevels();
                     return "Unlocked spells at max level";
                 }),
+                SurvivorDebugRow.Command("Unlock all evolutions", () =>
+                {
+                    spellController.UnlockAllEvolutions();
+                    return "Evolutions unlocked";
+                }),
                 SurvivorDebugRow.Command("Reset cooldowns", () =>
                 {
                     spellController.ResetCooldowns();

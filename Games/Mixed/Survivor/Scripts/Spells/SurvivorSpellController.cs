@@ -29,11 +29,13 @@ namespace GameHub.Survivor
         [Export] private SurvivorSpeechCommandAdapter speechAdapter = null!;
         [Export] private SurvivorSpellCatalog spellCatalog = null!;
         [Export] private SurvivorHealth playerHealth = null!;
+        [Export] private SurvivorEvolutionCatalog? evolutionCatalog;
 
         private readonly List<SpellRuntime> spells = new();
         private readonly Dictionary<string, SpellRuntime> spellsById = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<SurvivorSpellDefinition> configuredDefinitions = new();
         private readonly List<string> choiceIds = new();
+        private readonly Dictionary<string, SurvivorEvolutionDefinition> evolutionsByEvolved = new(StringComparer.OrdinalIgnoreCase);
         private SurvivorUpgradeDefinition[] upgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
         private SurvivorGameManager manager = null!;
         private float pendingHealing;
@@ -44,6 +46,10 @@ namespace GameHub.Survivor
         private SpellRuntime? lastCast;
 
         public IReadOnlyList<SurvivorSpellDefinition> SpellDefinitions => configuredDefinitions;
+
+        public IEnumerable<SurvivorSpellDefinition> BaseSpellDefinitions => configuredDefinitions.Where(definition => !IsEvolution(definition.Id));
+
+        public IEnumerable<SurvivorEvolutionDefinition> Evolutions => evolutionsByEvolved.Values;
 
         public bool IsVoiceInputEnabled => speechAdapter?.IsVoiceInputEnabled == true;
 
@@ -142,6 +148,8 @@ namespace GameHub.Survivor
             if (selectedLanguage != UFeelAPI.SpeechToText.Language)
                 speechAdapter.UpdateVocabulary(BuildVocabulary(UFeelAPI.SpeechToText.Language));
 
+            RefreshCombos();
+
             isActive = listeningStarted;
             return listeningStarted;
         }
@@ -158,7 +166,37 @@ namespace GameHub.Survivor
 
         public IReadOnlyList<string> SpokenPhrases(string spellId)
         {
+            if (evolutionsByEvolved.TryGetValue(spellId, out SurvivorEvolutionDefinition? evolution))
+                return new[] { $"{SpokenPhrases(evolution.FirstSpell!.Id)[0]} + {SpokenPhrases(evolution.SecondSpell!.Id)[0]}" };
+
             return NormalizedPhrases(Find(spellId).Definition, UFeelAPI.SpeechToText.Language);
+        }
+
+        public bool IsEvolution(string spellId) => evolutionsByEvolved.ContainsKey(spellId);
+
+        public string HudName(SurvivorSpellDefinition definition)
+        {
+            SpeechLanguage language = UFeelAPI.SpeechToText.Language;
+            return evolutionsByEvolved.TryGetValue(definition.Id, out SurvivorEvolutionDefinition? evolution)
+                ? $"{evolution.FirstSpell!.DisplayNameFor(language)} + {evolution.SecondSpell!.DisplayNameFor(language)}"
+                : definition.DisplayNameFor(language);
+        }
+
+        public bool CanEvolve(string evolvedId)
+        {
+            return evolutionsByEvolved.TryGetValue(evolvedId, out SurvivorEvolutionDefinition? evolution) &&
+                   Find(evolvedId).Level == 0 &&
+                   Find(evolution.FirstSpell!.Id).Level >= MaximumSpellLevel &&
+                   Find(evolution.SecondSpell!.Id).Level >= MaximumSpellLevel;
+        }
+
+        public void UnlockAllEvolutions()
+        {
+            foreach (string evolvedId in evolutionsByEvolved.Keys)
+            {
+                if (Find(evolvedId).Level == 0)
+                    UnlockSpell(evolvedId);
+            }
         }
 
         public static string UpgradeVoiceId(string upgradeId)
@@ -209,13 +247,16 @@ namespace GameHub.Survivor
                 throw new InvalidOperationException($"Survivor spell '{spellId}' is already unlocked.");
 
             spell.Level = 1;
+            if (spell.IsEvolution)
+                RefreshCombos();
+
             SpellChanged?.Invoke(spell.Definition);
         }
 
         public bool CanLevelUpSpell(string spellId)
         {
             return spellsById.TryGetValue(spellId, out SpellRuntime? spell) &&
-                   spell.Level > 0 && spell.Level < MaximumSpellLevel;
+                   !spell.IsEvolution && spell.Level > 0 && spell.Level < MaximumSpellLevel;
         }
 
         public void LevelUpSpell(string spellId)
@@ -232,7 +273,7 @@ namespace GameHub.Survivor
         {
             foreach (SpellRuntime spell in spells)
             {
-                if (spell.Level == 0)
+                if (spell.Level == 0 && !spell.IsEvolution)
                     UnlockSpell(spell.Definition.Id);
             }
         }
@@ -308,72 +349,113 @@ namespace GameHub.Survivor
 
             foreach (SurvivorSpellDefinition? definition in spellCatalog.Spells)
             {
-                if (definition == null ||
-                    string.IsNullOrWhiteSpace(definition.DisplayName) ||
-                    definition.Effect == null ||
-                    !(definition.CooldownSeconds >= MinimumBaseCooldown) || !float.IsFinite(definition.CooldownSeconds))
+                if (!TryRegister(definition, phrasesByLanguage))
+                    return false;
+            }
+
+            foreach (SurvivorEvolutionDefinition? evolution in evolutionCatalog?.Evolutions ?? new Godot.Collections.Array<SurvivorEvolutionDefinition>())
+            {
+                if (evolution?.FirstSpell == null || evolution.SecondSpell == null || evolution.Evolved == null ||
+                    !spellsById.ContainsKey(evolution.FirstSpell.Id) || !spellsById.ContainsKey(evolution.SecondSpell.Id) ||
+                    evolution.FirstSpell == evolution.SecondSpell)
                 {
-                    GD.PushError($"{nameof(SurvivorSpellController)} contains an incomplete spell definition.");
+                    GD.PushError("A Survivor evolution needs two different base spells from the spell catalog and an evolved spell.");
                     return false;
                 }
 
-                if (!SurvivorValidation.IsValidId(definition.Id))
-                {
-                    GD.PushError($"Survivor spell id '{definition.Id}' may only contain letters, numbers, underscores, and hyphens.");
+                if (!TryRegister(evolution.Evolved, null))
                     return false;
-                }
 
-                if (spellsById.ContainsKey(definition.Id))
-                {
-                    GD.PushError($"Duplicate Survivor spell id '{definition.Id}'.");
-                    return false;
-                }
-
-                string? effectError = definition.Effect.ValidationError();
-                if (effectError != null)
-                {
-                    GD.PushError($"Survivor spell '{definition.Id}' has an invalid effect: {effectError}.");
-                    return false;
-                }
-
-                foreach ((SpeechLanguage language, HashSet<string> phrases) in phrasesByLanguage)
-                {
-                    Godot.Collections.Array<string> sourcePhrases = definition.PhrasesFor(language);
-                    if (sourcePhrases.Count == 0 || sourcePhrases.Any(phrase => PhraseKey(phrase).Length == 0))
-                    {
-                        GD.PushError($"Survivor spell '{definition.Id}' needs valid {language} speech phrases.");
-                        return false;
-                    }
-
-                    foreach (string phrase in NormalizedPhrases(definition, language))
-                    {
-                        if (!phrases.Add(PhraseKey(phrase)))
-                        {
-                            GD.PushError($"Survivor speech phrase '{phrase}' is assigned more than once for {language}.");
-                            return false;
-                        }
-                    }
-                }
-
-                if (!Enum.TryParse(definition.CastCue, out SurvivorSound castSound) ||
-                    (definition.ImpactCue.Length > 0 && !Enum.TryParse(definition.ImpactCue, out SurvivorSound _)))
-                {
-                    GD.PushError($"Survivor spell '{definition.Id}' names an unknown cast or impact cue.");
-                    return false;
-                }
-
-                SpellRuntime spell = new(definition)
-                {
-                    CastSound = castSound,
-                    ImpactSound = definition.ImpactCue.Length > 0 ? Enum.Parse<SurvivorSound>(definition.ImpactCue) : null,
-                };
-                spells.Add(spell);
-                spellsById.Add(definition.Id, spell);
-                configuredDefinitions.Add(definition);
+                evolutionsByEvolved.Add(evolution.Evolved.Id, evolution);
             }
 
             isConfigured = true;
             return true;
+        }
+
+        private bool TryRegister(SurvivorSpellDefinition? definition, Dictionary<SpeechLanguage, HashSet<string>>? phrasesByLanguage)
+        {
+            if (definition == null ||
+                string.IsNullOrWhiteSpace(definition.DisplayName) ||
+                definition.Effect == null ||
+                !(definition.CooldownSeconds >= MinimumBaseCooldown) || !float.IsFinite(definition.CooldownSeconds))
+            {
+                GD.PushError($"{nameof(SurvivorSpellController)} contains an incomplete spell definition.");
+                return false;
+            }
+
+            if (!SurvivorValidation.IsValidId(definition.Id))
+            {
+                GD.PushError($"Survivor spell id '{definition.Id}' may only contain letters, numbers, underscores, and hyphens.");
+                return false;
+            }
+
+            if (spellsById.ContainsKey(definition.Id))
+            {
+                GD.PushError($"Duplicate Survivor spell id '{definition.Id}'.");
+                return false;
+            }
+
+            string? effectError = definition.Effect.ValidationError();
+            if (effectError != null)
+            {
+                GD.PushError($"Survivor spell '{definition.Id}' has an invalid effect: {effectError}.");
+                return false;
+            }
+
+            foreach ((SpeechLanguage language, HashSet<string> phrases) in phrasesByLanguage ?? new Dictionary<SpeechLanguage, HashSet<string>>())
+            {
+                Godot.Collections.Array<string> sourcePhrases = definition.PhrasesFor(language);
+                if (sourcePhrases.Count == 0 || sourcePhrases.Any(phrase => PhraseKey(phrase).Length == 0))
+                {
+                    GD.PushError($"Survivor spell '{definition.Id}' needs valid {language} speech phrases.");
+                    return false;
+                }
+
+                foreach (string phrase in NormalizedPhrases(definition, language))
+                {
+                    if (!phrases.Add(PhraseKey(phrase)))
+                    {
+                        GD.PushError($"Survivor speech phrase '{phrase}' is assigned more than once for {language}.");
+                        return false;
+                    }
+                }
+            }
+
+            if (!Enum.TryParse(definition.CastCue, out SurvivorSound castSound) ||
+                (definition.ImpactCue.Length > 0 && !Enum.TryParse(definition.ImpactCue, out SurvivorSound _)))
+            {
+                GD.PushError($"Survivor spell '{definition.Id}' names an unknown cast or impact cue.");
+                return false;
+            }
+
+            SpellRuntime spell = new(definition, phrasesByLanguage == null)
+            {
+                CastSound = castSound,
+                ImpactSound = definition.ImpactCue.Length > 0 ? Enum.Parse<SurvivorSound>(definition.ImpactCue) : null,
+            };
+            spells.Add(spell);
+            spellsById.Add(definition.Id, spell);
+            configuredDefinitions.Add(definition);
+            return true;
+        }
+
+        private void RefreshCombos()
+        {
+            List<VoiceCombo> combos = new();
+            foreach ((string evolvedId, SurvivorEvolutionDefinition evolution) in evolutionsByEvolved)
+            {
+                if (Find(evolvedId).Level == 0)
+                    continue;
+
+                SurvivorSpellDefinition first = evolution.FirstSpell!;
+                SurvivorSpellDefinition second = evolution.SecondSpell!;
+                combos.Add(first.CooldownSeconds >= second.CooldownSeconds
+                    ? new VoiceCombo(evolvedId, first.Id, second.Id)
+                    : new VoiceCombo(evolvedId, second.Id, first.Id));
+            }
+
+            speechAdapter.SetCombos(combos);
         }
 
         private static string PhraseKey(string phrase)
@@ -433,6 +515,12 @@ namespace GameHub.Survivor
             choiceIds.Clear();
             foreach (VoiceHit hit in decision.Parse.Hits)
                 choiceIds.Add(hit.CommandId);
+
+            foreach ((string evolvedId, SurvivorEvolutionDefinition evolution) in evolutionsByEvolved)
+            {
+                if (choiceIds.Contains(evolution.FirstSpell!.Id) && choiceIds.Contains(evolution.SecondSpell!.Id))
+                    choiceIds.Add(evolvedId);
+            }
 
             ChoiceVoiceRecognized?.Invoke(choiceIds);
         }
@@ -504,11 +592,14 @@ namespace GameHub.Survivor
 
         private sealed class SpellRuntime
         {
-            public SpellRuntime(SurvivorSpellDefinition definition)
+            public SpellRuntime(SurvivorSpellDefinition definition, bool isEvolution)
             {
                 Definition = definition;
+                IsEvolution = isEvolution;
                 Reset();
             }
+
+            public bool IsEvolution { get; }
 
             public SurvivorSpellDefinition Definition { get; }
 
@@ -536,7 +627,7 @@ namespace GameHub.Survivor
             {
                 CooldownRemaining = 0f;
                 Buffered = false;
-                Level = Definition.StartsUnlocked ? 1 : 0;
+                Level = Definition.StartsUnlocked && !IsEvolution ? 1 : 0;
             }
         }
     }

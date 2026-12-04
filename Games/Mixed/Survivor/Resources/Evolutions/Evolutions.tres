@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SurvivorEvolutionCatalog" format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorEvolutionCatalog.cs" id="1_catalog"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorEvolutionDefinition.cs" id="2_evolution"]
+
+[resource]
+script = ExtResource("1_catalog")
+Evolutions = Array[ExtResource("2_evolution")]([])

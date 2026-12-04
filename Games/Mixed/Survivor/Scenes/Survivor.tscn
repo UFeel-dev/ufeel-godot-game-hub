@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Voice/VoiceTuning.tres" id="20_voice_tuning"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Audio/Cues.tres" id="21_cues"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Stages/Stages.tres" id="22_stages"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Evolutions/Evolutions.tres" id="23_evolutions"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
 size = Vector2(10000, 64)
@@ -84,6 +85,7 @@ script = ExtResource("8_spell")
 player = NodePath("../../SurvivorPlayer")
 speechAdapter = NodePath("../SpeechCommandAdapter")
 spellCatalog = ExtResource("9_spell_catalog")
+evolutionCatalog = ExtResource("23_evolutions")
 playerHealth = NodePath("../PlayerHealth")
 
 [node name="SpawnDirector" type="Node2D" parent="." unique_id=540981382 node_paths=PackedStringArray("manager", "player")]

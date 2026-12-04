@@ -27,6 +27,7 @@ namespace GameHub.Survivor
         private readonly Dictionary<string, SpellIndicator> spellIndicators = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<SpellIndicator> orderedSpellIndicators = new();
         private readonly UiKit kit;
+        private readonly Func<SurvivorSpellDefinition, string> spellName;
         private readonly Panel bossPanel;
         private readonly Label bossName;
         private readonly TextureRect bossFill;
@@ -55,8 +56,9 @@ namespace GameHub.Survivor
         private float comboPop;
         private float bannerTime = BannerDuration;
 
-        public SurvivorHud(UiKit kit, Node owner, int maxHealth, IReadOnlyList<SurvivorSpellDefinition> spells)
+        public SurvivorHud(UiKit kit, Node owner, int maxHealth, IReadOnlyList<SurvivorSpellDefinition> spells, Func<SurvivorSpellDefinition, string> spellName)
         {
+            this.spellName = spellName;
             this.kit = kit;
             statsCanvas = UiCanvas.Create("SurvivorHud", owner, UiCanvas.GameOrder);
             stats = kit.NewText("Stats", statsCanvas, UiTheme.Heading, true, TextAlign.TopRight, UiTheme.Text);
@@ -384,7 +386,7 @@ namespace GameHub.Survivor
                     UiLayout.Place(pips[i], Vector2.Zero, Vector2.Zero, new Vector2(8f + (i * (LevelPipSize + 2f)), 40f), new Vector2(LevelPipSize, LevelPipSize));
                 }
 
-                SpellIndicator indicator = new(panel, cooldown, name, core, charge, pips, spell);
+                SpellIndicator indicator = new(panel, cooldown, name, core, charge, pips, spell, spellName);
                 spellIndicators.Add(spell.Id, indicator);
                 orderedSpellIndicators.Add(indicator);
             }
@@ -448,6 +450,7 @@ namespace GameHub.Survivor
             private readonly TextureRect charge;
             private readonly TextureRect[] pips;
             private readonly SurvivorSpellDefinition definition;
+            private readonly Func<SurvivorSpellDefinition, string> name;
             private const float FlashDuration = 0.35f;
 
             private int level;
@@ -462,8 +465,10 @@ namespace GameHub.Survivor
                 TextureRect icon,
                 TextureRect charge,
                 TextureRect[] pips,
-                SurvivorSpellDefinition definition)
+                SurvivorSpellDefinition definition,
+                Func<SurvivorSpellDefinition, string> name)
             {
+                this.name = name;
                 this.panel = panel;
                 this.cooldownLabel = cooldownLabel;
                 this.nameLabel = nameLabel;
@@ -490,7 +495,7 @@ namespace GameHub.Survivor
             public void RefreshName()
             {
                 shownSeconds = -1;
-                nameLabel.Text = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
+                nameLabel.Text = name(definition);
             }
 
             public void Flash()

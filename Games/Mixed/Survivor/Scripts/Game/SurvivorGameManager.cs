@@ -125,7 +125,8 @@ namespace GameHub.Survivor
             {
                 upgradeController = new SurvivorUpgradeController(
                     upgradeCatalog,
-                    spellController.SpellDefinitions.Select(SurvivorSpellLevelUpgradeEffect.CreateDefinition));
+                    spellController.BaseSpellDefinitions.Select(SurvivorSpellLevelUpgradeEffect.CreateDefinition)
+                        .Concat(spellController.Evolutions.Select(SurvivorEvolutionUpgradeEffect.CreateDefinition)));
             }
             catch (ArgumentException exception)
             {
@@ -434,7 +435,7 @@ namespace GameHub.Survivor
             enemyProjectiles.Initialize(this, player);
             telegraphs.Initialize(this);
             hazards.Initialize(this);
-            hud = new SurvivorHud(UiKit.Shared, this, playerHealth.MaxHealth, spellController.SpellDefinitions);
+            hud = new SurvivorHud(UiKit.Shared, this, playerHealth.MaxHealth, spellController.SpellDefinitions, spellController.HudName);
             perfOverlay = new SurvivorPerfOverlay(UiKit.Shared, this);
             voiceOverlay = new SurvivorVoiceDebugOverlay(UiKit.Shared, this, spellController.Voice);
             if (benchmarkSeconds is float seconds)

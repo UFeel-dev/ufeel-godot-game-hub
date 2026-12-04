@@ -58,6 +58,7 @@ namespace GameHub.Survivor
             await spellController.BeginRunAsync(listen: false);
             spellController.UnlockAllSpells();
             spellController.MaximizeSpellLevels();
+            spellController.UnlockAllEvolutions();
             spellController.AutoCast = true;
             spawnDirector.EnemyLimitOverride = BenchmarkEnemies;
             GD.Print(FormattableString.Invariant($"Survivor benchmark: {seconds:0} s, {BenchmarkEnemies} enemies, all spells at max level"));
