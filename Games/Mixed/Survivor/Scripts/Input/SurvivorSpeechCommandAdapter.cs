@@ -10,6 +10,11 @@ namespace GameHub.Survivor
 {
     public partial class SurvivorSpeechCommandAdapter : Node
     {
+        // The native side keeps a recognized text for 3 s. Saying the same command again inside that window leaves
+        // Current unchanged, so the repeat would never reach the spells unless the text clears quickly.
+        private static readonly TimeSpan ListeningClearDelay = TimeSpan.FromMilliseconds(350);
+        private static readonly TimeSpan DefaultClearDelay = TimeSpan.FromSeconds(3);
+
         private bool isListening;
         private bool isStarting;
         private bool hasVocabulary;
@@ -52,6 +57,7 @@ namespace GameHub.Survivor
 
                 this.vocabulary = vocabulary.ToArray();
                 UFeelAPI.SpeechToText.SetVocabulary(this.vocabulary);
+                UFeelAPI.SpeechToText.SetClearDelay(ListeningClearDelay);
                 hasVocabulary = true;
                 isListening = true;
                 SetVoiceInputEnabled(true);
@@ -78,6 +84,7 @@ namespace GameHub.Survivor
             if (hasVocabulary)
             {
                 UFeelAPI.SpeechToText.ClearVocabulary();
+                UFeelAPI.SpeechToText.SetClearDelay(DefaultClearDelay);
                 hasVocabulary = false;
             }
 
