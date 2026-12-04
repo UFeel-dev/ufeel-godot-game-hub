@@ -10,7 +10,7 @@
 [sub_resource type="Resource" id="SurvivorHit_decoy_blast"]
 script = ExtResource("3_survivorhit")
 ShakeStrength = 0.35
-Damage = 3
+Damage = 2
 RepulseStrength = 400.0
 
 [sub_resource type="Resource" id="SurvivorStrikeSpellEffect_decoy_blast"]
@@ -39,5 +39,6 @@ FrenchCommandPhrases = Array[String](["leurre"])
 GermanCommandPhrases = Array[String](["köder"])
 Effect = SubResource("SurvivorDecoySpellEffect_decoy")
 CooldownSeconds = 12.0
+Role = 2
 IconColor = Color(0.45, 0.95, 0.85, 1)
 CastCue = "CastDecoy"

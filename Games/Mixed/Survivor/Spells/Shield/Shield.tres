@@ -19,5 +19,6 @@ FrenchCommandPhrases = Array[String](["bouclier"])
 GermanCommandPhrases = Array[String](["schild"])
 Effect = SubResource("SurvivorShieldSpellEffect_shield")
 CooldownSeconds = 16.0
+Role = 4
 IconColor = Color(0.45, 0.8, 1, 1)
 CastCue = "CastShield"

@@ -31,6 +31,7 @@
 ### Changed
 
 - Survivor: level-up cards are picked by saying their name instead of showing an emotion. Spell levels show as pips instead of a number after the name.
+- Survivor: spells, statuses and enemies follow a [balance model](Documentation/GameHub/SurvivorBalance.md). Each spell has a role that sets what its levels raise, and every cooldown is at least 1.5 s. Enemies grow tougher and faster over the stage, and Verdant Grove ramps up in five steps with four horde moments. Poison stacks up to 5 times, a third chill freezes, damage over time follows the caster's damage, and elites and bosses resist control. The stats screen and the run summary show the damage, kills and casts of each spell.
 - Survivor: damage upgrades add a percentage instead of a flat point, waves grow larger, and the stats screen has a back button.
 - Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic, the Escape Room speech matching, the pause menu, settings, key bindings and UFeel screens. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`).
 - Escape Room: words spoken more than 4 s apart no longer combine into a command.

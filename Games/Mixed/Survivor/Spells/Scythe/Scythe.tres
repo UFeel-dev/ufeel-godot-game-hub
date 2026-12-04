@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="SurvivorLifeStealHitEffect_scythe"]
 script = ExtResource("1_survivorlifestealhiteffect")
-healingPerDamage = 0.5
+healingPerDamage = 0.15
 
 [sub_resource type="Resource" id="SurvivorHit_scythe"]
 script = ExtResource("4_survivorhit")
@@ -37,6 +37,7 @@ FrenchCommandPhrases = Array[String](["coup de faux"])
 GermanCommandPhrases = Array[String](["sense"])
 Effect = SubResource("SurvivorStrikeSpellEffect_scythe")
 CooldownSeconds = 6.0
+Role = 0
 IconColor = Color(0.75, 0.2, 0.3, 1)
 CastCue = "CastSlashHeavy"
 ImpactCue = "ImpactBlade"

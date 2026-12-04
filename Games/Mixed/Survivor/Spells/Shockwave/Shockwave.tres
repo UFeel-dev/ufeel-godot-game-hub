@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="SurvivorHit_shockwave"]
 script = ExtResource("3_survivorhit")
 ShakeStrength = 0.4
-Damage = 2
+Damage = 1
 RepulseStrength = 250.0
 Statuses = Array[SurvivorStatus]([ExtResource("2_stun")])
 
@@ -31,5 +31,6 @@ FrenchCommandPhrases = Array[String](["onde de choc"])
 GermanCommandPhrases = Array[String](["schockwelle"])
 Effect = SubResource("SurvivorStrikeSpellEffect_shockwave")
 CooldownSeconds = 7.0
+Role = 2
 IconColor = Color(0.95, 0.85, 0.55, 1)
 CastCue = "CastQuake"

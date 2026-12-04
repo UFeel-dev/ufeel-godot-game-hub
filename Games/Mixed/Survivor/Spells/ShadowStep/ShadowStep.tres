@@ -39,5 +39,6 @@ FrenchCommandPhrases = Array[String](["pas de l'ombre"])
 GermanCommandPhrases = Array[String](["schattenschritt"])
 Effect = SubResource("SurvivorDashSpellEffect_shadow_step")
 CooldownSeconds = 7.0
+Role = 3
 IconColor = Color(0.55, 0.35, 0.85, 1)
 CastCue = "CastShadow"

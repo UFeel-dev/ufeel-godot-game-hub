@@ -34,7 +34,7 @@ namespace GameHub.Survivor
 
                 struck.Add(next);
                 arcPoints.Add(next.GlobalPosition);
-                next.TakeDamage(hit.Context.ScaleDamage(damage), sound: SurvivorSound.Zap);
+                next.TakeDamage(hit.Context.ScaleDamage(damage), sound: SurvivorSound.Zap, source: hit.Context.SpellId);
                 current = next;
             }
 

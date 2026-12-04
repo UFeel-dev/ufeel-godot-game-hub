@@ -16,6 +16,7 @@ speed = 40.0
 Enemy = ExtResource("2_kfp5d")
 health = NodePath("Health")
 experienceReward = 5
+contactDamage = 2
 contactDamageRadius = 34.0
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=1055290330]
@@ -30,5 +31,5 @@ polygon = PackedVector2Array(0, -3.75, 3.25, -1.75, 3.25, 1.75, 0, 3.75, -3.25, 
 
 [node name="Health" type="Node" parent="." unique_id=1438271276]
 script = ExtResource("2_wgndw")
-maxHealth = 19
-regenerationInterval = 0.1
+maxHealth = 16
+regenerationInterval = 2.0

@@ -23,6 +23,7 @@ namespace GameHub.Survivor
         private const int DeathsPerFrame = 32;
         private const float DeathBurstRadius = 42f;
         private const float HeartbeatInterval = 0.85f;
+        private const int MaxSpellLines = 6;
 
         private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
 
@@ -56,6 +57,8 @@ namespace GameHub.Survivor
         private float heartbeatTimer;
 
         public SurvivorRunStats Stats { get; } = new();
+
+        public SurvivorSpellStats SpellStats { get; } = new();
 
         public bool IsPlaying => state == SurvivorGameState.Playing;
 
@@ -344,6 +347,7 @@ namespace GameHub.Survivor
             playerDamageCooldown = 0f;
             ResetRewards();
             Stats.Reset();
+            SpellStats.Reset();
             progression.Reset();
             upgradeController!.Reset();
             ClearRunEntities();
@@ -372,7 +376,8 @@ namespace GameHub.Survivor
             string heading = victory
                 ? SurvivorLocalization.Text("Victory", "Victoire")
                 : SurvivorLocalization.Text("Defeat", "Défaite");
-            OpenRunMenu(heading, RetryText(), SurvivorLocalization.RunSummary(score.Score, seconds, isNewBest));
+            (string Name, SurvivorSpellStats.Entry Stats) top = SpellLines().FirstOrDefault();
+            OpenRunMenu(heading, RetryText(), SurvivorLocalization.RunSummary(score.Score, seconds, isNewBest, top.Name, top.Stats?.Damage ?? 0));
             SurvivorSounds.Play(victory ? SurvivorSound.Victory : SurvivorSound.Defeat);
         }
 
@@ -595,7 +600,19 @@ namespace GameHub.Survivor
                 playerHealth.MaxHealth,
                 Stats,
                 score.EnemiesDefeated,
-                Mathf.FloorToInt(score.SurvivalTime));
+                Mathf.FloorToInt(score.SurvivalTime),
+                SpellLines().Take(MaxSpellLines));
+        }
+
+        private IEnumerable<(string Name, SurvivorSpellStats.Entry Stats)> SpellLines()
+        {
+            SpeechLanguage language = UFeelAPI.SpeechToText.Language;
+            foreach ((string spellId, SurvivorSpellStats.Entry stats) in SpellStats.ByDamage)
+            {
+                SurvivorSpellDefinition? spell = spellController.SpellDefinitions.FirstOrDefault(definition => definition.Id == spellId);
+                if (spell != null)
+                    yield return (spell.DisplayNameFor(language), stats);
+            }
         }
 
         private static string RetryText()

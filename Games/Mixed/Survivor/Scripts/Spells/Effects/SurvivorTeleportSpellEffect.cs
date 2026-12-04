@@ -38,10 +38,11 @@ namespace GameHub.Survivor
         private Vector2? FindDestination(SurvivorSpellContext context)
         {
             Vector2 origin = context.Caster.GlobalPosition;
+            float reach = maxDistance * context.EffectMultiplier;
             if (context.Caster.AimPoint is Vector2 aimPoint)
-                return origin + (aimPoint - origin).LimitLength(maxDistance);
+                return origin + (aimPoint - origin).LimitLength(reach);
 
-            SurvivorEnemyBase? enemy = context.FindNearestEnemy(maxDistance + enemyStopDistance);
+            SurvivorEnemyBase? enemy = context.FindNearestEnemy(reach + enemyStopDistance);
             if (enemy == null)
                 return null;
 

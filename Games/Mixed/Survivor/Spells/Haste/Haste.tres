@@ -20,5 +20,6 @@ FrenchCommandPhrases = Array[String](["hâte"])
 GermanCommandPhrases = Array[String](["eile"])
 Effect = SubResource("SurvivorHasteSpellEffect_haste")
 CooldownSeconds = 15.0
+Role = 4
 IconColor = Color(1, 0.9, 0.35, 1)
 CastCue = "CastHaste"

@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="SurvivorHit_black_hole"]
 script = ExtResource("3_survivorhit")
 ShakeStrength = 0.6
-Damage = 5
+Damage = 2
 Statuses = Array[SurvivorStatus]([ExtResource("2_mark")])
 
 [sub_resource type="Resource" id="SurvivorZoneSpellEffect_black_hole"]
@@ -32,5 +32,6 @@ FrenchCommandPhrases = Array[String](["trou noir"])
 GermanCommandPhrases = Array[String](["schwarzes loch"])
 Effect = SubResource("SurvivorZoneSpellEffect_black_hole")
 CooldownSeconds = 14.0
+Role = 2
 IconColor = Color(0.5, 0.25, 0.85, 1)
 CastCue = "CastVoid"

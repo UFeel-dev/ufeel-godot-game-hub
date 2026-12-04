@@ -31,5 +31,6 @@ FrenchCommandPhrases = Array[String](["blizzard"])
 GermanCommandPhrases = Array[String](["blizzard"])
 Effect = SubResource("SurvivorZoneSpellEffect_blizzard")
 CooldownSeconds = 12.0
+Role = 1
 IconColor = Color(0.6, 0.85, 1, 1)
 CastCue = "CastIce"

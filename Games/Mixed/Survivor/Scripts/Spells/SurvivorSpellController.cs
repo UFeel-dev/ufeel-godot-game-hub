@@ -13,9 +13,8 @@ namespace GameHub.Survivor
     public partial class SurvivorSpellController : Node
     {
         public const int MaximumSpellLevel = 5;
-        public const float DamagePerLevel = 0.25f;
-        public const float AreaPerLevel = 0.1f;
-        public const float CooldownReductionPerLevel = 0.1f;
+        public const float MinimumBaseCooldown = 1.5f;
+        public const float MinimumCooldown = 1f;
         public const string ChooseVoiceId = "@choose";
 
         private const string UpgradeVoicePrefix = "@upgrade:";
@@ -187,8 +186,8 @@ namespace GameHub.Survivor
         public float CooldownDuration(string spellId)
         {
             SpellRuntime spell = Find(spellId);
-            float levelMultiplier = 1f - (CooldownReductionPerLevel * (spell.Level - 1));
-            return spell.Definition.CooldownSeconds * manager.Stats.CooldownMultiplier * levelMultiplier;
+            float duration = spell.Definition.CooldownSeconds * manager.Stats.CooldownMultiplier * SurvivorSpellLevels.Cooldown(spell.Level);
+            return Mathf.Max(MinimumCooldown, duration);
         }
 
         public int SpellLevel(string spellId)
@@ -310,7 +309,7 @@ namespace GameHub.Survivor
                 if (definition == null ||
                     string.IsNullOrWhiteSpace(definition.DisplayName) ||
                     definition.Effect == null ||
-                    !SurvivorValidation.IsPositive(definition.CooldownSeconds))
+                    !(definition.CooldownSeconds >= MinimumBaseCooldown) || !float.IsFinite(definition.CooldownSeconds))
                 {
                     GD.PushError($"{nameof(SurvivorSpellController)} contains an incomplete spell definition.");
                     return false;
@@ -463,13 +462,16 @@ namespace GameHub.Survivor
             }
 
             float levelBonus = spell.Level - 1;
+            (float damage, float area, float effect) = SurvivorSpellLevels.PerLevel(spell.Definition.Role);
             return new SurvivorSpellContext(
                 this,
                 player,
                 entityOwner,
                 manager.Stats,
-                (1f + (DamagePerLevel * levelBonus)) * damageMultiplier,
-                1f + (AreaPerLevel * levelBonus),
+                spell.Definition.Id,
+                (1f + (damage * levelBonus)) * damageMultiplier,
+                1f + (area * levelBonus),
+                1f + (effect * levelBonus),
                 spell.ImpactSound);
         }
 
@@ -483,6 +485,7 @@ namespace GameHub.Survivor
                 lastCast = spell;
 
             SurvivorSounds.Play(spell.CastSound);
+            manager.SpellStats.RecordCast(spell.Definition.Id);
             string shout = spell.Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant() + "!";
             SurvivorFloatingText.Shout(player.GlobalPosition, shout, spell.Definition.IconColor);
             spell.StartCooldown(CooldownDuration(spell.Definition.Id));

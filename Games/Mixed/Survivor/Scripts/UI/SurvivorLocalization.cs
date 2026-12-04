@@ -20,7 +20,13 @@ namespace GameHub.Survivor
             return $"{(seconds / 60).ToString("00", CultureInfo.InvariantCulture)}:{(seconds % 60).ToString("00", CultureInfo.InvariantCulture)}";
         }
 
-        public static List<string> StatLines(int health, int maxHealth, SurvivorRunStats stats, int enemiesDefeated, int survivalSeconds)
+        public static List<string> StatLines(
+            int health,
+            int maxHealth,
+            SurvivorRunStats stats,
+            int enemiesDefeated,
+            int survivalSeconds,
+            IEnumerable<(string Name, SurvivorSpellStats.Entry Stats)> spells)
         {
             List<string> lines = new() { $"{Text("HP", "PV")} {health}/{maxHealth}" };
             foreach (SurvivorStat stat in SurvivorRunStats.Stats)
@@ -28,13 +34,21 @@ namespace GameHub.Survivor
 
             lines.Add($"{Text("KILLS", "ÉLIM.")} {enemiesDefeated}");
             lines.Add($"{Text("TIME", "TEMPS")} {Time(survivalSeconds)}");
+            foreach ((string name, SurvivorSpellStats.Entry spell) in spells)
+            {
+                lines.Add(Text(
+                    $"{name} {spell.Damage} dmg - {spell.Kills} kills - {spell.Casts} casts",
+                    $"{name} {spell.Damage} dég. - {spell.Kills} élim. - {spell.Casts} lancers"));
+            }
+
             return lines;
         }
 
-        public static string RunSummary(int score, int seconds, bool isNewBest)
+        public static string RunSummary(int score, int seconds, bool isNewBest, string? topSpell, int topSpellDamage)
         {
             string best = isNewBest ? Text("NEW BEST!", "NOUVEAU RECORD !") : BestLine();
-            return $"Score {score} - {Time(seconds)}\n{best}";
+            string spell = topSpell == null ? string.Empty : "\n" + Text($"Top spell {topSpell} - {topSpellDamage} damage", $"Meilleur sort {topSpell} - {topSpellDamage} dégâts");
+            return $"Score {score} - {Time(seconds)}{spell}\n{best}";
         }
 
         public static string BestLine()

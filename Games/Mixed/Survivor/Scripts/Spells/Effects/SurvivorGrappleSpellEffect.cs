@@ -28,7 +28,7 @@ namespace GameHub.Survivor
         public override bool Cast(SurvivorSpellContext context)
         {
             Vector2 origin = context.Caster.GlobalPosition;
-            SurvivorEnemyBase? target = context.FindNearestEnemy(range);
+            SurvivorEnemyBase? target = context.FindNearestEnemy(range * context.EffectMultiplier);
             if (target == null)
                 return false;
 

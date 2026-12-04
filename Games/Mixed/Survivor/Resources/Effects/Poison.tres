@@ -6,6 +6,8 @@
 script = ExtResource("1_survivordamageovertimestatus")
 Duration = 5.0
 Tint = Color(0.5, 1, 0.35, 1)
+Kind = 0
+MaxStacks = 5
 tickInterval = 1.0
 damage = 1
 damageWhileMoving = 1

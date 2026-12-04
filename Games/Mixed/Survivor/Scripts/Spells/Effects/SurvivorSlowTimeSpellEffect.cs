@@ -25,7 +25,7 @@ namespace GameHub.Survivor
                 foreach (SurvivorEnemyBase enemy in registry.Enemies)
                 {
                     if (enemy.IsAlive)
-                        enemy.Statuses.Apply(status!);
+                        enemy.ApplyStatus(status!, context.EffectMultiplier, context.DamageMultiplier, context.SpellId);
                 }
             }
 

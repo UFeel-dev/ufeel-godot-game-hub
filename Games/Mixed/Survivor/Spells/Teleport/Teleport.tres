@@ -33,6 +33,7 @@ FrenchCommandPhrases = Array[String](["téléportation"])
 GermanCommandPhrases = Array[String](["teleport"])
 Effect = SubResource("SurvivorTeleportSpellEffect_teleport")
 CooldownSeconds = 6.0
+Role = 3
 IconColor = Color(0.45, 0.6, 1, 1)
 CastCue = "CastTeleport"
 ImpactCue = "ImpactArcane"

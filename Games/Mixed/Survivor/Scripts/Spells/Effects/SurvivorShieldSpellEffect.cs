@@ -17,7 +17,7 @@ namespace GameHub.Survivor
 
         public override bool Cast(SurvivorSpellContext context)
         {
-            context.Caster.Buffs.GrantShield(absorbedDamage, duration);
+            context.Caster.Buffs.GrantShield(Mathf.RoundToInt(absorbedDamage * context.EffectMultiplier), duration * context.EffectMultiplier);
             return true;
         }
     }

@@ -6,4 +6,5 @@
 script = ExtResource("1_survivormodifierstatus")
 Duration = 4.0
 Tint = Color(0.7, 0.7, 0.78, 1)
+Kind = 3
 blocksAttacks = true

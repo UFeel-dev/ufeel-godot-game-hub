@@ -21,5 +21,6 @@ FrenchCommandPhrases = Array[String](["ruée"])
 GermanCommandPhrases = Array[String](["ansturm"])
 Effect = SubResource("SurvivorDashSpellEffect_dash")
 CooldownSeconds = 3.5
+Role = 3
 IconColor = Color(0.4, 0.95, 0.8, 1)
 CastCue = "CastDash"

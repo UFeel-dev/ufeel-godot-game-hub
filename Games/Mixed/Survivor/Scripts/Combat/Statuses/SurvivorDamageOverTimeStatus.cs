@@ -22,9 +22,10 @@ namespace GameHub.Survivor
             return base.ValidationError();
         }
 
-        public override void OnTick(SurvivorEnemyBase target)
+        public override void OnTick(SurvivorEnemyBase target, int stacks, float damageMultiplier, string? source)
         {
-            target.TakeDamage(target.IsMoving ? damageWhileMoving : damage, sound: null);
+            int baseDamage = target.IsMoving ? damageWhileMoving : damage;
+            target.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(baseDamage * stacks * damageMultiplier)), sound: null, source: source);
         }
     }
 }

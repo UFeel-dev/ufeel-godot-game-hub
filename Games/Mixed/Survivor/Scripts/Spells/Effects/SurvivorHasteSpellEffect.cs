@@ -20,7 +20,7 @@ namespace GameHub.Survivor
 
         public override bool Cast(SurvivorSpellContext context)
         {
-            context.Caster.Buffs.GrantHaste(duration, moveSpeedMultiplier, cooldownRateMultiplier);
+            context.Caster.Buffs.GrantHaste(duration * context.EffectMultiplier, moveSpeedMultiplier, cooldownRateMultiplier);
             return true;
         }
     }

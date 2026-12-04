@@ -68,16 +68,28 @@ namespace GameHub.Survivor
 
         public Color? Tint => active.Count == 0 ? null : active[^1].Status.Tint;
 
-        public void Apply(SurvivorStatus status)
+        public void Apply(SurvivorStatus status, float durationScale, float damageMultiplier, string? source, bool canFreeze)
         {
+            float duration = status.Duration * durationScale;
             ActiveStatus? current = active.Find(candidate => candidate.Status == status);
             if (current == null)
             {
-                active.Add(new ActiveStatus(status));
-                return;
+                current = new ActiveStatus(status, duration, damageMultiplier, source);
+                active.Add(current);
+            }
+            else
+            {
+                current.Remaining = Mathf.Max(current.Remaining, duration);
+                current.Stacks = Mathf.Min(status.MaxStacks, current.Stacks + 1);
+                current.DamageMultiplier = Mathf.Max(current.DamageMultiplier, damageMultiplier);
+                current.Source = source ?? current.Source;
             }
 
-            current.Remaining = Mathf.Max(current.Remaining, status.Duration);
+            if (canFreeze && status.FreezeAtStacks > 0 && current.Stacks >= status.FreezeAtStacks && status.FreezeStatus != null)
+            {
+                active.Remove(current);
+                Apply(status.FreezeStatus, durationScale, damageMultiplier, source, false);
+            }
         }
 
         public void Tick(SurvivorEnemyBase target, float deltaTime)
@@ -91,7 +103,7 @@ namespace GameHub.Survivor
                     if (status.TickTimer <= 0f)
                     {
                         status.TickTimer += status.Status.TickInterval;
-                        status.Status.OnTick(target);
+                        status.Status.OnTick(target, status.Stacks, status.DamageMultiplier, status.Source);
                     }
                 }
 
@@ -103,16 +115,24 @@ namespace GameHub.Survivor
 
         private sealed class ActiveStatus
         {
-            public ActiveStatus(SurvivorStatus status)
+            public ActiveStatus(SurvivorStatus status, float duration, float damageMultiplier, string? source)
             {
                 Status = status;
-                Remaining = status.Duration;
+                Remaining = duration;
                 TickTimer = status.TickInterval;
+                DamageMultiplier = damageMultiplier;
+                Source = source;
             }
 
             public SurvivorStatus Status { get; }
 
             public float Remaining { get; set; }
+
+            public int Stacks { get; set; } = 1;
+
+            public float DamageMultiplier { get; set; }
+
+            public string? Source { get; set; }
 
             public float TickTimer { get; set; }
         }

@@ -14,7 +14,7 @@ RepulseStrength = 120.0
 script = ExtResource("3_survivorzonespelleffect")
 zoneScene = ExtResource("1_whirlwind")
 duration = 1.2
-tickInterval = 0.3
+tickInterval = 0.4
 followCaster = true
 tickHit = SubResource("SurvivorHit_whirlwind")
 
@@ -29,5 +29,6 @@ FrenchCommandPhrases = Array[String](["tourbillon"])
 GermanCommandPhrases = Array[String](["wirbelwind"])
 Effect = SubResource("SurvivorZoneSpellEffect_whirlwind")
 CooldownSeconds = 6.0
+Role = 1
 IconColor = Color(0.75, 0.85, 1, 1)
 CastCue = "CastWhirl"

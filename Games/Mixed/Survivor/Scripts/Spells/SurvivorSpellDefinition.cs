@@ -28,6 +28,8 @@ namespace GameHub.Survivor
 
         [Export] public Color IconColor { get; set; } = new(1f, 0.44f, 0.12f, 1f);
 
+        [Export] public SurvivorSpellRole Role { get; set; } = SurvivorSpellRole.Damage;
+
         [Export] public string CastCue { get; set; } = nameof(SurvivorSound.CastArcane);
 
         [Export] public string ImpactCue { get; set; } = string.Empty;

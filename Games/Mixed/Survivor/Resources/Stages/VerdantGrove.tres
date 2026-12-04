@@ -8,38 +8,92 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/ChargingBrute/EnemyDefinition.tres" id="6_brute"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/BigChaser/BigChaser.tres" id="7_big_chaser"]
 
-[sub_resource type="Resource" id="segment_opening"]
+[sub_resource type="Resource" id="segment_0"]
 script = ExtResource("2_segment")
 StartSeconds = 0.0
-EndSeconds = 35.0
-Enemies = Array[ExtResource("4_enemy")]([ExtResource("5_chaser"), ExtResource("7_big_chaser")])
-SpawnIntervalStart = 2.4
-SpawnIntervalEnd = 1.77
+EndSeconds = 60.0
+Enemies = Array[ExtResource("4_enemy")]([ExtResource("5_chaser")])
+SpawnIntervalStart = 2.0
+SpawnIntervalEnd = 1.2
 GroupSizeStart = 1.0
-GroupSizeEnd = 1.583
-EnemyLimit = 40
+GroupSizeEnd = 2.0
+EnemyLimit = 15
 
-[sub_resource type="Resource" id="segment_brutes"]
+[sub_resource type="Resource" id="segment_1"]
 script = ExtResource("2_segment")
-StartSeconds = 35.0
-EndSeconds = 78.0
+StartSeconds = 60.0
+EndSeconds = 180.0
+Enemies = Array[ExtResource("4_enemy")]([ExtResource("5_chaser"), ExtResource("6_brute")])
+SpawnIntervalStart = 1.2
+SpawnIntervalEnd = 0.9
+GroupSizeStart = 2.0
+GroupSizeEnd = 3.0
+EnemyLimit = 30
+
+[sub_resource type="Resource" id="segment_2"]
+script = ExtResource("2_segment")
+StartSeconds = 180.0
+EndSeconds = 300.0
 Enemies = Array[ExtResource("4_enemy")]([ExtResource("5_chaser"), ExtResource("6_brute"), ExtResource("7_big_chaser")])
-SpawnIntervalStart = 1.77
-SpawnIntervalEnd = 1.0
-GroupSizeStart = 1.583
-GroupSizeEnd = 2.3
-EnemyLimit = 40
+SpawnIntervalStart = 0.9
+SpawnIntervalEnd = 0.8
+GroupSizeStart = 3.0
+GroupSizeEnd = 4.0
+EnemyLimit = 45
 
-[sub_resource type="Resource" id="segment_rest"]
+[sub_resource type="Resource" id="segment_3"]
 script = ExtResource("2_segment")
-StartSeconds = 78.0
+StartSeconds = 300.0
+EndSeconds = 480.0
+Enemies = Array[ExtResource("4_enemy")]([ExtResource("5_chaser"), ExtResource("6_brute"), ExtResource("7_big_chaser")])
+SpawnIntervalStart = 0.8
+SpawnIntervalEnd = 0.7
+GroupSizeStart = 4.0
+GroupSizeEnd = 5.0
+EnemyLimit = 65
+
+[sub_resource type="Resource" id="segment_4"]
+script = ExtResource("2_segment")
+StartSeconds = 480.0
 EndSeconds = 600.0
 Enemies = Array[ExtResource("4_enemy")]([ExtResource("5_chaser"), ExtResource("6_brute"), ExtResource("7_big_chaser")])
-SpawnIntervalStart = 1.0
-SpawnIntervalEnd = 1.0
-GroupSizeStart = 2.3
-GroupSizeEnd = 11.0
-EnemyLimit = 40
+SpawnIntervalStart = 0.7
+SpawnIntervalEnd = 0.6
+GroupSizeStart = 5.0
+GroupSizeEnd = 6.0
+EnemyLimit = 80
+
+[sub_resource type="Resource" id="horde_0"]
+script = ExtResource("3_scripted")
+TimeSeconds = 150.0
+Enemy = ExtResource("5_chaser")
+Count = 12
+Pattern = 0
+Distance = 520.0
+
+[sub_resource type="Resource" id="horde_1"]
+script = ExtResource("3_scripted")
+TimeSeconds = 285.0
+Enemy = ExtResource("5_chaser")
+Count = 18
+Pattern = 3
+Distance = 560.0
+
+[sub_resource type="Resource" id="horde_2"]
+script = ExtResource("3_scripted")
+TimeSeconds = 420.0
+Enemy = ExtResource("6_brute")
+Count = 10
+Pattern = 1
+Distance = 600.0
+
+[sub_resource type="Resource" id="horde_3"]
+script = ExtResource("3_scripted")
+TimeSeconds = 555.0
+Enemy = ExtResource("5_chaser")
+Count = 24
+Pattern = 0
+Distance = 560.0
 
 [resource]
 script = ExtResource("1_stage")
@@ -48,5 +102,10 @@ DisplayName = "Verdant Grove"
 FrenchDisplayName = "Bosquet verdoyant"
 DurationSeconds = 600.0
 FirstSpawnSeconds = 0.7
-Segments = Array[ExtResource("2_segment")]([SubResource("segment_opening"), SubResource("segment_brutes"), SubResource("segment_rest")])
-ScriptedSpawns = Array[ExtResource("3_scripted")]([])
+HealthPerMinute = 0.15
+HealthPerMinuteSquared = 0.02
+DamagePerMinute = 0.1
+SpeedPerMinute = 0.015
+MaxSpeedBonus = 0.15
+Segments = Array[ExtResource("2_segment")]([SubResource("segment_0"), SubResource("segment_1"), SubResource("segment_2"), SubResource("segment_3"), SubResource("segment_4")])
+ScriptedSpawns = Array[ExtResource("3_scripted")]([SubResource("horde_0"), SubResource("horde_1"), SubResource("horde_2"), SubResource("horde_3")])

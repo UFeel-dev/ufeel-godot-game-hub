@@ -6,4 +6,5 @@
 script = ExtResource("1_survivormodifierstatus")
 Duration = 6.0
 Tint = Color(0.65, 0.8, 0.25, 1)
+Kind = 4
 armorReduction = 2

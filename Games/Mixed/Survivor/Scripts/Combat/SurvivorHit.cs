@@ -48,7 +48,7 @@ namespace GameHub.Survivor
             if (Damage > 0)
             {
                 (int damage, bool critical) = context.RollDamage(Damage);
-                damageDealt = target.TakeDamage(damage, critical, context.ImpactSound ?? SurvivorSound.EnemyHit);
+                damageDealt = target.TakeDamage(damage, critical, context.ImpactSound ?? SurvivorSound.EnemyHit, context.SpellId);
                 if (critical)
                     context.Caster.Shake(CriticalShake);
             }
@@ -60,7 +60,7 @@ namespace GameHub.Survivor
                 context.Caster.Shake(ShakeStrength);
 
             foreach (SurvivorStatus status in Statuses)
-                target.Statuses.Apply(status);
+                target.ApplyStatus(status, context.EffectMultiplier, context.DamageMultiplier, context.SpellId);
 
             SurvivorHitInfo hit = new(context, target, damageDealt);
             foreach (SurvivorHitEffect effect in Effects)

@@ -121,7 +121,15 @@ namespace GameHub.Survivor
                 DrawArc(Vector2.Zero, statusRingRadius, 0f, Mathf.Tau, 32, color, StatusRingWidth, true);
         }
 
-        public int TakeDamage(int amount, bool critical = false, SurvivorSound? sound = SurvivorSound.EnemyHit)
+        public void ApplyStatus(SurvivorStatus status, float durationScale = 1f, float damageMultiplier = 1f, string? source = null)
+        {
+            SurvivorEnemyTier tier = Definition?.Tier ?? SurvivorEnemyTier.Fodder;
+            float resistance = SurvivorStatusResistance.For(tier, status.Kind);
+            if (IsAlive && resistance > 0f)
+                Statuses.Apply(status, durationScale * resistance, damageMultiplier, source, tier != SurvivorEnemyTier.Boss);
+        }
+
+        public int TakeDamage(int amount, bool critical = false, SurvivorSound? sound = SurvivorSound.EnemyHit, string? source = null)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
             if (!IsAlive)
@@ -136,6 +144,9 @@ namespace GameHub.Survivor
             int dealt = health.TakeDamage(Math.Max(1, damage));
             if (dealt > 0)
                 SurvivorFloatingText.Damage(GetInstanceId(), GlobalPosition, dealt, critical);
+
+            if (source != null && dealt > 0)
+                Manager?.SpellStats.RecordDamage(source, dealt, !IsAlive);
 
             return dealt;
         }

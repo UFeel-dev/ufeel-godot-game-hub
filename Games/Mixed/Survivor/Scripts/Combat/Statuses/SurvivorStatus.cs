@@ -10,6 +10,16 @@ namespace GameHub.Survivor
 
         [Export] public Color Tint { get; set; } = Colors.White;
 
+        [Export] public SurvivorStatusKind Kind { get; set; } = SurvivorStatusKind.Debuff;
+
+        [Export(PropertyHint.Range, "1,20,1")]
+        public int MaxStacks { get; set; } = 1;
+
+        [Export(PropertyHint.Range, "0,20,1")]
+        public int FreezeAtStacks { get; set; }
+
+        [Export] public SurvivorStatus? FreezeStatus { get; set; }
+
         public virtual float MoveSpeedMultiplier => 1f;
 
         public virtual float DamageTakenMultiplier => 1f;
@@ -26,10 +36,13 @@ namespace GameHub.Survivor
 
         public virtual string? ValidationError()
         {
-            return SurvivorValidation.IsPositive(Duration) ? null : "status duration must be finite and positive";
+            if (!SurvivorValidation.IsPositive(Duration) || MaxStacks < 1 || FreezeAtStacks < 0)
+                return "status duration must be finite and positive, with at least one stack";
+
+            return FreezeAtStacks > 0 && FreezeStatus == null ? "a status that freezes needs a freeze status" : null;
         }
 
-        public virtual void OnTick(SurvivorEnemyBase target)
+        public virtual void OnTick(SurvivorEnemyBase target, int stacks, float damageMultiplier, string? source)
         {
         }
     }

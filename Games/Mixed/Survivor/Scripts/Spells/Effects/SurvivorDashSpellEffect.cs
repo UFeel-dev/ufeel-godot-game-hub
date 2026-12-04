@@ -34,7 +34,7 @@ namespace GameHub.Survivor
         public override bool Cast(SurvivorSpellContext context)
         {
             SurvivorPlayerController caster = context.Caster;
-            Vector2 displacement = caster.LookDirection * distance;
+            Vector2 displacement = caster.LookDirection * distance * context.EffectMultiplier;
             if (!SurvivorDashMotion.TryStart(context, displacement, duration, afterimageColor, trail, trailSpacing))
                 return false;
 
