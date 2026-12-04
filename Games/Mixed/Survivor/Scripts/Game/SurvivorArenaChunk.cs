@@ -40,7 +40,7 @@ namespace GameHub.Survivor
 
         private void DrawGrid()
         {
-            float extent = SurvivorArena.WorldExtent;
+            const float extent = SurvivorArena.WorldExtent;
             float firstX = -extent + (Mathf.Ceil((bounds.Position.X + extent) / GridSpacing) * GridSpacing);
             float firstY = -extent + (Mathf.Ceil((bounds.Position.Y + extent) / GridSpacing) * GridSpacing);
             for (float x = firstX; x < bounds.End.X; x += GridSpacing)
@@ -53,7 +53,7 @@ namespace GameHub.Survivor
         private void DrawDecorations()
         {
             RandomNumberGenerator random = new() { Seed = seed };
-            float limit = SurvivorArena.WorldExtent - EdgeMargin;
+            const float limit = SurvivorArena.WorldExtent - EdgeMargin;
             for (int i = 0; i < decorations; i++)
             {
                 Vector2 position = bounds.Position + new Vector2(random.Randf() * bounds.Size.X, random.Randf() * bounds.Size.Y);

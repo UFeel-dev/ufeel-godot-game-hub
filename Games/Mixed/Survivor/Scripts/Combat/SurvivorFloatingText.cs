@@ -174,7 +174,9 @@ namespace GameHub.Survivor
                     ref Entry entry = ref damage[i];
                     if (!entry.Active || entry.SourceId != sourceId || entry.Critical ||
                         entry.Elapsed > MergeWindow || entry.Age > MaxMergeAge)
+                    {
                         continue;
+                    }
 
                     entry.Amount += amount;
                     entry.Elapsed = 0f;

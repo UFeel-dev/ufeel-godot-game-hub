@@ -45,7 +45,7 @@ namespace GameHub.Survivor
             text.Text = string.Join('\n', Lines());
         }
 
-        private string[] Lines()
+        private static string[] Lines()
         {
             CultureInfo c = CultureInfo.InvariantCulture;
             return new[]

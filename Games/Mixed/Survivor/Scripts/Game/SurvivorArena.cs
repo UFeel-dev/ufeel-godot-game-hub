@@ -22,8 +22,8 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            float size = WorldExtent * 2f / ChunksPerSide;
-            int decorationsPerChunk = DecorationCount / (ChunksPerSide * ChunksPerSide);
+            const float size = WorldExtent * 2f / ChunksPerSide;
+            const int decorationsPerChunk = DecorationCount / (ChunksPerSide * ChunksPerSide);
             for (int y = 0; y < ChunksPerSide; y++)
             {
                 for (int x = 0; x < ChunksPerSide; x++)

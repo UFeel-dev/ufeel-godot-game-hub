@@ -106,7 +106,7 @@ namespace GameHub.Survivor
             double p99 = sorted[Math.Min(sorted.Count - 1, (int)(sorted.Count * 0.99))];
             double worst = sorted[^1];
             GD.Print(FormattableString.Invariant(
-                $"[{benchmarkElapsed,5:0.0} s] enemies {(SurvivorEnemyRegistry.Current?.Count ?? 0),3} | frame avg {average:0.00} ms p99 {p99:0.00} ms worst {worst:0.00} ms | worst process {benchmarkWorstProcess:0.00} ms physics {benchmarkWorstPhysics:0.00} ms | nodes {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount):0}"));
+                $"[{benchmarkElapsed,5:0.0} s] enemies {SurvivorEnemyRegistry.Current?.Count ?? 0,3} | frame avg {average:0.00} ms p99 {p99:0.00} ms worst {worst:0.00} ms | worst process {benchmarkWorstProcess:0.00} ms physics {benchmarkWorstPhysics:0.00} ms | nodes {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount):0}"));
             benchmarkFrames.Clear();
             benchmarkWorstPhysics = 0.0;
             benchmarkWorstProcess = 0.0;
