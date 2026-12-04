@@ -9,6 +9,9 @@ namespace GameHub.Survivor
     {
         public const float CellSize = 128f;
 
+        private const int MaxSeparationNeighbors = 6;
+        private const float SeparationSpeed = 140f;
+
         private const int Columns = (int)(SurvivorArena.WorldExtent * 2f / CellSize) + 1;
         private const int CellCount = Columns * Columns;
 
@@ -17,6 +20,7 @@ namespace GameHub.Survivor
         private readonly int[] cellHeads = new int[CellCount];
         private SurvivorEnemyBase[] gridEnemies = new SurvivorEnemyBase[256];
         private Vector2[] gridPositions = new Vector2[256];
+        private float[] gridRadii = new float[256];
         private int[] gridNext = new int[256];
         private int gridCount;
 
@@ -172,6 +176,7 @@ namespace GameHub.Survivor
                 int capacity = Math.Max(gridCount, gridEnemies.Length * 2);
                 gridEnemies = new SurvivorEnemyBase[capacity];
                 gridPositions = new Vector2[capacity];
+                gridRadii = new float[capacity];
                 gridNext = new int[capacity];
             }
 
@@ -182,12 +187,50 @@ namespace GameHub.Survivor
                 int cell = CellIndex(position);
                 gridEnemies[i] = enemy;
                 gridPositions[i] = position;
+                gridRadii[i] = enemy.BodyRadius;
                 gridNext[i] = cellHeads[cell];
                 cellHeads[cell] = i;
             }
 
+            for (int i = 0; i < gridCount; i++)
+                gridEnemies[i].SeparationVelocity = Separation(i);
+
             SurvivorPerfCounters.Enemies = gridCount;
             SurvivorPerfCounters.GridRebuildMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        }
+
+        private Vector2 Separation(int index)
+        {
+            Vector2 position = gridPositions[index];
+            float radius = gridRadii[index];
+            (int centerX, int centerY) = CellOf(position);
+            Vector2 push = Vector2.Zero;
+            int neighbors = 0;
+            for (int y = Math.Max(0, centerY - 1); y <= Math.Min(Columns - 1, centerY + 1); y++)
+            {
+                for (int x = Math.Max(0, centerX - 1); x <= Math.Min(Columns - 1, centerX + 1); x++)
+                {
+                    for (int i = cellHeads[(y * Columns) + x]; i >= 0; i = gridNext[i])
+                    {
+                        if (i == index)
+                            continue;
+
+                        Vector2 away = position - gridPositions[i];
+                        float minimum = radius + gridRadii[i];
+                        float distanceSquared = away.LengthSquared();
+                        if (distanceSquared >= minimum * minimum)
+                            continue;
+
+                        float distance = Mathf.Sqrt(distanceSquared);
+                        Vector2 direction = distance > 0.01f ? away / distance : Vector2.FromAngle(index * 2.399963f);
+                        push += direction * (1f - (distance / minimum));
+                        if (++neighbors >= MaxSeparationNeighbors)
+                            return push.LimitLength(1f) * SeparationSpeed;
+                    }
+                }
+            }
+
+            return push.LimitLength(1f) * SeparationSpeed;
         }
 
         private void VisitRing(

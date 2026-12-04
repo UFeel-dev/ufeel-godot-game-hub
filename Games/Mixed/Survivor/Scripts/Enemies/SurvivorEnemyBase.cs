@@ -11,6 +11,7 @@ namespace GameHub.Survivor
         private const float MovingSpeedThreshold = 10f;
         private const float StatusRingWidth = 3f;
         private const float ConfusedRetargetInterval = 0.5f;
+        private const float DefaultBodyRadius = 16f;
 
         private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
 
@@ -23,6 +24,7 @@ namespace GameHub.Survivor
 
         private Vector2 repulsionVelocity;
         private Vector2 pullVelocity;
+        private Vector2 movedVelocity;
         private float contactDamageCooldown;
         private Color? statusRingColor;
         private SurvivorEnemyBase? confusedTarget;
@@ -34,7 +36,11 @@ namespace GameHub.Survivor
 
         internal int RegistryIndex { get; set; } = -1;
 
-        public bool IsMoving => GetRealVelocity().LengthSquared() > MovingSpeedThreshold * MovingSpeedThreshold;
+        public bool IsMoving => movedVelocity.LengthSquared() > MovingSpeedThreshold * MovingSpeedThreshold;
+
+        public float BodyRadius { get; private set; } = DefaultBodyRadius;
+
+        internal Vector2 SeparationVelocity { get; set; }
 
         protected SurvivorGameManager? Manager { get; private set; }
 
@@ -59,6 +65,8 @@ namespace GameHub.Survivor
             }
 
             Target = Player;
+            CollisionMask = 0;
+            BodyRadius = ReadBodyRadius();
             health.Depleted += OnDepleted;
         }
 
@@ -88,8 +96,8 @@ namespace GameHub.Survivor
                 health.Regenerate(deltaTime);
 
             Target = ResolveTarget(deltaTime);
-            Velocity = (Steer(deltaTime) * Statuses.MoveSpeedMultiplier) + repulsionVelocity + pullVelocity;
-            MoveAndSlide();
+            movedVelocity = (Steer(deltaTime) * Statuses.MoveSpeedMultiplier) + repulsionVelocity + pullVelocity + SeparationVelocity;
+            GlobalPosition = SurvivorArena.ClampInside(GlobalPosition + (movedVelocity * deltaTime), BodyRadius);
             repulsionVelocity = repulsionVelocity.MoveToward(Vector2.Zero, RepulsionDeceleration * deltaTime);
             pullVelocity = Vector2.Zero;
             ResolveContactDamage(deltaTime);
@@ -170,6 +178,17 @@ namespace GameHub.Survivor
             return targetOverride == null
                 ? SurvivorEnemyRegistry.Current?.FindAttractingDecoy(GlobalPosition) ?? (Node2D)Player!
                 : Player!;
+        }
+
+        private float ReadBodyRadius()
+        {
+            foreach (Node child in GetChildren())
+            {
+                if (child is CollisionShape2D { Shape: CircleShape2D circle } shape)
+                    return circle.Radius * Mathf.Abs(shape.GlobalScale.X);
+            }
+
+            return DefaultBodyRadius;
         }
 
         private void ResolveContactDamage(float deltaTime)
