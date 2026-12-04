@@ -38,6 +38,10 @@ namespace GameHub.Survivor
 
         public SurvivorEnemyDefinition? Definition { get; private set; }
 
+        public int MaxHealth => health.MaxHealth;
+
+        protected int BonusExperience { get; set; }
+
         internal int RegistryIndex { get; set; } = -1;
 
         public bool IsMoving => movedVelocity.LengthSquared() > MovingSpeedThreshold * MovingSpeedThreshold;
@@ -201,6 +205,34 @@ namespace GameHub.Survivor
             return damage;
         }
 
+        public void Heal(int amount)
+        {
+            if (IsAlive && amount > 0)
+                health.Heal(amount);
+        }
+
+        protected Vector2 KeepRange(float minimum, float maximum, float speed)
+        {
+            Vector2 toTarget = Target.GlobalPosition - GlobalPosition;
+            float distance = toTarget.Length();
+            if (distance <= 0.01f)
+                return Vector2.Zero;
+
+            if (distance > maximum)
+                return toTarget / distance * speed;
+
+            return distance < minimum ? -toTarget / distance * speed : toTarget.Orthogonal() / distance * speed * 0.35f;
+        }
+
+        protected void Despawn()
+        {
+            SurvivorEnemyRegistry.Current?.Unregister(this);
+            Visible = false;
+            CollisionLayer = 0;
+            SetPhysicsProcess(false);
+            QueueFree();
+        }
+
         protected int ScaledDamage(int baseDamage)
         {
             return Math.Max(1, (int)MathF.Round(baseDamage * damageScale));
@@ -273,7 +305,7 @@ namespace GameHub.Survivor
             CollisionLayer = 0;
             SetPhysicsProcess(false);
             OnDeath();
-            Manager?.EnqueueDeath(GlobalPosition, experienceReward, Definition?.DeathSound ?? SurvivorSound.EnemyDeath);
+            Manager?.EnqueueDeath(GlobalPosition, experienceReward + BonusExperience, Definition?.DeathSound ?? SurvivorSound.EnemyDeath);
             QueueFree();
         }
     }

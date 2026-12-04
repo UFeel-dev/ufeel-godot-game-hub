@@ -25,6 +25,7 @@ namespace GameHub.Survivor
         private const float HeartbeatInterval = 0.85f;
         private const int MaxSpellLines = 6;
         private const float AnnounceAfterSeconds = 5f;
+        private const int RecentDeathCapacity = 32;
 
         private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
 
@@ -55,6 +56,7 @@ namespace GameHub.Survivor
         private readonly SurvivorEnemyProjectileField enemyProjectiles = new() { Name = "EnemyProjectiles" };
         private readonly SurvivorTelegraphField telegraphs = new() { Name = "Telegraphs" };
         private readonly HashSet<SurvivorEnemyDefinition> seenEnemies = new();
+        private readonly Queue<(Vector2 Position, float Time)> recentDeaths = new();
         private readonly Queue<(Vector2 Position, int Experience, SurvivorSound Sound)> pendingDeaths = new();
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
@@ -244,10 +246,25 @@ namespace GameHub.Survivor
             hud.ShowBanner(definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant(), UiTheme.Danger);
         }
 
+        public IEnumerable<Vector2> RecentDeathsNear(Vector2 center, float radius, float maxAge)
+        {
+            float since = score.SurvivalTime - maxAge;
+            foreach ((Vector2 position, float time) in recentDeaths)
+            {
+                if (time >= since && position.DistanceSquaredTo(center) <= radius * radius)
+                    yield return position;
+            }
+        }
+
         public void EnqueueDeath(Vector2 position, int experience, SurvivorSound sound)
         {
-            if (IsRunInProgress)
-                pendingDeaths.Enqueue((position, experience, sound));
+            if (!IsRunInProgress)
+                return;
+
+            pendingDeaths.Enqueue((position, experience, sound));
+            recentDeaths.Enqueue((position, score.SurvivalTime));
+            if (recentDeaths.Count > RecentDeathCapacity)
+                recentDeaths.Dequeue();
         }
 
         private void ProcessDeaths()
@@ -611,6 +628,7 @@ namespace GameHub.Survivor
             enemyProjectiles.Clear();
             telegraphs.Clear();
             seenEnemies.Clear();
+            recentDeaths.Clear();
             orbs.Clear();
             pendingDeaths.Clear();
         }

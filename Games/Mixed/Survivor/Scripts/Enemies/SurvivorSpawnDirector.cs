@@ -131,6 +131,11 @@ namespace GameHub.Survivor
             }
         }
 
+        public SurvivorEnemyBase? SpawnAt(SurvivorEnemyDefinition enemy, Vector2 position)
+        {
+            return Spawn(enemy, position);
+        }
+
         public bool TrySpawnMinion(SurvivorEnemyDefinition enemy, Vector2 position)
         {
             return LivingEnemies < EnemyLimit && Spawn(enemy, position) != null;

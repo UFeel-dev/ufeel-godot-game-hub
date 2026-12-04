@@ -5,7 +5,9 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/ExampleChaser/EnemyDefinition.tres" id="2_chaser"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/ChargingBrute/EnemyDefinition.tres" id="3_charging_brute"]
 [ext_resource type="Resource" uid="uid://1qy23o6r1ii8" path="res://Games/Mixed/Survivor/Enemies/BigChaser/BigChaser.tres" id="4_idy16"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/Spitter/Spitter.tres" id="10_spitter"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/Bomber/Bomber.tres" id="11_bomber"]
 
 [resource]
 script = ExtResource("1_catalog")
-Enemies = Array[ExtResource("1_pb1b1")]([ExtResource("2_chaser"), ExtResource("3_charging_brute"), ExtResource("4_idy16")])
+Enemies = Array[ExtResource("1_pb1b1")]([ExtResource("2_chaser"), ExtResource("3_charging_brute"), ExtResource("4_idy16"), ExtResource("10_spitter"), ExtResource("11_bomber")])
