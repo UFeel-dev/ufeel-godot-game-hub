@@ -13,6 +13,9 @@ namespace GameHub.Survivor
         private const float SurroundArc = 1.75f;
         private const float PackSpread = 40f;
         private const float MixedEliteChance = 0.03f;
+        private const float BossDistance = 520f;
+        private const float BossSpawnSlowdown = 2.5f;
+        private const float BossEnemyShare = 0.5f;
 
         [Export] private SurvivorGameManager manager = null!;
         [Export] private SurvivorPlayerController player = null!;
@@ -28,7 +31,8 @@ namespace GameHub.Survivor
 
         public int? EnemyLimitOverride { get; set; }
 
-        public int EnemyLimit => EnemyLimitOverride ?? manager.Stage.SegmentAt(manager.SurvivalTime)?.EnemyLimit ?? 0;
+        public int EnemyLimit => EnemyLimitOverride ??
+            Mathf.RoundToInt((manager.Stage.SegmentAt(manager.SurvivalTime)?.EnemyLimit ?? 0) * (manager.IsBossFight ? BossEnemyShare : 1f));
 
         public IReadOnlyList<SurvivorEnemyDefinition> EnemyTypes => enemyCatalog.Enemies;
 
@@ -106,7 +110,7 @@ namespace GameHub.Survivor
                 }
             }
 
-            enemyTimer = segment.SpawnInterval(time);
+            enemyTimer = segment.SpawnInterval(time) * (manager.IsBossFight ? BossSpawnSlowdown : 1f);
         }
 
         public void SpawnNow(SurvivorEnemyDefinition enemy, int count)
@@ -123,6 +127,11 @@ namespace GameHub.Survivor
                 if (enemy != null)
                     Spawn(enemy, null, random.Randf() < MixedEliteChance ? SurvivorElites.Random() : null);
             }
+        }
+
+        public SurvivorEnemyBase? SpawnBoss(SurvivorEnemyDefinition boss)
+        {
+            return Spawn(boss, player.GlobalPosition + (Vector2.FromAngle(random.RandfRange(0f, Mathf.Tau)) * BossDistance));
         }
 
         public void SpawnElite(SurvivorEnemyDefinition enemy, SurvivorEliteModifier? modifier)

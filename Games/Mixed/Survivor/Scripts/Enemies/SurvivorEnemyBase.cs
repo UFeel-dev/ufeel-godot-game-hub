@@ -53,6 +53,8 @@ namespace GameHub.Survivor
 
         public int MaxHealth => health.MaxHealth;
 
+        public int CurrentHealth => health.CurrentHealth;
+
         public bool IsHurt => IsAlive && health.CurrentHealth < health.MaxHealth;
 
         public SurvivorEliteModifier? Elite { get; private set; }
@@ -189,12 +191,15 @@ namespace GameHub.Survivor
                 return 0;
 
             int effectiveArmor = Math.Max(0, armor - Statuses.ArmorReduction);
-            int damage = ModifyIncomingDamage(Mathf.CeilToInt(amount * Statuses.DamageTakenMultiplier) - effectiveArmor, origin);
+            int damage = ModifyIncomingDamage(Math.Max(1, Mathf.CeilToInt(amount * Statuses.DamageTakenMultiplier) - effectiveArmor), origin);
+            if (damage <= 0)
+                return 0;
+
             SurvivorSound? played = critical ? SurvivorSound.EnemyCritical : sound;
             if (played.HasValue)
                 SurvivorSounds.PlayAt(played.Value, GlobalPosition);
 
-            int dealt = health.TakeDamage(Math.Max(1, damage));
+            int dealt = health.TakeDamage(damage);
             if (dealt > 0)
                 SurvivorFloatingText.Damage(GetInstanceId(), GlobalPosition, dealt, critical);
 

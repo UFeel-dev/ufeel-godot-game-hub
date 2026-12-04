@@ -26,6 +26,9 @@ namespace GameHub.Survivor
         private const int MaxSpellLines = 6;
         private const float AnnounceAfterSeconds = 5f;
         private const int RecentDeathCapacity = 32;
+        private const float BossWarningSeconds = 10f;
+        private const float BossVictoryDelay = 2.5f;
+        private const float BossPhaseShake = 0.6f;
 
         private static readonly Color DeathBurstColor = new(1f, 0.92f, 0.7f);
 
@@ -62,6 +65,10 @@ namespace GameHub.Survivor
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
         private float heartbeatTimer;
+        private SurvivorBossBase? boss;
+        private bool bossWarned;
+        private bool bossSpawned;
+        private float bossDefeatedTime;
 
         public SurvivorRunStats Stats { get; } = new();
 
@@ -77,6 +84,8 @@ namespace GameHub.Survivor
         public SurvivorSpawnDirector SpawnDirector => spawnDirector;
 
         public SurvivorStageDefinition Stage => stage;
+
+        public bool IsBossFight => boss != null && IsInstanceValid(boss) && boss.IsAlive;
 
         public override void _EnterTree()
         {
@@ -176,7 +185,7 @@ namespace GameHub.Survivor
             playerDamageCooldown = Mathf.Max(0f, playerDamageCooldown - deltaTime);
             ProcessDeaths();
             UpdateWaveEvent();
-            if (score.SurvivalTime >= stage.DurationSeconds)
+            if ((stage.Boss == null && score.SurvivalTime >= stage.DurationSeconds) || UpdateBoss(deltaTime))
             {
                 EndRun(victory: true);
                 return;
@@ -184,6 +193,49 @@ namespace GameHub.Survivor
 
             RefreshHud();
             TickHeartbeat(deltaTime);
+        }
+
+        private static string BossName(SurvivorEnemyBase enemy)
+        {
+            return (enemy.Definition?.DisplayNameFor(UFeelAPI.SpeechToText.Language) ?? "Boss").ToUpperInvariant();
+        }
+
+        private bool UpdateBoss(float deltaTime)
+        {
+            if (stage.Boss == null)
+                return false;
+
+            float time = score.SurvivalTime;
+            if (!bossWarned && time >= stage.BossSeconds - BossWarningSeconds)
+            {
+                bossWarned = true;
+                hud!.ShowBanner(SurvivorLocalization.Text("BOSS INCOMING", "BOSS EN APPROCHE"), UiTheme.Danger);
+                SurvivorSounds.Play(SurvivorSound.WaveHorn);
+            }
+
+            if (!bossSpawned && time >= stage.BossSeconds)
+            {
+                bossSpawned = true;
+                boss = spawnDirector.SpawnBoss(stage.Boss) as SurvivorBossBase;
+                if (boss == null)
+                    GD.PushError($"Survivor stage '{stage.Id}' names a boss whose scene is not a {nameof(SurvivorBossBase)}.");
+
+                music.BossActive = true;
+            }
+
+            if (!bossSpawned)
+                return false;
+
+            if (IsBossFight)
+            {
+                hud!.SetBoss(BossName(boss!), boss!.HealthRatio);
+                return false;
+            }
+
+            hud!.SetBoss(null, 0f);
+            music.BossActive = false;
+            bossDefeatedTime += deltaTime;
+            return bossDefeatedTime >= BossVictoryDelay;
         }
 
         private void TickMusic(float unscaledDelta)
@@ -255,6 +307,13 @@ namespace GameHub.Survivor
                 if (time >= since && position.DistanceSquaredTo(center) <= radius * radius)
                     yield return position;
             }
+        }
+
+        public void AnnounceBossPhase(SurvivorBossBase phasedBoss)
+        {
+            string name = BossName(phasedBoss);
+            hud?.ShowBanner($"{name} - PHASE {phasedBoss.Phase + 1}", UiTheme.Danger);
+            player?.Shake(BossPhaseShake);
         }
 
         public void AnnounceElite(SurvivorEnemyDefinition definition, SurvivorEliteModifier modifier)
@@ -390,6 +449,12 @@ namespace GameHub.Survivor
 
         private void BeginRunState()
         {
+            boss = null;
+            bossWarned = false;
+            bossSpawned = false;
+            bossDefeatedTime = 0f;
+            music.BossActive = false;
+            hud!.SetBoss(null, 0f);
             pendingUpgrades = 0;
             pendingChests = 0;
             playerDamageCooldown = 0f;

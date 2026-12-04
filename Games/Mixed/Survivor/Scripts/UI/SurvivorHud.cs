@@ -27,6 +27,10 @@ namespace GameHub.Survivor
         private readonly Dictionary<string, SpellIndicator> spellIndicators = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<SpellIndicator> orderedSpellIndicators = new();
         private readonly UiKit kit;
+        private readonly Panel bossPanel;
+        private readonly Label bossName;
+        private readonly TextureRect bossFill;
+        private (string Name, int Permille)? shownBoss;
 
         private const float SpellPanelWidth = 128f;
         private const float SpellPanelHeight = 58f;
@@ -36,6 +40,8 @@ namespace GameHub.Survivor
         private const float SpellChargeHeight = 4f;
         private const float LevelPipSize = 5f;
         private const float ExperienceBarWidth = 320f;
+        private const float BossBarWidth = 560f;
+        private const float BossBarHeight = 12f;
         private const int ComboVisibleCount = 3;
         private const float BannerDuration = 1.4f;
         private const float BannerPopDuration = 0.15f;
@@ -127,6 +133,16 @@ namespace GameHub.Survivor
             UiLayout.Place(banner, new Vector2(0.5f, 0.3f), Vector2.Zero, new Vector2(900f, 110f));
             banner.Visible = false;
 
+            bossPanel = kit.NewRounded("BossPanel", statsCanvas, UiTheme.Fade(UiTheme.Backdrop, 0.88f), 8f);
+            UiLayout.Place(bossPanel, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(BossBarWidth + 24f, 52f));
+            bossName = kit.NewText("BossName", bossPanel, UiTheme.Small, true, TextAlign.Center, UiTheme.Danger);
+            UiLayout.Place(bossName, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 2f), new Vector2(BossBarWidth, 24f));
+            TextureRect bossTrack = kit.NewSolid("BossTrack", bossPanel, UiTheme.Line);
+            UiLayout.Place(bossTrack, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(BossBarWidth, BossBarHeight));
+            bossFill = kit.NewSolid("BossFill", bossPanel, UiTheme.Danger);
+            UiLayout.Place(bossFill, new Vector2(0.5f, 1f), new Vector2(0f, 1f), new Vector2(-BossBarWidth / 2f, -10f), new Vector2(BossBarWidth, BossBarHeight));
+            bossPanel.Visible = false;
+
             vignette = new SurvivorLowHealthVignette();
             statsCanvas.AddChild(vignette);
             UiLayout.Stretch(vignette);
@@ -139,6 +155,25 @@ namespace GameHub.Survivor
             Control gazeCanvas = UiCanvas.Create("SurvivorGaze", owner, UiCanvas.FullScreenGameOrder + 1);
             gazeMarker = new GazeMarker(kit, gazeCanvas);
             statsCanvas.Visible = false;
+        }
+
+        public void SetBoss(string? name, float healthRatio)
+        {
+            if (name == null)
+            {
+                bossPanel.Visible = false;
+                shownBoss = null;
+                return;
+            }
+
+            (string, int) key = (name, Mathf.RoundToInt(Mathf.Clamp(healthRatio, 0f, 1f) * 1000f));
+            if (shownBoss == key)
+                return;
+
+            shownBoss = key;
+            bossPanel.Visible = true;
+            bossName.Text = name;
+            UiLayout.SetSize(bossFill, new Vector2(BossBarWidth * key.Item2 / 1000f, BossBarHeight));
         }
 
         public void SetVisible(bool visible)
