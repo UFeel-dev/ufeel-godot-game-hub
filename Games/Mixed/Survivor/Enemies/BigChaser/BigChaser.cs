@@ -17,7 +17,7 @@ namespace GameHub.Survivor
         protected override Vector2 Steer(float deltaTime)
         {
             Vector2 direction = Target.GlobalPosition - GlobalPosition;
-            
+
             elapsedTime += (float)deltaTime;
             if (elapsedTime >= 10)
             {
