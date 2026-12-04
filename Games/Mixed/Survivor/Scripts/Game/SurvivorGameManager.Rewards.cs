@@ -165,8 +165,7 @@ namespace GameHub.Survivor
 
         private void AttractAllOrbs()
         {
-            foreach (Node node in GetTree().GetNodesInGroup(OrbGroup))
-                (node as SurvivorExperienceOrb)?.Attract();
+            orbs.AttractAll();
         }
 
         private void Shout(string text, Color color)

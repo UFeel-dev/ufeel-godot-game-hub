@@ -10,12 +10,10 @@ namespace GameHub.Survivor
 
         private readonly Control canvas;
         private readonly Label text;
-        private readonly SceneTree tree;
         private float refreshTimer;
 
         public SurvivorPerfOverlay(UiKit kit, Node owner)
         {
-            tree = owner.GetTree();
             canvas = UiCanvas.Create("SurvivorPerf", owner, UiCanvas.FullScreenGameOrder + 2, hideUnderMenus: false);
             text = kit.NewText("PerfText", canvas, UiTheme.Tiny, false, TextAlign.Left, UiTheme.Text);
             text.AddThemeConstantOverride("outline_size", 6);
@@ -59,7 +57,7 @@ namespace GameHub.Survivor
                 string.Format(c, "Nodes {0:0}", Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)),
                 string.Format(c, "2D physics objects {0:0}", Performance.GetMonitor(Performance.Monitor.Physics2DActiveObjects)),
                 string.Format(c, "Enemies {0}", SurvivorEnemyRegistry.Current?.Count ?? 0),
-                string.Format(c, "Orbs {0}", SurvivorPerfCounters.Orbs + tree.GetNodeCountInGroup(SurvivorGameManager.OrbGroup)),
+                string.Format(c, "Orbs {0}", SurvivorPerfCounters.Orbs),
                 string.Format(c, "Texts {0} - FX {1}", SurvivorPerfCounters.FloatingTexts, SurvivorPerfCounters.Effects),
                 string.Format(c, "Queued deaths {0}", SurvivorPerfCounters.QueuedDeaths),
                 string.Format(c, "Grid rebuild {0:0.000} ms", SurvivorPerfCounters.GridRebuildMilliseconds),

@@ -9,7 +9,6 @@
 [ext_resource type="Script" uid="uid://db3ixcbdlsqn5" path="res://Games/Mixed/Survivor/Scripts/Game/SurvivorArena.cs" id="7_arena"]
 [ext_resource type="Script" uid="uid://0a2ror2ppom4" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellController.cs" id="8_spell"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Spells/Spells.tres" id="9_spell_catalog"]
-[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Enemies/ExperienceOrb/ExperienceOrb.tscn" id="10_experience_orb"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Upgrades/Upgrades.tres" id="11_upgrade_catalog"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
@@ -66,7 +65,6 @@ spawnPoint = NodePath("../SpawnPoint")
 playerHealth = NodePath("PlayerHealth")
 spellController = NodePath("SpellController")
 spawnDirector = NodePath("../SpawnDirector")
-experienceOrbScene = ExtResource("10_experience_orb")
 upgradeCatalog = ExtResource("11_upgrade_catalog")
 
 [node name="PlayerHealth" type="Node" parent="SurvivorGameManager" unique_id=272040637]

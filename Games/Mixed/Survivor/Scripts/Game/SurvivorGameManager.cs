@@ -15,7 +15,6 @@ namespace GameHub.Survivor
         public const string ManagerGroup = "SurvivorGameManager";
         public const string EnemyGroup = "SurvivorEnemies";
         public const string RunEntityGroup = "SurvivorRunEntities";
-        public const string OrbGroup = "SurvivorOrbs";
 
         private const int UpgradeChoiceCount = 3;
         private const float PlayerDamageCooldown = 0.85f;
@@ -29,7 +28,6 @@ namespace GameHub.Survivor
         [Export] private Node2D spawnPoint = null!;
         [Export] private SurvivorHealth playerHealth = null!;
         [Export] private SurvivorSpellController spellController = null!;
-        [Export] private PackedScene experienceOrbScene = null!;
         [Export] private SurvivorUpgradeCatalog upgradeCatalog = null!;
         [Export] private SurvivorSpawnDirector spawnDirector = null!;
 
@@ -47,6 +45,7 @@ namespace GameHub.Survivor
         private bool gameEntered;
         private readonly SurvivorFloatingText floatingText = new() { Name = "FloatingText" };
         private readonly SurvivorBurst bursts = new() { Name = "Bursts" };
+        private readonly SurvivorOrbField orbs = new() { Name = "Orbs" };
         private readonly Queue<(Vector2 Position, int Experience)> pendingDeaths = new();
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
@@ -71,9 +70,9 @@ namespace GameHub.Survivor
         {
             ProcessMode = ProcessModeEnum.Always;
             if (spawnPoint == null || playerHealth == null || playerHealth.MaxHealth <= 0 ||
-                spellController == null || experienceOrbScene == null || upgradeCatalog == null || spawnDirector == null)
+                spellController == null || upgradeCatalog == null || spawnDirector == null)
             {
-                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, spawn director, experience orb scene, upgrade catalog, and player health with a positive maximum.");
+                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, spawn director, upgrade catalog, and player health with a positive maximum.");
                 SetProcess(false);
                 return;
             }
@@ -92,6 +91,7 @@ namespace GameHub.Survivor
             }
 
             AddChild(new SurvivorEnemyRegistry { Name = "EnemyRegistry" });
+            AddChild(orbs);
             AddChild(bursts);
             AddChild(floatingText);
             playerHealth.Depleted += OnPlayerDepleted;
@@ -227,6 +227,7 @@ namespace GameHub.Survivor
             }
 
             gameEntered = true;
+            orbs.Initialize(this, player);
             hud = new SurvivorHud(UiKit.Shared, this, playerHealth.MaxHealth, spellController.SpellDefinitions);
             perfOverlay = new SurvivorPerfOverlay(UiKit.Shared, this);
             if (benchmarkSeconds is float seconds)
@@ -529,12 +530,7 @@ namespace GameHub.Survivor
 
         private void SpawnOrb(Vector2 position, int experience)
         {
-            SurvivorExperienceOrb orb = experienceOrbScene.Instantiate<SurvivorExperienceOrb>();
-            orb.Initialize(experience);
-            orb.AddToGroup(RunEntityGroup);
-            orb.AddToGroup(OrbGroup);
-            GetParent().AddChild(orb);
-            orb.GlobalPosition = position;
+            orbs.Spawn(position, experience);
         }
 
         private void ClearRunEntities()
@@ -544,6 +540,7 @@ namespace GameHub.Survivor
 
             floatingText.Clear();
             bursts.Clear();
+            orbs.Clear();
             pendingDeaths.Clear();
         }
 
