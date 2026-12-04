@@ -141,7 +141,6 @@ namespace GameHub.Common
                 KeyAction.EyeTrackingCalibration => Key.F3,
                 KeyAction.Microphone => Key.F4,
                 KeyAction.ToggleVoiceInput => Key.C,
-                KeyAction.ShowStats => Key.I,
                 _ => Key.F5,
             };
         }

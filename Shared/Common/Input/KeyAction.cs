@@ -22,6 +22,5 @@ namespace GameHub.Common
         Microphone,
         StartupCheck,
         ToggleVoiceInput,
-        ShowStats,
     }
 }

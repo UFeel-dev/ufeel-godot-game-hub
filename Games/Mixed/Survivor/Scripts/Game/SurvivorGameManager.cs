@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GameHub.Common;
 using GameHub.Hub;
+using GameHub.Platform;
 using Godot;
 
 namespace GameHub.Survivor
@@ -26,6 +27,8 @@ namespace GameHub.Survivor
         private SurvivorPlayerController? player;
         private SurvivorHud? hud;
         private SurvivorMenu? menu;
+        private SurvivorMenu? pauseMenu;
+        private SurvivorStatsMenu? statsMenu;
         private SurvivorUpgradeMenu? upgradeMenu;
         private IReadOnlyList<SurvivorUpgradeDefinition> currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
         private int pendingUpgrades;
@@ -120,6 +123,27 @@ namespace GameHub.Survivor
                 return;
             }
 
+            if (statsMenu != null)
+            {
+                if (statsMenu.Tick())
+                {
+                    statsMenu.Close();
+                    statsMenu = null;
+                    OpenPauseMenu();
+                }
+
+                return;
+            }
+
+            if (pauseMenu != null)
+            {
+                int? selection = pauseMenu.Tick(GameTime.UnscaledDelta);
+                if (selection.HasValue)
+                    HandlePauseMenuSelection(selection.Value);
+
+                return;
+            }
+
             if (menu != null)
             {
                 int? selection = menu.Tick((float)delta);
@@ -138,8 +162,11 @@ namespace GameHub.Survivor
             if (!IsPlaying)
                 return;
 
-            if (KeyBinds.Down(KeyAction.ShowStats))
-                hud?.ToggleStatsMenu();
+            if (UiFocus.IsFree && MenuKeys.Back())
+            {
+                PauseGame();
+                return;
+            }
 
             score.Tick((float)delta);
             playerDamageCooldown = Mathf.Max(0f, playerDamageCooldown - (float)delta);
@@ -149,7 +176,6 @@ namespace GameHub.Survivor
             activeHud.SetEncounter(score.SurvivalTime);
             activeHud.SetControlMode(player!.IsMouseControl);
             activeHud.SetVoiceInput(spellController.IsVoiceInputEnabled);
-            activeHud.SetStatSnapshot(CreateStatSnapshot());
             activeHud.SetTarget(SurvivorTargeting.FindNearestEnemy(player));
             foreach (SurvivorSpellDefinition spell in spellController.SpellDefinitions)
             {
@@ -172,7 +198,10 @@ namespace GameHub.Survivor
             }
 
             spellController?.EndRun();
+            HubServices.Clock.TimeScale = 1f;
             menu?.Close();
+            pauseMenu?.Close();
+            statsMenu?.Close();
             upgradeMenu?.Close();
         }
 
@@ -217,6 +246,7 @@ namespace GameHub.Survivor
             if (player == null || hud == null)
                 throw new InvalidOperationException("The Survivor game has not entered its room yet.");
 
+            HubServices.Clock.TimeScale = 1f;
             pendingUpgrades = 0;
             pickupRangeMultiplier = 1f;
             orbAttractionMultiplier = 1f;
@@ -229,7 +259,6 @@ namespace GameHub.Survivor
             player.ResetForRun(spawnPoint.GlobalPosition);
             ChangeState(SurvivorGameState.Playing);
             hud.SetVisible(true);
-            hud.SetStatsMenuVisible(false);
             GameSounds.Play(SoundCue.Start);
 
             bool spellInputReady = await spellController.BeginRunAsync();
@@ -240,7 +269,7 @@ namespace GameHub.Survivor
             ClearRunEntities();
             ChangeState(SurvivorGameState.Menu);
             hud.SetVisible(false);
-            OpenMenu("Voice input unavailable", "Retry", "Hub");
+            OpenMenu("Voice unavailable", "Retry", "Hub");
         }
 
         private void OnPlayerDepleted()
@@ -254,7 +283,7 @@ namespace GameHub.Survivor
             ChangeState(SurvivorGameState.GameOver);
             ClearRunEntities();
             hud!.SetVisible(false);
-            OpenMenu("Run over", "Retry", "Hub");
+            OpenMenu("Defeat", "Retry", "Hub");
             GameSounds.Play(SoundCue.Fail);
         }
 
@@ -262,6 +291,51 @@ namespace GameHub.Survivor
         {
             menu?.Close();
             menu = new SurvivorMenu(UiKit.Shared, this, heading, primaryAction, secondaryAction);
+        }
+
+        private void PauseGame()
+        {
+            spellController.PauseRun();
+            HubServices.Clock.TimeScale = 0f;
+            ChangeState(SurvivorGameState.Paused);
+            hud?.SetTarget(null);
+            PointerInput.ShowCursor(true);
+            OpenPauseMenu();
+        }
+
+        private void OpenPauseMenu()
+        {
+            pauseMenu?.Close();
+            pauseMenu = new SurvivorMenu(
+                UiKit.Shared,
+                this,
+                "Pause",
+                new[] { "Resume", "Stats", "Hub" },
+                0);
+        }
+
+        private void HandlePauseMenuSelection(int selection)
+        {
+            pauseMenu?.Close();
+            pauseMenu = null;
+            switch (selection)
+            {
+                case 0:
+                    HubServices.Clock.TimeScale = 1f;
+                    ChangeState(SurvivorGameState.Playing);
+                    spellController.ResumeRun();
+                    PointerInput.ShowCursor(player?.IsMouseControl == true);
+                    break;
+                case 1:
+                    statsMenu = new SurvivorStatsMenu(UiKit.Shared, this, CreateStatSnapshot());
+                    break;
+                case 2:
+                    HubServices.Clock.TimeScale = 1f;
+                    GameFlow.ReturnToHub();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(selection));
+            }
         }
 
         private void ChangeState(SurvivorGameState next)
@@ -287,7 +361,6 @@ namespace GameHub.Survivor
             }
 
             pendingUpgrades--;
-            hud.SetStatsMenuVisible(false);
             hud.SetTarget(null);
             spellController.PauseRun();
             ChangeState(SurvivorGameState.UpgradeSelection);
@@ -296,7 +369,8 @@ namespace GameHub.Survivor
                 this,
                 currentUpgradeChoices,
                 progression.Level,
-                spellController.ChoosePrompt);
+                spellController.ChoosePrompt,
+                CreateStatSnapshot());
         }
 
         private void OnUpgradeChoiceRequested()

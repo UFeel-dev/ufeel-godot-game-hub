@@ -12,6 +12,24 @@ namespace GameHub.Survivor
             return IsFrench ? french : english;
         }
 
+        public static string[] StatLines(SurvivorStatSnapshot snapshot)
+        {
+            return new[]
+            {
+                $"{Text("HP", "PV")} {snapshot.Health}/{snapshot.MaxHealth}",
+                $"{Text("MOVE", "VIT.")} {snapshot.MovementSpeed:0}",
+                $"{Text("DMG", "DEG.")} +{snapshot.SpellDamageBonus}",
+                $"{Text("CD", "RECH.")} -{snapshot.CooldownReductionPercent}%",
+                $"{Text("GRAB", "RAM.")} +{snapshot.GrabRangeBonusPercent}%",
+                $"{Text("ORB", "ORBES")} +{snapshot.OrbSpeedBonusPercent}%",
+                $"{Text("AREA", "ZONE")} +{snapshot.SpellAreaBonusPercent}%",
+                $"{Text("SHOTS", "TIRS")} +{snapshot.ProjectileSpeedBonusPercent}%",
+                $"{Text("PIERCE", "PEN.")} {snapshot.ProjectilePiercing}",
+                $"{Text("KILLS", "ELIM.")} {snapshot.EnemiesDefeated}",
+                $"{Text("TIME", "TEMPS")} {snapshot.SurvivalSeconds / 60:00}:{snapshot.SurvivalSeconds % 60:00}",
+            };
+        }
+
         public static string MenuText(string english)
         {
             if (!IsFrench)
@@ -21,8 +39,11 @@ namespace GameHub.Survivor
             {
                 "Start" => "D\u00e9marrer",
                 "Hub" => "Accueil",
-                "Voice input unavailable" => "Commandes vocales indisponibles",
-                "Run over" => "Partie termin\u00e9e",
+                "Pause" => "Pause",
+                "Resume" => "Reprendre",
+                "Stats" => "Stats",
+                "Voice unavailable" => "Voix indisponible",
+                "Defeat" => "D\u00e9faite",
                 "Retry" => "Recommencer",
                 "Select" => "S\u00e9lectionner",
                 "Choose" => "Choisir",

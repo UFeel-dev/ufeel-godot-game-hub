@@ -112,6 +112,7 @@ namespace GameHub.Common
                 MouseFilter = Control.MouseFilterEnum.Ignore,
                 FocusMode = Control.FocusModeEnum.None,
                 AutowrapMode = TextServer.AutowrapMode.Off,
+                TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
             };
             ApplyFont(text, isBold);
             text.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(size));

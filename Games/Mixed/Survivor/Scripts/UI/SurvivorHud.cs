@@ -18,10 +18,6 @@ namespace GameHub.Survivor
         private readonly Label progression;
         private readonly Panel progressionPanel;
         private readonly TextureRect experienceFill;
-        private readonly Panel statsMenuPanel;
-        private readonly Label statsMenuTitle;
-        private readonly Label statsMenuValues;
-        private readonly Label statsMenuHint;
         private readonly SurvivorTargetIndicator targetIndicator;
         private readonly List<TextureRect> healthIcons = new();
         private readonly GazeMarker gazeMarker;
@@ -102,20 +98,6 @@ namespace GameHub.Survivor
                 new Vector2(-ExperienceBarWidth / 2f, -10f),
                 new Vector2(ExperienceBarWidth, 6f));
 
-            statsMenuPanel = kit.NewRounded("StatsMenu", statsCanvas, UiTheme.Backdrop, 18f);
-            UiLayout.Place(statsMenuPanel, new Vector2(0.5f, 0.5f), Vector2.Zero, new Vector2(480f, 450f));
-            statsMenuPanel.Visible = false;
-            statsMenuTitle = kit.NewText("StatsTitle", statsMenuPanel, UiTheme.Title, true, TextAlign.Center, UiTheme.Text);
-            UiLayout.Place(statsMenuTitle, new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(420f, 42f));
-            statsMenuTitle.Text = SurvivorLocalization.Text("RUN STATS", "STATISTIQUES DE LA PARTIE");
-            statsMenuValues = kit.NewText("StatsValues", statsMenuPanel, UiTheme.Small, true, TextAlign.Left, UiTheme.Text);
-            UiLayout.Place(statsMenuValues, new Vector2(0.5f, 0f), new Vector2(0f, 80f), new Vector2(400f, 300f));
-            statsMenuHint = kit.NewText("StatsHint", statsMenuPanel, UiTheme.Tiny, true, TextAlign.Center, UiTheme.TextDim);
-            UiLayout.Place(statsMenuHint, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(420f, 24f));
-            statsMenuHint.Text = SurvivorLocalization.Text(
-                $"PRESS {KeyBinds.Label(KeyAction.ShowStats)} TO CLOSE",
-                $"APPUYEZ SUR {KeyBinds.Label(KeyAction.ShowStats)} POUR FERMER");
-
             targetCanvas = UiCanvas.Create("SurvivorTarget", owner, UiCanvas.GameOrder - 1);
             targetCanvas.Visible = false;
             targetIndicator = new SurvivorTargetIndicator();
@@ -131,48 +113,12 @@ namespace GameHub.Survivor
             statsCanvas.Visible = visible;
             targetCanvas.Visible = visible;
             if (!visible)
-            {
-                statsMenuPanel.Visible = false;
                 targetIndicator.Track(null);
-            }
-        }
-
-        public void ToggleStatsMenu()
-        {
-            statsMenuPanel.Visible = !statsMenuPanel.Visible;
-        }
-
-        public void SetStatsMenuVisible(bool visible)
-        {
-            statsMenuPanel.Visible = visible;
-        }
-
-        public void SetStatSnapshot(SurvivorStatSnapshot snapshot)
-        {
-            statsMenuTitle.Text = SurvivorLocalization.Text("RUN STATS", "STATISTIQUES DE LA PARTIE");
-            statsMenuHint.Text = SurvivorLocalization.Text(
-                $"PRESS {KeyBinds.Label(KeyAction.ShowStats)} TO CLOSE",
-                $"APPUYEZ SUR {KeyBinds.Label(KeyAction.ShowStats)} POUR FERMER");
-            string[] lines =
-            {
-                $"{SurvivorLocalization.Text("HEALTH", "SANT\u00c9")}: {snapshot.Health}/{snapshot.MaxHealth}",
-                $"{SurvivorLocalization.Text("MOVEMENT SPEED", "VITESSE DE D\u00c9PLACEMENT")}: {snapshot.MovementSpeed:0}",
-                $"{SurvivorLocalization.Text("SPELL DAMAGE", "D\u00c9G\u00c2TS DES SORTS")}: +{snapshot.SpellDamageBonus}",
-                $"{SurvivorLocalization.Text("COOLDOWN REDUCTION", "R\u00c9DUCTION DES RECHARGES")}: {snapshot.CooldownReductionPercent}%",
-                $"{SurvivorLocalization.Text("GRAB RANGE", "PORT\u00c9E DE COLLECTE")}: +{snapshot.GrabRangeBonusPercent}%",
-                $"{SurvivorLocalization.Text("ORB PULL SPEED", "ATTRACTION DES ORBES")}: +{snapshot.OrbSpeedBonusPercent}%",
-                $"{SurvivorLocalization.Text("SPELL AREA", "ZONE DES SORTS")}: +{snapshot.SpellAreaBonusPercent}%",
-                $"{SurvivorLocalization.Text("PROJECTILE SPEED", "VITESSE DES PROJECTILES")}: +{snapshot.ProjectileSpeedBonusPercent}%",
-                $"{SurvivorLocalization.Text("EXTRA PIERCE", "ENNEMIS TRAVERS\u00c9S")}: {snapshot.ProjectilePiercing}",
-                $"{SurvivorLocalization.Text("ENEMIES DEFEATED", "ENNEMIS VAINCUS")}: {snapshot.EnemiesDefeated}",
-                $"{SurvivorLocalization.Text("SURVIVAL TIME", "TEMPS DE SURVIE")}: {snapshot.SurvivalSeconds / 60:00}:{snapshot.SurvivalSeconds % 60:00}",
-            };
-            statsMenuValues.Text = string.Join("\n", lines);
         }
 
         public void SetTarget(Node2D? target)
         {
-            targetIndicator.Track(statsCanvas.Visible && !statsMenuPanel.Visible ? target : null);
+            targetIndicator.Track(statsCanvas.Visible ? target : null);
         }
 
         public void SetGaze((float X, float Y)? gazePoint, float deltaTime)
@@ -184,21 +130,22 @@ namespace GameHub.Survivor
         {
             string mode = mouseControl
                 ? SurvivorLocalization.Text("MOUSE", "SOURIS")
-                : SurvivorLocalization.Text("EYE / KEYS", "YEUX / CLAVIER");
-            string movement = SurvivorLocalization.Text("MOVE", "D\u00c9PLACEMENT");
+                : SurvivorLocalization.Text("EYE / KEYS", "YEUX / CLAV.");
+            string movement = SurvivorLocalization.Text("MOVE", "D\u00c9PL.");
             controlMode.Text = $"{movement}: {mode} ({KeyBinds.Label(KeyAction.FreeMouse)})";
             controlMode.SelfModulate = mouseControl ? UiTheme.Accent : UiTheme.TextDim;
         }
 
         public void SetVoiceInput(bool enabled)
         {
+            string key = KeyBinds.Label(KeyAction.ToggleVoiceInput);
             voiceInput.Text = enabled
                 ? SurvivorLocalization.Text(
-                    $"VOICE INPUT ON - {KeyBinds.Label(KeyAction.ToggleVoiceInput)} TO TOGGLE",
-                    $"VOIX ACTIV\u00c9E - {KeyBinds.Label(KeyAction.ToggleVoiceInput)} POUR COUPER")
+                    $"VOICE ON ({key})",
+                    $"VOIX ON ({key})")
                 : SurvivorLocalization.Text(
-                    $"VOICE INPUT OFF - {KeyBinds.Label(KeyAction.ToggleVoiceInput)} TO TOGGLE",
-                    $"VOIX D\u00c9SACTIV\u00c9E - {KeyBinds.Label(KeyAction.ToggleVoiceInput)} POUR ACTIVER");
+                    $"VOICE OFF ({key})",
+                    $"VOIX OFF ({key})");
             voiceInput.SelfModulate = enabled ? UiTheme.Accent : UiTheme.TextDim;
         }
 
@@ -220,8 +167,8 @@ namespace GameHub.Survivor
 
         public void SetProgression(int level, int experience, int experienceToNextLevel)
         {
-            string levelLabel = SurvivorLocalization.Text("LEVEL", "NIVEAU");
-            progression.Text = $"{levelLabel} {level}  -  {experience}/{experienceToNextLevel} XP";
+            string levelLabel = SurvivorLocalization.Text("LVL", "NIV");
+            progression.Text = $"{levelLabel} {level}  {experience}/{experienceToNextLevel} XP";
             float progress = Mathf.Clamp((float)experience / experienceToNextLevel, 0f, 1f);
             UiLayout.SetSize(experienceFill, new Vector2(ExperienceBarWidth * progress, 6f));
         }
@@ -234,8 +181,8 @@ namespace GameHub.Survivor
             string waveLabel = SurvivorLocalization.Text("WAVE", "VAGUE");
             encounter.Text = breather
                 ? SurvivorLocalization.Text(
-                    $"{waveLabel} {encounterNumber}  -  NO NEW SPAWNS",
-                    $"{waveLabel} {encounterNumber}  -  AUCUN NOUVEL ENNEMI")
+                    $"{waveLabel} {encounterNumber} - BREAK",
+                    $"{waveLabel} {encounterNumber} - ACCALMIE")
                 : $"{waveLabel} {encounterNumber}";
             encounter.SelfModulate = breather ? UiTheme.TextDim : UiTheme.Accent;
         }
@@ -327,7 +274,7 @@ namespace GameHub.Survivor
                 heart,
                 new Vector2(0f, 1f),
                 new Vector2(0f, 1f),
-                new Vector2(UiTheme.Margin + (column * 30f), -UiTheme.Margin - (row * 28f)),
+                new Vector2(UiTheme.Margin + (column * 30f), -UiTheme.Margin - 112f - (row * 28f)),
                 new Vector2(24f, 24f));
             healthIcons.Add(heart);
         }

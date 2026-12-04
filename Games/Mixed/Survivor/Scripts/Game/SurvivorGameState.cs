@@ -5,6 +5,7 @@ namespace GameHub.Survivor
         Menu,
         Playing,
         UpgradeSelection,
+        Paused,
         GameOver,
     }
 }
