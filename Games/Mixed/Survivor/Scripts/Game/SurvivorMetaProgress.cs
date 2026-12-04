@@ -28,6 +28,7 @@ namespace GameHub.Survivor
         private static readonly Dictionary<SurvivorMetaUpgrade, int> Ranks = new();
         private static bool loaded;
         private static int essence;
+        private static string lastStage = string.Empty;
 
         public static int Essence
         {
@@ -39,6 +40,25 @@ namespace GameHub.Survivor
         }
 
         public static IReadOnlyList<SurvivorMetaUpgrade> Upgrades { get; } = Enum.GetValues<SurvivorMetaUpgrade>();
+
+        public static string LastStage
+        {
+            get
+            {
+                Load();
+                return lastStage;
+            }
+
+            set
+            {
+                Load();
+                if (lastStage == value)
+                    return;
+
+                lastStage = value;
+                Save();
+            }
+        }
 
         public static int MaxRank(SurvivorMetaUpgrade upgrade)
         {
@@ -116,6 +136,7 @@ namespace GameHub.Survivor
         {
             loaded = true;
             essence = 0;
+            lastStage = string.Empty;
             Ranks.Clear();
             Cleared.Clear();
             Save();
@@ -132,6 +153,7 @@ namespace GameHub.Survivor
                 return;
 
             essence = (int)file.GetValue(Section, "essence", 0);
+            lastStage = (string)file.GetValue(Section, "stage", string.Empty);
             foreach (string stage in (string[])file.GetValue(Section, "cleared", Array.Empty<string>()))
                 Cleared.Add(stage);
 
@@ -144,6 +166,7 @@ namespace GameHub.Survivor
             ConfigFile file = new();
             file.SetValue(Section, "version", Version);
             file.SetValue(Section, "essence", essence);
+            file.SetValue(Section, "stage", lastStage);
             string[] cleared = new string[Cleared.Count];
             Cleared.CopyTo(cleared);
             file.SetValue(Section, "cleared", cleared);

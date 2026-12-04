@@ -77,6 +77,7 @@ namespace GameHub.Survivor
 
                 GameSounds.Play(SoundCue.MenuConfirm);
                 SelectStage(chosen);
+                SurvivorMetaProgress.LastStage = chosen.Id;
                 back();
             });
         }

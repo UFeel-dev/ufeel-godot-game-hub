@@ -119,7 +119,9 @@ namespace GameHub.Survivor
                 }
             }
 
-            stage = StageFromArguments() ?? stageCatalog.Stages[0];
+            stage = StageFromArguments() ??
+                stageCatalog.Stages.FirstOrDefault(candidate => candidate.Id == SurvivorMetaProgress.LastStage && SurvivorMetaProgress.IsUnlocked(candidate)) ??
+                stageCatalog.Stages[0];
 
             try
             {
@@ -505,15 +507,11 @@ namespace GameHub.Survivor
         private async void StartGame()
         {
             BeginRunState();
-            bool spellInputReady = await spellController.BeginRunAsync();
-            if (!IsInsideTree() || !IsPlaying)
+            System.Threading.Tasks.Task<bool> starting = spellController.BeginRunAsync();
+            ApplyMeta();
+            bool spellInputReady = await starting;
+            if (!IsInsideTree() || !IsPlaying || spellInputReady)
                 return;
-
-            if (spellInputReady)
-            {
-                ApplyMeta();
-                return;
-            }
 
             spellController.EndRun();
             ClearRunEntities();
@@ -571,9 +569,11 @@ namespace GameHub.Survivor
             int seconds = Mathf.FloorToInt(score.SurvivalTime);
             bool isNewBest = SurvivorRecords.Submit(score.Score, seconds);
             int essence = AwardEssence(victory, seconds);
-            string heading = victory
-                ? SurvivorLocalization.Text("Victory", "Victoire")
-                : SurvivorLocalization.Text("Defeat", "Défaite");
+            string heading = SurvivorLocalization.Text("Defeat", "Défaite");
+            if (victory)
+                heading = SurvivorLocalization.Text("Victory", "Victoire");
+            else if (stage.Endless)
+                heading = SurvivorLocalization.Text("Run over", "Fin de partie");
             (string Name, SurvivorSpellStats.Entry Stats) top = SpellLines().FirstOrDefault();
             string summary = SurvivorLocalization.RunSummary(score.Score, seconds, isNewBest, top.Name, top.Stats?.Damage ?? 0) +
                 "\n" + SurvivorLocalization.Text($"+{essence} essence ({SurvivorMetaProgress.Essence})", $"+{essence} essence ({SurvivorMetaProgress.Essence})");
