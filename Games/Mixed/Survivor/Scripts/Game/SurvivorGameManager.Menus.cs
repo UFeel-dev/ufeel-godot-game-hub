@@ -10,7 +10,7 @@ namespace GameHub.Survivor
     public partial class SurvivorGameManager
     {
         private static readonly Vector2 StageMenuSize = new(1240f, 720f);
-        private static readonly Vector2 ShopSize = new(1500f, 900f);
+        private static readonly Vector2 ShopSize = new(1760f, 980f);
 
         private void OpenMainMenu()
         {
