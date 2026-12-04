@@ -567,33 +567,6 @@ namespace GameHub.Survivor
             SurvivorSounds.Play(victory ? SurvivorSound.Victory : SurvivorSound.Defeat);
         }
 
-        private void OpenRunMenu(string heading, string primaryAction, string details)
-        {
-            string[] actions = { primaryAction, SettingsText(), SurvivorLocalization.Text("Hub", "Accueil"), ExitText() };
-            OpenScreen(new SurvivorMenu(UiKit.Shared, this, heading, actions, 2, details), selection =>
-            {
-                if (selection == 1)
-                {
-                    OpenScreen(new SurvivorSettingsMenu(UiKit.Shared, this), _ => OpenRunMenu(heading, primaryAction, details));
-                    return;
-                }
-
-                CloseScreen();
-                switch (selection)
-                {
-                    case 0:
-                        StartGame();
-                        break;
-                    case 2:
-                        LeaveToHub();
-                        break;
-                    default:
-                        ExitGame();
-                        break;
-                }
-            });
-        }
-
         private void PauseGame()
         {
             state = SurvivorGameState.Paused;

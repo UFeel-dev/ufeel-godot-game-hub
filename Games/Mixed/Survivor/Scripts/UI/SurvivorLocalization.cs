@@ -51,6 +51,26 @@ namespace GameHub.Survivor
             return $"Score {score} - {Time(seconds)}{spell}\n{best}";
         }
 
+        public static string MetaLine(SurvivorMetaUpgrade upgrade)
+        {
+            (string english, string french) = upgrade switch
+            {
+                SurvivorMetaUpgrade.Vitality => ("Vitality - +1 health", "Vitalité - +1 PV"),
+                SurvivorMetaUpgrade.Might => ("Might - +5% damage", "Puissance - +5 % de dégâts"),
+                SurvivorMetaUpgrade.Focus => ("Focus - -3% cooldown", "Concentration - -3 % de recharge"),
+                SurvivorMetaUpgrade.Reach => ("Reach - +10% pickup range", "Portée - +10 % de ramassage"),
+                SurvivorMetaUpgrade.Wisdom => ("Wisdom - +8% XP", "Sagesse - +8 % d'XP"),
+                SurvivorMetaUpgrade.Greed => ("Greed - +10% essence", "Avidité - +10 % d'essence"),
+                SurvivorMetaUpgrade.SecondChance => ("Second chance - revive once", "Seconde chance - une résurrection"),
+                SurvivorMetaUpgrade.Reroll => ("Shuffle - redraw level-up cards", "Mélange - retirer les cartes"),
+                _ => ("Arsenal - start with a spell", "Arsenal - un sort de départ"),
+            };
+            int rank = SurvivorMetaProgress.Rank(upgrade);
+            int max = SurvivorMetaProgress.MaxRank(upgrade);
+            string state = rank >= max ? "MAX" : $"{SurvivorMetaProgress.Cost(upgrade)} essence";
+            return $"{Text(english, french)} - {rank}/{max} - {state}";
+        }
+
         public static string BestLine()
         {
             if (SurvivorRecords.BestScore == 0 && SurvivorRecords.BestSeconds == 0)
