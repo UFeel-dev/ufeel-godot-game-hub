@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Confusion/Confusion.tscn" id="1_confusion"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/Confusion.tres" id="2_confusion"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="3_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorStrikeSpellEffect.cs" id="4_survivorstrikespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="5_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorHit_confusion"]
+script = ExtResource("3_survivorhit")
+Statuses = Array[SurvivorStatus]([ExtResource("2_confusion")])
+
+[sub_resource type="Resource" id="SurvivorStrikeSpellEffect_confusion"]
+script = ExtResource("4_survivorstrikespelleffect")
+strikeScene = ExtResource("1_confusion")
+activeDuration = 0.25
+startScale = 0.3
+hit = SubResource("SurvivorHit_confusion")
+
+[resource]
+script = ExtResource("5_survivorspelldefinition")
+Id = "confusion"
+DisplayName = "Confusion"
+FrenchDisplayName = "Confusion"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["confusion"])
+FrenchCommandPhrases = Array[String](["confusion"])
+GermanCommandPhrases = Array[String](["verwirrung"])
+Effect = SubResource("SurvivorStrikeSpellEffect_confusion")
+CooldownSeconds = 14.0
+IconColor = Color(1, 0.5, 0.9, 1)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurvivorUpgradeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="1_definition"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorUnlockSpellUpgradeEffect.cs" id="2_effect"]
+
+[sub_resource type="Resource" id="SurvivorUnlockSpellUpgradeEffect_shadow_step"]
+script = ExtResource("2_effect")
+spellId = "shadow_step"
+
+[resource]
+script = ExtResource("1_definition")
+Id = "unlock_shadow_step"
+DisplayName = "Shadow Step"
+FrenchDisplayName = "Pas de l'ombre"
+Description = "New spell. Say \"shadow step\" to cast it."
+FrenchDescription = "Nouveau sort. Dites « pas de l'ombre » pour le lancer."
+Rarity = 3
+Effect = SubResource("SurvivorUnlockSpellUpgradeEffect_shadow_step")
+MaximumStacks = 1
+ChoiceWeight = 1.0

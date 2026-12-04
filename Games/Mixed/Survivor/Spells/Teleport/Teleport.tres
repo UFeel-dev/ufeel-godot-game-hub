@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Teleport/TeleportFlash.tscn" id="1_teleportflash"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorStrikeSpellEffect.cs" id="2_survivorstrikespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorTeleportSpellEffect.cs" id="3_survivorteleportspelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="4_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorStrikeSpellEffect_teleport_flash"]
+script = ExtResource("2_survivorstrikespelleffect")
+strikeScene = ExtResource("1_teleportflash")
+activeDuration = 0.1
+
+[sub_resource type="Resource" id="SurvivorTeleportSpellEffect_teleport"]
+script = ExtResource("3_survivorteleportspelleffect")
+maxDistance = 320.0
+enemyStopDistance = 48.0
+flash = SubResource("SurvivorStrikeSpellEffect_teleport_flash")
+
+[resource]
+script = ExtResource("4_survivorspelldefinition")
+Id = "teleport"
+DisplayName = "Teleport"
+FrenchDisplayName = "Téléportation"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["teleport"])
+FrenchCommandPhrases = Array[String](["téléportation"])
+GermanCommandPhrases = Array[String](["teleport"])
+Effect = SubResource("SurvivorTeleportSpellEffect_teleport")
+CooldownSeconds = 7.0
+IconColor = Color(0.45, 0.6, 1, 1)

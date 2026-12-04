@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_script"]
+
+[node name="Scythe" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="Collision" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 26, -147.7, 51.3, -141, 75, -129.9, 96.4, -114.9, 114.9, -96.4, 129.9, -75, 141, -51.3, 147.7, -26, 150, 0, 147.7, 26, 141, 51.3, 129.9, 75, 114.9, 96.4, 96.4, 114.9, 75, 129.9, 51.3, 141, 26, 147.7)
+
+[node name="Fill" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 26, -147.7, 51.3, -141, 75, -129.9, 96.4, -114.9, 114.9, -96.4, 129.9, -75, 141, -51.3, 147.7, -26, 150, 0, 147.7, 26, 141, 51.3, 129.9, 75, 114.9, 96.4, 96.4, 114.9, 75, 129.9, 51.3, 141, 26, 147.7)
+color = Color(0.75, 0.2, 0.3, 0.3)
+
+[node name="Outline" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, 26, -147.7, 51.3, -141, 75, -129.9, 96.4, -114.9, 114.9, -96.4, 129.9, -75, 141, -51.3, 147.7, -26, 150, 0, 147.7, 26, 141, 51.3, 129.9, 75, 114.9, 96.4, 96.4, 114.9, 75, 129.9, 51.3, 141, 26, 147.7)
+closed = true
+width = 3.0
+default_color = Color(0.95, 0.4, 0.45, 0.9)

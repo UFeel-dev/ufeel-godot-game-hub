@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_thrust"]
+size = Vector2(220, 36)
+
+[node name="Thrust" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+position = Vector2(126, 0)
+shape = SubResource("RectangleShape2D_thrust")
+
+[node name="Fill" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(16, -18, 236, 0, 16, 18)
+color = Color(0.55, 0.82, 1, 0.35)
+
+[node name="Outline" type="Line2D" parent="."]
+points = PackedVector2Array(16, -18, 236, 0, 16, 18)
+closed = true
+width = 3.0
+default_color = Color(0.7, 0.9, 1, 0.95)

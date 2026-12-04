@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/HitEffects/SurvivorLifeStealHitEffect.cs" id="1_survivorlifestealhiteffect"]
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Scythe/Scythe.tscn" id="2_scythe"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/Bleed.tres" id="3_bleed"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="4_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorStrikeSpellEffect.cs" id="5_survivorstrikespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="6_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorLifeStealHitEffect_scythe"]
+script = ExtResource("1_survivorlifestealhiteffect")
+healingPerDamage = 0.5
+
+[sub_resource type="Resource" id="SurvivorHit_scythe"]
+script = ExtResource("4_survivorhit")
+Damage = 2
+Statuses = Array[SurvivorStatus]([ExtResource("3_bleed")])
+Effects = Array[SurvivorHitEffect]([SubResource("SurvivorLifeStealHitEffect_scythe")])
+
+[sub_resource type="Resource" id="SurvivorStrikeSpellEffect_scythe"]
+script = ExtResource("5_survivorstrikespelleffect")
+strikeScene = ExtResource("2_scythe")
+followCaster = true
+autoAimRange = 220.0
+activeDuration = 0.2
+startScale = 0.8
+hit = SubResource("SurvivorHit_scythe")
+
+[resource]
+script = ExtResource("6_survivorspelldefinition")
+Id = "scythe"
+DisplayName = "Scythe"
+FrenchDisplayName = "Faux"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["scythe"])
+FrenchCommandPhrases = Array[String](["faux"])
+GermanCommandPhrases = Array[String](["sense"])
+Effect = SubResource("SurvivorStrikeSpellEffect_scythe")
+CooldownSeconds = 6.0
+IconColor = Color(0.75, 0.2, 0.3, 1)

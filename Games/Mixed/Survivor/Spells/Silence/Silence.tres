@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Silence/Silence.tscn" id="1_silence"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/Silence.tres" id="2_silence"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="3_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorStrikeSpellEffect.cs" id="4_survivorstrikespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="5_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorHit_silence"]
+script = ExtResource("3_survivorhit")
+Statuses = Array[SurvivorStatus]([ExtResource("2_silence")])
+
+[sub_resource type="Resource" id="SurvivorStrikeSpellEffect_silence"]
+script = ExtResource("4_survivorstrikespelleffect")
+strikeScene = ExtResource("1_silence")
+activeDuration = 0.25
+startScale = 0.3
+hit = SubResource("SurvivorHit_silence")
+
+[resource]
+script = ExtResource("5_survivorspelldefinition")
+Id = "silence"
+DisplayName = "Silence"
+FrenchDisplayName = "Silence"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["silence"])
+FrenchCommandPhrases = Array[String](["silence"])
+GermanCommandPhrases = Array[String](["stille"])
+Effect = SubResource("SurvivorStrikeSpellEffect_silence")
+CooldownSeconds = 12.0
+IconColor = Color(0.7, 0.7, 0.78, 1)

@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_taunt"]
+radius = 320
+
+[node name="Taunt" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_taunt")
+
+[node name="Fill" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(320, 0, 313.9, 62.4, 295.6, 122.5, 266.1, 177.8, 226.3, 226.3, 177.8, 266.1, 122.5, 295.6, 62.4, 313.9, 0, 320, -62.4, 313.9, -122.5, 295.6, -177.8, 266.1, -226.3, 226.3, -266.1, 177.8, -295.6, 122.5, -313.9, 62.4, -320, 0, -313.9, -62.4, -295.6, -122.5, -266.1, -177.8, -226.3, -226.3, -177.8, -266.1, -122.5, -295.6, -62.4, -313.9, -0, -320, 62.4, -313.9, 122.5, -295.6, 177.8, -266.1, 226.3, -226.3, 266.1, -177.8, 295.6, -122.5, 313.9, -62.4)
+color = Color(1, 0.35, 0.3, 0.2)
+
+[node name="Outline" type="Line2D" parent="."]
+points = PackedVector2Array(320, 0, 313.9, 62.4, 295.6, 122.5, 266.1, 177.8, 226.3, 226.3, 177.8, 266.1, 122.5, 295.6, 62.4, 313.9, 0, 320, -62.4, 313.9, -122.5, 295.6, -177.8, 266.1, -226.3, 226.3, -266.1, 177.8, -295.6, 122.5, -313.9, 62.4, -320, 0, -313.9, -62.4, -295.6, -122.5, -266.1, -177.8, -226.3, -226.3, -177.8, -266.1, -122.5, -295.6, -62.4, -313.9, -0, -320, 62.4, -313.9, 122.5, -295.6, 177.8, -266.1, 226.3, -226.3, 266.1, -177.8, 295.6, -122.5, 313.9, -62.4)
+closed = true
+width = 3.0
+default_color = Color(1, 0.35, 0.3, 0.85)

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/ShadowStep/ShadowTrail.tscn" id="1_shadowtrail"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="2_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorZoneSpellEffect.cs" id="3_survivorzonespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorDashSpellEffect.cs" id="4_survivordashspelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="5_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorHit_shadow_trail"]
+script = ExtResource("2_survivorhit")
+Damage = 1
+
+[sub_resource type="Resource" id="SurvivorZoneSpellEffect_shadow_trail"]
+script = ExtResource("3_survivorzonespelleffect")
+zoneScene = ExtResource("1_shadowtrail")
+duration = 1.5
+tickInterval = 0.5
+tickHit = SubResource("SurvivorHit_shadow_trail")
+
+[sub_resource type="Resource" id="SurvivorDashSpellEffect_shadow_step"]
+script = ExtResource("4_survivordashspelleffect")
+distance = 240.0
+duration = 0.22
+invulnerable = true
+trailSpacing = 36.0
+trail = SubResource("SurvivorZoneSpellEffect_shadow_trail")
+
+[resource]
+script = ExtResource("5_survivorspelldefinition")
+Id = "shadow_step"
+DisplayName = "Shadow Step"
+FrenchDisplayName = "Pas de l'ombre"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["shadow step"])
+FrenchCommandPhrases = Array[String](["pas de l'ombre"])
+GermanCommandPhrases = Array[String](["schattenschritt"])
+Effect = SubResource("SurvivorDashSpellEffect_shadow_step")
+CooldownSeconds = 7.0
+IconColor = Color(0.55, 0.35, 0.85, 1)

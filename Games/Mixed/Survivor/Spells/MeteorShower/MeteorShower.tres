@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/MeteorShower/Meteor.tscn" id="1_meteor"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/Burn.tres" id="2_burn"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="3_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorStrikeSpellEffect.cs" id="4_survivorstrikespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorScatterSpellEffect.cs" id="5_survivorscatterspelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="6_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorHit_meteor"]
+script = ExtResource("3_survivorhit")
+Damage = 3
+Statuses = Array[SurvivorStatus]([ExtResource("2_burn")])
+
+[sub_resource type="Resource" id="SurvivorStrikeSpellEffect_meteor"]
+script = ExtResource("4_survivorstrikespelleffect")
+strikeScene = ExtResource("1_meteor")
+windup = 0.7
+activeDuration = 0.1
+hit = SubResource("SurvivorHit_meteor")
+
+[sub_resource type="Resource" id="SurvivorScatterSpellEffect_meteor_shower"]
+script = ExtResource("5_survivorscatterspelleffect")
+strike = SubResource("SurvivorStrikeSpellEffect_meteor")
+count = 7
+radius = 280.0
+interval = 0.18
+
+[resource]
+script = ExtResource("6_survivorspelldefinition")
+Id = "meteor_shower"
+DisplayName = "Meteor Shower"
+FrenchDisplayName = "Pluie de météores"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["meteor shower"])
+FrenchCommandPhrases = Array[String](["pluie de météores"])
+GermanCommandPhrases = Array[String](["meteorschauer"])
+Effect = SubResource("SurvivorScatterSpellEffect_meteor_shower")
+CooldownSeconds = 14.0
+IconColor = Color(1, 0.55, 0.2, 1)

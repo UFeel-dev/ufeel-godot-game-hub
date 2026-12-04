@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorZone.cs" id="1_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_blizzard"]
+radius = 140
+
+[node name="Blizzard" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_blizzard")
+
+[node name="Fill" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(140, 0, 137.3, 27.3, 129.3, 53.6, 116.4, 77.8, 99, 99, 77.8, 116.4, 53.6, 129.3, 27.3, 137.3, 0, 140, -27.3, 137.3, -53.6, 129.3, -77.8, 116.4, -99, 99, -116.4, 77.8, -129.3, 53.6, -137.3, 27.3, -140, 0, -137.3, -27.3, -129.3, -53.6, -116.4, -77.8, -99, -99, -77.8, -116.4, -53.6, -129.3, -27.3, -137.3, -0, -140, 27.3, -137.3, 53.6, -129.3, 77.8, -116.4, 99, -99, 116.4, -77.8, 129.3, -53.6, 137.3, -27.3)
+color = Color(0.6, 0.85, 1, 0.25)
+
+[node name="Outline" type="Line2D" parent="."]
+points = PackedVector2Array(140, 0, 137.3, 27.3, 129.3, 53.6, 116.4, 77.8, 99, 99, 77.8, 116.4, 53.6, 129.3, 27.3, 137.3, 0, 140, -27.3, 137.3, -53.6, 129.3, -77.8, 116.4, -99, 99, -116.4, 77.8, -129.3, 53.6, -137.3, 27.3, -140, 0, -137.3, -27.3, -129.3, -53.6, -116.4, -77.8, -99, -99, -77.8, -116.4, -53.6, -129.3, -27.3, -137.3, -0, -140, 27.3, -137.3, 53.6, -129.3, 77.8, -116.4, 99, -99, 116.4, -77.8, 129.3, -53.6, 137.3, -27.3)
+closed = true
+width = 3.0
+default_color = Color(0.75, 0.92, 1, 0.8)

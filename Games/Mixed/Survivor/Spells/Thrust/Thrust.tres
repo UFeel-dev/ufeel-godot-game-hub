@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Thrust/Thrust.tscn" id="1_thrust"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/ChainLightning.tres" id="2_chainlightning"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="3_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorStrikeSpellEffect.cs" id="4_survivorstrikespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="5_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorHit_thrust"]
+script = ExtResource("3_survivorhit")
+Damage = 3
+Effects = Array[SurvivorHitEffect]([ExtResource("2_chainlightning")])
+
+[sub_resource type="Resource" id="SurvivorStrikeSpellEffect_thrust"]
+script = ExtResource("4_survivorstrikespelleffect")
+strikeScene = ExtResource("1_thrust")
+autoAimRange = 300.0
+activeDuration = 0.12
+hit = SubResource("SurvivorHit_thrust")
+
+[resource]
+script = ExtResource("5_survivorspelldefinition")
+Id = "thrust"
+DisplayName = "Thrust"
+FrenchDisplayName = "Estoc"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["thrust"])
+FrenchCommandPhrases = Array[String](["estoc"])
+GermanCommandPhrases = Array[String](["stoß"])
+Effect = SubResource("SurvivorStrikeSpellEffect_thrust")
+CooldownSeconds = 3.0
+IconColor = Color(0.55, 0.82, 1, 1)

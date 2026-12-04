@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Blizzard/Blizzard.tscn" id="1_blizzard"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/Chill.tres" id="2_chill"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="3_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorZoneSpellEffect.cs" id="4_survivorzonespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="5_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorHit_blizzard"]
+script = ExtResource("3_survivorhit")
+Damage = 1
+Statuses = Array[SurvivorStatus]([ExtResource("2_chill")])
+
+[sub_resource type="Resource" id="SurvivorZoneSpellEffect_blizzard"]
+script = ExtResource("4_survivorzonespelleffect")
+zoneScene = ExtResource("1_blizzard")
+autoAimRange = 450.0
+castDistance = 160.0
+duration = 5.0
+tickInterval = 1.0
+tickHit = SubResource("SurvivorHit_blizzard")
+
+[resource]
+script = ExtResource("5_survivorspelldefinition")
+Id = "blizzard"
+DisplayName = "Blizzard"
+FrenchDisplayName = "Blizzard"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["blizzard"])
+FrenchCommandPhrases = Array[String](["blizzard"])
+GermanCommandPhrases = Array[String](["blizzard"])
+Effect = SubResource("SurvivorZoneSpellEffect_blizzard")
+CooldownSeconds = 12.0
+IconColor = Color(0.6, 0.85, 1, 1)
