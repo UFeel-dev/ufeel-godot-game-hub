@@ -9,7 +9,9 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/Bomber/Bomber.tres" id="11_bomber"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/Slime/Slime.tres" id="12_slime"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/Bat/Bat.tres" id="13_bat"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/ShieldBearer/ShieldBearer.tres" id="14_shield_bearer"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/Shaman/Shaman.tres" id="15_shaman"]
 
 [resource]
 script = ExtResource("1_catalog")
-Enemies = Array[ExtResource("1_pb1b1")]([ExtResource("2_chaser"), ExtResource("3_charging_brute"), ExtResource("4_idy16"), ExtResource("10_spitter"), ExtResource("11_bomber"), ExtResource("12_slime"), ExtResource("13_bat")])
+Enemies = Array[ExtResource("1_pb1b1")]([ExtResource("2_chaser"), ExtResource("3_charging_brute"), ExtResource("4_idy16"), ExtResource("10_spitter"), ExtResource("11_bomber"), ExtResource("12_slime"), ExtResource("13_bat"), ExtResource("14_shield_bearer"), ExtResource("15_shaman")])

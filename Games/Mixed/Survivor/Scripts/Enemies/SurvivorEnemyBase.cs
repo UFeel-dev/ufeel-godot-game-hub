@@ -40,6 +40,8 @@ namespace GameHub.Survivor
 
         public int MaxHealth => health.MaxHealth;
 
+        public bool IsHurt => IsAlive && health.CurrentHealth < health.MaxHealth;
+
         protected int BonusExperience { get; set; }
 
         internal int RegistryIndex { get; set; } = -1;
