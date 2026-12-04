@@ -11,6 +11,7 @@ namespace GameHub.Survivor
         private const float LineSpacing = 48f;
         private const float ClusterRadius = 90f;
         private const float SurroundArc = 1.75f;
+        private const float PackSpread = 40f;
 
         [Export] private SurvivorGameManager manager = null!;
         [Export] private SurvivorPlayerController player = null!;
@@ -85,12 +86,13 @@ namespace GameHub.Survivor
             if (segment == null)
                 return;
 
-            int count = Mathf.Min(EnemyLimit - LivingEnemies, segment.GroupSize(time));
-            for (int i = 0; i < count; i++)
+            int room = EnemyLimit - LivingEnemies;
+            int groups = Mathf.Min(room, segment.GroupSize(time));
+            for (int i = 0; i < groups && room > 0; i++)
             {
                 SurvivorEnemyDefinition? enemy = Choose(segment.Enemies);
                 if (enemy != null)
-                    Spawn(enemy, null);
+                    room -= SpawnPack(enemy, room);
             }
 
             enemyTimer = segment.SpawnInterval(time);
@@ -99,7 +101,7 @@ namespace GameHub.Survivor
         public void SpawnNow(SurvivorEnemyDefinition enemy, int count)
         {
             for (int i = 0; i < count; i++)
-                Spawn(enemy, null);
+                SpawnPack(enemy, int.MaxValue);
         }
 
         public void SpawnMixed(int count)
@@ -131,9 +133,13 @@ namespace GameHub.Survivor
             }
         }
 
-        public SurvivorEnemyBase? SpawnAt(SurvivorEnemyDefinition enemy, Vector2 position)
+        public void SpawnAtDeferred(SurvivorEnemyDefinition enemy, Vector2 position, Vector2 launchTo)
         {
-            return Spawn(enemy, position);
+            Callable.From(() =>
+            {
+                if (manager.IsRunInProgress)
+                    Spawn(enemy, position)?.LaunchToward(launchTo);
+            }).CallDeferred();
         }
 
         public bool TrySpawnMinion(SurvivorEnemyDefinition enemy, Vector2 position)
@@ -159,6 +165,20 @@ namespace GameHub.Survivor
                 if (SpawningEnabled)
                     SpawnPattern(spawn.Enemy!, spawn.Count, spawn.Pattern, spawn.Distance);
             }
+        }
+
+        private int SpawnPack(SurvivorEnemyDefinition enemy, int room)
+        {
+            int count = Mathf.Min(room, enemy.PackSize);
+            Vector2 center = player.GlobalPosition +
+                (Vector2.FromAngle(random.RandfRange(0f, Mathf.Tau)) * random.RandfRange(enemy.MinimumSpawnDistance, enemy.MaximumSpawnDistance));
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 offset = count == 1 ? Vector2.Zero : Vector2.FromAngle(random.RandfRange(0f, Mathf.Tau)) * random.RandfRange(0f, PackSpread);
+                Spawn(enemy, center + offset);
+            }
+
+            return count;
         }
 
         private SurvivorEnemyDefinition? Choose(Godot.Collections.Array<SurvivorEnemyDefinition> enemies)

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Enemies/Slime/Slime.cs" id="1_enemy"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHealth.cs" id="2_health"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_enemy"]
+radius = 9.0
+
+[node name="SlimeSmall" type="CharacterBody2D" node_paths=PackedStringArray("health", "body")]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("1_enemy")
+health = NodePath("Health")
+experienceReward = 1
+contactDamageRadius = 23.0
+statusRingRadius = 16.0
+splitCount = 0
+body = NodePath("Body")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_enemy")
+
+[node name="Body" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(9.0, 0.0, 8.0, 4.8, 2.8, 7.7, -3.1, 7.7, -7.3, 4.8, -9.9, 0.0, -7.3, -4.8, -3.1, -7.7, 2.8, -7.7, 8.0, -4.8)
+color = Color(0.4, 0.95, 0.82, 1)
+
+[node name="Shine" type="Polygon2D" parent="Body"]
+polygon = PackedVector2Array(-4.05, -4.5, -1.3499999999999999, -5.3999999999999995, -2.25, -2.6999999999999997)
+color = Color(1, 1, 1, 0.6)
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2_health")
+maxHealth = 1

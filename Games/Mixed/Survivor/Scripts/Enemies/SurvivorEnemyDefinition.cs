@@ -29,6 +29,9 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "0.01,100,0.01,or_greater")]
         public float SpawnWeight { get; set; } = 1f;
 
+        [Export(PropertyHint.Range, "1,20,1")]
+        public int PackSize { get; set; } = 1;
+
         [Export(PropertyHint.Range, "0,5000,1,or_greater")]
         public float MinimumSpawnDistance { get; set; } = 680f;
 
@@ -47,7 +50,7 @@ namespace GameHub.Survivor
             if (Scene == null || string.IsNullOrWhiteSpace(DisplayName))
                 return "an enemy needs a scene and a display name";
 
-            if (!SurvivorValidation.IsPositive(SpawnWeight) || !SurvivorValidation.IsNonNegative(MinimumSpawnDistance) ||
+            if (!SurvivorValidation.IsPositive(SpawnWeight) || PackSize < 1 || !SurvivorValidation.IsNonNegative(MinimumSpawnDistance) ||
                 !float.IsFinite(MaximumSpawnDistance) || MaximumSpawnDistance < MinimumSpawnDistance)
             {
                 return $"enemy '{DisplayName}' needs a positive spawn weight and a valid spawn distance range";

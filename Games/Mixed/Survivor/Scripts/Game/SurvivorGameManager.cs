@@ -55,7 +55,7 @@ namespace GameHub.Survivor
         private readonly SurvivorMusic music = new() { Name = "Music" };
         private readonly SurvivorEnemyProjectileField enemyProjectiles = new() { Name = "EnemyProjectiles" };
         private readonly SurvivorTelegraphField telegraphs = new() { Name = "Telegraphs" };
-        private readonly HashSet<SurvivorEnemyDefinition> seenEnemies = new();
+        private readonly HashSet<string> seenEnemies = new();
         private readonly Queue<(Vector2 Position, float Time)> recentDeaths = new();
         private readonly Queue<(Vector2 Position, int Experience, SurvivorSound Sound)> pendingDeaths = new();
         private SurvivorEnemyBase? hudTarget;
@@ -240,7 +240,7 @@ namespace GameHub.Survivor
 
         public void AnnounceEnemy(SurvivorEnemyDefinition definition)
         {
-            if (!seenEnemies.Add(definition) || score.SurvivalTime < AnnounceAfterSeconds || hud == null)
+            if (!seenEnemies.Add(definition.DisplayName) || score.SurvivalTime < AnnounceAfterSeconds || hud == null)
                 return;
 
             hud.ShowBanner(definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant(), UiTheme.Danger);
