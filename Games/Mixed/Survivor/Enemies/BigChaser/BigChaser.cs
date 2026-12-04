@@ -21,13 +21,13 @@ namespace GameHub.Survivor
             elapsedTime += (float)deltaTime;
             if (elapsedTime >= 10)
             {
-                Spawne(enemy);
+                Spawn(enemy);
                 elapsedTime = 0;
             }
             return direction.LengthSquared() < 1f ? Vector2.Zero : direction.Normalized() * speed;
         }
 
-        private void Spawne(SurvivorEnemyDefinition enemy)
+        private void Spawn(SurvivorEnemyDefinition enemy)
         {
             Node enemyInstance = enemy.Scene!.Instantiate();
             if (enemyInstance is not SurvivorEnemyBase instance)
