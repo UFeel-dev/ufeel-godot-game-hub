@@ -92,6 +92,7 @@ namespace GameHub.Survivor
             score.Tick((float)delta);
             SurvivorHud activeHud = hud ?? throw new InvalidOperationException("The Survivor HUD has not been initialized.");
             activeHud.SetStats(score.SurvivalTime, score.Score, playerHealth.CurrentHealth);
+            activeHud.SetControlMode(player!.IsMouseControl);
             foreach (SurvivorSpellDefinition spell in spellController.SpellDefinitions)
                 activeHud.SetSpellCooldown(spell.Id, spellController.CooldownRemaining(spell.Id));
         }

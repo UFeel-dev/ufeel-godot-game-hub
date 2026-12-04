@@ -10,6 +10,7 @@ namespace GameHub.Survivor
     {
         private readonly Control statsCanvas;
         private readonly Label stats;
+        private readonly Label controlMode;
         private readonly TextureRect[] healthIcons;
         private readonly GazeMarker gazeMarker;
         private readonly Dictionary<string, SpellIndicator> spellIndicators = new(StringComparer.OrdinalIgnoreCase);
@@ -25,12 +26,19 @@ namespace GameHub.Survivor
         {
             statsCanvas = UiCanvas.Create("SurvivorHud", owner, UiCanvas.GameOrder);
             stats = kit.NewText("Stats", statsCanvas, UiTheme.Heading, true, TextAlign.TopRight, UiTheme.Text);
+            controlMode = kit.NewText("ControlMode", statsCanvas, UiTheme.Tiny, true, TextAlign.Left, UiTheme.TextDim);
             UiLayout.Place(
                 stats,
                 new Vector2(1f, 1f),
                 new Vector2(1f, 1f),
                 new Vector2(-UiTheme.Margin, -UiTheme.Margin),
                 new Vector2(300f, 52f));
+            UiLayout.Place(
+                controlMode,
+                new Vector2(0f, 1f),
+                new Vector2(0f, 1f),
+                new Vector2(UiTheme.Margin, -UiTheme.Margin - 32f),
+                new Vector2(260f, 24f));
 
             healthIcons = new TextureRect[maxHealth];
             for (int i = 0; i < healthIcons.Length; i++)
@@ -60,6 +68,13 @@ namespace GameHub.Survivor
         public void SetGaze((float X, float Y)? gazePoint, float deltaTime)
         {
             gazeMarker.Set(gazePoint, 0f, deltaTime);
+        }
+
+        public void SetControlMode(bool mouseControl)
+        {
+            string mode = mouseControl ? "MOUSE" : "EYE / KEYS";
+            controlMode.Text = $"MOVE: {mode} ({KeyBinds.Label(KeyAction.FreeMouse)})";
+            controlMode.SelfModulate = mouseControl ? UiTheme.Accent : UiTheme.TextDim;
         }
 
         public void SetStats(float survivalTime, int score, int health)

@@ -1,3 +1,4 @@
+using System;
 using GameHub.Common;
 using Godot;
 using UFeel;
@@ -9,6 +10,7 @@ namespace GameHub.Survivor
         public const string PlayerGroup = "SurvivorPlayer";
 
         private const float GazeDeadZone = 0.1f;
+        private const float MouseStopDistance = 16f;
 
         [Export] private float moveSpeed = 240f;
         [Export] private Camera2D camera = null!;
@@ -16,6 +18,7 @@ namespace GameHub.Survivor
 
         public Vector2 LookDirection { get; private set; } = Vector2.Right;
         public (float X, float Y)? GazePoint { get; private set; }
+        public bool IsMouseControl { get; private set; }
 
         private SurvivorGameManager? manager;
         private Vector2 gazeDirection;
@@ -41,8 +44,16 @@ namespace GameHub.Survivor
             camera.MakeCurrent();
         }
 
+        public override void _ExitTree()
+        {
+            PointerInput.ShowCursor(false);
+        }
+
         public override void _Process(double delta)
         {
+            if (manager?.IsPlaying == true && KeyBinds.Down(KeyAction.FreeMouse))
+                SetMouseControl(!IsMouseControl);
+
             EyeTrackingResult eyeTracking = UFeelAPI.EyeTracking.Current;
             if (eyeTracking.IsTracked && !eyeTracking.AreEyesClosed &&
                 float.IsFinite(eyeTracking.GazeX) && float.IsFinite(eyeTracking.GazeY))
@@ -50,7 +61,7 @@ namespace GameHub.Survivor
                 GazePoint = (Mathf.Clamp(eyeTracking.GazeX, 0f, 1f), Mathf.Clamp(eyeTracking.GazeY, 0f, 1f));
                 gazeDirection = new Vector2((GazePoint.Value.X * 2f) - 1f, (GazePoint.Value.Y * 2f) - 1f);
                 Vector2 responsiveGaze = ApplyDeadZone(gazeDirection);
-                if (responsiveGaze.LengthSquared() > 0f)
+                if (!IsMouseControl && responsiveGaze.LengthSquared() > 0f)
                     SetLookDirection(responsiveGaze);
                 return;
             }
@@ -67,13 +78,15 @@ namespace GameHub.Survivor
                 return;
             }
 
-            Vector2 movement = GazePoint.HasValue
-                ? ApplyDeadZone(gazeDirection)
-                : new Vector2(KeyBinds.HorizontalAxis(), -KeyBinds.VerticalAxis());
+            Vector2 movement = IsMouseControl
+                ? GetMouseMovement()
+                : GazePoint.HasValue
+                    ? ApplyDeadZone(gazeDirection)
+                    : new Vector2(KeyBinds.HorizontalAxis(), -KeyBinds.VerticalAxis());
             if (movement.LengthSquared() > 1f)
                 movement = movement.Normalized();
 
-            if (!GazePoint.HasValue && movement.LengthSquared() > 0f)
+            if (movement.LengthSquared() > 0f)
                 SetLookDirection(movement);
 
             Velocity = movement * moveSpeed;
@@ -85,7 +98,22 @@ namespace GameHub.Survivor
             GlobalPosition = position;
             Velocity = Vector2.Zero;
             camera.Offset = Vector2.Zero;
+            PointerInput.ShowCursor(IsMouseControl);
             SetLookDirection(Vector2.Right);
+        }
+
+        private Vector2 GetMouseMovement()
+        {
+            Vector2 towardMouse = GetGlobalMousePosition() - GlobalPosition;
+            return towardMouse.LengthSquared() <= MouseStopDistance * MouseStopDistance
+                ? Vector2.Zero
+                : towardMouse.Normalized();
+        }
+
+        private void SetMouseControl(bool enabled)
+        {
+            IsMouseControl = enabled;
+            PointerInput.ShowCursor(enabled);
         }
 
         private static Vector2 ApplyDeadZone(Vector2 direction)
