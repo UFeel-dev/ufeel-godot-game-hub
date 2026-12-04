@@ -18,6 +18,7 @@ namespace GameHub.Survivor
 
         private static readonly float[] DebugSpeeds = { 0.25f, 0.5f, 1f, 2f, 4f };
         private static readonly int[] SpawnCounts = { 1, 5, 10, 25 };
+        private static readonly int[] StressCounts = { 100, 300, 500 };
 
         private bool debugGodMode;
         private float debugSpeed = 1f;
@@ -79,6 +80,7 @@ namespace GameHub.Survivor
                 ("Spells", SpellRows()),
                 ("Enemies", EnemyRows()),
                 ("Events", EventRows()),
+                ("Perf", PerfRows()),
             };
         }
 
@@ -209,6 +211,30 @@ namespace GameHub.Survivor
                 SurvivorDebugRow.Command("Drop magnet", () => Drop(SurvivorPickupKind.Magnet, new Vector2(0f, -150f))),
                 SurvivorDebugRow.Command("Drop bomb", () => Drop(SurvivorPickupKind.Bomb, new Vector2(120f, -90f))),
             };
+        }
+
+        private List<SurvivorDebugRow> PerfRows()
+        {
+            List<SurvivorDebugRow> rows = new()
+            {
+                SurvivorDebugRow.Toggle("Perf overlay", () => perfOverlay!.Visible, value => perfOverlay!.Visible = value),
+                SurvivorDebugRow.Toggle("Auto-cast spells", () => spellController.AutoCast, value => spellController.AutoCast = value),
+                SurvivorDebugRow.Toggle(
+                    "Uncapped enemies",
+                    () => spawnDirector.EnemyLimitOverride != null,
+                    value => spawnDirector.EnemyLimitOverride = value ? int.MaxValue : null),
+            };
+
+            foreach (int count in StressCounts)
+            {
+                rows.Add(SurvivorDebugRow.Command($"Spawn {count} mixed", () =>
+                {
+                    spawnDirector.SpawnMixed(count);
+                    return $"Spawned {count} enemies";
+                }));
+            }
+
+            return rows;
         }
 
         private static string ResetRecords()

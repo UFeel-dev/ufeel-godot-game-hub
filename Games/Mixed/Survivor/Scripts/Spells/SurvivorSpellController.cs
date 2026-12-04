@@ -41,6 +41,8 @@ namespace GameHub.Survivor
 
         public bool IsVoiceInputEnabled => speechAdapter?.IsVoiceInputEnabled == true;
 
+        public bool AutoCast { get; set; }
+
         public string ChooseCommandWord => chooseCommand;
 
         public string ChoosePrompt => $"\"{CultureInfo.InvariantCulture.TextInfo.ToTitleCase(chooseCommand)}\"";
@@ -80,6 +82,9 @@ namespace GameHub.Survivor
             float cooldownDelta = (float)delta * player.Buffs.CooldownRateMultiplier;
             foreach (SpellRuntime spell in spells)
                 spell.Tick(cooldownDelta);
+
+            if (AutoCast && manager.IsPlaying)
+                CastReadySpells();
         }
 
         public override void _ExitTree()
@@ -90,7 +95,7 @@ namespace GameHub.Survivor
             UFeelAPI.SpeechToText.LanguageChanged -= OnSpeechLanguageChanged;
         }
 
-        public async Task<bool> BeginRunAsync()
+        public async Task<bool> BeginRunAsync(bool listen = true)
         {
             if (!isConfigured)
                 return false;
@@ -102,6 +107,13 @@ namespace GameHub.Survivor
             {
                 spell.Reset();
                 SpellChanged?.Invoke(spell.Definition);
+            }
+
+            if (!listen)
+            {
+                ConfigureLanguage(UFeelAPI.SpeechToText.Language);
+                isActive = true;
+                return true;
             }
 
             SpeechLanguage selectedLanguage = UFeelAPI.SpeechToText.Language;
@@ -237,6 +249,15 @@ namespace GameHub.Survivor
             string shout = lastCast.Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant();
             SurvivorFloatingText.Shout(player.GetParent(), player.GlobalPosition + EchoShoutOffset, shout, lastCast.Definition.IconColor);
             return true;
+        }
+
+        private void CastReadySpells()
+        {
+            foreach (SpellRuntime spell in spells)
+            {
+                if (spell.Level > 0 && spell.CooldownRemaining <= 0f && spell.Definition.Effect is not SurvivorEchoSpellEffect)
+                    Cast(spell);
+            }
         }
 
         private SpellRuntime Find(string spellId)

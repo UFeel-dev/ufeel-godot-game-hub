@@ -21,6 +21,10 @@ namespace GameHub.Survivor
 
         public bool SpawningEnabled { get; set; } = true;
 
+        public int? EnemyLimitOverride { get; set; }
+
+        public int EnemyLimit => EnemyLimitOverride ?? enemyLimit;
+
         public IReadOnlyList<SurvivorEnemyDefinition> EnemyTypes => enemyCatalog.Enemies;
 
         public override void _Ready()
@@ -90,7 +94,7 @@ namespace GameHub.Survivor
             enemyTimer -= (float)delta;
             if (enemyTimer <= 0f)
             {
-                int room = enemyLimit - GetTree().GetNodesInGroup(SurvivorGameManager.EnemyGroup).Count;
+                int room = EnemyLimit - GetTree().GetNodesInGroup(SurvivorGameManager.EnemyGroup).Count;
                 int groupSize = 1 + Mathf.FloorToInt(manager.SurvivalTime / groupGrowthSeconds);
                 for (int i = 0; i < Mathf.Min(room, groupSize); i++)
                 {
@@ -109,6 +113,27 @@ namespace GameHub.Survivor
         {
             for (int i = 0; i < count; i++)
                 Spawn(enemy);
+        }
+
+        public void SpawnMixed(int count)
+        {
+            float totalWeight = 0f;
+            foreach (SurvivorEnemyDefinition enemy in enemyCatalog.Enemies)
+                totalWeight += enemy.SpawnWeight;
+
+            for (int i = 0; i < count; i++)
+            {
+                float choice = random.RandfRange(0f, totalWeight);
+                foreach (SurvivorEnemyDefinition enemy in enemyCatalog.Enemies)
+                {
+                    choice -= enemy.SpawnWeight;
+                    if (choice <= 0f)
+                    {
+                        Spawn(enemy);
+                        break;
+                    }
+                }
+            }
         }
 
         private void BeginRun()

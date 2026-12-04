@@ -91,6 +91,10 @@ namespace GameHub.Survivor
                 return;
 
             float unscaledDelta = GameTime.UnscaledDelta;
+            if (IsBenchmark)
+                TickBenchmark();
+
+            perfOverlay!.Tick(unscaledDelta);
             UpdateTimeScale(unscaledDelta);
             hud!.SetGaze(player!.GazePoint, unscaledDelta);
             hud.Tick(unscaledDelta);
@@ -184,7 +188,8 @@ namespace GameHub.Survivor
 
         private bool TryEnterGame()
         {
-            if (SceneLoader.Instance == null || PlayerScene.Name == SceneNames.Hub)
+            float? benchmarkSeconds = BenchmarkSeconds();
+            if (benchmarkSeconds == null && (SceneLoader.Instance == null || PlayerScene.Name == SceneNames.Hub))
                 return false;
 
             player = GetTree().GetFirstNodeInGroup(SurvivorPlayerController.PlayerGroup) as SurvivorPlayerController;
@@ -197,6 +202,13 @@ namespace GameHub.Survivor
 
             gameEntered = true;
             hud = new SurvivorHud(UiKit.Shared, this, playerHealth.MaxHealth, spellController.SpellDefinitions);
+            perfOverlay = new SurvivorPerfOverlay(UiKit.Shared, this);
+            if (benchmarkSeconds is float seconds)
+            {
+                StartBenchmark(seconds);
+                return true;
+            }
+
             OpenRunMenu("Survivor", SurvivorLocalization.Text("Start", "Démarrer"), SurvivorLocalization.BestLine());
             return true;
         }
@@ -235,6 +247,20 @@ namespace GameHub.Survivor
 
         private async void StartGame()
         {
+            BeginRunState();
+            bool spellInputReady = await spellController.BeginRunAsync();
+            if (!IsInsideTree() || !IsPlaying || spellInputReady)
+                return;
+
+            spellController.EndRun();
+            ClearRunEntities();
+            state = SurvivorGameState.Menu;
+            hud!.SetVisible(false);
+            OpenRunMenu(SurvivorLocalization.Text("Voice unavailable", "Voix indisponible"), RetryText(), string.Empty);
+        }
+
+        private void BeginRunState()
+        {
             pendingUpgrades = 0;
             playerDamageCooldown = 0f;
             ResetRewards();
@@ -248,16 +274,6 @@ namespace GameHub.Survivor
             state = SurvivorGameState.Playing;
             hud!.SetVisible(true);
             GameSounds.Play(SoundCue.Start);
-
-            bool spellInputReady = await spellController.BeginRunAsync();
-            if (!IsInsideTree() || !IsPlaying || spellInputReady)
-                return;
-
-            spellController.EndRun();
-            ClearRunEntities();
-            state = SurvivorGameState.Menu;
-            hud.SetVisible(false);
-            OpenRunMenu(SurvivorLocalization.Text("Voice unavailable", "Voix indisponible"), RetryText(), string.Empty);
         }
 
         private void OnPlayerDepleted()
