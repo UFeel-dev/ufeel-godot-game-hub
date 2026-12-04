@@ -451,7 +451,10 @@ namespace GameHub.Survivor
             private readonly TextureRect[] pips;
             private readonly SurvivorSpellDefinition definition;
             private readonly Func<SurvivorSpellDefinition, string> name;
+            private readonly int baseNameSize;
             private const float FlashDuration = 0.35f;
+            private const float NameWidth = 104f;
+            private const int MinimumNameFontSize = 9;
 
             private int level;
             private float flash;
@@ -469,6 +472,7 @@ namespace GameHub.Survivor
                 Func<SurvivorSpellDefinition, string> name)
             {
                 this.name = name;
+                baseNameSize = nameLabel.GetThemeFontSize("font_size");
                 this.panel = panel;
                 this.cooldownLabel = cooldownLabel;
                 this.nameLabel = nameLabel;
@@ -495,7 +499,16 @@ namespace GameHub.Survivor
             public void RefreshName()
             {
                 shownSeconds = -1;
-                nameLabel.Text = name(definition);
+                string text = name(definition);
+                nameLabel.Text = text;
+                Font font = nameLabel.GetThemeFont("font");
+                int size = baseNameSize;
+                while (size > MinimumNameFontSize && font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X > NameWidth)
+                    size--;
+
+                nameLabel.AddThemeFontSizeOverride("font_size", size);
+                bool wraps = font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X > NameWidth;
+                nameLabel.AutowrapMode = wraps ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
             }
 
             public void Flash()
