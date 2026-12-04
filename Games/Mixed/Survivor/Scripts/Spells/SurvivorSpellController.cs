@@ -323,8 +323,11 @@ namespace GameHub.Survivor
         {
             foreach (SpellRuntime spell in spells)
             {
-                if (spell.Level > 0 && spell.CooldownRemaining <= 0f && spell.Definition.Effect is not SurvivorEchoSpellEffect)
+                if (spell.Level > 0 && spell.CooldownRemaining <= 0f && spell.Definition.Effect is not SurvivorEchoSpellEffect &&
+                    spell.Definition.Role != SurvivorSpellRole.Mobility)
+                {
                     Cast(spell);
+                }
             }
         }
 

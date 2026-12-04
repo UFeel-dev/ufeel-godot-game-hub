@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" format=3]
+
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/Freeze.tres" id="1_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Statuses/SurvivorStatus.cs" id="2_r"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/Chill.tres" id="3_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="4_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorGlobalStatusSpellEffect.cs" id="5_r"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/Blizzard/Blizzard.tres" id="6_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorCastSpellEffect.cs" id="7_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellEffect.cs" id="8_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorCompositeSpellEffect.cs" id="9_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="10_r"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("4_r")
+Damage = 3
+Statuses = Array[ExtResource("2_r")]([ExtResource("3_r")])
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("5_r")
+status = ExtResource("1_r")
+hit = SubResource("sub_1")
+radius = 900.0
+flash = Color(0.6, 0.9, 1, 1)
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("7_r")
+spell = ExtResource("6_r")
+damageMultiplier = 1.5
+areaMultiplier = 1.6
+
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("9_r")
+effects = Array[ExtResource("8_r")]([SubResource("sub_2"), SubResource("sub_3")])
+
+[resource]
+script = ExtResource("10_r")
+Id = "absolute_zero"
+DisplayName = "Absolute Zero"
+FrenchDisplayName = "Zéro absolu"
+StartsUnlocked = false
+Effect = SubResource("sub_4")
+CooldownSeconds = 24.0
+IconColor = Color(0.6, 0.9, 1, 1)
+Role = 2
+CastCue = "CastIce"
+ImpactCue = "ImpactIce"

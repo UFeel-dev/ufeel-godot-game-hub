@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" format=3]
+
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/BlackHole/BlackHole.tres" id="1_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorCastSpellEffect.cs" id="2_r"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/ToxicCloud/ToxicCloud.tres" id="3_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellEffect.cs" id="4_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorCompositeSpellEffect.cs" id="5_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="6_r"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("2_r")
+spell = ExtResource("1_r")
+damageMultiplier = 2.0
+areaMultiplier = 1.3
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("2_r")
+spell = ExtResource("3_r")
+damageMultiplier = 2.0
+areaMultiplier = 1.6
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("5_r")
+effects = Array[ExtResource("4_r")]([SubResource("sub_1"), SubResource("sub_2")])
+
+[resource]
+script = ExtResource("6_r")
+Id = "plague_vortex"
+DisplayName = "Plague Vortex"
+FrenchDisplayName = "Vortex de peste"
+StartsUnlocked = false
+Effect = SubResource("sub_3")
+CooldownSeconds = 17.0
+IconColor = Color(0.5, 0.9, 0.35, 1)
+Role = 1
+CastCue = "CastVoid"

@@ -111,6 +111,9 @@ namespace GameHub.Survivor
 
             if (benchmarkElapsed >= benchmarkDuration)
             {
+                foreach ((string spellId, SurvivorSpellStats.Entry spell) in SpellStats.ByDamage)
+                    GD.Print(FormattableString.Invariant($"  {spellId}: {spell.Damage} damage, {spell.Kills} kills, {spell.Casts} casts"));
+
                 GD.Print("Survivor benchmark done");
                 GetTree().Quit();
             }
