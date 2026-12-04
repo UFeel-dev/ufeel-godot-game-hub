@@ -79,6 +79,9 @@ namespace GameHub.Survivor
                     bossIndex = index + 1;
                     if (stage.BossAt(index) is SurvivorEnemyDefinition definition)
                         boss = spawnDirector.SpawnBoss(definition) as SurvivorBossBase;
+
+                    if (boss != null && player != null)
+                        boss.GlobalPosition = player.GlobalPosition + new Vector2(260f, -60f);
                     break;
             }
         }

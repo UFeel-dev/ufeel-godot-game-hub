@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Enemies/Spitter/Spitter.cs" id="1_enemy"]
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHealth.cs" id="2_health"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Enemies/Bosses/VoidLichLook.cs" id="3_look"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_enemy"]
 radius = 16.0
@@ -20,9 +21,11 @@ body = NodePath("Body")
 [node name="Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_enemy")
 
-[node name="Body" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(0, -38, 26, -14, 30, 24, 0, 34, -30, 24, -26, -14)
-color = Color(0.4, 0.25, 0.6, 0.75)
+[node name="Body" type="Node2D" parent="."]
+
+[node name="Look" type="Node2D" parent="."]
+script = ExtResource("3_look")
+ghost = true
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")

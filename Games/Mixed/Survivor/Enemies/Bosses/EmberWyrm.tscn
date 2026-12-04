@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Enemies/Bosses/EmberWyrm.cs" id="1_enemy"]
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHealth.cs" id="2_health"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Enemies/Bosses/EmberWyrmLook.cs" id="3_look"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_enemy"]
 radius = 36.0
@@ -21,18 +22,8 @@ body = NodePath("Body")
 [node name="Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_enemy")
 
-[node name="Body" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(40, 0, 18, -20, -10, -26, -36, -12, -28, 0, -36, 12, -10, 26, 18, 20)
-color = Color(0.75, 0.2, 0.1, 1)
-
-[node name="Wings" type="Polygon2D" parent="Body"]
-show_behind_parent = true
-polygon = PackedVector2Array(4, -24, -14, -46, -20, -26, -20, 26, -14, 46, 4, 24)
-color = Color(0.5, 0.12, 0.08, 1)
-
-[node name="Belly" type="Polygon2D" parent="Body"]
-polygon = PackedVector2Array(30, 0, 10, -10, -16, -8, -16, 8, 10, 10)
-color = Color(1, 0.65, 0.25, 1)
+[node name="Body" type="Node2D" parent="."]
+script = ExtResource("3_look")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
