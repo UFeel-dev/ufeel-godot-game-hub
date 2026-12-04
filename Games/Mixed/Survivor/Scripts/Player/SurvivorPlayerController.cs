@@ -61,6 +61,8 @@ namespace GameHub.Survivor
 
         public static SurvivorPlayerController? Current { get; private set; }
 
+        public Vector2? SimulatedMovement { get; set; }
+
         public override void _EnterTree()
         {
             AddToGroup(PlayerGroup);
@@ -139,7 +141,9 @@ namespace GameHub.Survivor
                 return;
 
             Vector2 movement = new(KeyBinds.HorizontalAxis(), -KeyBinds.VerticalAxis());
-            if (IsMouseControl)
+            if (SimulatedMovement is Vector2 simulated)
+                movement = simulated;
+            else if (IsMouseControl)
                 movement = GetMouseMovement();
             else if (GazePoint.HasValue)
                 movement = ApplyDeadZone(gazeDirection);

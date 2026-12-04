@@ -32,7 +32,7 @@ SpawnIntervalStart = 1.5
 SpawnIntervalEnd = 1.0
 GroupSizeStart = 1.0
 GroupSizeEnd = 3.0
-EnemyLimit = 30
+EnemyLimit = 25
 
 [sub_resource type="Resource" id="segment_1"]
 script = ExtResource("2_segment")
@@ -43,7 +43,7 @@ SpawnIntervalStart = 1.0
 SpawnIntervalEnd = 0.8
 GroupSizeStart = 3.0
 GroupSizeEnd = 4.0
-EnemyLimit = 60
+EnemyLimit = 50
 EliteChance = 0.01
 
 [sub_resource type="Resource" id="segment_2"]
@@ -55,7 +55,7 @@ SpawnIntervalStart = 0.8
 SpawnIntervalEnd = 0.7
 GroupSizeStart = 4.0
 GroupSizeEnd = 6.0
-EnemyLimit = 90
+EnemyLimit = 75
 EliteChance = 0.015
 
 [sub_resource type="Resource" id="segment_3"]
@@ -67,7 +67,7 @@ SpawnIntervalStart = 0.7
 SpawnIntervalEnd = 0.5
 GroupSizeStart = 6.0
 GroupSizeEnd = 10.0
-EnemyLimit = 120
+EnemyLimit = 110
 EliteChance = 0.02
 
 [sub_resource type="Resource" id="scripted_0"]

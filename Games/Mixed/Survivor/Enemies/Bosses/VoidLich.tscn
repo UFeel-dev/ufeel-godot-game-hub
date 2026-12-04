@@ -36,4 +36,4 @@ color = Color(0.8, 1, 1, 1)
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
-maxHealth = 350
+maxHealth = 600

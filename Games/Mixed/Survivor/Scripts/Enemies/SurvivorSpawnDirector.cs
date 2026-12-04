@@ -131,7 +131,7 @@ namespace GameHub.Survivor
 
         public SurvivorEnemyBase? SpawnBoss(SurvivorEnemyDefinition boss)
         {
-            return Spawn(boss, player.GlobalPosition + (Vector2.FromAngle(random.RandfRange(0f, Mathf.Tau)) * BossDistance));
+            return Spawn(boss, player.GlobalPosition + (Vector2.FromAngle(random.RandfRange(0f, Mathf.Tau)) * BossDistance), scaling: manager.Stage.BossScalingAt(manager.SurvivalTime));
         }
 
         public void SpawnElite(SurvivorEnemyDefinition enemy, SurvivorEliteModifier? modifier)
@@ -227,7 +227,7 @@ namespace GameHub.Survivor
             return enemies.Count > 0 ? enemies[^1] : null;
         }
 
-        private SurvivorEnemyBase? Spawn(SurvivorEnemyDefinition enemy, Vector2? position, SurvivorEliteModifier? elite = null)
+        private SurvivorEnemyBase? Spawn(SurvivorEnemyDefinition enemy, Vector2? position, SurvivorEliteModifier? elite = null, SurvivorEnemyScaling? scaling = null)
         {
             Node enemyInstance = enemy.Scene!.Instantiate();
             if (enemyInstance is not SurvivorEnemyBase instance)
@@ -243,7 +243,7 @@ namespace GameHub.Survivor
             instance.AddToGroup(SurvivorGameManager.RunEntityGroup);
             AddChild(instance);
             instance.GlobalPosition = SurvivorArena.ClampInside(target, ArenaMargin);
-            instance.Configure(enemy, manager.Stage.ScalingAt(manager.SurvivalTime), elite);
+            instance.Configure(enemy, scaling ?? manager.Stage.ScalingAt(manager.SurvivalTime), elite);
             manager.AnnounceEnemy(enemy);
             return instance;
         }

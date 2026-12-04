@@ -7,6 +7,7 @@
 
 [sub_resource type="Resource" id="SurvivorHit_arcane_nova"]
 script = ExtResource("2_survivorhit")
+Damage = 1
 ShakeStrength = 0.2
 RepulseStrength = 700.0
 

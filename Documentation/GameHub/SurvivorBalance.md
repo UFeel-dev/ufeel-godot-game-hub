@@ -65,7 +65,7 @@ Each level above 1 multiplies the cooldown by 0.92, so level 5 has 72% of the ba
 | Regular | 6 | 1 | 85 | 2 | Brute, spitter, shield-bearer |
 | Heavy | 16 | 2 | 65 | 5 | Big chaser, necromancer |
 | Elite | base mob x4 | base mob +1 | base mob x1.15 | base mob x5 | Any mob with a modifier, drops a chest |
-| Boss | 350 | 2 | - | 50 | One per stage |
+| Boss | 600 | 2 | - | 50 | One per stage, scaled by the stage multipliers only |
 
 | Stage | Health | Damage |
 |---|---|---|
@@ -103,7 +103,7 @@ Expected damage multiplier: x1 at 1 min, x1.8 at 5 min (main spell level 3, one 
 | Status | Effect | Stacking | Elites | Bosses |
 |---|---|---|---|---|
 | Burn | 1 damage per s for 3 s, blocks regeneration | refreshes | full | full |
-| Poison | 1 damage per s per stack for 5 s | up to 5 stacks | full | full |
+| Poison | 1 damage per s per stack for 4 s | up to 3 stacks | full | full |
 | Bleed | 1 damage per s, 2 while moving, 4 s | refreshes | full | full |
 | Chill | -55% speed for 1.2 s, the third chill within it freezes for 1 s | 3 then freeze | half | no freeze |
 | Stun | no movement or attack for 1.2 s | refreshes | half | quarter |

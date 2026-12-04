@@ -23,6 +23,7 @@ namespace GameHub.Survivor
         private const float DeniedDarkening = 0.5f;
         private const float EchoVolume = 0.7f;
         private const float EchoPitch = 1.15f;
+        private const float DangerRadius = 90f;
 
         private static readonly Vector2 EchoShoutOffset = new(0f, -36f);
 
@@ -59,6 +60,29 @@ namespace GameHub.Survivor
         public bool AutoCast { get; set; }
 
         public bool CanCastNow => isActive && manager.IsPlaying;
+
+        public bool SimulateVoiceCast(Vector2 casterPosition)
+        {
+            SpellRuntime? best = null;
+            bool inDanger = SurvivorTargeting.FindNearestEnemy(casterPosition, DangerRadius) != null;
+            foreach (SpellRuntime spell in spells)
+            {
+                if (spell.Level == 0 || spell.CooldownRemaining > 0f || spell.Definition.Effect is SurvivorEchoSpellEffect ||
+                    (spell.Definition.Role == SurvivorSpellRole.Mobility && !inDanger))
+                {
+                    continue;
+                }
+
+                if (best == null || spell.IsEvolution || (!best.IsEvolution && spell.Definition.CooldownSeconds > best.Definition.CooldownSeconds))
+                    best = spell;
+            }
+
+            if (best == null)
+                return false;
+
+            OnVoiceAction(best.Definition.Id);
+            return true;
+        }
 
         public string ChoosePrompt => $"\"{CultureInfo.InvariantCulture.TextInfo.ToTitleCase(chooseCommand)}\"";
 

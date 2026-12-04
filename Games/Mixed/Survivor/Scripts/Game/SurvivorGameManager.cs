@@ -161,6 +161,8 @@ namespace GameHub.Survivor
             float unscaledDelta = GameTime.UnscaledDelta;
             if (IsBenchmark)
                 TickBenchmark();
+            else if (isSimulation)
+                TickSimulation((float)delta);
 
             perfOverlay!.Tick(unscaledDelta);
             voiceOverlay!.Tick();
@@ -426,7 +428,7 @@ namespace GameHub.Survivor
         private bool TryEnterGame()
         {
             float? benchmarkSeconds = BenchmarkSeconds();
-            if (benchmarkSeconds == null && (SceneLoader.Instance == null || PlayerScene.Name == SceneNames.Hub))
+            if (benchmarkSeconds == null && !SimulationRequested && (SceneLoader.Instance == null || PlayerScene.Name == SceneNames.Hub))
                 return false;
 
             player = GetTree().GetFirstNodeInGroup(SurvivorPlayerController.PlayerGroup) as SurvivorPlayerController;
@@ -445,6 +447,12 @@ namespace GameHub.Survivor
             hud = new SurvivorHud(UiKit.Shared, this, playerHealth.MaxHealth, spellController.SpellDefinitions, spellController.HudName);
             perfOverlay = new SurvivorPerfOverlay(UiKit.Shared, this);
             voiceOverlay = new SurvivorVoiceDebugOverlay(UiKit.Shared, this, spellController.Voice);
+            if (SimulationRequested)
+            {
+                StartSimulation();
+                return true;
+            }
+
             if (benchmarkSeconds is float seconds)
             {
                 StartBenchmark(seconds);
@@ -550,6 +558,12 @@ namespace GameHub.Survivor
 
         private void EndRun(bool victory)
         {
+            if (isSimulation)
+            {
+                EndSimulation(victory);
+                return;
+            }
+
             spellController.EndRun();
             state = SurvivorGameState.GameOver;
             ClearRunEntities();

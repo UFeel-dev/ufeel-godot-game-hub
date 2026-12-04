@@ -80,6 +80,13 @@ namespace GameHub.Survivor
             return new SurvivorEnemyScaling(health, damage, speed);
         }
 
+        public SurvivorEnemyScaling BossScalingAt(float seconds)
+        {
+            float minutes = Mathf.Max(0f, seconds) / 60f;
+            float endless = Endless ? 1f + (EndlessHealthPerMinute * Mathf.Max(0f, minutes - (DurationSeconds / 60f))) : 1f;
+            return new SurvivorEnemyScaling(HealthMultiplier * endless, DamageMultiplier, 1f);
+        }
+
         public SurvivorEnemyDefinition? BossAt(int index)
         {
             if (!Endless)
