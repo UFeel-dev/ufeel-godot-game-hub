@@ -446,7 +446,7 @@ namespace GameHub.Common
                 kit.ApplyFont(label, cell.Bold);
                 label.Text = cell.Content;
                 Color text = cell.Kind == TableCellKind.Text && cell.Tint is Color tint ? tint : UiTheme.Text;
-                label.SelfModulate = enabled ? text : text.Lerp(UiTheme.TextFaint, 0.6f);
+                label.SelfModulate = enabled ? text : text.Lerp(UiTheme.TextFaint, 0.85f);
                 UiKit.SetAlignment(label, Vertical(align));
                 UiBox.Set(label, 0f, 0f, size.X, size.Y);
                 if (icon != null)
