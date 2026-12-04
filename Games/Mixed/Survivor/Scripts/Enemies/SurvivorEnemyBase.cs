@@ -35,7 +35,7 @@ namespace GameHub.Survivor
 
         protected SurvivorPlayerController? Player { get; private set; }
 
-        /// <summary>Gets the node the enemy moves toward and attacks: the player unless a status redirects it.</summary>
+        /// <summary>Gets the node the enemy moves toward and attacks: the player unless a decoy or a status redirects it.</summary>
         protected Node2D Target { get; private set; } = null!;
 
         public override void _Ready()
@@ -142,11 +142,14 @@ namespace GameHub.Survivor
 
         private Node2D ResolveTarget()
         {
-            if (Statuses.TargetOverride != SurvivorEnemyTarget.NearestEnemy)
-                return Player!;
+            SurvivorEnemyTarget? targetOverride = Statuses.TargetOverride;
+            if (targetOverride == SurvivorEnemyTarget.NearestEnemy)
+            {
+                return SurvivorTargeting.FindNearestEnemy(GetTree(), GlobalPosition, float.PositiveInfinity, enemy => enemy != this)
+                    ?? (Node2D)Player!;
+            }
 
-            return SurvivorTargeting.FindNearestEnemy(GetTree(), GlobalPosition, float.PositiveInfinity, enemy => enemy != this)
-                ?? (Node2D)Player!;
+            return targetOverride == null ? SurvivorDecoy.FindAttracting(GetTree(), GlobalPosition) ?? (Node2D)Player! : Player!;
         }
 
         private void ResolveContactDamage(float deltaTime)
@@ -158,12 +161,13 @@ namespace GameHub.Survivor
                 return;
             }
 
+            contactDamageCooldown = contactDamageInterval;
             if (Target is SurvivorEnemyBase enemy)
                 enemy.TakeDamage(ContactDamage);
+            else if (Target is SurvivorDecoy decoy)
+                decoy.TakeHit(ContactDamage);
             else
                 Manager!.DamagePlayer(ContactDamage, GlobalPosition);
-
-            contactDamageCooldown = contactDamageInterval;
         }
 
         private void UpdateStatusRing()

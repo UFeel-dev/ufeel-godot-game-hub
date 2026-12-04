@@ -17,6 +17,8 @@ namespace GameHub.Survivor
         public const float AreaPerLevel = 0.1f;
         public const float CooldownReductionPerLevel = 0.1f;
 
+        private static readonly Vector2 EchoShoutOffset = new(0f, -36f);
+
         [Export] private SurvivorPlayerController player = null!;
         [Export] private SurvivorSpeechCommandAdapter speechAdapter = null!;
         [Export] private SurvivorSpellCatalog spellCatalog = null!;
@@ -33,6 +35,7 @@ namespace GameHub.Survivor
         private string[] choicePhrases = Array.Empty<string>();
         private bool isConfigured;
         private bool isActive;
+        private SpellRuntime? lastCast;
 
         public IReadOnlyList<SurvivorSpellDefinition> SpellDefinitions => configuredDefinitions;
 
@@ -94,6 +97,7 @@ namespace GameHub.Survivor
 
             int generation = ++runGeneration;
             pendingHealing = 0f;
+            lastCast = null;
             foreach (SpellRuntime spell in spells)
             {
                 spell.Reset();
@@ -219,6 +223,20 @@ namespace GameHub.Survivor
 
             pendingHealing -= wholeHealing;
             playerHealth.Heal(wholeHealing);
+        }
+
+        internal bool EchoLastSpell(float damageMultiplier)
+        {
+            if (lastCast == null)
+                return false;
+
+            SurvivorSpellContext? context = CreateContext(lastCast, damageMultiplier);
+            if (context == null || !lastCast.Definition.Effect!.Cast(context))
+                return false;
+
+            string shout = lastCast.Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant();
+            SurvivorFloatingText.Shout(player.GetParent(), player.GlobalPosition + EchoShoutOffset, shout, lastCast.Definition.IconColor);
+            return true;
         }
 
         private SpellRuntime Find(string spellId)
@@ -380,29 +398,37 @@ namespace GameHub.Survivor
             };
         }
 
-        private void Cast(SpellRuntime spell)
+        private SurvivorSpellContext? CreateContext(SpellRuntime spell, float damageMultiplier)
         {
             Node? entityOwner = player.GetParent();
             if (entityOwner == null)
             {
                 GD.PushError("The Survivor player has no parent to own spell entities.");
-                return;
+                return null;
             }
 
             float levelBonus = spell.Level - 1;
-            SurvivorSpellContext context = new(
+            return new SurvivorSpellContext(
                 this,
                 player,
                 entityOwner,
                 manager.Stats,
-                1f + (DamagePerLevel * levelBonus),
+                (1f + (DamagePerLevel * levelBonus)) * damageMultiplier,
                 1f + (AreaPerLevel * levelBonus));
-            if (!spell.Definition.Effect!.Cast(context))
+        }
+
+        private void Cast(SpellRuntime spell)
+        {
+            SurvivorSpellContext? context = CreateContext(spell, 1f);
+            if (context == null || !spell.Definition.Effect!.Cast(context))
                 return;
+
+            if (spell.Definition.Effect is not SurvivorEchoSpellEffect)
+                lastCast = spell;
 
             SurvivorSounds.Cast(spell.Definition.CastPitch);
             string shout = spell.Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant() + "!";
-            SurvivorFloatingText.Shout(entityOwner, player.GlobalPosition, shout, spell.Definition.IconColor);
+            SurvivorFloatingText.Shout(player.GetParent(), player.GlobalPosition, shout, spell.Definition.IconColor);
             spell.StartCooldown(CooldownDuration(spell.Definition.Id));
         }
 

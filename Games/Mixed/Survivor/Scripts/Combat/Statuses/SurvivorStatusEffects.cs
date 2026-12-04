@@ -47,7 +47,7 @@ namespace GameHub.Survivor
 
         public bool BlocksAttacks => active.Exists(status => status.Status.BlocksAttacks);
 
-        /// <summary>Gets the forced target: taunting toward the player overrides confusion.</summary>
+        /// <summary>Gets the forced target. Targeting the player wins over targeting other enemies.</summary>
         public SurvivorEnemyTarget? TargetOverride
         {
             get

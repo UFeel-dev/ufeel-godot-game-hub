@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurvivorUpgradeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorUnlockSpellUpgradeEffect.cs" id="1_survivorunlockspellupgradeeffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="2_survivorupgradedefinition"]
+
+[sub_resource type="Resource" id="SurvivorUnlockSpellUpgradeEffect_echo"]
+script = ExtResource("1_survivorunlockspellupgradeeffect")
+spellId = "echo"
+
+[resource]
+script = ExtResource("2_survivorupgradedefinition")
+Id = "unlock_echo"
+DisplayName = "Echo"
+FrenchDisplayName = "Écho"
+Description = "New spell. Say \"echo\" to cast it."
+FrenchDescription = "Nouveau sort. Dites « écho » pour le lancer."
+Rarity = 4
+Effect = SubResource("SurvivorUnlockSpellUpgradeEffect_echo")
+MaximumStacks = 1
+ChoiceWeight = 1.0

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=6 format=3]
+
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/TimeSlow.tres" id="1_timeslow"]
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/SlowTime/TimeWarp.tscn" id="2_timewarp"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorSlowTimeSpellEffect.cs" id="3_survivorslowtimespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="4_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorSlowTimeSpellEffect_slow_time"]
+script = ExtResource("3_survivorslowtimespelleffect")
+status = ExtResource("1_timeslow")
+warpScene = ExtResource("2_timewarp")
+
+[resource]
+script = ExtResource("4_survivorspelldefinition")
+Id = "slow_time"
+DisplayName = "Slow Time"
+FrenchDisplayName = "Ralenti"
+StartsUnlocked = false
+EnglishCommandPhrases = Array[String](["slow time"])
+FrenchCommandPhrases = Array[String](["ralenti"])
+GermanCommandPhrases = Array[String](["zeitlupe"])
+Effect = SubResource("SurvivorSlowTimeSpellEffect_slow_time")
+CooldownSeconds = 20.0
+IconColor = Color(0.55, 0.6, 1, 1)
+CastPitch = 0.5

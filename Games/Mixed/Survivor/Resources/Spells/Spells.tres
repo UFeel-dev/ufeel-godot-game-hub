@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SurvivorSpellCatalog" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="SurvivorSpellCatalog" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellCatalog.cs" id="1_catalog"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/Fireball/Fireball.tres" id="2_fireball"]
@@ -21,8 +21,10 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/Confusion/Confusion.tres" id="19_confusion"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/Shield/Shield.tres" id="20_shield"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/Haste/Haste.tres" id="21_haste"]
-[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/Taunt/Taunt.tres" id="22_taunt"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/Decoy/Decoy.tres" id="22_decoy"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/SlowTime/SlowTime.tres" id="23_slowtime"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/Echo/Echo.tres" id="24_echo"]
 
 [resource]
 script = ExtResource("1_catalog")
-Spells = Array[SurvivorSpellDefinition]([ExtResource("2_fireball"), ExtResource("3_whirlwind"), ExtResource("4_thrust"), ExtResource("5_scythe"), ExtResource("6_shockwave"), ExtResource("7_cleaver"), ExtResource("8_arcanenova"), ExtResource("9_blizzard"), ExtResource("10_blackhole"), ExtResource("11_toxiccloud"), ExtResource("12_meteorshower"), ExtResource("13_dash"), ExtResource("14_teleport"), ExtResource("15_leap"), ExtResource("16_grapple"), ExtResource("17_shadowstep"), ExtResource("18_silence"), ExtResource("19_confusion"), ExtResource("20_shield"), ExtResource("21_haste"), ExtResource("22_taunt")])
+Spells = Array[SurvivorSpellDefinition]([ExtResource("2_fireball"), ExtResource("3_whirlwind"), ExtResource("4_thrust"), ExtResource("5_scythe"), ExtResource("6_shockwave"), ExtResource("7_cleaver"), ExtResource("8_arcanenova"), ExtResource("9_blizzard"), ExtResource("10_blackhole"), ExtResource("11_toxiccloud"), ExtResource("12_meteorshower"), ExtResource("13_dash"), ExtResource("14_teleport"), ExtResource("15_leap"), ExtResource("16_grapple"), ExtResource("17_shadowstep"), ExtResource("18_silence"), ExtResource("19_confusion"), ExtResource("20_shield"), ExtResource("21_haste"), ExtResource("22_decoy"), ExtResource("23_slowtime"), ExtResource("24_echo")])

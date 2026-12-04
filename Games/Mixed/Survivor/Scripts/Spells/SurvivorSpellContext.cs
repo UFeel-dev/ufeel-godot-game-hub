@@ -90,6 +90,12 @@ namespace GameHub.Survivor
             return entity;
         }
 
+        /// <summary>Casts the last spell again without cooldown. Returns false when there is none or it cannot be cast now.</summary>
+        public bool EchoLastSpell(float damageMultiplier)
+        {
+            return controller.EchoLastSpell(damageMultiplier);
+        }
+
         /// <summary>Heals the caster. Fractions add up across hits until they make a whole point.</summary>
         public void HealCaster(float amount)
         {
