@@ -81,6 +81,7 @@ namespace GameHub.Survivor
                 ("Enemies", EnemyRows()),
                 ("Events", EventRows()),
                 ("Perf", PerfRows()),
+                ("Voice", VoiceRows()),
             };
         }
 
@@ -235,6 +236,40 @@ namespace GameHub.Survivor
             }
 
             return rows;
+        }
+
+        private List<SurvivorDebugRow> VoiceRows()
+        {
+            SurvivorSpeechCommandAdapter voice = spellController.Voice;
+            SurvivorVoiceTuning tuning = voice.Tuning;
+            return new List<SurvivorDebugRow>
+            {
+                SurvivorDebugRow.Toggle("Voice overlay", () => voiceOverlay!.Visible, value => voiceOverlay!.Visible = value),
+                Tune("Min word confidence", () => tuning.MinWordConfidence, value => tuning.MinWordConfidence = value, 0.05f, 1f),
+                Tune("Min mean confidence", () => tuning.MinMeanConfidence, value => tuning.MinMeanConfidence = value, 0.05f, 1f),
+                Tune("Max extra words", () => tuning.MaxExtraWords, value => tuning.MaxExtraWords = (int)value, 1f, 5f),
+                Tune("Min peak level", () => tuning.MinPeakLevel, value => tuning.MinPeakLevel = value, 0.005f, 0.5f),
+                Tune("Stable partials", () => tuning.StablePartials, value => tuning.StablePartials = (int)value, 1f, 6f),
+                Tune("Combo grace s", () => tuning.ComboGraceSeconds, value => tuning.ComboGraceSeconds = value, 0.1f, 2f),
+                Tune("End silence s", () => tuning.EndSilenceSeconds, value => tuning.EndSilenceSeconds = value, 0.05f, 1.5f, 0.1f),
+                Tune("Cast buffer s", () => tuning.CastBufferSeconds, value => tuning.CastBufferSeconds = value, 0.05f, 1f),
+                SurvivorDebugRow.Command("Reset voice tuning", () =>
+                {
+                    voice.ResetTuning();
+                    return "Voice tuning reset";
+                }),
+            };
+        }
+
+        private SurvivorDebugRow Tune(string label, Func<float> get, Action<float> set, float step, float maximum, float minimum = 0f)
+        {
+            string Text() => get().ToString("0.###", CultureInfo.InvariantCulture);
+            return SurvivorDebugRow.Choice(label, Text, direction =>
+            {
+                set(Math.Clamp(MathF.Round((get() / step) + direction) * step, minimum, maximum));
+                spellController.Voice.ApplyTuning();
+                return $"{label} {Text()}";
+            });
         }
 
         private static string ResetRecords()

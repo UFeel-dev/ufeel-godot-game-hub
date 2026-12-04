@@ -22,6 +22,7 @@
 - Survivor: kill combos with milestone banners, critical hits and a Lucky strike upgrade, heart, magnet and bomb drops, a level-up nova, the spell name shouted on cast, a low-health warning and a decorated arena.
 - Survivor: its own upbeat music.
 - Survivor: a debug menu on **F9** in debug builds.
+- Survivor: a Voice tab in the debug menu shows each utterance with its word confidences and what it did, and tunes the voice thresholds live (`Resources/Voice/VoiceTuning.tres`).
 - Survivor: Settings and Exit in the pause, start and end menus.
 - **Settings > Audio > Speech language** switches speech recognition between French (default) and English without restarting. The Escape Room commands, hints, clues and end card follow it. The game ships the English speech model next to the French one.
 
@@ -49,6 +50,7 @@
 - The mouse stays free under the startup check. Starting a scene no longer locks it, which lost it when the window lost focus.
 - Car: the car starts on the ground under the arrow, also when the game is entered from the hub.
 - Escape Room: a command acts only when its whole phrase is said in one breath. A single word, talk around the command or speech the room does not know no longer opens the next step. UFeel 2.3 gives each spoken word with its confidence.
+- Survivor: a spell is cast only when its whole name is said in one breath, and once per utterance. Talk, a single word of a longer name, a locked spell or an upgrade name no longer casts a spell, and saying the same spell twice in a row always works. A spell said up to 0.35 s before it is ready is cast as soon as it is, and an earlier one shows its remaining cooldown with a sound.
 
 ### Changed
 

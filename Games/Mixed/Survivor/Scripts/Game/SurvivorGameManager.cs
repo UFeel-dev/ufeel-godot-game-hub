@@ -95,8 +95,9 @@ namespace GameHub.Survivor
             AddChild(bursts);
             AddChild(floatingText);
             playerHealth.Depleted += OnPlayerDepleted;
-            spellController.UpgradeChoiceRequested += OnUpgradeChoiceRequested;
-            spellController.ChoiceSpeechRecognized += OnChoiceSpeechRecognized;
+            spellController.SetUpgradeChoices(upgradeCatalog.Upgrades);
+            spellController.ChoiceVoiceRecognized += OnChoiceVoiceRecognized;
+            spellController.CastDenied += OnCastDenied;
             spellController.SpellChanged += OnSpellChanged;
         }
 
@@ -110,6 +111,7 @@ namespace GameHub.Survivor
                 TickBenchmark();
 
             perfOverlay!.Tick(unscaledDelta);
+            voiceOverlay!.Tick();
             UpdateTimeScale(unscaledDelta);
             hud!.SetGaze(player!.GazePoint, unscaledDelta);
             hud.Tick(unscaledDelta);
@@ -157,8 +159,8 @@ namespace GameHub.Survivor
 
             if (spellController != null)
             {
-                spellController.UpgradeChoiceRequested -= OnUpgradeChoiceRequested;
-                spellController.ChoiceSpeechRecognized -= OnChoiceSpeechRecognized;
+                spellController.ChoiceVoiceRecognized -= OnChoiceVoiceRecognized;
+                spellController.CastDenied -= OnCastDenied;
                 spellController.SpellChanged -= OnSpellChanged;
                 spellController.EndRun();
             }
@@ -230,6 +232,7 @@ namespace GameHub.Survivor
             orbs.Initialize(this, player);
             hud = new SurvivorHud(UiKit.Shared, this, playerHealth.MaxHealth, spellController.SpellDefinitions);
             perfOverlay = new SurvivorPerfOverlay(UiKit.Shared, this);
+            voiceOverlay = new SurvivorVoiceDebugOverlay(UiKit.Shared, this, spellController.Voice);
             if (benchmarkSeconds is float seconds)
             {
                 StartBenchmark(seconds);
@@ -456,7 +459,7 @@ namespace GameHub.Survivor
                     hud!.SetTarget(null);
                     state = SurvivorGameState.UpgradeSelection;
                     List<SurvivorUpgradeCard> cards = currentUpgradeChoices.Select(CreateUpgradeCard).ToList();
-                    spellController.SetChoicePhrases(cards.SelectMany(card => card.Phrases));
+                    spellController.ResetVoice();
                     OpenScreen(
                         new SurvivorUpgradeMenu(
                             UiKit.Shared,
@@ -471,7 +474,7 @@ namespace GameHub.Survivor
             }
 
             pendingUpgrades = 0;
-            spellController.SetChoicePhrases(Array.Empty<string>());
+            spellController.ResetVoice();
             if (state == SurvivorGameState.UpgradeSelection)
             {
                 CloseScreen();
@@ -480,24 +483,23 @@ namespace GameHub.Survivor
             }
         }
 
-        private void OnUpgradeChoiceRequested()
-        {
-            if (activeScreen is SurvivorUpgradeMenu upgradeMenu && upgradeMenu.ConfirmSelection() is int selectedIndex)
-                CompleteUpgrade(selectedIndex);
-        }
-
         private void OnSpellChanged(SurvivorSpellDefinition definition)
         {
             hud?.SetSpellLevel(definition.Id, spellController.SpellLevel(definition.Id));
         }
 
-        private void OnChoiceSpeechRecognized(string speech)
+        private void OnChoiceVoiceRecognized(IReadOnlyList<string> commandIds)
         {
             if (activeScreen is SurvivorUpgradeMenu upgradeMenu &&
-                upgradeMenu.HandleSpeech(speech, spellController.ChooseCommandWord) is int selectedIndex)
+                upgradeMenu.HandleVoice(commandIds, SurvivorSpellController.ChooseVoiceId) is int selectedIndex)
             {
                 CompleteUpgrade(selectedIndex);
             }
+        }
+
+        private void OnCastDenied(SurvivorSpellDefinition definition)
+        {
+            hud?.FlashSpell(definition.Id);
         }
 
         private SurvivorUpgradeCard CreateUpgradeCard(SurvivorUpgradeDefinition definition)
@@ -506,11 +508,11 @@ namespace GameHub.Survivor
             if (spellId == null)
             {
                 string name = SpeechNormalizer.Normalize(definition.DisplayNameFor(UFeelAPI.SpeechToText.Language));
-                return new SurvivorUpgradeCard(definition, new[] { name }, 0);
+                return new SurvivorUpgradeCard(definition, SurvivorSpellController.UpgradeVoiceId(definition.Id), new[] { name }, 0);
             }
 
             int level = definition.Effect is SurvivorSpellLevelUpgradeEffect ? spellController.SpellLevel(spellId) : 0;
-            return new SurvivorUpgradeCard(definition, spellController.SpokenPhrases(spellId), level);
+            return new SurvivorUpgradeCard(definition, spellId, spellController.SpokenPhrases(spellId), level);
         }
 
         private void CompleteUpgrade(int choiceIndex)

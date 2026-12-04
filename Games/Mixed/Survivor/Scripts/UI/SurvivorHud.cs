@@ -164,6 +164,8 @@ namespace GameHub.Survivor
         public void Tick(float deltaTime)
         {
             vignette.Tick(deltaTime);
+            foreach (SpellIndicator indicator in orderedSpellIndicators)
+                indicator.TickFlash(deltaTime);
 
             comboPop = Mathf.Max(0f, comboPop - deltaTime);
             combo.PivotOffset = combo.Size / 2f;
@@ -303,6 +305,12 @@ namespace GameHub.Survivor
             indicator.SetCooldown(remaining, duration);
         }
 
+        public void FlashSpell(string spellId)
+        {
+            if (spellIndicators.TryGetValue(spellId, out SpellIndicator? indicator))
+                indicator.Flash();
+        }
+
         public void SetSpellLevel(string spellId, int level)
         {
             if (!spellIndicators.TryGetValue(spellId, out SpellIndicator? indicator))
@@ -405,7 +413,10 @@ namespace GameHub.Survivor
             private readonly TextureRect charge;
             private readonly TextureRect[] pips;
             private readonly SurvivorSpellDefinition definition;
+            private const float FlashDuration = 0.35f;
+
             private int level;
+            private float flash;
             private int shownSeconds = -1;
             private int shownChargeWidth = -1;
 
@@ -445,6 +456,20 @@ namespace GameHub.Survivor
             {
                 shownSeconds = -1;
                 nameLabel.Text = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
+            }
+
+            public void Flash()
+            {
+                flash = FlashDuration;
+            }
+
+            public void TickFlash(float deltaTime)
+            {
+                if (flash <= 0f)
+                    return;
+
+                flash = Mathf.Max(0f, flash - deltaTime);
+                panel.SelfModulate = Colors.White.Lerp(UiTheme.Danger, flash / FlashDuration);
             }
 
             public void Place(Vector2 position, Vector2 size)

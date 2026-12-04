@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using GameHub.Common;
+using GameHub.Speech;
 using Godot;
 using UFeel;
 
@@ -10,29 +10,42 @@ namespace GameHub.Survivor
 {
     public partial class SurvivorSpeechCommandAdapter : Node
     {
-        // The native side keeps a recognized text for 3 s. Saying the same command again inside that window leaves
-        // Current unchanged, so the repeat would never reach the spells unless the text clears quickly.
-        private static readonly TimeSpan ListeningClearDelay = TimeSpan.FromMilliseconds(350);
-        private static readonly TimeSpan DefaultClearDelay = TimeSpan.FromSeconds(3);
+        private static readonly SpeechEndpointer DefaultEndpointer = new(SpeechEndpointerMode.Default, 0.5f);
 
+        [Export] private SurvivorVoiceTuning? tuning;
+
+        private readonly VoiceMatchSettings settings = new();
+        private readonly List<string> actions = new();
+        private readonly List<VoiceCombo> combos = new();
+        private SurvivorVoiceTuning defaults = new();
+        private VoiceListener? listener;
         private bool isListening;
         private bool isStarting;
-        private bool hasVocabulary;
         private bool isVoiceInputEnabled;
         private int listeningGeneration;
-        private string lastSpeech = string.Empty;
-        private string[] vocabulary = Array.Empty<string>();
 
-        public event Action<string>? CommandRecognized;
+        public event Action<string>? ActionRecognized;
+
+        public event Action<VoiceDecision>? Decided;
 
         public bool IsVoiceInputEnabled => isVoiceInputEnabled;
 
-        public async Task<bool> StartListeningAsync(IReadOnlyList<string> vocabulary)
+        public SurvivorVoiceTuning Tuning { get; private set; } = new();
+
+        public string? HeldCommand => listener?.Combos.Held;
+
+        public override void _Ready()
+        {
+            if (tuning != null)
+                defaults = tuning;
+
+            Tuning = (SurvivorVoiceTuning)defaults.Duplicate();
+            Tuning.ApplyTo(settings);
+        }
+
+        public async Task<bool> StartListeningAsync(VoiceVocabulary vocabulary)
         {
             ArgumentNullException.ThrowIfNull(vocabulary);
-            if (vocabulary.Count == 0)
-                throw new ArgumentException("At least one speech phrase is required.", nameof(vocabulary));
-
             if (isListening)
                 return true;
             if (isStarting)
@@ -40,7 +53,6 @@ namespace GameHub.Survivor
 
             isStarting = true;
             int generation = ++listeningGeneration;
-            lastSpeech = string.Empty;
 
             try
             {
@@ -55,11 +67,9 @@ namespace GameHub.Survivor
                     return false;
                 }
 
-                this.vocabulary = vocabulary.ToArray();
-                UFeelAPI.SpeechToText.SetVocabulary(this.vocabulary);
-                UFeelAPI.SpeechToText.SetClearDelay(ListeningClearDelay);
-                hasVocabulary = true;
                 isListening = true;
+                UpdateVocabulary(vocabulary);
+                UFeelAPI.SpeechToText.SetEndpointer(Tuning.Endpointer);
                 SetVoiceInputEnabled(true);
                 return true;
             }
@@ -73,68 +83,91 @@ namespace GameHub.Survivor
         public void StopListening()
         {
             listeningGeneration++;
+            bool wasListening = isListening;
             bool shouldStop = isVoiceInputEnabled;
             isListening = false;
             isStarting = false;
             isVoiceInputEnabled = false;
-            lastSpeech = string.Empty;
+            listener = null;
             if (shouldStop)
                 UFeelAPI.SpeechToText.StopDetection();
 
-            if (hasVocabulary)
-            {
-                UFeelAPI.SpeechToText.ClearVocabulary();
-                UFeelAPI.SpeechToText.SetClearDelay(DefaultClearDelay);
-                hasVocabulary = false;
-            }
+            if (!wasListening)
+                return;
 
-            vocabulary = Array.Empty<string>();
+            UFeelAPI.SpeechToText.ClearVocabulary();
+            UFeelAPI.SpeechToText.ClearUtterances();
+            UFeelAPI.SpeechToText.SetEndpointer(DefaultEndpointer);
         }
 
-        public void UpdateVocabulary(IReadOnlyList<string> phrases)
+        public void UpdateVocabulary(VoiceVocabulary vocabulary)
         {
-            ArgumentNullException.ThrowIfNull(phrases);
-            if (phrases.Count == 0)
-                throw new ArgumentException("At least one speech phrase is required.", nameof(phrases));
-
-            vocabulary = phrases.ToArray();
+            ArgumentNullException.ThrowIfNull(vocabulary);
             if (!isListening)
                 return;
 
-            UFeelAPI.SpeechToText.SetVocabulary(vocabulary);
-            hasVocabulary = true;
-            lastSpeech = string.Empty;
+            listener = new VoiceListener(vocabulary, settings);
+            listener.Decided += OnDecided;
+            listener.Combos.SetCombos(combos);
+            UFeelAPI.SpeechToText.SetVocabulary(vocabulary.GrammarPhrases());
+            UFeelAPI.SpeechToText.ClearUtterances();
+        }
+
+        public void SetCombos(IEnumerable<VoiceCombo> available)
+        {
+            combos.Clear();
+            combos.AddRange(available);
+            listener?.Combos.SetCombos(combos);
+        }
+
+        public void ResetListener()
+        {
+            listener?.Reset();
+            UFeelAPI.SpeechToText.ClearUtterances();
+        }
+
+        public void ApplyTuning()
+        {
+            Tuning.ApplyTo(settings);
+            if (isListening)
+                UFeelAPI.SpeechToText.SetEndpointer(Tuning.Endpointer);
+        }
+
+        public void ResetTuning()
+        {
+            Tuning.CopyFrom(defaults);
+            ApplyTuning();
         }
 
         public override void _Process(double delta)
         {
-            if (!isListening)
+            if (!isListening || listener == null)
                 return;
 
             if (KeyBinds.Down(KeyAction.ToggleVoiceInput))
                 SetVoiceInputEnabled(!isVoiceInputEnabled);
 
-            if (!isVoiceInputEnabled)
-                return;
-
-            string? speech = UFeelAPI.SpeechToText.Current;
-            if (string.IsNullOrWhiteSpace(speech))
+            float now = GameTime.UnscaledTime;
+            actions.Clear();
+            while (UFeelAPI.SpeechToText.TryDequeueUtterance(out SpeechUtterance? utterance))
             {
-                lastSpeech = string.Empty;
-                return;
+                if (isVoiceInputEnabled)
+                    listener.Process(utterance, now, actions);
             }
 
-            speech = speech.Trim();
-            if (string.Equals(speech, lastSpeech, StringComparison.OrdinalIgnoreCase))
-                return;
-
-            lastSpeech = speech;
-            CommandRecognized?.Invoke(speech);
+            listener.Tick(now, actions);
+            foreach (string action in actions)
+                ActionRecognized?.Invoke(action);
         }
 
         public override void _ExitTree()
         {
             StopListening();
+        }
+
+        private void OnDecided(VoiceDecision decision)
+        {
+            Decided?.Invoke(decision);
         }
 
         private void SetVoiceInputEnabled(bool enabled)
@@ -143,7 +176,7 @@ namespace GameHub.Survivor
                 return;
 
             isVoiceInputEnabled = enabled;
-            lastSpeech = string.Empty;
+            listener?.Reset();
             if (enabled)
                 UFeelAPI.SpeechToText.StartDetection();
             else

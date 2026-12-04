@@ -37,6 +37,11 @@ namespace GameHub.Survivor
             GameSounds.Play(SoundCue.Shot, 0.6f, pitch);
         }
 
+        public static void Denied()
+        {
+            GameSounds.Play(SoundCue.MenuBack, 0.5f, 0.7f);
+        }
+
         public static void Fanfare(float pitch = 1f)
         {
             GameSounds.Play(SoundCue.Success, 0.7f, pitch);

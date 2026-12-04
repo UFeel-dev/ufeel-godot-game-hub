@@ -23,6 +23,7 @@ namespace GameHub.Survivor
         private double benchmarkWorstPhysics;
         private double benchmarkWorstProcess;
         private SurvivorPerfOverlay? perfOverlay;
+        private SurvivorVoiceDebugOverlay? voiceOverlay;
 
         private static float? BenchmarkSeconds()
         {

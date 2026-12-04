@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SurvivorVoiceTuning" format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Input/SurvivorVoiceTuning.cs" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+MinWordConfidence = 0.3
+MinMeanConfidence = 0.5
+MaxExtraWords = 1
+MinPeakLevel = 0.0
+StablePartials = 0
+ComboGraceSeconds = 0.8
+EndSilenceSeconds = 0.25
+CastBufferSeconds = 0.35

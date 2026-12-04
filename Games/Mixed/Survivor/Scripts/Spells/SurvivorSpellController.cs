@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using GameHub.Common;
-using GameHub.EscapeRoom;
+using GameHub.Speech;
 using Godot;
 using UFeel;
 
@@ -16,6 +16,11 @@ namespace GameHub.Survivor
         public const float DamagePerLevel = 0.25f;
         public const float AreaPerLevel = 0.1f;
         public const float CooldownReductionPerLevel = 0.1f;
+        public const string ChooseVoiceId = "@choose";
+
+        private const string UpgradeVoicePrefix = "@upgrade:";
+
+        private const float DeniedDarkening = 0.5f;
 
         private static readonly Vector2 EchoShoutOffset = new(0f, -36f);
 
@@ -27,12 +32,12 @@ namespace GameHub.Survivor
         private readonly List<SpellRuntime> spells = new();
         private readonly Dictionary<string, SpellRuntime> spellsById = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<SurvivorSpellDefinition> configuredDefinitions = new();
+        private readonly List<string> choiceIds = new();
+        private SurvivorUpgradeDefinition[] upgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
         private SurvivorGameManager manager = null!;
-        private float elapsedTime;
         private float pendingHealing;
         private int runGeneration;
         private string chooseCommand = string.Empty;
-        private string[] choicePhrases = Array.Empty<string>();
         private bool isConfigured;
         private bool isActive;
         private SpellRuntime? lastCast;
@@ -41,17 +46,17 @@ namespace GameHub.Survivor
 
         public bool IsVoiceInputEnabled => speechAdapter?.IsVoiceInputEnabled == true;
 
-        public bool AutoCast { get; set; }
+        public SurvivorSpeechCommandAdapter Voice => speechAdapter;
 
-        public string ChooseCommandWord => chooseCommand;
+        public bool AutoCast { get; set; }
 
         public string ChoosePrompt => $"\"{CultureInfo.InvariantCulture.TextInfo.ToTitleCase(chooseCommand)}\"";
 
         public event Action<SurvivorSpellDefinition>? SpellChanged;
 
-        public event Action? UpgradeChoiceRequested;
+        public event Action<SurvivorSpellDefinition>? CastDenied;
 
-        public event Action<string>? ChoiceSpeechRecognized;
+        public event Action<IReadOnlyList<string>>? ChoiceVoiceRecognized;
 
         public override void _Ready()
         {
@@ -69,19 +74,26 @@ namespace GameHub.Survivor
                 return;
             }
 
-            speechAdapter.CommandRecognized += OnCommandRecognized;
+            speechAdapter.ActionRecognized += OnVoiceAction;
+            speechAdapter.Decided += OnVoiceDecided;
             UFeelAPI.SpeechToText.LanguageChanged += OnSpeechLanguageChanged;
         }
 
         public override void _Process(double delta)
         {
-            elapsedTime += (float)delta;
             if (!isActive)
                 return;
 
             float cooldownDelta = (float)delta * player.Buffs.CooldownRateMultiplier;
             foreach (SpellRuntime spell in spells)
+            {
                 spell.Tick(cooldownDelta);
+                if (spell.Buffered && spell.CooldownRemaining <= 0f && manager.IsPlaying)
+                {
+                    spell.Buffered = false;
+                    Cast(spell);
+                }
+            }
 
             if (AutoCast && manager.IsPlaying)
                 CastReadySpells();
@@ -90,7 +102,10 @@ namespace GameHub.Survivor
         public override void _ExitTree()
         {
             if (speechAdapter != null)
-                speechAdapter.CommandRecognized -= OnCommandRecognized;
+            {
+                speechAdapter.ActionRecognized -= OnVoiceAction;
+                speechAdapter.Decided -= OnVoiceDecided;
+            }
 
             UFeelAPI.SpeechToText.LanguageChanged -= OnSpeechLanguageChanged;
         }
@@ -111,18 +126,18 @@ namespace GameHub.Survivor
 
             if (!listen)
             {
-                ConfigureLanguage(UFeelAPI.SpeechToText.Language);
+                chooseCommand = ChooseCommand(UFeelAPI.SpeechToText.Language);
                 isActive = true;
                 return true;
             }
 
             SpeechLanguage selectedLanguage = UFeelAPI.SpeechToText.Language;
-            bool listeningStarted = await speechAdapter.StartListeningAsync(ConfigureLanguage(selectedLanguage));
+            bool listeningStarted = await speechAdapter.StartListeningAsync(BuildVocabulary(selectedLanguage));
             if (generation != runGeneration)
                 return false;
 
             if (selectedLanguage != UFeelAPI.SpeechToText.Language)
-                speechAdapter.UpdateVocabulary(ConfigureLanguage(UFeelAPI.SpeechToText.Language));
+                speechAdapter.UpdateVocabulary(BuildVocabulary(UFeelAPI.SpeechToText.Language));
 
             isActive = listeningStarted;
             return listeningStarted;
@@ -133,10 +148,9 @@ namespace GameHub.Survivor
             runGeneration++;
             isActive = false;
             chooseCommand = string.Empty;
-            choicePhrases = Array.Empty<string>();
             speechAdapter?.StopListening();
             foreach (SpellRuntime spell in spells)
-                spell.ResetRecognition();
+                spell.Buffered = false;
         }
 
         public IReadOnlyList<string> SpokenPhrases(string spellId)
@@ -144,11 +158,23 @@ namespace GameHub.Survivor
             return NormalizedPhrases(Find(spellId).Definition, UFeelAPI.SpeechToText.Language);
         }
 
-        public void SetChoicePhrases(IEnumerable<string> phrases)
+        public static string UpgradeVoiceId(string upgradeId)
         {
-            choicePhrases = phrases.Distinct(StringComparer.Ordinal).ToArray();
+            return UpgradeVoicePrefix + upgradeId;
+        }
+
+        public void SetUpgradeChoices(IEnumerable<SurvivorUpgradeDefinition> upgrades)
+        {
+            upgradeChoices = upgrades.Where(upgrade => upgrade.Effect?.SpellId == null).ToArray();
+        }
+
+        public void ResetVoice()
+        {
+            foreach (SpellRuntime spell in spells)
+                spell.Buffered = false;
+
             if (isActive)
-                speechAdapter.UpdateVocabulary(ConfigureLanguage(UFeelAPI.SpeechToText.Language));
+                speechAdapter.ResetListener();
         }
 
         public float CooldownRemaining(string spellId)
@@ -180,9 +206,6 @@ namespace GameHub.Survivor
                 throw new InvalidOperationException($"Survivor spell '{spellId}' is already unlocked.");
 
             spell.Level = 1;
-            if (isActive)
-                speechAdapter.UpdateVocabulary(ConfigureLanguage(UFeelAPI.SpeechToText.Language));
-
             SpellChanged?.Invoke(spell.Definition);
         }
 
@@ -277,7 +300,7 @@ namespace GameHub.Survivor
 
             Dictionary<SpeechLanguage, HashSet<string>> phrasesByLanguage = new();
             foreach (SpeechLanguage language in Enum.GetValues<SpeechLanguage>())
-                phrasesByLanguage.Add(language, new HashSet<string>(StringComparer.Ordinal) { ChooseCommand(language) });
+                phrasesByLanguage.Add(language, new HashSet<string>(StringComparer.Ordinal) { PhraseKey(ChooseCommand(language)) });
 
             foreach (SurvivorSpellDefinition? definition in spellCatalog.Spells)
             {
@@ -313,7 +336,7 @@ namespace GameHub.Survivor
                 foreach ((SpeechLanguage language, HashSet<string> phrases) in phrasesByLanguage)
                 {
                     Godot.Collections.Array<string> sourcePhrases = definition.PhrasesFor(language);
-                    if (sourcePhrases.Count == 0 || sourcePhrases.Any(string.IsNullOrWhiteSpace))
+                    if (sourcePhrases.Count == 0 || sourcePhrases.Any(phrase => PhraseKey(phrase).Length == 0))
                     {
                         GD.PushError($"Survivor spell '{definition.Id}' needs valid {language} speech phrases.");
                         return false;
@@ -321,7 +344,7 @@ namespace GameHub.Survivor
 
                     foreach (string phrase in NormalizedPhrases(definition, language))
                     {
-                        if (!phrases.Add(phrase))
+                        if (!phrases.Add(PhraseKey(phrase)))
                         {
                             GD.PushError($"Survivor speech phrase '{phrase}' is assigned more than once for {language}.");
                             return false;
@@ -339,22 +362,29 @@ namespace GameHub.Survivor
             return true;
         }
 
-        private List<string> ConfigureLanguage(SpeechLanguage language)
+        private static string PhraseKey(string phrase)
+        {
+            return string.Join(" ", VoiceWords.Significant(phrase));
+        }
+
+        private VoiceVocabulary BuildVocabulary(SpeechLanguage language)
         {
             chooseCommand = ChooseCommand(language);
-            List<string> activeVocabulary = new() { chooseCommand };
-            activeVocabulary.AddRange(choicePhrases);
-
+            List<VoicePhrase> phrases = new() { new VoicePhrase(ChooseVoiceId, chooseCommand) };
             foreach (SpellRuntime spell in spells)
             {
-                string id = spell.Definition.Id;
-                VoiceCommand voiceCommand = new(id, VoicePart.Of(id, NormalizedPhrases(spell.Definition, language)));
-                spell.SetCommand(voiceCommand.ToSpeechCommand());
-                if (spell.Level > 0)
-                    activeVocabulary.AddRange(voiceCommand.Phrases());
+                foreach (string phrase in NormalizedPhrases(spell.Definition, language))
+                    phrases.Add(new VoicePhrase(spell.Definition.Id, phrase));
             }
 
-            return activeVocabulary.Distinct(StringComparer.Ordinal).ToList();
+            foreach (SurvivorUpgradeDefinition upgrade in upgradeChoices)
+            {
+                string name = upgrade.DisplayNameFor(language);
+                if (PhraseKey(name).Length > 0)
+                    phrases.Add(new VoicePhrase(UpgradeVoiceId(upgrade.Id), name));
+            }
+
+            return new VoiceVocabulary(phrases, VoiceFillers.For(language));
         }
 
         private static string[] NormalizedPhrases(SurvivorSpellDefinition definition, SpeechLanguage language)
@@ -365,47 +395,38 @@ namespace GameHub.Survivor
                 .ToArray();
         }
 
-        private void OnCommandRecognized(string speech)
+        private void OnVoiceAction(string commandId)
         {
-            if (!isActive)
-                return;
-
-            if (string.Equals(
-                SpeechNormalizer.NormalizeForComparison(speech),
-                SpeechNormalizer.NormalizeForComparison(chooseCommand),
-                StringComparison.Ordinal))
+            if (!isActive || !manager.IsPlaying ||
+                !spellsById.TryGetValue(commandId, out SpellRuntime? spell) || spell.Level == 0)
             {
-                UpgradeChoiceRequested?.Invoke();
                 return;
             }
 
-            if (!manager.IsPlaying)
-            {
-                ChoiceSpeechRecognized?.Invoke(speech);
+            if (spell.CooldownRemaining <= 0f)
+                Cast(spell);
+            else if (spell.CooldownRemaining <= speechAdapter.Tuning.CastBufferSeconds)
+                spell.Buffered = true;
+            else
+                DenyCast(spell);
+        }
+
+        private void OnVoiceDecided(VoiceDecision decision)
+        {
+            if (!isActive || manager.IsPlaying || decision.Parse.Hits.Count == 0)
                 return;
-            }
 
-            foreach (SpellRuntime spell in spells)
-            {
-                if (spell.Level == 0)
-                    continue;
+            choiceIds.Clear();
+            foreach (VoiceHit hit in decision.Parse.Hits)
+                choiceIds.Add(hit.CommandId);
 
-                SpeechRecognitionResult result = spell.ProcessSpeech(speech, elapsedTime);
-                if (!result.IsValid)
-                    continue;
-
-                spell.ResetRecognition();
-                if (spell.CooldownRemaining <= 0f)
-                    Cast(spell);
-
-                return;
-            }
+            ChoiceVoiceRecognized?.Invoke(choiceIds);
         }
 
         private void OnSpeechLanguageChanged()
         {
             if (isActive)
-                speechAdapter.UpdateVocabulary(ConfigureLanguage(UFeelAPI.SpeechToText.Language));
+                speechAdapter.UpdateVocabulary(BuildVocabulary(UFeelAPI.SpeechToText.Language));
         }
 
         private static string ChooseCommand(SpeechLanguage language)
@@ -453,10 +474,17 @@ namespace GameHub.Survivor
             spell.StartCooldown(CooldownDuration(spell.Definition.Id));
         }
 
+        private void DenyCast(SpellRuntime spell)
+        {
+            SurvivorSounds.Denied();
+            string name = spell.Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language).ToUpperInvariant();
+            string label = string.Format(CultureInfo.InvariantCulture, "{0} {1:0.0}s", name, spell.CooldownRemaining);
+            SurvivorFloatingText.Shout(player.GlobalPosition, label, spell.Definition.IconColor.Darkened(DeniedDarkening));
+            CastDenied?.Invoke(spell.Definition);
+        }
+
         private sealed class SpellRuntime
         {
-            private readonly SpeechCommandRecognizer recognizer = new(2f, 0.75f);
-
             public SpellRuntime(SurvivorSpellDefinition definition)
             {
                 Definition = definition;
@@ -469,15 +497,7 @@ namespace GameHub.Survivor
 
             public float CooldownRemaining { get; private set; }
 
-            public void SetCommand(SpeechCommand command)
-            {
-                recognizer.SetCommand(command);
-            }
-
-            public SpeechRecognitionResult ProcessSpeech(string speech, float time)
-            {
-                return recognizer.ProcessSpeech(speech, time);
-            }
+            public bool Buffered { get; set; }
 
             public void Tick(float delta)
             {
@@ -492,13 +512,8 @@ namespace GameHub.Survivor
             public void Reset()
             {
                 CooldownRemaining = 0f;
+                Buffered = false;
                 Level = Definition.StartsUnlocked ? 1 : 0;
-                ResetRecognition();
-            }
-
-            public void ResetRecognition()
-            {
-                recognizer.Reset();
             }
         }
     }

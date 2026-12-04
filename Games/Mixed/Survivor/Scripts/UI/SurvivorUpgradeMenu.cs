@@ -246,25 +246,17 @@ namespace GameHub.Survivor
             canvas.GetParent().QueueFree();
         }
 
-        public int? HandleSpeech(string speech, string chooseCommand)
+        public int? HandleVoice(IReadOnlyList<string> commandIds, string chooseId)
         {
             if (statsPanel.Visible)
                 return null;
 
-            string[] words = SpeechNormalizer.NormalizeForComparison(speech).Split(' ', StringSplitOptions.RemoveEmptyEntries);
             int best = -1;
-            int bestLength = 0;
-            for (int i = 0; i < choices.Count; i++)
+            foreach (string commandId in commandIds)
             {
-                foreach (string phrase in choices[i].Phrases)
-                {
-                    string[] phraseWords = SpeechNormalizer.NormalizeForComparison(phrase).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                    if (phraseWords.Length > bestLength && Contains(words, phraseWords))
-                    {
-                        best = i;
-                        bestLength = phraseWords.Length;
-                    }
-                }
+                int index = FindChoice(commandId);
+                if (index >= 0)
+                    best = index;
             }
 
             if (best >= 0 && best != selectedIndex)
@@ -274,22 +266,18 @@ namespace GameHub.Survivor
                 RefreshCardSelection();
             }
 
-            string choose = SpeechNormalizer.NormalizeForComparison(chooseCommand);
-            return choose.Length > 0 && words.Contains(choose) ? ConfirmSelection() : null;
+            return commandIds.Contains(chooseId) ? ConfirmSelection() : null;
         }
 
-        private static bool Contains(string[] words, string[] phrase)
+        private int FindChoice(string commandId)
         {
-            if (phrase.Length == 0)
-                return false;
-
-            for (int start = 0; start + phrase.Length <= words.Length; start++)
+            for (int i = 0; i < choices.Count; i++)
             {
-                if (words.AsSpan(start, phrase.Length).SequenceEqual(phrase))
-                    return true;
+                if (choices[i].VoiceId == commandId)
+                    return i;
             }
 
-            return false;
+            return -1;
         }
 
         private void AddLevelPips(UiKit kit, Control card, float top, int level)
