@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GameHub.Common;
+using GameHub.EscapeRoom;
 using Godot;
 using UFeel;
 
@@ -15,6 +17,10 @@ namespace GameHub.Survivor
         private static readonly Color UnselectedCard = new(0.045f, 0.055f, 0.065f, 1f);
         private static readonly Color SelectedCard = new(0.035f, 0.15f, 0.095f, 1f);
         private static readonly Color ButtonColor = new(0.1f, 0.15f, 0.13f);
+        private static readonly Color EmptyPip = new(1f, 1f, 1f, 0.16f);
+        private const float PipSize = 14f;
+        private const float PipGap = 8f;
+        private const float PipRowHeight = 28f;
 
         private readonly Control canvas;
         private readonly Control panel;
@@ -22,10 +28,11 @@ namespace GameHub.Survivor
         private readonly Control statsButton;
         private readonly Control[] cards;
         private readonly TextureRect[] selectionAccents;
-        private readonly Label[] emotionLabels;
+        private readonly Label[] phraseLabels;
+        private readonly List<TextureRect> newPips = new();
         private readonly PointerInput mouse = new();
-        private readonly IReadOnlyList<SurvivorUpgradeDefinition> choices;
-        private readonly EmotionType[] cardEmotions;
+        private readonly IReadOnlyList<SurvivorUpgradeCard> choices;
+        private float time;
 
         private int selectedIndex = -1;
         private int repeatDirection;
@@ -35,7 +42,7 @@ namespace GameHub.Survivor
         public SurvivorUpgradeMenu(
             UiKit kit,
             Node owner,
-            IReadOnlyList<SurvivorUpgradeDefinition> choices,
+            IReadOnlyList<SurvivorUpgradeCard> choices,
             int level,
             string choosePrompt,
             IReadOnlyList<string> statLines)
@@ -45,7 +52,6 @@ namespace GameHub.Survivor
                 throw new ArgumentException("At least one upgrade choice is required.", nameof(choices));
 
             this.choices = choices;
-            cardEmotions = RandomEmotions(choices.Count);
             canvas = UiCanvas.Create("SurvivorUpgradeMenu", owner, UiCanvas.FullScreenGameOrder);
             Vector2 center = new(0.5f, 0.5f);
             Vector2 viewport = canvas.GetViewportRect().Size;
@@ -86,8 +92,8 @@ namespace GameHub.Survivor
                 new Vector2(0f, instructionTop),
                 new Vector2(Mathf.Max(1f, panelWidth - 48f), instructionHeight));
             instruction.Text = SurvivorLocalization.Text(
-                $"SAY {choosePrompt}",
-                $"DITES {choosePrompt}");
+                $"SAY A NAME, THEN {choosePrompt}",
+                $"DITES UN NOM, PUIS {choosePrompt}");
             statsButton = kit.NewRounded("StatsButton", panel, ButtonColor, 10f);
             float statsButtonWidth = Mathf.Max(1f, Mathf.Min(280f, panelWidth - 32f));
             UiLayout.Place(
@@ -102,14 +108,15 @@ namespace GameHub.Survivor
 
             cards = new Control[choices.Count];
             selectionAccents = new TextureRect[choices.Count];
-            emotionLabels = new Label[choices.Count];
+            phraseLabels = new Label[choices.Count];
             float cardRowWidth = (choices.Count * cardWidth) + ((choices.Count - 1) * cardGap);
             float nameTop = Mathf.Min(46f, cardHeight * 0.16f);
             float nameHeight = Mathf.Min(72f, cardHeight * 0.22f);
-            float descriptionTop = nameTop + nameHeight + 12f;
-            float emotionHeight = Mathf.Min(56f, cardHeight * 0.24f);
-            float emotionTop = Mathf.Max(0f, cardHeight - emotionHeight - 8f);
-            float descriptionHeight = Mathf.Max(1f, emotionTop - descriptionTop - 8f);
+            float pipTop = nameTop + nameHeight + 4f;
+            float descriptionTop = pipTop + PipRowHeight + 8f;
+            float phraseHeight = Mathf.Min(56f, cardHeight * 0.24f);
+            float phraseTop = Mathf.Max(0f, cardHeight - phraseHeight - 8f);
+            float descriptionHeight = Mathf.Max(1f, phraseTop - descriptionTop - 8f);
             for (int i = 0; i < choices.Count; i++)
             {
                 float x = ((i * (cardWidth + cardGap)) - (cardRowWidth / 2f)) + (cardWidth / 2f);
@@ -137,13 +144,13 @@ namespace GameHub.Survivor
                     UiTheme.Tiny,
                     true,
                     TextAlign.Center,
-                    SurvivorLocalization.RarityColor(choices[i].Rarity));
+                    SurvivorLocalization.RarityColor(choices[i].Definition.Rarity));
                 UiLayout.Place(
                     rarity,
                     new Vector2(0.5f, 0f),
                     new Vector2(0f, Mathf.Min(12f, cardHeight * 0.04f)),
                     new Vector2(Mathf.Max(1f, cardWidth - 28f), Mathf.Min(24f, cardHeight * 0.12f)));
-                rarity.Text = SurvivorLocalization.RarityName(choices[i].Rarity);
+                rarity.Text = SurvivorLocalization.RarityName(choices[i].Definition.Rarity);
 
                 Label name = kit.NewText("Name", card, UiTheme.Heading, true, TextAlign.Center, UiTheme.Text);
                 UiLayout.Place(
@@ -151,7 +158,7 @@ namespace GameHub.Survivor
                     new Vector2(0.5f, 0f),
                     new Vector2(0f, nameTop),
                     new Vector2(Mathf.Max(1f, cardWidth - 28f), nameHeight));
-                name.Text = choices[i].DisplayNameFor(UFeelAPI.SpeechToText.Language);
+                name.Text = choices[i].Definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
                 name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 
                 Label description = kit.NewText("Description", card, UiTheme.Small, false, TextAlign.Center, UiTheme.TextDim);
@@ -160,17 +167,21 @@ namespace GameHub.Survivor
                     new Vector2(0.5f, 0f),
                     new Vector2(0f, descriptionTop),
                     new Vector2(Mathf.Max(1f, cardWidth - 34f), descriptionHeight));
-                description.Text = choices[i].DescriptionFor(UFeelAPI.SpeechToText.Language);
+                description.Text = choices[i].Definition.DescriptionFor(UFeelAPI.SpeechToText.Language);
                 description.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 
-                emotionLabels[i] = kit.NewText("Emotion", card, UiTheme.Body, true, TextAlign.Center, UiTheme.Accent);
+                if (choices[i].SpellLevel > 0)
+                    AddLevelPips(kit, card, pipTop, choices[i].SpellLevel);
+
+                phraseLabels[i] = kit.NewText("Phrase", card, UiTheme.Body, true, TextAlign.Center, UiTheme.Accent);
                 UiLayout.Place(
-                    emotionLabels[i],
+                    phraseLabels[i],
                     new Vector2(0.5f, 0f),
-                    new Vector2(0f, emotionTop),
-                    new Vector2(Mathf.Max(1f, cardWidth - 28f), emotionHeight));
-                emotionLabels[i].Text = SurvivorLocalization.Text("SHOW", "MONTREZ") +
-                    $" {SurvivorLocalization.EmotionName(cardEmotions[i])}";
+                    new Vector2(0f, phraseTop),
+                    new Vector2(Mathf.Max(1f, cardWidth - 28f), phraseHeight));
+                phraseLabels[i].AutowrapMode = TextServer.AutowrapMode.WordSmart;
+                phraseLabels[i].Text = SurvivorLocalization.Text("SAY", "DITES") +
+                    $" \"{choices[i].Phrases[0].ToUpperInvariant()}\"";
             }
 
             statsPanel = new SurvivorStatsPanel(kit, canvas, new Vector2(panelWidth - 48f, panelHeight - 48f), statLines)
@@ -183,6 +194,10 @@ namespace GameHub.Survivor
         public int? Tick(float deltaTime)
         {
             mouse.Tick();
+            time += deltaTime;
+            foreach (TextureRect pip in newPips)
+                pip.SelfModulate = new Color(pip.SelfModulate, 0.55f + (0.45f * Mathf.Sin(time * 6f)));
+
             if (!UiFocus.IsFree)
                 return null;
 
@@ -209,7 +224,6 @@ namespace GameHub.Survivor
             }
             else
             {
-                UpdateEmotionSelection();
                 UpdatePointerSelection();
             }
 
@@ -232,41 +246,70 @@ namespace GameHub.Survivor
             canvas.GetParent().QueueFree();
         }
 
-        private static EmotionType[] RandomEmotions(int count)
+        public int? HandleSpeech(string speech, string chooseCommand)
         {
-            List<EmotionType> available = new();
-            foreach (EmotionType emotion in Enum.GetValues<EmotionType>())
+            if (statsPanel.Visible)
+                return null;
+
+            string[] words = SpeechNormalizer.NormalizeForComparison(speech).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            int best = -1;
+            int bestLength = 0;
+            for (int i = 0; i < choices.Count; i++)
             {
-                if (emotion != EmotionType.None)
-                    available.Add(emotion);
+                foreach (string phrase in choices[i].Phrases)
+                {
+                    string[] phraseWords = SpeechNormalizer.NormalizeForComparison(phrase).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    if (phraseWords.Length > bestLength && Contains(words, phraseWords))
+                    {
+                        best = i;
+                        bestLength = phraseWords.Length;
+                    }
+                }
             }
 
-            if (count > available.Count)
-                throw new ArgumentOutOfRangeException(nameof(count), "There are not enough distinct emotions for the upgrade cards.");
-
-            for (int i = available.Count - 1; i > 0; i--)
+            if (best >= 0 && best != selectedIndex)
             {
-                int swapIndex = GD.RandRange(0, i);
-                (available[i], available[swapIndex]) = (available[swapIndex], available[i]);
+                selectedIndex = best;
+                GameSounds.Play(SoundCue.MenuMove);
+                RefreshCardSelection();
             }
 
-            EmotionType[] result = new EmotionType[count];
-            available.CopyTo(0, result, 0, count);
-            return result;
+            string choose = SpeechNormalizer.NormalizeForComparison(chooseCommand);
+            return choose.Length > 0 && words.Contains(choose) ? ConfirmSelection() : null;
         }
 
-        private void UpdateEmotionSelection()
+        private static bool Contains(string[] words, string[] phrase)
         {
-            EmotionResult emotion = UFeelAPI.Emotion.Current;
-            if (!emotion.IsValid || !emotion.Dominant.HasValue)
-                return;
+            if (phrase.Length == 0)
+                return false;
 
-            for (int i = 0; i < cardEmotions.Length; i++)
+            for (int start = 0; start + phrase.Length <= words.Length; start++)
             {
-                if (cardEmotions[i] == emotion.Dominant.Value)
+                if (words.AsSpan(start, phrase.Length).SequenceEqual(phrase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private void AddLevelPips(UiKit kit, Control card, float top, int level)
+        {
+            const int count = SurvivorSpellController.MaximumSpellLevel;
+            const float rowWidth = (count * PipSize) + ((count - 1) * PipGap);
+            for (int i = 0; i < count; i++)
+            {
+                Color color = i < level ? UiTheme.Accent : EmptyPip;
+                TextureRect pip = UiKit.NewImage("LevelPip", card, kit.Sprites.Circle, color);
+                UiLayout.Place(
+                    pip,
+                    new Vector2(0.5f, 0f),
+                    new Vector2(0.5f, 0f),
+                    new Vector2((-rowWidth / 2f) + (PipSize / 2f) + (i * (PipSize + PipGap)), top + ((PipRowHeight - PipSize) / 2f)),
+                    new Vector2(PipSize, PipSize));
+                if (i == level)
                 {
-                    selectedIndex = i;
-                    return;
+                    pip.SelfModulate = UiTheme.Warning;
+                    newPips.Add(pip);
                 }
             }
         }
@@ -325,7 +368,7 @@ namespace GameHub.Survivor
                 bool selected = i == selectedIndex;
                 cards[i].SelfModulate = selected ? SelectedCard : UnselectedCard;
                 selectionAccents[i].Visible = selected;
-                emotionLabels[i].SelfModulate = selected ? UiTheme.Accent : UiTheme.TextDim;
+                phraseLabels[i].SelfModulate = selected ? UiTheme.Accent : UiTheme.TextDim;
             }
         }
     }

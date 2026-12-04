@@ -22,11 +22,12 @@
 - Survivor: kill combos with milestone banners, critical hits and a Lucky strike upgrade, heart, magnet and bomb drops, a level-up nova, the spell name shouted on cast, a low-health warning and a decorated arena.
 - Survivor: its own upbeat music.
 - Survivor: a debug menu on **F9** in debug builds.
-- Survivor: settings in the pause menu.
+- Survivor: Settings and Exit in the pause, start and end menus.
 - **Settings > Audio > Speech language** switches speech recognition between French (default) and English without restarting. The Escape Room commands, hints, clues and end card follow it. The game ships the English speech model next to the French one.
 
 ### Changed
 
+- Survivor: level-up cards are picked by saying their name instead of showing an emotion. Spell levels show as pips instead of a number after the name.
 - Survivor: damage upgrades add a percentage instead of a flat point, waves grow larger, and the stats screen has a back button.
 - Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic, the Escape Room speech matching, the pause menu, settings, key bindings and UFeel screens. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`).
 - Escape Room: words spoken more than 4 s apart no longer combine into a command.
@@ -36,6 +37,7 @@
 
 ### Fixed
 
+- Survivor: a black hole active during a level-up or pause no longer breaks enemies and floods the log with knockback errors.
 - Survivor: the score at the end of a run stays inside the menu, and hit sounds no longer pile up into a drone.
 - Survivor: level-ups always offer a choice, experience picked up during an upgrade choice is no longer lost, and the German choose prompt matches the command.
 - Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.

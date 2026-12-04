@@ -80,24 +80,6 @@ namespace GameHub.Survivor
             return $"{title} x{count}";
         }
 
-        public static string EmotionName(EmotionType emotion)
-        {
-            if (!IsFrench)
-                return emotion.ToString().ToUpperInvariant();
-
-            return emotion switch
-            {
-                EmotionType.Angry => "EN COLÈRE",
-                EmotionType.Disgusted => "DÉGOÛT",
-                EmotionType.Fearful => "EFFRAYÉ",
-                EmotionType.Happy => "HEUREUX",
-                EmotionType.Neutral => "NEUTRE",
-                EmotionType.Sad => "TRISTE",
-                EmotionType.Surprised => "SURPRIS",
-                _ => "AUCUNE",
-            };
-        }
-
         public static string RarityName(SurvivorUpgradeRarity rarity)
         {
             if (!IsFrench)

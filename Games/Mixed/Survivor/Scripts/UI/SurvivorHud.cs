@@ -34,6 +34,7 @@ namespace GameHub.Survivor
         private const int MaxSpellColumns = 8;
         private const float SpellChargeWidth = 108f;
         private const float SpellChargeHeight = 4f;
+        private const float LevelPipSize = 5f;
         private const float ExperienceBarWidth = 320f;
         private const int ComboVisibleCount = 3;
         private const float BannerDuration = 1.4f;
@@ -296,7 +297,14 @@ namespace GameHub.Survivor
                 Label cooldown = kit.NewText("Cooldown", panel, UiTheme.Tiny, true, TextAlign.Center, UiTheme.Accent);
                 UiLayout.Place(cooldown, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -3f), new Vector2(112f, 20f));
 
-                SpellIndicator indicator = new(panel, cooldown, name, core, charge, spell);
+                TextureRect[] pips = new TextureRect[SurvivorSpellController.MaximumSpellLevel];
+                for (int i = 0; i < pips.Length; i++)
+                {
+                    pips[i] = UiKit.NewImage("LevelPip", panel, kit.Sprites.Circle, spell.IconColor);
+                    UiLayout.Place(pips[i], Vector2.Zero, Vector2.Zero, new Vector2(8f + (i * (LevelPipSize + 2f)), 40f), new Vector2(LevelPipSize, LevelPipSize));
+                }
+
+                SpellIndicator indicator = new(panel, cooldown, name, core, charge, pips, spell);
                 spellIndicators.Add(spell.Id, indicator);
                 orderedSpellIndicators.Add(indicator);
             }
@@ -358,6 +366,7 @@ namespace GameHub.Survivor
             private readonly Label nameLabel;
             private readonly TextureRect icon;
             private readonly TextureRect charge;
+            private readonly TextureRect[] pips;
             private readonly SurvivorSpellDefinition definition;
             private int level;
 
@@ -367,6 +376,7 @@ namespace GameHub.Survivor
                 Label nameLabel,
                 TextureRect icon,
                 TextureRect charge,
+                TextureRect[] pips,
                 SurvivorSpellDefinition definition)
             {
                 this.panel = panel;
@@ -374,6 +384,7 @@ namespace GameHub.Survivor
                 this.nameLabel = nameLabel;
                 this.icon = icon;
                 this.charge = charge;
+                this.pips = pips;
                 this.definition = definition;
                 SetLevel(definition.StartsUnlocked ? 1 : 0);
                 SetCooldown(0f, 1f);
@@ -385,13 +396,15 @@ namespace GameHub.Survivor
             {
                 level = newLevel;
                 panel.Visible = IsUnlocked;
+                for (int i = 0; i < pips.Length; i++)
+                    pips[i].SelfModulate = i < level ? definition.IconColor : UiTheme.Fade(UiTheme.TextFaint, 0.5f);
+
                 RefreshName();
             }
 
             public void RefreshName()
             {
-                string name = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
-                nameLabel.Text = level > 1 ? $"{name} {level}" : name;
+                nameLabel.Text = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
             }
 
             public void Place(Vector2 position, Vector2 size)

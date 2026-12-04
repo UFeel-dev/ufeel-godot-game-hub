@@ -30,6 +30,7 @@ namespace GameHub.Survivor
         private float pendingHealing;
         private int runGeneration;
         private string chooseCommand = string.Empty;
+        private string[] choicePhrases = Array.Empty<string>();
         private bool isConfigured;
         private bool isActive;
 
@@ -37,11 +38,15 @@ namespace GameHub.Survivor
 
         public bool IsVoiceInputEnabled => speechAdapter?.IsVoiceInputEnabled == true;
 
+        public string ChooseCommandWord => chooseCommand;
+
         public string ChoosePrompt => $"\"{CultureInfo.InvariantCulture.TextInfo.ToTitleCase(chooseCommand)}\"";
 
         public event Action<SurvivorSpellDefinition>? SpellChanged;
 
         public event Action? UpgradeChoiceRequested;
+
+        public event Action<string>? ChoiceSpeechRecognized;
 
         public override void _Ready()
         {
@@ -112,9 +117,22 @@ namespace GameHub.Survivor
             runGeneration++;
             isActive = false;
             chooseCommand = string.Empty;
+            choicePhrases = Array.Empty<string>();
             speechAdapter?.StopListening();
             foreach (SpellRuntime spell in spells)
                 spell.ResetRecognition();
+        }
+
+        public IReadOnlyList<string> SpokenPhrases(string spellId)
+        {
+            return NormalizedPhrases(Find(spellId).Definition, UFeelAPI.SpeechToText.Language);
+        }
+
+        public void SetChoicePhrases(IEnumerable<string> phrases)
+        {
+            choicePhrases = phrases.Distinct(StringComparer.Ordinal).ToArray();
+            if (isActive)
+                speechAdapter.UpdateVocabulary(ConfigureLanguage(UFeelAPI.SpeechToText.Language));
         }
 
         public float CooldownRemaining(string spellId)
@@ -286,6 +304,7 @@ namespace GameHub.Survivor
         {
             chooseCommand = ChooseCommand(language);
             List<string> activeVocabulary = new() { chooseCommand };
+            activeVocabulary.AddRange(choicePhrases);
 
             foreach (SpellRuntime spell in spells)
             {
@@ -322,7 +341,10 @@ namespace GameHub.Survivor
             }
 
             if (!manager.IsPlaying)
+            {
+                ChoiceSpeechRecognized?.Invoke(speech);
                 return;
+            }
 
             foreach (SpellRuntime spell in spells)
             {

@@ -7,6 +7,8 @@ namespace GameHub.Survivor
     {
         [Export] private string spellId = string.Empty;
 
+        public override string? SpellId => spellId;
+
         public static SurvivorUpgradeDefinition CreateDefinition(SurvivorSpellDefinition spell)
         {
             string englishName = spell.DisplayName;
@@ -17,8 +19,8 @@ namespace GameHub.Survivor
             return new SurvivorUpgradeDefinition
             {
                 Id = $"level_{spell.Id}",
-                DisplayName = $"{englishName}+",
-                FrenchDisplayName = $"{frenchName}+",
+                DisplayName = englishName,
+                FrenchDisplayName = frenchName,
                 Description = $"Empower {englishName}. +{damage}% damage, +{area}% area and -{cooldown}% cooldown.",
                 FrenchDescription = $"Renforce {frenchName}. +{damage} % de dégâts, +{area} % de zone et -{cooldown} % de recharge.",
                 Rarity = SurvivorUpgradeRarity.Uncommon,

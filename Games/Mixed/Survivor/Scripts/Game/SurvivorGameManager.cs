@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using GameHub.Common;
+using GameHub.EscapeRoom;
 using GameHub.Hub;
 using GameHub.Platform;
 using Godot;
+using UFeel;
 
 namespace GameHub.Survivor
 {
@@ -79,6 +81,7 @@ namespace GameHub.Survivor
 
             playerHealth.Depleted += OnPlayerDepleted;
             spellController.UpgradeChoiceRequested += OnUpgradeChoiceRequested;
+            spellController.ChoiceSpeechRecognized += OnChoiceSpeechRecognized;
             spellController.SpellChanged += OnSpellChanged;
         }
 
@@ -135,6 +138,7 @@ namespace GameHub.Survivor
             if (spellController != null)
             {
                 spellController.UpgradeChoiceRequested -= OnUpgradeChoiceRequested;
+                spellController.ChoiceSpeechRecognized -= OnChoiceSpeechRecognized;
                 spellController.SpellChanged -= OnSpellChanged;
                 spellController.EndRun();
             }
@@ -279,14 +283,28 @@ namespace GameHub.Survivor
 
         private void OpenRunMenu(string heading, string primaryAction, string details)
         {
-            string[] actions = { primaryAction, SurvivorLocalization.Text("Hub", "Accueil") };
-            OpenScreen(new SurvivorMenu(UiKit.Shared, this, heading, actions, 1, details), selection =>
+            string[] actions = { primaryAction, SettingsText(), SurvivorLocalization.Text("Hub", "Accueil"), ExitText() };
+            OpenScreen(new SurvivorMenu(UiKit.Shared, this, heading, actions, 2, details), selection =>
             {
-                CloseScreen();
                 if (selection == 1)
-                    LeaveToHub();
-                else
-                    StartGame();
+                {
+                    OpenScreen(new SurvivorSettingsMenu(UiKit.Shared, this), _ => OpenRunMenu(heading, primaryAction, details));
+                    return;
+                }
+
+                CloseScreen();
+                switch (selection)
+                {
+                    case 0:
+                        StartGame();
+                        break;
+                    case 2:
+                        LeaveToHub();
+                        break;
+                    default:
+                        ExitGame();
+                        break;
+                }
             });
         }
 
@@ -303,8 +321,9 @@ namespace GameHub.Survivor
             {
                 SurvivorLocalization.Text("Resume", "Reprendre"),
                 "Stats",
-                SurvivorLocalization.Text("Settings", "Param\u00e8tres"),
+                SettingsText(),
                 SurvivorLocalization.Text("Hub", "Accueil"),
+                ExitText(),
             };
             OpenScreen(new SurvivorMenu(UiKit.Shared, this, "Pause", actions, 0), selection =>
             {
@@ -324,10 +343,32 @@ namespace GameHub.Survivor
                         CloseScreen();
                         LeaveToHub();
                         break;
+                    case 4:
+                        CloseScreen();
+                        ExitGame();
+                        break;
                     default:
                         throw new ArgumentOutOfRangeException(nameof(selection));
                 }
             });
+        }
+
+        private static string SettingsText()
+        {
+            return SurvivorLocalization.Text("Settings", "Param\u00e8tres");
+        }
+
+        private static string ExitText()
+        {
+            return SurvivorLocalization.Text("Exit", "Quitter");
+        }
+
+        private void ExitGame()
+        {
+            spellController.EndRun();
+            state = SurvivorGameState.Menu;
+            HubServices.Clock.TimeScale = 1f;
+            GameFlow.Quit();
         }
 
         private void LeaveToHub()
@@ -364,11 +405,13 @@ namespace GameHub.Survivor
                     pendingUpgrades--;
                     hud!.SetTarget(null);
                     state = SurvivorGameState.UpgradeSelection;
+                    List<SurvivorUpgradeCard> cards = currentUpgradeChoices.Select(CreateUpgradeCard).ToList();
+                    spellController.SetChoicePhrases(cards.SelectMany(card => card.Phrases));
                     OpenScreen(
                         new SurvivorUpgradeMenu(
                             UiKit.Shared,
                             this,
-                            currentUpgradeChoices,
+                            cards,
                             progression.Level,
                             spellController.ChoosePrompt,
                             CreateStatLines()),
@@ -378,6 +421,7 @@ namespace GameHub.Survivor
             }
 
             pendingUpgrades = 0;
+            spellController.SetChoicePhrases(Array.Empty<string>());
             if (state == SurvivorGameState.UpgradeSelection)
             {
                 CloseScreen();
@@ -395,6 +439,28 @@ namespace GameHub.Survivor
         private void OnSpellChanged(SurvivorSpellDefinition definition)
         {
             hud?.SetSpellLevel(definition.Id, spellController.SpellLevel(definition.Id));
+        }
+
+        private void OnChoiceSpeechRecognized(string speech)
+        {
+            if (activeScreen is SurvivorUpgradeMenu upgradeMenu &&
+                upgradeMenu.HandleSpeech(speech, spellController.ChooseCommandWord) is int selectedIndex)
+            {
+                CompleteUpgrade(selectedIndex);
+            }
+        }
+
+        private SurvivorUpgradeCard CreateUpgradeCard(SurvivorUpgradeDefinition definition)
+        {
+            string? spellId = definition.Effect?.SpellId;
+            if (spellId == null)
+            {
+                string name = SpeechNormalizer.Normalize(definition.DisplayNameFor(UFeelAPI.SpeechToText.Language));
+                return new SurvivorUpgradeCard(definition, new[] { name }, 0);
+            }
+
+            int level = definition.Effect is SurvivorSpellLevelUpgradeEffect ? spellController.SpellLevel(spellId) : 0;
+            return new SurvivorUpgradeCard(definition, spellController.SpokenPhrases(spellId), level);
         }
 
         private void CompleteUpgrade(int choiceIndex)

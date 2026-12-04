@@ -7,6 +7,8 @@ namespace GameHub.Survivor
     {
         [Export] private string spellId = string.Empty;
 
+        public override string? SpellId => spellId;
+
         public override bool CanApply(SurvivorUpgradeContext context)
         {
             return !string.IsNullOrWhiteSpace(spellId) &&
