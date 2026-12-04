@@ -59,6 +59,7 @@ namespace GameHub.Survivor
         private readonly SurvivorMusic music = new() { Name = "Music" };
         private readonly SurvivorEnemyProjectileField enemyProjectiles = new() { Name = "EnemyProjectiles" };
         private readonly SurvivorTelegraphField telegraphs = new() { Name = "Telegraphs" };
+        private readonly SurvivorHazardField hazards = new() { Name = "Hazards" };
         private readonly HashSet<string> seenEnemies = new();
         private readonly Queue<(Vector2 Position, float Time)> recentDeaths = new();
         private readonly Queue<(Vector2 Position, int Experience, SurvivorSound Sound, bool Chest)> pendingDeaths = new();
@@ -130,6 +131,7 @@ namespace GameHub.Survivor
             AddChild(new SurvivorEnemyRegistry { Name = "EnemyRegistry" });
             AddChild(new SurvivorAudio { Name = "Audio", Library = cueLibrary });
             AddChild(music);
+            AddChild(hazards);
             AddChild(telegraphs);
             AddChild(orbs);
             AddChild(enemyProjectiles);
@@ -381,6 +383,7 @@ namespace GameHub.Survivor
             orbs.Initialize(this, player);
             enemyProjectiles.Initialize(this, player);
             telegraphs.Initialize(this);
+            hazards.Initialize(this);
             hud = new SurvivorHud(UiKit.Shared, this, playerHealth.MaxHealth, spellController.SpellDefinitions);
             perfOverlay = new SurvivorPerfOverlay(UiKit.Shared, this);
             voiceOverlay = new SurvivorVoiceDebugOverlay(UiKit.Shared, this, spellController.Voice);
@@ -715,6 +718,7 @@ namespace GameHub.Survivor
             bursts.Clear();
             enemyProjectiles.Clear();
             telegraphs.Clear();
+            hazards.Clear();
             seenEnemies.Clear();
             recentDeaths.Clear();
             orbs.Clear();

@@ -16,9 +16,9 @@ namespace GameHub.Survivor
 
         private static SurvivorEnemyProjectileField? Current { get; set; }
 
-        public static void Spawn(Vector2 position, Vector2 velocity, int damage, float radius, Color color, float lifetime)
+        public static void Spawn(Vector2 position, Vector2 velocity, int damage, float radius, Color color, float lifetime, float turnRate = 0f)
         {
-            Current?.Add(position, velocity, damage, radius, color, lifetime);
+            Current?.Add(position, velocity, damage, radius, color, lifetime, turnRate);
         }
 
         public void Initialize(SurvivorGameManager owner, SurvivorPlayerController target)
@@ -61,6 +61,13 @@ namespace GameHub.Survivor
                 ref Projectile projectile = ref projectiles[i];
                 if (!projectile.Active)
                     continue;
+
+                if (projectile.TurnRate > 0f)
+                {
+                    float angle = projectile.Velocity.Angle();
+                    float wanted = (target - projectile.Position).Angle();
+                    projectile.Velocity = Vector2.FromAngle(Mathf.RotateToward(angle, wanted, projectile.TurnRate * deltaTime)) * projectile.Velocity.Length();
+                }
 
                 projectile.Position += projectile.Velocity * deltaTime;
                 projectile.Remaining -= deltaTime;
@@ -110,7 +117,7 @@ namespace GameHub.Survivor
             }
         }
 
-        private void Add(Vector2 position, Vector2 velocity, int damage, float radius, Color color, float lifetime)
+        private void Add(Vector2 position, Vector2 velocity, int damage, float radius, Color color, float lifetime, float turnRate)
         {
             int slot = 0;
             float shortest = float.PositiveInfinity;
@@ -138,6 +145,7 @@ namespace GameHub.Survivor
                 Radius = radius,
                 Color = color,
                 Remaining = lifetime,
+                TurnRate = turnRate,
             };
             activeCount++;
         }
@@ -151,6 +159,7 @@ namespace GameHub.Survivor
             public float Radius;
             public Color Color;
             public float Remaining;
+            public float TurnRate;
         }
     }
 }
