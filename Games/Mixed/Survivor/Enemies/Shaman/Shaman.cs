@@ -67,7 +67,7 @@ namespace GameHub.Survivor
             links.Clear();
             foreach (SurvivorEnemyBase ally in nearby)
             {
-                if (ally == this || !ally.IsHurt)
+                if (ally == this || !ally.IsHurt || ally is SurvivorBossBase)
                     continue;
 
                 ally.Heal(Mathf.Max(1, Mathf.RoundToInt(ally.MaxHealth * healShare)));

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Enemies/Spitter/Spitter.cs" id="1_enemy"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHealth.cs" id="2_health"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_enemy"]
+radius = 16.0
+
+[node name="LichClone" type="CharacterBody2D" node_paths=PackedStringArray("health", "body")]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("1_enemy")
+health = NodePath("Health")
+experienceReward = 1
+contactDamageRadius = 28.0
+statusRingRadius = 22.0
+attackInterval = 3.2
+body = NodePath("Body")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_enemy")
+
+[node name="Body" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, -38, 26, -14, 30, 24, 0, 34, -30, 24, -26, -14)
+color = Color(0.4, 0.25, 0.6, 0.75)
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2_health")
+maxHealth = 2
