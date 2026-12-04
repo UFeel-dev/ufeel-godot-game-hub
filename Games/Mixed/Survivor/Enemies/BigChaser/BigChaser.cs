@@ -5,7 +5,7 @@ namespace GameHub.Survivor
     public partial class BigChaser : SurvivorEnemyBase
     {
         [Export] private float speed = 90f;
-        [Export] public SurvivorEnemyDefinition enemy;
+        [Export] public SurvivorEnemyDefinition Enemy;
         [Export] private float elapsedTime = 0;
         private readonly RandomNumberGenerator random = new();
 
@@ -21,7 +21,7 @@ namespace GameHub.Survivor
             elapsedTime += (float)deltaTime;
             if (elapsedTime >= 10)
             {
-                Spawn(enemy);
+                Spawn(Enemy);
                 elapsedTime = 0;
             }
             return direction.LengthSquared() < 1f ? Vector2.Zero : direction.Normalized() * speed;
@@ -38,7 +38,7 @@ namespace GameHub.Survivor
             }
 
             float angle = random.RandfRange(0f, Mathf.Tau);
-            float distance = 50;
+            const float distance = 50;
             instance.AddToGroup(SurvivorGameManager.EnemyGroup);
             instance.AddToGroup(SurvivorGameManager.RunEntityGroup);
             GetParent().AddChild(instance);

@@ -57,7 +57,7 @@ namespace GameHub.Survivor
 
             int longest = categories.Max(category => category.Rows.Count);
             int fitting = Mathf.FloorToInt((canvas.GetViewportRect().Size.Y - ReservedHeight) / RowHeight);
-            int visibleRows = Mathf.Clamp(fitting, 4, longest);
+            int visibleRows = Math.Clamp(fitting, Math.Min(4, longest), longest);
             screen = new ListScreen(kit, canvas, "Debug", visibleRows, new Vector2(0.5f, 0.5f), Vector2.Zero, Width, RowHeight, TabsHeight);
             tabs = new TabStrip(kit, screen.Header, TabsHeight, categories.Select(category => category.Name).ToArray());
             tabs.Select(tab);
