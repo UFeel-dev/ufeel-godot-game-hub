@@ -16,6 +16,7 @@ namespace GameHub.Survivor
         private readonly Label voiceInput;
         private readonly Label encounter;
         private readonly Label progression;
+        private readonly Panel progressionPanel;
         private readonly TextureRect experienceFill;
         private readonly Panel statsMenuPanel;
         private readonly Label statsMenuTitle;
@@ -25,14 +26,15 @@ namespace GameHub.Survivor
         private readonly List<TextureRect> healthIcons = new();
         private readonly GazeMarker gazeMarker;
         private readonly Dictionary<string, SpellIndicator> spellIndicators = new(StringComparer.OrdinalIgnoreCase);
+        private readonly List<SpellIndicator> orderedSpellIndicators = new();
         private readonly UiKit kit;
 
-        private const float SpellPanelWidth = 180f;
-        private const float SpellPanelHeight = 120f;
-        private const float SpellPanelGap = 12f;
-        private const int MaxSpellColumns = 5;
-        private const float SpellChargeWidth = 120f;
-        private const float SpellChargeHeight = 5f;
+        private const float SpellPanelWidth = 128f;
+        private const float SpellPanelHeight = 58f;
+        private const float SpellPanelGap = 6f;
+        private const int MaxSpellColumns = 8;
+        private const float SpellChargeWidth = 108f;
+        private const float SpellChargeHeight = 4f;
         private const float ExperienceBarWidth = 320f;
 
         public SurvivorHud(UiKit kit, Node owner, int maxHealth, IReadOnlyList<SurvivorSpellDefinition> spells)
@@ -71,18 +73,13 @@ namespace GameHub.Survivor
             for (int i = 0; i < maxHealth; i++)
                 AddHealthIcon();
 
-            int spellRows = BuildSpellIndicators(kit, spells);
-            Panel progressionPanel = kit.NewRounded(
+            BuildSpellIndicators(kit, spells);
+            progressionPanel = kit.NewRounded(
                 "ExperiencePanel",
                 statsCanvas,
                 UiTheme.Fade(UiTheme.Backdrop, 0.84f),
                 8f);
-            UiLayout.Place(
-                progressionPanel,
-                new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0f),
-                new Vector2(0f, UiTheme.Margin + (spellRows * (SpellPanelHeight + SpellPanelGap))),
-                new Vector2(ExperienceBarWidth + 32f, 48f));
+            LayoutSpellIndicators();
             progression = kit.NewText("Progression", progressionPanel, UiTheme.Tiny, true, TextAlign.Center, UiTheme.Text);
             UiLayout.Place(
                 progression,
@@ -257,53 +254,67 @@ namespace GameHub.Survivor
                 throw new KeyNotFoundException($"No Survivor HUD indicator exists for spell '{spellId}'.");
 
             indicator.SetUnlocked(unlocked);
+            LayoutSpellIndicators();
         }
 
-        private int BuildSpellIndicators(UiKit kit, IReadOnlyList<SurvivorSpellDefinition> spells)
+        private void BuildSpellIndicators(UiKit kit, IReadOnlyList<SurvivorSpellDefinition> spells)
         {
-            if (spells.Count == 0)
-                return 0;
-
-            float availableWidth = Mathf.Max(
-                SpellPanelWidth,
-                statsCanvas.GetViewport().GetVisibleRect().Size.X - (UiTheme.Margin * 2f));
-            int columns = Math.Min(
-                spells.Count,
-                Math.Min(
-                    MaxSpellColumns,
-                    Math.Max(1, Mathf.FloorToInt((availableWidth + SpellPanelGap) / (SpellPanelWidth + SpellPanelGap)))));
-            float rowWidth = (columns * SpellPanelWidth) + ((columns - 1) * SpellPanelGap);
-
-            for (int i = 0; i < spells.Count; i++)
+            foreach (SurvivorSpellDefinition spell in spells)
             {
-                SurvivorSpellDefinition spell = spells[i];
-                int column = i % columns;
-                int row = i / columns;
-                float x = (-rowWidth / 2f) + (SpellPanelWidth / 2f) + (column * (SpellPanelWidth + SpellPanelGap));
-                float y = UiTheme.Margin + (row * (SpellPanelHeight + SpellPanelGap));
-                Panel panel = kit.NewRounded($"Spell_{spell.Id}", statsCanvas, UiTheme.Fade(UiTheme.Backdrop, 0.88f), 12f);
-                UiLayout.Place(panel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(x, y), new Vector2(SpellPanelWidth, SpellPanelHeight));
+                Panel panel = kit.NewRounded($"Spell_{spell.Id}", statsCanvas, UiTheme.Fade(UiTheme.Backdrop, 0.88f), 10f);
 
-                TextureRect glow = UiKit.NewImage("Glow", panel, kit.Sprites.Glow, UiTheme.Fade(spell.IconColor, 0.65f));
-                UiLayout.Place(glow, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(42f, 42f));
                 TextureRect core = UiKit.NewImage("Icon", panel, kit.Sprites.Circle, spell.IconColor);
-                UiLayout.Place(core, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -19f), new Vector2(20f, 20f));
+                UiLayout.Place(core, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(8f, 9f), new Vector2(10f, 10f));
 
-                Label name = kit.NewText("Name", panel, UiTheme.Small, true, TextAlign.Center, UiTheme.Text);
-                name.Text = spell.DisplayNameFor(UFeelAPI.SpeechToText.Language);
-                UiLayout.Place(name, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -49f), new Vector2(160f, 24f));
-
-                Label cooldown = kit.NewText("Cooldown", panel, UiTheme.Tiny, true, TextAlign.Center, UiTheme.Accent);
-                UiLayout.Place(cooldown, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -73f), new Vector2(160f, 20f));
+                Label name = kit.NewText("Name", panel, UiTheme.Tiny, true, TextAlign.Center, UiTheme.Text);
+                UiLayout.Place(name, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(6f, 3f), new Vector2(104f, 22f));
 
                 TextureRect track = kit.NewSolid("ChargeTrack", panel, UiTheme.Line);
-                UiLayout.Place(track, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -101f), new Vector2(SpellChargeWidth, SpellChargeHeight));
+                UiLayout.Place(track, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 29f), new Vector2(SpellChargeWidth, SpellChargeHeight));
                 TextureRect charge = kit.NewSolid("Charge", panel, spell.IconColor);
-                UiLayout.Place(charge, new Vector2(0.5f, 1f), new Vector2(0f, 1f), new Vector2(-SpellChargeWidth / 2f, -101f), new Vector2(SpellChargeWidth, SpellChargeHeight));
-                spellIndicators.Add(spell.Id, new SpellIndicator(cooldown, name, core, charge, spell, spell.StartsUnlocked));
+                UiLayout.Place(charge, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(-SpellChargeWidth / 2f, 29f), new Vector2(SpellChargeWidth, SpellChargeHeight));
+
+                Label cooldown = kit.NewText("Cooldown", panel, UiTheme.Tiny, true, TextAlign.Center, UiTheme.Accent);
+                UiLayout.Place(cooldown, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -3f), new Vector2(112f, 20f));
+
+                SpellIndicator indicator = new(panel, cooldown, name, core, charge, spell);
+                spellIndicators.Add(spell.Id, indicator);
+                orderedSpellIndicators.Add(indicator);
+            }
+        }
+
+        /// <summary>Packs the unlocked spells into centered rows, then moves the experience bar below them.</summary>
+        private void LayoutSpellIndicators()
+        {
+            List<SpellIndicator> unlocked = orderedSpellIndicators.FindAll(indicator => indicator.IsUnlocked);
+            int rows = 0;
+            if (unlocked.Count > 0)
+            {
+                float availableWidth = Mathf.Max(
+                    SpellPanelWidth,
+                    statsCanvas.GetViewport().GetVisibleRect().Size.X - (UiTheme.Margin * 2f));
+                int columns = Math.Min(
+                    unlocked.Count,
+                    Math.Min(
+                        MaxSpellColumns,
+                        Math.Max(1, Mathf.FloorToInt((availableWidth + SpellPanelGap) / (SpellPanelWidth + SpellPanelGap)))));
+                float rowWidth = (columns * SpellPanelWidth) + ((columns - 1) * SpellPanelGap);
+                for (int i = 0; i < unlocked.Count; i++)
+                {
+                    float x = (-rowWidth / 2f) + (SpellPanelWidth / 2f) + ((i % columns) * (SpellPanelWidth + SpellPanelGap));
+                    float y = UiTheme.Margin + ((i / columns) * (SpellPanelHeight + SpellPanelGap));
+                    unlocked[i].Place(new Vector2(x, y), new Vector2(SpellPanelWidth, SpellPanelHeight));
+                }
+
+                rows = Mathf.CeilToInt((float)unlocked.Count / columns);
             }
 
-            return Mathf.CeilToInt((float)spells.Count / columns);
+            UiLayout.Place(
+                progressionPanel,
+                new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f),
+                new Vector2(0f, UiTheme.Margin + (rows * (SpellPanelHeight + SpellPanelGap))),
+                new Vector2(ExperienceBarWidth + 32f, 48f));
         }
 
         private void AddHealthIcon()
@@ -323,49 +334,49 @@ namespace GameHub.Survivor
 
         private sealed class SpellIndicator
         {
+            private readonly Panel panel;
             private readonly Label cooldownLabel;
             private readonly Label nameLabel;
             private readonly TextureRect icon;
             private readonly TextureRect charge;
             private readonly SurvivorSpellDefinition definition;
-            private bool isUnlocked;
 
             public SpellIndicator(
+                Panel panel,
                 Label cooldownLabel,
                 Label nameLabel,
                 TextureRect icon,
                 TextureRect charge,
-                SurvivorSpellDefinition definition,
-                bool isUnlocked)
+                SurvivorSpellDefinition definition)
             {
+                this.panel = panel;
                 this.cooldownLabel = cooldownLabel;
                 this.nameLabel = nameLabel;
                 this.icon = icon;
                 this.charge = charge;
                 this.definition = definition;
-                this.isUnlocked = isUnlocked;
-                SetUnlocked(isUnlocked);
+                SetUnlocked(definition.StartsUnlocked);
                 SetCooldown(0f, 1f);
             }
 
+            public bool IsUnlocked => panel.Visible;
+
             public void SetUnlocked(bool unlocked)
             {
-                isUnlocked = unlocked;
-                nameLabel.SelfModulate = unlocked ? Colors.White : UiTheme.TextFaint;
+                panel.Visible = unlocked;
+            }
+
+            public void Place(Vector2 position, Vector2 size)
+            {
+                UiLayout.Place(panel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), position, size);
             }
 
             public void SetCooldown(float remaining, float duration)
             {
-                nameLabel.Text = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
-                if (!isUnlocked)
-                {
-                    cooldownLabel.Text = SurvivorLocalization.Text("LOCKED", "VERROUILL\u00c9");
-                    cooldownLabel.SelfModulate = UiTheme.TextDim;
-                    icon.SelfModulate = UiTheme.TextFaint;
-                    UiLayout.SetSize(charge, Vector2.Zero);
+                if (!IsUnlocked)
                     return;
-                }
 
+                nameLabel.Text = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
                 float cooldown = Mathf.Clamp(remaining, 0f, duration);
                 bool ready = cooldown <= 0f;
                 cooldownLabel.Text = ready
