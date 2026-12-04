@@ -34,6 +34,8 @@ namespace GameHub.Survivor
 
         public SurvivorSound? ImpactSound { get; }
 
+        public bool CanCast => controller.CanCastNow;
+
         public string SpellId { get; }
 
         public float EffectMultiplier { get; }
@@ -68,6 +70,20 @@ namespace GameHub.Survivor
             bool critical = GD.Randf() < stats.CriticalChance;
             int damage = ScaleDamage(baseDamage);
             return critical ? (damage * CriticalMultiplier, true) : (damage, false);
+        }
+
+        public SurvivorSpellContext Scaled(float damage, float area, SurvivorSound? impactSound)
+        {
+            return new SurvivorSpellContext(
+                controller,
+                Caster,
+                entityOwner,
+                stats,
+                SpellId,
+                DamageMultiplier / stats.DamageMultiplier * damage,
+                AreaMultiplier / stats.AreaMultiplier * area,
+                EffectMultiplier,
+                impactSound ?? ImpactSound);
         }
 
         public int ScaleDamage(int baseDamage)

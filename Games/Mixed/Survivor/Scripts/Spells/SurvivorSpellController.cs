@@ -51,6 +51,8 @@ namespace GameHub.Survivor
 
         public bool AutoCast { get; set; }
 
+        public bool CanCastNow => isActive && manager.IsPlaying;
+
         public string ChoosePrompt => $"\"{CultureInfo.InvariantCulture.TextInfo.ToTitleCase(chooseCommand)}\"";
 
         public event Action<SurvivorSpellDefinition>? SpellChanged;
