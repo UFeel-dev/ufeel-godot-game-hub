@@ -1,25 +1,27 @@
-[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Shockwave/Shockwave.tscn" id="1_shockwave"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="2_survivorhit"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorStrikeSpellEffect.cs" id="3_survivorstrikespelleffect"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="4_survivorspelldefinition"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/Stun.tres" id="2_stun"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="3_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorStrikeSpellEffect.cs" id="4_survivorstrikespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="5_survivorspelldefinition"]
 
 [sub_resource type="Resource" id="SurvivorHit_shockwave"]
-script = ExtResource("2_survivorhit")
-ShakeStrength = 0.35
-Damage = 1
-RepulseStrength = 750.0
+script = ExtResource("3_survivorhit")
+ShakeStrength = 0.4
+Damage = 2
+RepulseStrength = 250.0
+Statuses = Array[SurvivorStatus]([ExtResource("2_stun")])
 
 [sub_resource type="Resource" id="SurvivorStrikeSpellEffect_shockwave"]
-script = ExtResource("3_survivorstrikespelleffect")
+script = ExtResource("4_survivorstrikespelleffect")
 strikeScene = ExtResource("1_shockwave")
-activeDuration = 0.25
-startScale = 0.25
+activeDuration = 0.2
+startScale = 0.3
 hit = SubResource("SurvivorHit_shockwave")
 
 [resource]
-script = ExtResource("4_survivorspelldefinition")
+script = ExtResource("5_survivorspelldefinition")
 Id = "shockwave"
 DisplayName = "Shockwave"
 FrenchDisplayName = "Onde de choc"
@@ -28,6 +30,6 @@ EnglishCommandPhrases = Array[String](["shockwave"])
 FrenchCommandPhrases = Array[String](["onde de choc"])
 GermanCommandPhrases = Array[String](["schockwelle"])
 Effect = SubResource("SurvivorStrikeSpellEffect_shockwave")
-CooldownSeconds = 6.0
+CooldownSeconds = 7.0
 IconColor = Color(0.95, 0.85, 0.55, 1)
 CastPitch = 0.75

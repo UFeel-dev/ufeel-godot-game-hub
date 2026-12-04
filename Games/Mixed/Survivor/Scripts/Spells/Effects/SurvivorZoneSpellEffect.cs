@@ -14,6 +14,8 @@ namespace GameHub.Survivor
         [Export] private SurvivorHit? tickHit;
         [Export(PropertyHint.Range, "0,2000,1,or_greater")] private float pullSpeed;
         [Export] private SurvivorHit? expirationHit;
+        [Export] private bool followCaster;
+        [Export(PropertyHint.Range, "0,500,1,or_greater")] private float driftSpeed;
 
         public override string? ValidationError()
         {
@@ -24,9 +26,10 @@ namespace GameHub.Survivor
                 !SurvivorValidation.IsNonNegative(castDistance) ||
                 !SurvivorValidation.IsPositive(duration) ||
                 !SurvivorValidation.IsPositive(tickInterval) ||
-                !SurvivorValidation.IsNonNegative(pullSpeed))
+                !SurvivorValidation.IsNonNegative(pullSpeed) ||
+                !SurvivorValidation.IsNonNegative(driftSpeed))
             {
-                return "zone effect needs a non-negative auto-aim range, cast distance, and pull speed, and a positive duration and tick interval";
+                return "zone effect needs a non-negative auto-aim range, cast distance, pull speed, and drift speed, and a positive duration and tick interval";
             }
 
             return tickHit?.ValidationError() ?? expirationHit?.ValidationError();
@@ -45,7 +48,9 @@ namespace GameHub.Survivor
             if (zone == null)
                 return false;
 
-            zone.Initialize(context, duration, tickInterval, tickHit, pullSpeed, expirationHit);
+            zone.Initialize(
+                context,
+                new SurvivorZoneSettings(duration, tickInterval, tickHit, pullSpeed, expirationHit, followCaster, driftSpeed));
             context.SpawnRunEntity(zone, globalPosition);
             return true;
         }

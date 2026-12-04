@@ -37,7 +37,7 @@ namespace GameHub.Survivor
             if (pullDistance > 0f && !Pull(context, target, toTarget, pullDistance))
                 return false;
 
-            SurvivorBeam.Spawn(context, new[] { origin, target.GlobalPosition }, ropeColor);
+            SurvivorBeam.Spawn(context, new[] { origin, target.GlobalPosition }, ropeColor, jagged: false);
             hit?.Apply(context, target, origin);
             return true;
         }
@@ -45,7 +45,7 @@ namespace GameHub.Survivor
         private bool Pull(SurvivorSpellContext context, SurvivorEnemyBase target, Vector2 toTarget, float pullDistance)
         {
             if (mode == SurvivorGrappleMode.PullCaster)
-                return SurvivorDashMotion.TryStart(context, toTarget.Normalized() * pullDistance, pullDuration);
+                return SurvivorDashMotion.TryStart(context, toTarget.Normalized() * pullDistance, pullDuration, ropeColor);
 
             target.LaunchToward(target.GlobalPosition - (toTarget.Normalized() * pullDistance));
             return true;

@@ -1,25 +1,72 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_script"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_strike"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Visuals/SurvivorSpin.cs" id="2_spin"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Visuals/SurvivorGlowSprite.cs" id="3_glow"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_arcanenova"]
-radius = 150
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 150.0
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_2"]
+blend_mode = 1
 
 [node name="ArcaneNova" type="Area2D"]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("1_script")
+script = ExtResource("1_strike")
 
 [node name="Collision" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_arcanenova")
+shape = SubResource("CircleShape2D_1")
 
 [node name="Fill" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(150, 0, 147.1, 29.3, 138.6, 57.4, 124.7, 83.3, 106.1, 106.1, 83.3, 124.7, 57.4, 138.6, 29.3, 147.1, 0, 150, -29.3, 147.1, -57.4, 138.6, -83.3, 124.7, -106.1, 106.1, -124.7, 83.3, -138.6, 57.4, -147.1, 29.3, -150, 0, -147.1, -29.3, -138.6, -57.4, -124.7, -83.3, -106.1, -106.1, -83.3, -124.7, -57.4, -138.6, -29.3, -147.1, -0, -150, 29.3, -147.1, 57.4, -138.6, 83.3, -124.7, 106.1, -106.1, 124.7, -83.3, 138.6, -57.4, 147.1, -29.3)
-color = Color(0.35, 0.72, 1, 0.14)
+polygon = PackedVector2Array(150, 0, 148.2, 23.5, 142.7, 46.4, 133.7, 68.1, 121.4, 88.2, 106.1, 106.1, 88.2, 121.4, 68.1, 133.7, 46.4, 142.7, 23.5, 148.2, 0, 150, -23.5, 148.2, -46.4, 142.7, -68.1, 133.7, -88.2, 121.4, -106.1, 106.1, -121.4, 88.2, -133.7, 68.1, -142.7, 46.4, -148.2, 23.5, -150, 0, -148.2, -23.5, -142.7, -46.4, -133.7, -68.1, -121.4, -88.2, -106.1, -106.1, -88.2, -121.4, -68.1, -133.7, -46.4, -142.7, -23.5, -148.2, -0, -150, 23.5, -148.2, 46.4, -142.7, 68.1, -133.7, 88.2, -121.4, 106.1, -106.1, 121.4, -88.2, 133.7, -68.1, 142.7, -46.4, 148.2, -23.5)
+color = Color(0.35, 0.72, 1, 0.12)
 
 [node name="Outline" type="Line2D" parent="."]
-points = PackedVector2Array(150, 0, 147.1, 29.3, 138.6, 57.4, 124.7, 83.3, 106.1, 106.1, 83.3, 124.7, 57.4, 138.6, 29.3, 147.1, 0, 150, -29.3, 147.1, -57.4, 138.6, -83.3, 124.7, -106.1, 106.1, -124.7, 83.3, -138.6, 57.4, -147.1, 29.3, -150, 0, -147.1, -29.3, -138.6, -57.4, -124.7, -83.3, -106.1, -106.1, -83.3, -124.7, -57.4, -138.6, -29.3, -147.1, -0, -150, 29.3, -147.1, 57.4, -138.6, 83.3, -124.7, 106.1, -106.1, 124.7, -83.3, 138.6, -57.4, 147.1, -29.3)
+points = PackedVector2Array(150, 0, 148.2, 23.5, 142.7, 46.4, 133.7, 68.1, 121.4, 88.2, 106.1, 106.1, 88.2, 121.4, 68.1, 133.7, 46.4, 142.7, 23.5, 148.2, 0, 150, -23.5, 148.2, -46.4, 142.7, -68.1, 133.7, -88.2, 121.4, -106.1, 106.1, -121.4, 88.2, -133.7, 68.1, -142.7, 46.4, -148.2, 23.5, -150, 0, -148.2, -23.5, -142.7, -46.4, -133.7, -68.1, -121.4, -88.2, -106.1, -106.1, -88.2, -121.4, -68.1, -133.7, -46.4, -142.7, -23.5, -148.2, -0, -150, 23.5, -148.2, 46.4, -142.7, 68.1, -133.7, 88.2, -121.4, 106.1, -106.1, 121.4, -88.2, 133.7, -68.1, 142.7, -46.4, 148.2, -23.5)
 closed = true
-width = 3.0
-default_color = Color(0.35, 0.72, 1, 0.65)
+width = 5.0
+default_color = Color(0.45, 0.8, 1, 0.85)
+
+[node name="Runes" type="Node2D" parent="."]
+script = ExtResource("2_spin")
+degreesPerSecond = 180.0
+
+[node name="Rune0" type="Polygon2D" parent="Runes"]
+polygon = PackedVector2Array(137, 0, 128, 6, 119, 0, 128, -6)
+color = Color(0.7, 0.9, 1, 0.9)
+
+[node name="Rune1" type="Polygon2D" parent="Runes"]
+polygon = PackedVector2Array(96.9, 96.9, 86.3, 94.8, 84.1, 84.1, 94.8, 86.3)
+color = Color(0.7, 0.9, 1, 0.9)
+
+[node name="Rune2" type="Polygon2D" parent="Runes"]
+polygon = PackedVector2Array(0, 137, -6, 128, 0, 119, 6, 128)
+color = Color(0.7, 0.9, 1, 0.9)
+
+[node name="Rune3" type="Polygon2D" parent="Runes"]
+polygon = PackedVector2Array(-96.9, 96.9, -94.8, 86.3, -84.1, 84.1, -86.3, 94.8)
+color = Color(0.7, 0.9, 1, 0.9)
+
+[node name="Rune4" type="Polygon2D" parent="Runes"]
+polygon = PackedVector2Array(-137, 0, -128, -6, -119, 0, -128, 6)
+color = Color(0.7, 0.9, 1, 0.9)
+
+[node name="Rune5" type="Polygon2D" parent="Runes"]
+polygon = PackedVector2Array(-96.9, -96.9, -86.3, -94.8, -84.1, -84.1, -94.8, -86.3)
+color = Color(0.7, 0.9, 1, 0.9)
+
+[node name="Rune6" type="Polygon2D" parent="Runes"]
+polygon = PackedVector2Array(-0, -137, 6, -128, -0, -119, -6, -128)
+color = Color(0.7, 0.9, 1, 0.9)
+
+[node name="Rune7" type="Polygon2D" parent="Runes"]
+polygon = PackedVector2Array(96.9, -96.9, 94.8, -86.3, 84.1, -84.1, 86.3, -94.8)
+color = Color(0.7, 0.9, 1, 0.9)
+
+[node name="Glow" type="Sprite2D" parent="."]
+material = SubResource("CanvasItemMaterial_2")
+scale = Vector2(0.9375, 0.9375)
+self_modulate = Color(0.35, 0.72, 1, 0.5)
+script = ExtResource("3_glow")

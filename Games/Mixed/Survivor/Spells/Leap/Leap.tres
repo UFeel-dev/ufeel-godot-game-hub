@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="SurvivorHit_leap_impact"]
 script = ExtResource("2_survivorhit")
 ShakeStrength = 0.4
-Damage = 3
+Damage = 4
 RepulseStrength = 500.0
 
 [sub_resource type="Resource" id="SurvivorStrikeSpellEffect_leap_impact"]
@@ -23,6 +23,7 @@ script = ExtResource("4_survivordashspelleffect")
 distance = 240.0
 duration = 0.45
 invulnerable = true
+afterimageColor = Color(0.95, 0.8, 0.5, 0.5)
 landingStrike = SubResource("SurvivorStrikeSpellEffect_leap_impact")
 
 [resource]

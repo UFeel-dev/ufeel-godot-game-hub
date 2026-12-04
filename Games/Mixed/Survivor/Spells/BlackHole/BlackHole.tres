@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="SurvivorHit_black_hole"]
 script = ExtResource("3_survivorhit")
 ShakeStrength = 0.6
-Damage = 4
+Damage = 5
 Statuses = Array[SurvivorStatus]([ExtResource("2_mark")])
 
 [sub_resource type="Resource" id="SurvivorZoneSpellEffect_black_hole"]
@@ -18,7 +18,7 @@ zoneScene = ExtResource("1_blackhole")
 autoAimRange = 450.0
 castDistance = 200.0
 duration = 2.5
-pullSpeed = 260.0
+pullSpeed = 280.0
 expirationHit = SubResource("SurvivorHit_black_hole")
 
 [resource]

@@ -40,7 +40,7 @@ namespace GameHub.Survivor
             }
 
             if (arcPoints.Count > 1)
-                SurvivorBeam.Spawn(hit.Context, arcPoints, arcColor);
+                SurvivorBeam.Spawn(hit.Context, arcPoints, arcColor, jagged: true);
         }
     }
 }

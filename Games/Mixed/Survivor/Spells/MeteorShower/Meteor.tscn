@@ -1,25 +1,32 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_script"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_strike"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Visuals/SurvivorFallingMeteor.cs" id="2_meteor"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_meteor"]
-radius = 55
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 55.0
 
 [node name="Meteor" type="Area2D"]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("1_script")
+script = ExtResource("1_strike")
+activationBurstRadius = 75.0
+burstColor = Color(1, 0.55, 0.15, 1)
 
 [node name="Collision" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_meteor")
+shape = SubResource("CircleShape2D_1")
 
 [node name="Fill" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(55, 0, 53.9, 10.7, 50.8, 21, 45.7, 30.6, 38.9, 38.9, 30.6, 45.7, 21, 50.8, 10.7, 53.9, 0, 55, -10.7, 53.9, -21, 50.8, -30.6, 45.7, -38.9, 38.9, -45.7, 30.6, -50.8, 21, -53.9, 10.7, -55, 0, -53.9, -10.7, -50.8, -21, -45.7, -30.6, -38.9, -38.9, -30.6, -45.7, -21, -50.8, -10.7, -53.9, -0, -55, 10.7, -53.9, 21, -50.8, 30.6, -45.7, 38.9, -38.9, 45.7, -30.6, 50.8, -21, 53.9, -10.7)
-color = Color(1, 0.55, 0.2, 0.45)
+polygon = PackedVector2Array(55, 0, 54.3, 8.6, 52.3, 17, 49, 25, 44.5, 32.3, 38.9, 38.9, 32.3, 44.5, 25, 49, 17, 52.3, 8.6, 54.3, 0, 55, -8.6, 54.3, -17, 52.3, -25, 49, -32.3, 44.5, -38.9, 38.9, -44.5, 32.3, -49, 25, -52.3, 17, -54.3, 8.6, -55, 0, -54.3, -8.6, -52.3, -17, -49, -25, -44.5, -32.3, -38.9, -38.9, -32.3, -44.5, -25, -49, -17, -52.3, -8.6, -54.3, -0, -55, 8.6, -54.3, 17, -52.3, 25, -49, 32.3, -44.5, 38.9, -38.9, 44.5, -32.3, 49, -25, 52.3, -17, 54.3, -8.6)
+color = Color(1, 0.4, 0.1, 0.4)
 
 [node name="Outline" type="Line2D" parent="."]
-points = PackedVector2Array(55, 0, 53.9, 10.7, 50.8, 21, 45.7, 30.6, 38.9, 38.9, 30.6, 45.7, 21, 50.8, 10.7, 53.9, 0, 55, -10.7, 53.9, -21, 50.8, -30.6, 45.7, -38.9, 38.9, -45.7, 30.6, -50.8, 21, -53.9, 10.7, -55, 0, -53.9, -10.7, -50.8, -21, -45.7, -30.6, -38.9, -38.9, -30.6, -45.7, -21, -50.8, -10.7, -53.9, -0, -55, 10.7, -53.9, 21, -50.8, 30.6, -45.7, 38.9, -38.9, 45.7, -30.6, 50.8, -21, 53.9, -10.7)
+points = PackedVector2Array(55, 0, 54.3, 8.6, 52.3, 17, 49, 25, 44.5, 32.3, 38.9, 38.9, 32.3, 44.5, 25, 49, 17, 52.3, 8.6, 54.3, 0, 55, -8.6, 54.3, -17, 52.3, -25, 49, -32.3, 44.5, -38.9, 38.9, -44.5, 32.3, -49, 25, -52.3, 17, -54.3, 8.6, -55, 0, -54.3, -8.6, -52.3, -17, -49, -25, -44.5, -32.3, -38.9, -38.9, -32.3, -44.5, -25, -49, -17, -52.3, -8.6, -54.3, -0, -55, 8.6, -54.3, 17, -52.3, 25, -49, 32.3, -44.5, 38.9, -38.9, 44.5, -32.3, 49, -25, 52.3, -17, 54.3, -8.6)
 closed = true
 width = 3.0
 default_color = Color(1, 0.75, 0.35, 0.95)
+
+[node name="Rock" type="Node2D" parent="."]
+script = ExtResource("2_meteor")
+rockRadius = 18.0

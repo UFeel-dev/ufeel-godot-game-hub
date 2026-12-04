@@ -7,30 +7,19 @@ namespace GameHub.Survivor
     {
         private const float FadeDuration = 0.25f;
 
+        [Export(PropertyHint.Range, "0,1000,1,or_greater")] private float expirationBurstRadius;
+        [Export] private Color burstColor = Colors.White;
+
         private SurvivorSpellContext context = null!;
-        private float duration;
-        private float tickInterval;
-        private SurvivorHit? tickHit;
-        private float pullSpeed;
-        private SurvivorHit? expirationHit;
+        private SurvivorZoneSettings settings;
         private float elapsed;
         private float tickTimer;
 
-        public void Initialize(
-            SurvivorSpellContext context,
-            float duration,
-            float tickInterval,
-            SurvivorHit? tickHit,
-            float pullSpeed,
-            SurvivorHit? expirationHit)
+        public void Initialize(SurvivorSpellContext context, SurvivorZoneSettings settings)
         {
             this.context = context;
-            this.duration = duration;
-            this.tickInterval = tickInterval;
-            this.tickHit = tickHit;
-            this.pullSpeed = pullSpeed;
-            this.expirationHit = expirationHit;
-            tickTimer = tickInterval;
+            this.settings = settings;
+            tickTimer = settings.TickInterval;
             Scale = Vector2.One * context.AreaMultiplier;
             Modulate = new Color(1f, 1f, 1f, 0f);
         }
@@ -42,24 +31,44 @@ namespace GameHub.Survivor
                 return;
 
             elapsed += deltaTime;
-            Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(Mathf.Min(elapsed, duration - elapsed) / FadeDuration, 0f, 1f));
+            Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(Mathf.Min(elapsed, settings.Duration - elapsed) / FadeDuration, 0f, 1f));
+            Move(deltaTime);
 
             Godot.Collections.Array<Node2D> bodies = GetOverlappingBodies();
-            if (pullSpeed > 0f)
+            if (settings.PullSpeed > 0f)
                 PullTowardCenter(bodies, deltaTime);
 
             tickTimer -= deltaTime;
             if (tickTimer <= 0f)
             {
-                tickTimer += tickInterval;
-                HitAll(tickHit, bodies);
+                tickTimer += settings.TickInterval;
+                HitAll(settings.TickHit, bodies);
             }
 
-            if (elapsed < duration)
+            if (elapsed < settings.Duration)
                 return;
 
-            HitAll(expirationHit, bodies);
+            HitAll(settings.ExpirationHit, bodies);
+            if (expirationBurstRadius > 0f)
+                SurvivorBurst.Spawn(GetParent(), GlobalPosition, expirationBurstRadius * Scale.X, burstColor, 0.45f);
+
             QueueFree();
+        }
+
+        private void Move(float deltaTime)
+        {
+            if (settings.FollowCaster)
+            {
+                GlobalPosition = context.Caster.GlobalPosition;
+                return;
+            }
+
+            if (settings.DriftSpeed <= 0f)
+                return;
+
+            SurvivorEnemyBase? target = SurvivorTargeting.FindNearestEnemy(GetTree(), GlobalPosition, float.PositiveInfinity);
+            if (target != null)
+                GlobalPosition = GlobalPosition.MoveToward(target.GlobalPosition, settings.DriftSpeed * deltaTime);
         }
 
         private void PullTowardCenter(Godot.Collections.Array<Node2D> bodies, float deltaTime)
@@ -67,7 +76,7 @@ namespace GameHub.Survivor
             foreach (Node2D body in bodies)
             {
                 if (body is SurvivorEnemyBase enemy)
-                    enemy.Pull(((GlobalPosition - enemy.GlobalPosition) / deltaTime).LimitLength(pullSpeed));
+                    enemy.Pull(((GlobalPosition - enemy.GlobalPosition) / deltaTime).LimitLength(settings.PullSpeed));
             }
         }
 

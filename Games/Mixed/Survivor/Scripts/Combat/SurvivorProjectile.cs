@@ -5,6 +5,9 @@ namespace GameHub.Survivor
 {
     public partial class SurvivorProjectile : Area2D
     {
+        [Export(PropertyHint.Range, "0,500,1,or_greater")] private float impactBurstRadius;
+        [Export] private Color burstColor = Colors.White;
+
         private SurvivorSpellContext context = null!;
         private SurvivorHit hit = null!;
         private Vector2 velocity;
@@ -53,6 +56,9 @@ namespace GameHub.Survivor
                 return;
 
             hit.Apply(context, enemy, GlobalPosition);
+            if (impactBurstRadius > 0f)
+                SurvivorBurst.Spawn(GetParent(), GlobalPosition, impactBurstRadius, burstColor, 0.25f);
+
             hitsLeft--;
             if (hitsLeft == 0)
                 QueueFree();

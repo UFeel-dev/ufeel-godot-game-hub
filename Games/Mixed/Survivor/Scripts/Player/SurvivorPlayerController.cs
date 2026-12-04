@@ -12,6 +12,9 @@ namespace GameHub.Survivor
         private const float GazeDeadZone = 0.1f;
         private const float MouseStopDistance = 16f;
         private const float ArenaMargin = 64f;
+        private const float HasteAfterimageInterval = 0.07f;
+
+        private static readonly Color HasteAfterimageColor = new(1f, 0.9f, 0.35f, 0.5f);
         private const float ShakeDecay = 2.5f;
         private const float MaximumShakeOffset = 18f;
 
@@ -51,6 +54,7 @@ namespace GameHub.Survivor
 
         private Vector2 knockbackVelocity;
         private float hitFlashRemaining;
+        private float hasteAfterimageTimer;
         private float shake;
         private SurvivorGameManager? manager;
         private Vector2 gazeDirection;
@@ -143,6 +147,7 @@ namespace GameHub.Survivor
             Velocity = (movement * MovementSpeed) + knockbackVelocity;
             MoveAndSlide();
             knockbackVelocity = knockbackVelocity.MoveToward(Vector2.Zero, 1050f * deltaTime);
+            LeaveHasteAfterimage(deltaTime, movement);
         }
 
         public void ResetForRun(Vector2 position)
@@ -253,6 +258,16 @@ namespace GameHub.Survivor
                 return HitFlashTint;
 
             return Buffs.IsInvulnerable ? InvulnerableTint : Colors.White;
+        }
+
+        private void LeaveHasteAfterimage(float deltaTime, Vector2 movement)
+        {
+            hasteAfterimageTimer -= deltaTime;
+            if (Buffs.MoveSpeedMultiplier <= 1f || movement.LengthSquared() <= 0f || hasteAfterimageTimer > 0f)
+                return;
+
+            hasteAfterimageTimer = HasteAfterimageInterval;
+            SurvivorAfterimage.Spawn(GetParent(), GlobalPosition, HasteAfterimageColor);
         }
     }
 }

@@ -17,6 +17,7 @@ autoAimRange = 450.0
 castDistance = 140.0
 duration = 6.0
 tickInterval = 0.5
+driftSpeed = 45.0
 tickHit = SubResource("SurvivorHit_toxic_cloud")
 
 [resource]
@@ -29,6 +30,6 @@ EnglishCommandPhrases = Array[String](["toxic cloud"])
 FrenchCommandPhrases = Array[String](["nuage toxique"])
 GermanCommandPhrases = Array[String](["giftwolke"])
 Effect = SubResource("SurvivorZoneSpellEffect_toxic_cloud")
-CooldownSeconds = 12.0
+CooldownSeconds = 11.0
 IconColor = Color(0.5, 1, 0.35, 1)
 CastPitch = 0.95

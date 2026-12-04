@@ -1,25 +1,48 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorZone.cs" id="1_script"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorZone.cs" id="1_zone"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Visuals/SurvivorSpin.cs" id="2_spin"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Visuals/SurvivorGlowParticles.cs" id="3_particles"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_toxiccloud"]
-radius = 120
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 120.0
+
+[sub_resource type="Gradient" id="Gradient_2"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(0.6, 1, 0.4, 0, 0.6, 1, 0.4, 0.7, 0.4, 0.8, 0.2, 0)
 
 [node name="ToxicCloud" type="Area2D"]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("1_script")
+script = ExtResource("1_zone")
 
 [node name="Collision" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_toxiccloud")
+shape = SubResource("CircleShape2D_1")
 
-[node name="Fill" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(120, 0, 117.7, 23.4, 110.9, 45.9, 99.8, 66.7, 84.9, 84.9, 66.7, 99.8, 45.9, 110.9, 23.4, 117.7, 0, 120, -23.4, 117.7, -45.9, 110.9, -66.7, 99.8, -84.9, 84.9, -99.8, 66.7, -110.9, 45.9, -117.7, 23.4, -120, 0, -117.7, -23.4, -110.9, -45.9, -99.8, -66.7, -84.9, -84.9, -66.7, -99.8, -45.9, -110.9, -23.4, -117.7, -0, -120, 23.4, -117.7, 45.9, -110.9, 66.7, -99.8, 84.9, -84.9, 99.8, -66.7, 110.9, -45.9, 117.7, -23.4)
-color = Color(0.5, 1, 0.35, 0.25)
+[node name="Wobble" type="Node2D" parent="."]
+script = ExtResource("2_spin")
+degreesPerSecond = 30.0
 
-[node name="Outline" type="Line2D" parent="."]
-points = PackedVector2Array(120, 0, 117.7, 23.4, 110.9, 45.9, 99.8, 66.7, 84.9, 84.9, 66.7, 99.8, 45.9, 110.9, 23.4, 117.7, 0, 120, -23.4, 117.7, -45.9, 110.9, -66.7, 99.8, -84.9, 84.9, -99.8, 66.7, -110.9, 45.9, -117.7, 23.4, -120, 0, -117.7, -23.4, -110.9, -45.9, -99.8, -66.7, -84.9, -84.9, -66.7, -99.8, -45.9, -110.9, -23.4, -117.7, -0, -120, 23.4, -117.7, 45.9, -110.9, 66.7, -99.8, 84.9, -84.9, 99.8, -66.7, 110.9, -45.9, 117.7, -23.4)
-closed = true
-width = 3.0
-default_color = Color(0.6, 1, 0.45, 0.75)
+[node name="Cloud" type="Polygon2D" parent="Wobble"]
+polygon = PackedVector2Array(138, 0, 114.2, 30, 120.3, 71.1, 75.4, 76.2, 55.1, 95.5, 31.4, 121.6, 0, 100.2, -30.7, 112.3, -62.5, 122.9, -92.2, 86.7, -110.1, 64.9, -98.9, 36.1, -134.3, 0, -130.5, -30.4, -101.8, -52.3, -90.4, -72.7, -51.5, -94.6, -27.7, -111.1, -0, -100.1, 27.6, -100.9, 58, -87.6, 97.9, -89.8, 92.3, -55.6, 111.4, -30)
+color = Color(0.4, 0.85, 0.25, 0.28)
+
+[node name="Core" type="Polygon2D" parent="Wobble"]
+polygon = PackedVector2Array(69.1, 0, 91, 20.5, 68.9, 34, 48.5, 53.4, 36.6, 77.5, 18.2, 64, 0, 80.8, -18.1, 78.5, -33.2, 70, -66.3, 64, -74.2, 36.6, -73.6, 18.2, -87.8, 0, -85, -19.4, -62.4, -44.5, -66.4, -63.7, -44.4, -77.2, -22.5, -69.7, -0, -75.8, 17.2, -64.1, 36.8, -63.3, 60.5, -65.9, 68, -46.3, 90.9, -24.1)
+color = Color(0.55, 1, 0.35, 0.22)
+
+[node name="Bubbles" type="CPUParticles2D" parent="."]
+color_ramp = SubResource("Gradient_2")
+amount = 40
+lifetime = 1.4
+emission_shape = 1
+emission_sphere_radius = 100.0
+direction = Vector2(0, -1)
+spread = 30.0
+gravity = Vector2(0, -20)
+initial_velocity_min = 5.0
+initial_velocity_max = 20.0
+scale_amount_min = 0.1
+scale_amount_max = 0.28
+script = ExtResource("3_particles")

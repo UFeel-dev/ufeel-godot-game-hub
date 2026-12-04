@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="SurvivorHit_grapple"]
 script = ExtResource("1_survivorhit")
-Damage = 1
+Damage = 2
 
 [sub_resource type="Resource" id="SurvivorGrappleSpellEffect_grapple"]
 script = ExtResource("2_survivorgrapplespelleffect")
@@ -26,6 +26,6 @@ EnglishCommandPhrases = Array[String](["grapple"])
 FrenchCommandPhrases = Array[String](["grappin"])
 GermanCommandPhrases = Array[String](["enterhaken"])
 Effect = SubResource("SurvivorGrappleSpellEffect_grapple")
-CooldownSeconds = 6.0
+CooldownSeconds = 5.0
 IconColor = Color(0.85, 0.75, 0.55, 1)
 CastPitch = 1.2

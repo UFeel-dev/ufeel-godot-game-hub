@@ -5,9 +5,10 @@
 
 [sub_resource type="Resource" id="SurvivorDashSpellEffect_dash"]
 script = ExtResource("1_survivordashspelleffect")
-distance = 220.0
+distance = 240.0
 duration = 0.18
 invulnerable = true
+afterimageColor = Color(0.4, 0.95, 0.8, 0.6)
 
 [resource]
 script = ExtResource("2_survivorspelldefinition")
@@ -19,6 +20,6 @@ EnglishCommandPhrases = Array[String](["dash"])
 FrenchCommandPhrases = Array[String](["ruée"])
 GermanCommandPhrases = Array[String](["ansturm"])
 Effect = SubResource("SurvivorDashSpellEffect_dash")
-CooldownSeconds = 4.0
+CooldownSeconds = 3.5
 IconColor = Color(0.4, 0.95, 0.8, 1)
 CastPitch = 1.35

@@ -1,25 +1,92 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_script"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorStrike.cs" id="1_strike"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/Visuals/SurvivorGlowParticles.cs" id="2_particles"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_shockwave"]
-radius = 150
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 140.0
+
+[sub_resource type="Gradient" id="Gradient_2"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.85, 0.75, 0.5, 1, 0.6, 0.5, 0.3, 0)
 
 [node name="Shockwave" type="Area2D"]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("1_script")
+script = ExtResource("1_strike")
+activationBurstRadius = 140.0
+burstColor = Color(1, 0.9, 0.45, 1)
 
 [node name="Collision" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_shockwave")
+shape = SubResource("CircleShape2D_1")
 
 [node name="Fill" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(150, 0, 147.1, 29.3, 138.6, 57.4, 124.7, 83.3, 106.1, 106.1, 83.3, 124.7, 57.4, 138.6, 29.3, 147.1, 0, 150, -29.3, 147.1, -57.4, 138.6, -83.3, 124.7, -106.1, 106.1, -124.7, 83.3, -138.6, 57.4, -147.1, 29.3, -150, 0, -147.1, -29.3, -138.6, -57.4, -124.7, -83.3, -106.1, -106.1, -83.3, -124.7, -57.4, -138.6, -29.3, -147.1, -0, -150, 29.3, -147.1, 57.4, -138.6, 83.3, -124.7, 106.1, -106.1, 124.7, -83.3, 138.6, -57.4, 147.1, -29.3)
-color = Color(0.95, 0.85, 0.55, 0.25)
+polygon = PackedVector2Array(140, 0, 138.3, 21.9, 133.1, 43.3, 124.7, 63.6, 113.3, 82.3, 99, 99, 82.3, 113.3, 63.6, 124.7, 43.3, 133.1, 21.9, 138.3, 0, 140, -21.9, 138.3, -43.3, 133.1, -63.6, 124.7, -82.3, 113.3, -99, 99, -113.3, 82.3, -124.7, 63.6, -133.1, 43.3, -138.3, 21.9, -140, 0, -138.3, -21.9, -133.1, -43.3, -124.7, -63.6, -113.3, -82.3, -99, -99, -82.3, -113.3, -63.6, -124.7, -43.3, -133.1, -21.9, -138.3, -0, -140, 21.9, -138.3, 43.3, -133.1, 63.6, -124.7, 82.3, -113.3, 99, -99, 113.3, -82.3, 124.7, -63.6, 133.1, -43.3, 138.3, -21.9)
+color = Color(0.95, 0.85, 0.5, 0.18)
 
 [node name="Outline" type="Line2D" parent="."]
-points = PackedVector2Array(150, 0, 147.1, 29.3, 138.6, 57.4, 124.7, 83.3, 106.1, 106.1, 83.3, 124.7, 57.4, 138.6, 29.3, 147.1, 0, 150, -29.3, 147.1, -57.4, 138.6, -83.3, 124.7, -106.1, 106.1, -124.7, 83.3, -138.6, 57.4, -147.1, 29.3, -150, 0, -147.1, -29.3, -138.6, -57.4, -124.7, -83.3, -106.1, -106.1, -83.3, -124.7, -57.4, -138.6, -29.3, -147.1, -0, -150, 29.3, -147.1, 57.4, -138.6, 83.3, -124.7, 106.1, -106.1, 124.7, -83.3, 138.6, -57.4, 147.1, -29.3)
+points = PackedVector2Array(140, 0, 138.3, 21.9, 133.1, 43.3, 124.7, 63.6, 113.3, 82.3, 99, 99, 82.3, 113.3, 63.6, 124.7, 43.3, 133.1, 21.9, 138.3, 0, 140, -21.9, 138.3, -43.3, 133.1, -63.6, 124.7, -82.3, 113.3, -99, 99, -113.3, 82.3, -124.7, 63.6, -133.1, 43.3, -138.3, 21.9, -140, 0, -138.3, -21.9, -133.1, -43.3, -124.7, -63.6, -113.3, -82.3, -99, -99, -82.3, -113.3, -63.6, -124.7, -43.3, -133.1, -21.9, -138.3, -0, -140, 21.9, -138.3, 43.3, -133.1, 63.6, -124.7, 82.3, -113.3, 99, -99, 113.3, -82.3, 124.7, -63.6, 133.1, -43.3, 138.3, -21.9)
 closed = true
+width = 4.0
+default_color = Color(1, 0.92, 0.6, 0.9)
+
+[node name="Crack0" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, 19.5, -0.3, 38.2, -2.2, 58.3, -13.6, 80.6, -19.5, 102.6, -23.5, 123.6, -12.1, 147.3, -30.8)
+closed = false
 width = 3.0
-default_color = Color(1, 0.92, 0.65, 0.9)
+default_color = Color(0.4, 0.3, 0.15, 0.85)
+
+[node name="Crack1" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, 14.2, 19.7, 35.2, 32.7, 61.5, 44.3, 77.6, 66.8, 97, 73.7, 88.8, 112)
+closed = false
+width = 3.0
+default_color = Color(0.4, 0.3, 0.15, 0.85)
+
+[node name="Crack2" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, -3.5, 23.6, -5.2, 45.2, 4, 64, -13.6, 83.1, -3.2, 106.5, -10.4, 129.9)
+closed = false
+width = 3.0
+default_color = Color(0.4, 0.3, 0.15, 0.85)
+
+[node name="Crack3" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, -23.3, 11.5, -40.7, 22.3, -64.3, 26.7, -78.1, 54, -96.5, 75.9, -131.3, 61.2)
+closed = false
+width = 3.0
+default_color = Color(0.4, 0.3, 0.15, 0.85)
+
+[node name="Crack4" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, -22.7, -3.3, -43.7, -18.7, -64.4, -30.7, -85.8, -34.3, -109.8, -38.6, -126.2, -58.2)
+closed = false
+width = 3.0
+default_color = Color(0.4, 0.3, 0.15, 0.85)
+
+[node name="Crack5" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, 0.3, -22.7, 1.1, -41.3, 8.6, -65.3, -11.4, -91.3, 1.6, -113.9, -8, -131.9)
+closed = false
+width = 3.0
+default_color = Color(0.4, 0.3, 0.15, 0.85)
+
+[node name="Crack6" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, 7.1, -17.8, 17.8, -41.2, 31.4, -57.3, 34.9, -85.2, 60.7, -97.1, 86.2, -112.1)
+closed = false
+width = 3.0
+default_color = Color(0.4, 0.3, 0.15, 0.85)
+
+[node name="Debris" type="CPUParticles2D" parent="."]
+color_ramp = SubResource("Gradient_2")
+amount = 28
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+emission_shape = 1
+emission_sphere_radius = 20.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 160.0
+initial_velocity_max = 280.0
+damping_min = 300.0
+damping_max = 400.0
+scale_amount_min = 0.1
+scale_amount_max = 0.2
+script = ExtResource("2_particles")

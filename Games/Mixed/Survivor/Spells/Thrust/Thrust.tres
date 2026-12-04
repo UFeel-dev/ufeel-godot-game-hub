@@ -28,6 +28,6 @@ EnglishCommandPhrases = Array[String](["thrust"])
 FrenchCommandPhrases = Array[String](["estoc"])
 GermanCommandPhrases = Array[String](["stoß"])
 Effect = SubResource("SurvivorStrikeSpellEffect_thrust")
-CooldownSeconds = 3.0
+CooldownSeconds = 2.5
 IconColor = Color(0.55, 0.82, 1, 1)
 CastPitch = 1.15
