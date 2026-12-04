@@ -3,6 +3,7 @@ using GameHub.Common.Editor;
 using GameHub.Hub.Editor;
 using GameHub.Maze.Editor;
 using GameHub.RhythmGame.Editor;
+using GameHub.Survivor.Editor;
 using Godot;
 
 namespace GameHub.Tools
@@ -15,6 +16,7 @@ namespace GameHub.Tools
             ("Bake Common Sounds", GameSoundBaker.Bake),
             ("Bake Hub Sounds", HubSoundBaker.Bake),
             ("Bake Maze Sounds", MazeSoundBaker.Bake),
+            ("Bake Survivor Sounds", SurvivorSoundBaker.Bake),
             ("Add Rhythm Song", AddSongWindow.Open),
         };
 
