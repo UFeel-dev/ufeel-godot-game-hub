@@ -9,6 +9,8 @@ namespace GameHub.Survivor
         [Export] private SurvivorStatus? status;
         [Export] private PackedScene? warpScene;
 
+        public override bool DealsDamage => false;
+
         public override string? ValidationError()
         {
             return status == null || warpScene == null ? "slow time effect needs a status and a warp scene" : status.ValidationError();

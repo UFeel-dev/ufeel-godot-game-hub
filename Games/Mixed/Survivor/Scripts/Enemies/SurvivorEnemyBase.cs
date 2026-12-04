@@ -80,6 +80,8 @@ namespace GameHub.Survivor
         /// <summary>Gets the node the enemy moves toward and attacks: the player unless a decoy or a status redirects it.</summary>
         protected Node2D Target { get; private set; } = null!;
 
+        public bool IsConfused => Statuses.TargetOverride == SurvivorEnemyTarget.NearestEnemy;
+
         public override void _Ready()
         {
             Manager = GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager;
@@ -294,10 +296,10 @@ namespace GameHub.Survivor
             if (targetOverride == SurvivorEnemyTarget.NearestEnemy)
             {
                 confusedRetargetTimer -= deltaTime;
-                if (confusedRetargetTimer <= 0f || confusedTarget is not { IsAlive: true, RegistryIndex: >= 0 })
+                if (confusedRetargetTimer <= 0f || confusedTarget is not { IsAlive: true, RegistryIndex: >= 0, IsConfused: false })
                 {
                     confusedRetargetTimer = ConfusedRetargetInterval;
-                    confusedTarget = SurvivorTargeting.FindNearestEnemy(GlobalPosition, float.PositiveInfinity, enemy => enemy != this);
+                    confusedTarget = SurvivorTargeting.FindNearestEnemy(GlobalPosition, float.PositiveInfinity, SurvivorTargeting.IsClearHeaded);
                 }
 
                 return confusedTarget ?? (Node2D)Player!;

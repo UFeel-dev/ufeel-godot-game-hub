@@ -9,6 +9,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "1,3,0.05,or_greater")] private float moveSpeedMultiplier = 1.5f;
         [Export(PropertyHint.Range, "1,3,0.05,or_greater")] private float cooldownRateMultiplier = 1.5f;
 
+        public override bool DealsDamage => false;
+
         public override string? ValidationError()
         {
             return SurvivorValidation.IsPositive(duration) &&

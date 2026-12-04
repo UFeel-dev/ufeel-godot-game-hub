@@ -13,6 +13,8 @@ namespace GameHub.Survivor
         [Export] private SurvivorHit? hit;
         [Export] private Color ropeColor = new(0.85f, 0.75f, 0.55f, 1f);
 
+        public override bool DealsDamage => hit?.DealsDamage == true;
+
         public override string? ValidationError()
         {
             if (!SurvivorValidation.IsPositive(range) ||

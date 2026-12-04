@@ -11,6 +11,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "1,2000,1,or_greater")] private float radius = 260f;
         [Export(PropertyHint.Range, "0,2,0.01,or_greater")] private float interval = 0.15f;
 
+        public override bool DealsDamage => strike?.DealsDamage == true;
+
         public override string? ValidationError()
         {
             if (strike == null)

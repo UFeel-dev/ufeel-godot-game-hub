@@ -14,6 +14,8 @@ namespace GameHub.Survivor
 
         public override bool BlocksRegeneration => blocksRegeneration;
 
+        public override bool DealsDamage => true;
+
         public override string? ValidationError()
         {
             if (!SurvivorValidation.IsPositive(tickInterval) || damage <= 0 || damageWhileMoving < damage)

@@ -13,6 +13,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "0,5000,10")] private float radius = 900f;
         [Export] private Color flash = new(0.7f, 0.9f, 1f);
 
+        public override bool DealsDamage => hit?.DealsDamage == true || status?.DealsDamage == true;
+
         public override string? ValidationError()
         {
             if ((status == null && hit == null) || !SurvivorValidation.IsPositive(radius))

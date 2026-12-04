@@ -8,6 +8,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "1,20,1,or_greater")] private int absorbedDamage = 3;
         [Export(PropertyHint.Range, "0.1,60,0.1,or_greater")] private float duration = 8f;
 
+        public override bool DealsDamage => false;
+
         public override string? ValidationError()
         {
             return absorbedDamage > 0 && SurvivorValidation.IsPositive(duration)

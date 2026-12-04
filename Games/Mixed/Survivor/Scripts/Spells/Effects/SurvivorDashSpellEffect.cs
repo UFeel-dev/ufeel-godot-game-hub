@@ -19,6 +19,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "1,500,1,or_greater")] private float trailSpacing = 40f;
         [Export] private SurvivorStrikeSpellEffect? landingStrike;
 
+        public override bool DealsDamage => trail?.DealsDamage == true || landingStrike?.DealsDamage == true;
+
         public override string? ValidationError()
         {
             if (!SurvivorValidation.IsPositive(distance) ||

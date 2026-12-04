@@ -11,6 +11,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "0,500,1,or_greater")] private float enemyStopDistance = 48f;
         [Export] private SurvivorStrikeSpellEffect? flash;
 
+        public override bool DealsDamage => flash?.DealsDamage == true;
+
         public override string? ValidationError()
         {
             if (!SurvivorValidation.IsPositive(maxDistance) || !SurvivorValidation.IsNonNegative(enemyStopDistance))

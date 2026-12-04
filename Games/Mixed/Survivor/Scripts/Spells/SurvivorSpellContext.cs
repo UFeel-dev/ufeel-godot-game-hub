@@ -54,7 +54,7 @@ namespace GameHub.Survivor
 
         public SurvivorEnemyBase? FindNearestEnemy(float range)
         {
-            return range > 0f ? SurvivorTargeting.FindNearestEnemy(Caster.GlobalPosition, range) : null;
+            return range > 0f ? SurvivorTargeting.FindNearestThreat(Caster.GlobalPosition, range) : null;
         }
 
         /// <summary>Gets the direction to the nearest enemy within range, or the look direction when there is none.</summary>

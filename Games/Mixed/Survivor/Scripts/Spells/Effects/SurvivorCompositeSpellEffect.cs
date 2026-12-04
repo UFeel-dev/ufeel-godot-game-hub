@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace GameHub.Survivor
@@ -6,6 +7,8 @@ namespace GameHub.Survivor
     public partial class SurvivorCompositeSpellEffect : SurvivorSpellEffect
     {
         [Export] private Godot.Collections.Array<SurvivorSpellEffect> effects = new();
+
+        public override bool DealsDamage => effects.Any(effect => effect?.DealsDamage == true);
 
         public override string? ValidationError()
         {

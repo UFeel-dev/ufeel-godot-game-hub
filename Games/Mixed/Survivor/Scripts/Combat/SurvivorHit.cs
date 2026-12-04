@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace GameHub.Survivor
@@ -19,6 +20,8 @@ namespace GameHub.Survivor
         [Export] public Godot.Collections.Array<SurvivorStatus> Statuses { get; private set; } = new();
 
         [Export] public Godot.Collections.Array<SurvivorHitEffect> Effects { get; private set; } = new();
+
+        public bool DealsDamage => Damage > 0 || Effects.Count > 0 || Statuses.Any(status => status?.DealsDamage == true);
 
         public string? ValidationError()
         {

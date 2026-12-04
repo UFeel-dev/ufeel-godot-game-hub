@@ -17,6 +17,8 @@ namespace GameHub.Survivor
         [Export] private bool followCaster;
         [Export(PropertyHint.Range, "0,500,1,or_greater")] private float driftSpeed;
 
+        public override bool DealsDamage => tickHit?.DealsDamage == true || expirationHit?.DealsDamage == true;
+
         public override string? ValidationError()
         {
             if (zoneScene == null)

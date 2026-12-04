@@ -10,6 +10,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "0.1,20,0.05")] private float damageMultiplier = 1f;
         [Export(PropertyHint.Range, "0.1,5,0.05")] private float areaMultiplier = 1f;
 
+        public override bool DealsDamage => spell?.Effect?.DealsDamage == true;
+
         public override string? ValidationError()
         {
             if (spell?.Effect == null || !SurvivorValidation.IsPositive(damageMultiplier) || !SurvivorValidation.IsPositive(areaMultiplier))

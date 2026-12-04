@@ -14,6 +14,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "0.05,5,0.05")] private float hitInterval = 0.4f;
         [Export] private Color color = new(0.85f, 0.95f, 1f);
 
+        public override bool DealsDamage => hit?.DealsDamage == true;
+
         public override string? ValidationError()
         {
             if (hit == null || blades < 1 || !SurvivorValidation.IsPositive(radius) || !SurvivorValidation.IsPositive(angularSpeed) ||

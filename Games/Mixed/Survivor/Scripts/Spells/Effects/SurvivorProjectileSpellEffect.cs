@@ -13,6 +13,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "1,50,1,or_greater")] private int maxHits = 1;
         [Export] private SurvivorHit? hit;
 
+        public override bool DealsDamage => hit?.DealsDamage == true;
+
         public override string? ValidationError()
         {
             if (projectileScene == null || hit == null)

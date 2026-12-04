@@ -34,6 +34,8 @@ namespace GameHub.Survivor
 
         public virtual float TickInterval => 0f;
 
+        public virtual bool DealsDamage => false;
+
         public virtual string? ValidationError()
         {
             if (!SurvivorValidation.IsPositive(Duration) || MaxStacks < 1 || FreezeAtStacks < 0)

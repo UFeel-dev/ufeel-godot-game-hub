@@ -17,7 +17,8 @@ namespace GameHub.Survivor
             (float damage, float area, float effect) = SurvivorSpellLevels.PerLevel(spell.Role);
             List<string> english = new();
             List<string> french = new();
-            AddPart(english, french, damage, "damage", "de dégâts");
+            if (spell.Effect?.DealsDamage != false)
+                AddPart(english, french, damage, "damage", "de dégâts");
             AddPart(english, french, area, "area", "de zone");
             (string englishEffect, string frenchEffect) = spell.Role switch
             {

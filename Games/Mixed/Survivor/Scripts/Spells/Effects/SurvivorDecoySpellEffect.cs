@@ -12,6 +12,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "1,2000,1,or_greater")] private float attractRadius = 450f;
         [Export] private SurvivorStrikeSpellEffect? explosion;
 
+        public override bool DealsDamage => explosion?.DealsDamage == true;
+
         public override string? ValidationError()
         {
             if (decoyScene == null)

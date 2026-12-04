@@ -14,6 +14,8 @@ namespace GameHub.Survivor
         [Export(PropertyHint.Range, "0.05,1,0.05")] private float startScale = 1f;
         [Export] private SurvivorHit? hit;
 
+        public override bool DealsDamage => hit?.DealsDamage == true;
+
         public override string? ValidationError()
         {
             if (strikeScene == null)
