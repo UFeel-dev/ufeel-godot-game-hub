@@ -11,16 +11,41 @@ namespace GameHub.Survivor
 
         private const float GazeDeadZone = 0.1f;
         private const float MouseStopDistance = 16f;
+        private const float ArenaMargin = 64f;
+
+        private static readonly Color HitFlashTint = new(1f, 0.52f, 0.48f);
+        private static readonly Color InvulnerableTint = new(1f, 1f, 1f, 0.45f);
 
         [Export] private float moveSpeed = 240f;
         [Export] private Camera2D camera = null!;
         [Export] private Node2D facingMarker = null!;
+        [Export] private CanvasItem shieldVisual = null!;
 
         public Vector2 LookDirection { get; private set; } = Vector2.Right;
         public (float X, float Y)? GazePoint { get; private set; }
         public bool IsMouseControl { get; private set; }
 
-        public float MovementSpeed => moveSpeed + runMoveSpeedBonus;
+        public float MovementSpeed => (moveSpeed + runMoveSpeedBonus) * Buffs.MoveSpeedMultiplier;
+
+        public SurvivorPlayerBuffs Buffs { get; } = new();
+
+        public bool IsMovementOverridden { get; private set; }
+
+        /// <summary>Gets the world point the player aims at with the mouse or the gaze, if any.</summary>
+        public Vector2? AimPoint
+        {
+            get
+            {
+                if (IsMouseControl)
+                    return GetGlobalMousePosition();
+
+                if (GazePoint is not { } gaze)
+                    return null;
+
+                Vector2 screenPoint = GetViewportRect().Size * new Vector2(gaze.X, gaze.Y);
+                return GetCanvasTransform().AffineInverse() * screenPoint;
+            }
+        }
 
         private float runMoveSpeedBonus;
         private Vector2 knockbackVelocity;
@@ -37,9 +62,9 @@ namespace GameHub.Survivor
         {
             manager = GetTree().GetFirstNodeInGroup(SurvivorGameManager.ManagerGroup) as SurvivorGameManager;
             if (!float.IsFinite(moveSpeed) || moveSpeed <= 0f ||
-                camera == null || facingMarker == null || manager == null)
+                camera == null || facingMarker == null || shieldVisual == null || manager == null)
             {
-                GD.PushError($"{nameof(SurvivorPlayerController)} needs a game manager, finite positive movement speed, camera, and facing marker.");
+                GD.PushError($"{nameof(SurvivorPlayerController)} needs a game manager, finite positive movement speed, camera, facing marker, and shield visual.");
                 SetPhysicsProcess(false);
                 SetProcess(false);
                 return;
@@ -92,6 +117,14 @@ namespace GameHub.Survivor
                 return;
             }
 
+            float deltaTime = (float)delta;
+            Buffs.Tick(deltaTime);
+            hitFlashRemaining = Mathf.Max(0f, hitFlashRemaining - deltaTime);
+            Modulate = CurrentTint();
+            shieldVisual.Visible = Buffs.Shield > 0;
+            if (IsMovementOverridden)
+                return;
+
             Vector2 movement = IsMouseControl
                 ? GetMouseMovement()
                 : GazePoint.HasValue
@@ -103,12 +136,9 @@ namespace GameHub.Survivor
             if (movement.LengthSquared() > 0f)
                 SetLookDirection(movement);
 
-            Velocity = (movement * (moveSpeed + runMoveSpeedBonus)) + knockbackVelocity;
+            Velocity = (movement * MovementSpeed) + knockbackVelocity;
             MoveAndSlide();
-            knockbackVelocity = knockbackVelocity.MoveToward(Vector2.Zero, 1050f * (float)delta);
-
-            hitFlashRemaining = Mathf.Max(0f, hitFlashRemaining - (float)delta);
-            Modulate = hitFlashRemaining > 0f ? new Color(1f, 0.52f, 0.48f) : Colors.White;
+            knockbackVelocity = knockbackVelocity.MoveToward(Vector2.Zero, 1050f * deltaTime);
         }
 
         public void ResetForRun(Vector2 position)
@@ -116,6 +146,9 @@ namespace GameHub.Survivor
             runMoveSpeedBonus = 0f;
             knockbackVelocity = Vector2.Zero;
             hitFlashRemaining = 0f;
+            Buffs.Reset();
+            IsMovementOverridden = false;
+            shieldVisual.Visible = false;
             GlobalPosition = position;
             Velocity = Vector2.Zero;
             camera.Offset = Vector2.Zero;
@@ -132,6 +165,32 @@ namespace GameHub.Survivor
             Vector2 impulseDirection = direction.LengthSquared() > 0f ? direction.Normalized() : LookDirection;
             knockbackVelocity = (impulseDirection * 340f) + (knockbackVelocity * 0.2f);
             hitFlashRemaining = 0.18f;
+        }
+
+        public bool TryBeginMovementOverride()
+        {
+            if (IsMovementOverridden)
+                return false;
+
+            IsMovementOverridden = true;
+            return true;
+        }
+
+        public void MoveOverridden(Vector2 velocity)
+        {
+            Velocity = velocity;
+            MoveAndSlide();
+        }
+
+        public void EndMovementOverride()
+        {
+            IsMovementOverridden = false;
+        }
+
+        public void Teleport(Vector2 destination)
+        {
+            GlobalPosition = SurvivorArena.ClampInside(destination, ArenaMargin);
+            Velocity = Vector2.Zero;
         }
 
         public void IncreaseRunMoveSpeed(float amount)
@@ -180,6 +239,14 @@ namespace GameHub.Survivor
 
             LookDirection = direction.Normalized();
             facingMarker.Rotation = LookDirection.Angle();
+        }
+
+        private Color CurrentTint()
+        {
+            if (hitFlashRemaining > 0f)
+                return HitFlashTint;
+
+            return Buffs.IsInvulnerable ? InvulnerableTint : Colors.White;
         }
     }
 }

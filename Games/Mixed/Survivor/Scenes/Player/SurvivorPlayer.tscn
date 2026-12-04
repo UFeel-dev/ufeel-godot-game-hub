@@ -5,16 +5,24 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_player"]
 radius = 16.0
 
-[node name="SurvivorPlayer" type="CharacterBody2D" groups=["SurvivorPlayer"] node_paths=PackedStringArray("camera", "facingMarker")]
+[node name="SurvivorPlayer" type="CharacterBody2D" groups=["SurvivorPlayer"] node_paths=PackedStringArray("camera", "facingMarker", "shieldVisual")]
 collision_layer = 1
 collision_mask = 4
 script = ExtResource("1_player")
 moveSpeed = 240.0
 camera = NodePath("Camera")
 facingMarker = NodePath("FacingMarker")
+shieldVisual = NodePath("ShieldRing")
 
 [node name="Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_player")
+
+[node name="ShieldRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(26, 0, 25.1, 6.7, 22.5, 13, 18.4, 18.4, 13, 22.5, 6.7, 25.1, 0, 26, -6.7, 25.1, -13, 22.5, -18.4, 18.4, -22.5, 13, -25.1, 6.7, -26, 0, -25.1, -6.7, -22.5, -13, -18.4, -18.4, -13, -22.5, -6.7, -25.1, 0, -26, 6.7, -25.1, 13, -22.5, 18.4, -18.4, 22.5, -13, 25.1, -6.7)
+closed = true
+width = 3.0
+default_color = Color(0.45, 0.8, 1, 0.9)
 
 [node name="Body" type="Polygon2D" parent="."]
 polygon = PackedVector2Array(0, -15, 13, -7, 13, 7, 0, 15, -13, 7, -13, -7)

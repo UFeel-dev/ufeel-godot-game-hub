@@ -5,25 +5,16 @@ namespace GameHub.Survivor
     public partial class ExampleChaserEnemy : SurvivorEnemyBase
     {
         [Export] private float speed = 90f;
-        [Export] private float damageInterval = 1f;
-
-        private float damageCooldown;
 
         protected override bool ValidateArchetypeConfiguration()
         {
-            return float.IsFinite(speed) && speed > 0f &&
-                   float.IsFinite(damageInterval) && damageInterval > 0f;
+            return float.IsFinite(speed) && speed > 0f;
         }
 
-        public override void _PhysicsProcess(double delta)
+        protected override Vector2 Steer(float deltaTime)
         {
-            if (!CanAct)
-                return;
-
-            Vector2 direction = Target!.GlobalPosition - GlobalPosition;
-            Vector2 desiredVelocity = direction.LengthSquared() < 1f ? Vector2.Zero : direction.Normalized() * speed;
-            MoveWithRepulsion(desiredVelocity, (float)delta);
-            ResolveContactDamage((float)delta, ref damageCooldown, damageInterval);
+            Vector2 direction = Target.GlobalPosition - GlobalPosition;
+            return direction.LengthSquared() < 1f ? Vector2.Zero : direction.Normalized() * speed;
         }
     }
 }

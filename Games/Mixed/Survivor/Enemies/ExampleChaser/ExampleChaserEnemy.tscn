@@ -11,7 +11,8 @@ collision_layer = 2
 collision_mask = 4
 script = ExtResource("1_enemy")
 speed = 90.0
-damageInterval = 1.0
+contactDamageInterval = 1.0
+statusRingRadius = 22.0
 health = NodePath("Health")
 contactDamageRadius = 34.0
 

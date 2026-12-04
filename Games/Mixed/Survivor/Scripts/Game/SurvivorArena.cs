@@ -14,6 +14,12 @@ namespace GameHub.Survivor
         private static readonly Color Sanctuary = new(0.075f, 0.12f, 0.11f, 0.72f);
         private static readonly Color Rune = new(0.3f, 0.65f, 0.52f, 0.36f);
 
+        public static Vector2 ClampInside(Vector2 point, float margin)
+        {
+            Vector2 bounds = Vector2.One * (WorldExtent - margin);
+            return point.Clamp(-bounds, bounds);
+        }
+
         public override void _Draw()
         {
             Rect2 bounds = new(-WorldExtent, -WorldExtent, WorldExtent * 2f, WorldExtent * 2f);

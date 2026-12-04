@@ -147,9 +147,9 @@ namespace GameHub.Survivor
         private void Spawn(SurvivorEnemyDefinition enemy)
         {
             Node enemyInstance = enemy.Scene!.Instantiate();
-            if (enemyInstance is not Node2D instance || enemyInstance is not ISurvivorDamageable)
+            if (enemyInstance is not SurvivorEnemyBase instance)
             {
-                GD.PushError($"{nameof(SurvivorSpawnDirector)} enemy scenes must have a 2D root that implements {nameof(ISurvivorDamageable)}.");
+                GD.PushError($"{nameof(SurvivorSpawnDirector)} enemy scenes must have a {nameof(SurvivorEnemyBase)} root.");
                 enemyInstance.Free();
                 return;
             }
@@ -159,8 +159,7 @@ namespace GameHub.Survivor
             instance.AddToGroup(SurvivorGameManager.EnemyGroup);
             instance.AddToGroup(SurvivorGameManager.RunEntityGroup);
             AddChild(instance);
-            Vector2 bounds = Vector2.One * (SurvivorArena.WorldExtent - 80f);
-            instance.GlobalPosition = (player.GlobalPosition + (Vector2.FromAngle(angle) * distance)).Clamp(-bounds, bounds);
+            instance.GlobalPosition = SurvivorArena.ClampInside(player.GlobalPosition + (Vector2.FromAngle(angle) * distance), 80f);
         }
     }
 }

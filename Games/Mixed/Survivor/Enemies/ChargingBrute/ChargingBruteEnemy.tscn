@@ -13,13 +13,15 @@ script = ExtResource("1_enemy")
 health = NodePath("Health")
 experienceReward = 3
 contactDamageRadius = 42.0
+contactDamageInterval = 0.8
+armor = 1
+statusRingRadius = 28.0
 approachSpeed = 68.0
 chargeTriggerDistance = 250.0
 telegraphDuration = 0.8
 chargeSpeed = 430.0
 chargeDuration = 0.45
 recoveryDuration = 1.15
-damageInterval = 0.8
 
 [node name="Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_brute")
@@ -35,3 +37,4 @@ color = Color(1, 0.82, 0.37, 1)
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
 maxHealth = 8
+regenerationInterval = 4.0

@@ -18,12 +18,10 @@ namespace GameHub.Survivor
         [Export] private float chargeSpeed = 430f;
         [Export] private float chargeDuration = 0.45f;
         [Export] private float recoveryDuration = 1.15f;
-        [Export] private float damageInterval = 0.8f;
 
         private AttackState state;
         private Vector2 chargeDirection = Vector2.Right;
         private float stateTime;
-        private float damageCooldown;
 
         protected override bool ValidateArchetypeConfiguration()
         {
@@ -32,63 +30,52 @@ namespace GameHub.Survivor
                    float.IsFinite(telegraphDuration) && telegraphDuration > 0f &&
                    float.IsFinite(chargeSpeed) && chargeSpeed > approachSpeed &&
                    float.IsFinite(chargeDuration) && chargeDuration > 0f &&
-                   float.IsFinite(recoveryDuration) && recoveryDuration > 0f &&
-                   float.IsFinite(damageInterval) && damageInterval > 0f;
+                   float.IsFinite(recoveryDuration) && recoveryDuration > 0f;
         }
 
-        public override void _PhysicsProcess(double delta)
+        protected override Vector2 Steer(float deltaTime)
         {
-            if (!CanAct)
-                return;
-
-            float step = (float)delta;
-            Vector2 toPlayer = Target!.GlobalPosition - GlobalPosition;
-            Vector2 desiredVelocity = Vector2.Zero;
+            Vector2 toTarget = Target.GlobalPosition - GlobalPosition;
             switch (state)
             {
                 case AttackState.Approach:
-                    desiredVelocity = toPlayer.LengthSquared() <= chargeTriggerDistance * chargeTriggerDistance
-                        ? Vector2.Zero
-                        : toPlayer.Normalized() * approachSpeed;
-                    if (toPlayer.LengthSquared() <= chargeTriggerDistance * chargeTriggerDistance)
-                    {
-                        chargeDirection = toPlayer.LengthSquared() > 0f ? toPlayer.Normalized() : Vector2.Right;
-                        state = AttackState.Telegraph;
-                        stateTime = telegraphDuration;
-                        Modulate = new Color(1f, 0.8f, 0.32f);
-                    }
-                    break;
+                    if (toTarget.LengthSquared() > chargeTriggerDistance * chargeTriggerDistance)
+                        return toTarget.Normalized() * approachSpeed;
+
+                    chargeDirection = toTarget.LengthSquared() > 0f ? toTarget.Normalized() : Vector2.Right;
+                    state = AttackState.Telegraph;
+                    stateTime = telegraphDuration;
+                    Modulate = new Color(1f, 0.8f, 0.32f);
+                    return Vector2.Zero;
 
                 case AttackState.Telegraph:
-                    stateTime -= step;
+                    stateTime -= deltaTime;
                     if (stateTime <= 0f)
                     {
                         state = AttackState.Charge;
                         stateTime = chargeDuration;
                         Modulate = new Color(1f, 0.36f, 0.18f);
                     }
-                    break;
+
+                    return Vector2.Zero;
 
                 case AttackState.Charge:
-                    desiredVelocity = chargeDirection * chargeSpeed;
-                    stateTime -= step;
-                    if (stateTime <= 0f)
-                    {
-                        state = AttackState.Recover;
-                        stateTime = recoveryDuration;
-                        Modulate = new Color(0.82f, 0.47f, 0.24f);
-                    }
-                    break;
+                    stateTime -= deltaTime;
+                    if (stateTime > 0f)
+                        return chargeDirection * chargeSpeed;
 
-                case AttackState.Recover:
-                    stateTime -= step;
+                    state = AttackState.Recover;
+                    stateTime = recoveryDuration;
+                    Modulate = new Color(0.82f, 0.47f, 0.24f);
+                    return Vector2.Zero;
+
+                default:
+                    stateTime -= deltaTime;
                     if (stateTime <= 0f)
                         state = AttackState.Approach;
-                    break;
-            }
 
-            MoveWithRepulsion(desiredVelocity, step);
-            ResolveContactDamage(step, ref damageCooldown, damageInterval);
+                    return Vector2.Zero;
+            }
         }
     }
 }

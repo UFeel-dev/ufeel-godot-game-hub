@@ -1,19 +1,32 @@
-[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="1_definition"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorProjectileSpellEffect.cs" id="2_effect"]
-[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Fireball/Fireball.tscn" id="3_projectile"]
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/Fireball/Fireball.tscn" id="1_fireball"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Effects/Burn.tres" id="2_burn"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="3_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorProjectileSpellEffect.cs" id="4_survivorprojectilespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="5_survivorspelldefinition"]
+
+[sub_resource type="Resource" id="SurvivorHit_fireball"]
+script = ExtResource("3_survivorhit")
+Damage = 3
+Statuses = Array[SurvivorStatus]([ExtResource("2_burn")])
 
 [sub_resource type="Resource" id="SurvivorProjectileSpellEffect_fireball"]
-script = ExtResource("2_effect")
-projectileScene = ExtResource("3_projectile")
+script = ExtResource("4_survivorprojectilespelleffect")
+projectileScene = ExtResource("1_fireball")
 spawnOffset = 26.0
+autoAimRange = 700.0
+speed = 620.0
+lifetime = 1.8
+maxHits = 1
+hit = SubResource("SurvivorHit_fireball")
 
 [resource]
-script = ExtResource("1_definition")
+script = ExtResource("5_survivorspelldefinition")
 Id = "fireball"
 DisplayName = "Fireball"
 FrenchDisplayName = "Boule de feu"
+StartsUnlocked = true
 EnglishCommandPhrases = Array[String](["fireball"])
 FrenchCommandPhrases = Array[String](["boule de feu"])
 GermanCommandPhrases = Array[String](["feuerball"])

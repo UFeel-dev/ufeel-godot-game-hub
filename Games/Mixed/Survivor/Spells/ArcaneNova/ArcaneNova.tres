@@ -1,21 +1,30 @@
-[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" load_steps=7 format=3]
 
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="1_definition"]
-[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorNovaSpellEffect.cs" id="2_effect"]
-[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/ArcaneNova/ArcaneNova.tscn" id="3_scene"]
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Spells/ArcaneNova/ArcaneNova.tscn" id="1_arcanenova"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHit.cs" id="2_survivorhit"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorStrikeSpellEffect.cs" id="3_survivorstrikespelleffect"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="4_survivorspelldefinition"]
 
-[sub_resource type="Resource" id="SurvivorNovaSpellEffect_arcane_nova"]
-script = ExtResource("2_effect")
-novaScene = ExtResource("3_scene")
+[sub_resource type="Resource" id="SurvivorHit_arcane_nova"]
+script = ExtResource("2_survivorhit")
+RepulseStrength = 700.0
+
+[sub_resource type="Resource" id="SurvivorStrikeSpellEffect_arcane_nova"]
+script = ExtResource("3_survivorstrikespelleffect")
+strikeScene = ExtResource("1_arcanenova")
+activeDuration = 0.24
+startScale = 0.05
+hit = SubResource("SurvivorHit_arcane_nova")
 
 [resource]
-script = ExtResource("1_definition")
+script = ExtResource("4_survivorspelldefinition")
 Id = "arcane_nova"
 DisplayName = "Arcane Nova"
 FrenchDisplayName = "Nova arcanique"
+StartsUnlocked = true
 EnglishCommandPhrases = Array[String](["arcane nova", "nova"])
 FrenchCommandPhrases = Array[String](["nova arcanique", "nova"])
 GermanCommandPhrases = Array[String](["arkane nova", "nova"])
-Effect = SubResource("SurvivorNovaSpellEffect_arcane_nova")
+Effect = SubResource("SurvivorStrikeSpellEffect_arcane_nova")
 CooldownSeconds = 2.0
 IconColor = Color(0.35, 0.72, 1, 1)

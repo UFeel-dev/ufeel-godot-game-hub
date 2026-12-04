@@ -178,13 +178,15 @@ namespace GameHub.Survivor
 
         public void DamagePlayer(int amount, Vector2 sourcePosition)
         {
-            if (!IsPlaying || playerDamageCooldown > 0f)
+            if (!IsPlaying || playerDamageCooldown > 0f || player!.Buffs.IsInvulnerable)
                 return;
 
             playerDamageCooldown = 0.85f;
-            player?.ApplyHitKnockback(player.GlobalPosition - sourcePosition);
+            player.ApplyHitKnockback(player.GlobalPosition - sourcePosition);
             GameSounds.Play(SoundCue.Hurt);
-            playerHealth.TakeDamage(amount);
+            int unabsorbedDamage = player.Buffs.AbsorbDamage(amount);
+            if (unabsorbedDamage > 0)
+                playerHealth.TakeDamage(unabsorbedDamage);
         }
 
         public void RegisterEnemyDefeated(Vector2 position, int experience)

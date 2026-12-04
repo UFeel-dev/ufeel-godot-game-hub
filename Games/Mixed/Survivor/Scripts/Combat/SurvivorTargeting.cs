@@ -5,27 +5,31 @@ namespace GameHub.Survivor
 {
     public static class SurvivorTargeting
     {
-        public static Node2D? FindNearestEnemy(Node2D source)
+        public static SurvivorEnemyBase? FindNearestEnemy(Node2D source)
         {
             ArgumentNullException.ThrowIfNull(source);
-            float nearestDistanceSquared = float.PositiveInfinity;
-            Node2D? nearest = null;
+            return FindNearestEnemy(source.GetTree(), source.GlobalPosition, float.PositiveInfinity);
+        }
 
-            foreach (Node candidate in source.GetTree().GetNodesInGroup(SurvivorGameManager.EnemyGroup))
+        public static SurvivorEnemyBase? FindNearestEnemy(
+            SceneTree tree,
+            Vector2 from,
+            float maxDistance,
+            Predicate<SurvivorEnemyBase>? accept = null)
+        {
+            SurvivorEnemyBase? nearest = null;
+            float nearestDistanceSquared = maxDistance * maxDistance;
+            foreach (Node node in tree.GetNodesInGroup(SurvivorGameManager.EnemyGroup))
             {
-                if (!GodotObject.IsInstanceValid(candidate) ||
-                    candidate is not Node2D target ||
-                    candidate is not ISurvivorDamageable)
-                {
-                    continue;
-                }
-
-                float distanceSquared = source.GlobalPosition.DistanceSquaredTo(target.GlobalPosition);
-                if (distanceSquared <= 0f || distanceSquared >= nearestDistanceSquared)
+                if (node is not SurvivorEnemyBase enemy || !enemy.IsAlive || (accept != null && !accept(enemy)))
                     continue;
 
+                float distanceSquared = from.DistanceSquaredTo(enemy.GlobalPosition);
+                if (distanceSquared > nearestDistanceSquared)
+                    continue;
+
+                nearest = enemy;
                 nearestDistanceSquared = distanceSquared;
-                nearest = target;
             }
 
             return nearest;

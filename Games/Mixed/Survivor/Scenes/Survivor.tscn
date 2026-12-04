@@ -75,11 +75,12 @@ maxHealth = 5
 [node name="SpeechCommandAdapter" type="Node" parent="SurvivorGameManager"]
 script = ExtResource("3_speech")
 
-[node name="SpellController" type="Node" parent="SurvivorGameManager" node_paths=PackedStringArray("player", "speechAdapter")]
+[node name="SpellController" type="Node" parent="SurvivorGameManager" node_paths=PackedStringArray("player", "speechAdapter", "playerHealth")]
 script = ExtResource("8_spell")
 player = NodePath("../../SurvivorPlayer")
 speechAdapter = NodePath("../SpeechCommandAdapter")
 spellCatalog = ExtResource("9_spell_catalog")
+playerHealth = NodePath("../PlayerHealth")
 
 [node name="SpawnDirector" type="Node2D" parent="." node_paths=PackedStringArray("manager", "player")]
 script = ExtResource("5_spawner")

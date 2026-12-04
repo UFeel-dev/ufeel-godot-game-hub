@@ -7,7 +7,10 @@ namespace GameHub.Survivor
     {
         [Export] private int maxHealth = 5;
 
+        [Export(PropertyHint.Range, "0,60,0.1,or_greater")] private float regenerationInterval;
+
         private int currentMaxHealth;
+        private float regenerationTimer;
 
         public int CurrentHealth { get; private set; }
 
@@ -17,9 +20,9 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            if (maxHealth <= 0)
+            if (maxHealth <= 0 || !float.IsFinite(regenerationInterval) || regenerationInterval < 0f)
             {
-                GD.PushError($"{Name} must have a positive maximum health.");
+                GD.PushError($"{Name} must have a positive maximum health and a non-negative regeneration interval.");
                 return;
             }
 
@@ -34,18 +37,22 @@ namespace GameHub.Survivor
 
             currentMaxHealth = maxHealth;
             CurrentHealth = currentMaxHealth;
+            regenerationTimer = 0f;
         }
 
-        public void TakeDamage(int amount)
+        public int TakeDamage(int amount)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
 
             if (CurrentHealth == 0)
-                return;
+                return 0;
 
-            CurrentHealth = Math.Max(0, CurrentHealth - amount);
+            int damageDealt = Math.Min(CurrentHealth, amount);
+            CurrentHealth -= damageDealt;
             if (CurrentHealth == 0)
                 Depleted?.Invoke();
+
+            return damageDealt;
         }
 
         public void Heal(int amount)
@@ -54,6 +61,22 @@ namespace GameHub.Survivor
 
             if (CurrentHealth > 0)
                 CurrentHealth = (int)Math.Min(currentMaxHealth, (long)CurrentHealth + amount);
+        }
+
+        public void Regenerate(float deltaTime)
+        {
+            if (regenerationInterval <= 0f || CurrentHealth == 0 || CurrentHealth >= currentMaxHealth)
+            {
+                regenerationTimer = 0f;
+                return;
+            }
+
+            regenerationTimer += deltaTime;
+            if (regenerationTimer < regenerationInterval)
+                return;
+
+            regenerationTimer -= regenerationInterval;
+            Heal(1);
         }
 
         public void IncreaseMaxHealth(int amount)

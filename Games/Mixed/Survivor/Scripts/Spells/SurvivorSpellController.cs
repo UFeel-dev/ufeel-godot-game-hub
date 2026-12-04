@@ -14,6 +14,7 @@ namespace GameHub.Survivor
         [Export] private SurvivorPlayerController player = null!;
         [Export] private SurvivorSpeechCommandAdapter speechAdapter = null!;
         [Export] private SurvivorSpellCatalog spellCatalog = null!;
+        [Export] private SurvivorHealth playerHealth = null!;
 
         private readonly List<SpellRuntime> spells = new();
         private readonly Dictionary<string, SpellRuntime> spellsById = new(StringComparer.OrdinalIgnoreCase);
@@ -23,6 +24,7 @@ namespace GameHub.Survivor
         private float projectileSpeedMultiplier = 1f;
         private float areaMultiplier = 1f;
         private int damageBonus;
+        private float pendingHealing;
         private int projectilePiercingBonus;
         private int runGeneration;
         private string chooseCommand = string.Empty;
@@ -42,6 +44,8 @@ namespace GameHub.Survivor
 
         public int ProjectilePiercingBonus => projectilePiercingBonus;
 
+        public bool IsRunPaused => isPaused;
+
         public bool IsVoiceInputEnabled => speechAdapter?.IsVoiceInputEnabled == true;
 
         public event Action<SurvivorSpellDefinition, bool>? SpellAvailabilityChanged;
@@ -57,9 +61,9 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            if (player == null || speechAdapter == null || spellCatalog == null)
+            if (player == null || speechAdapter == null || spellCatalog == null || playerHealth == null)
             {
-                GD.PushError($"{nameof(SurvivorSpellController)} needs its player, speech adapter, and spell catalog assigned.");
+                GD.PushError($"{nameof(SurvivorSpellController)} needs its player, player health, speech adapter, and spell catalog assigned.");
                 SetProcess(false);
                 return;
             }
@@ -80,8 +84,9 @@ namespace GameHub.Survivor
             if (!isActive || isPaused)
                 return;
 
+            float cooldownDelta = (float)delta * player.Buffs.CooldownRateMultiplier;
             foreach (SpellRuntime spell in spells)
-                spell.Tick((float)delta);
+                spell.Tick(cooldownDelta);
         }
 
         public override void _ExitTree()
@@ -102,6 +107,7 @@ namespace GameHub.Survivor
             projectileSpeedMultiplier = 1f;
             areaMultiplier = 1f;
             damageBonus = 0;
+            pendingHealing = 0f;
             projectilePiercingBonus = 0;
             isPaused = false;
             foreach (SpellRuntime spell in spells)
@@ -285,6 +291,13 @@ namespace GameHub.Survivor
                     return false;
                 }
 
+                string? effectError = definition.Effect.ValidationError();
+                if (effectError != null)
+                {
+                    GD.PushError($"Survivor spell '{definition.Id}' has an invalid effect: {effectError}.");
+                    return false;
+                }
+
                 foreach ((SpeechLanguage language, HashSet<string> phrases) in phrasesByLanguage)
                 {
                     Godot.Collections.Array<string> sourcePhrases = definition.PhrasesFor(language);
@@ -404,18 +417,23 @@ namespace GameHub.Survivor
                 return;
             }
 
-            SurvivorSpellContext context = new(
-                player,
-                entityOwner,
-                damageBonus,
-                projectilePiercingBonus,
-                projectileSpeedMultiplier,
-                areaMultiplier);
+            SurvivorSpellContext context = new(this, player, entityOwner);
             if (!spell.Definition.Effect!.Cast(context))
                 return;
 
             GameSounds.Play(SoundCue.Shot, 0.7f);
             spell.StartCooldown(CooldownDuration(spell.Definition.Id));
+        }
+
+        internal void HealPlayer(float amount)
+        {
+            pendingHealing += amount;
+            int wholeHealing = Mathf.FloorToInt(pendingHealing);
+            if (wholeHealing <= 0)
+                return;
+
+            pendingHealing -= wholeHealing;
+            playerHealth.Heal(wholeHealing);
         }
 
         private sealed class SpellRuntime
