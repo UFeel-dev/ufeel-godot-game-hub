@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using GameHub.Common;
 using GameHub.Speech;
@@ -111,6 +112,8 @@ namespace GameHub.Survivor
             listener.Combos.SetCombos(combos);
             UFeelAPI.SpeechToText.SetVocabulary(vocabulary.GrammarPhrases());
             UFeelAPI.SpeechToText.ClearUtterances();
+            if (OS.IsDebugBuild())
+                WarnUnknownWords(vocabulary.GrammarPhrases());
         }
 
         public void SetCombos(IEnumerable<VoiceCombo> available)
@@ -163,6 +166,20 @@ namespace GameHub.Survivor
         public override void _ExitTree()
         {
             StopListening();
+        }
+
+        private static async void WarnUnknownWords(IReadOnlyList<string> phrases)
+        {
+            SpeechLanguage language = UFeelAPI.SpeechToText.Language;
+            IEnumerable<string> words = phrases
+                .SelectMany(phrase => phrase.Split(' ', '\''))
+                .Where(word => word.Length > 0)
+                .Distinct();
+            foreach (string word in words)
+            {
+                if (!await UFeelAPI.SpeechToText.IsWordKnownAsync(word))
+                    GD.PushWarning($"The {language} speech model does not know the Survivor voice word '{word}'.");
+            }
         }
 
         private void OnDecided(VoiceDecision decision)
