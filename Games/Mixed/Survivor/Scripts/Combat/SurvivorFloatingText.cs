@@ -21,6 +21,9 @@ namespace GameHub.Survivor
         private const float DamageRise = 70f;
         private const float ShoutLifetime = 0.9f;
         private const float ShoutRise = 40f;
+        private const float ShoutStackWindow = 0.4f;
+        private const float ShoutStackSpacing = 34f;
+        private const float ShoutStackRadius = 220f;
 
         private static readonly Color DamageColor = new(1f, 1f, 1f);
         private static readonly Color BigDamageColor = new(1f, 0.82f, 0.25f);
@@ -218,11 +221,21 @@ namespace GameHub.Survivor
 
         private void AddShout(Vector2 position, string label, Color tint)
         {
+            int stacked = 0;
+            for (int i = 0; i < ShoutCapacity; i++)
+            {
+                if (shouts[i].Active && shouts[i].Elapsed < ShoutStackWindow &&
+                    shouts[i].Position.DistanceSquaredTo(position) < ShoutStackRadius * ShoutStackRadius)
+                {
+                    stacked++;
+                }
+            }
+
             ref Entry slot = ref shouts[OldestSlot(shouts, keepCritical: false)];
             slot = new Entry
             {
                 Active = true,
-                Position = position,
+                Position = position + new Vector2(0f, -ShoutStackSpacing * stacked),
                 Lifetime = ShoutLifetime,
                 Rise = ShoutRise,
                 FontSize = ShoutFontSize,

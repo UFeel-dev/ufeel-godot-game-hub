@@ -18,7 +18,7 @@ namespace GameHub.Survivor
             text = kit.NewText("PerfText", canvas, UiTheme.Tiny, false, TextAlign.Left, UiTheme.Text);
             text.AddThemeConstantOverride("outline_size", 6);
             text.AddThemeColorOverride("font_outline_color", Colors.Black);
-            UiLayout.Place(text, Vector2.Zero, Vector2.Zero, new Vector2(UiTheme.Margin, 60f), new Vector2(420f, 260f));
+            UiLayout.Place(text, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-UiTheme.Margin, 0f), new Vector2(300f, 280f));
             canvas.Visible = false;
         }
 
