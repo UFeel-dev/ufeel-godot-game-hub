@@ -60,11 +60,7 @@ shape = SubResource("RectangleShape2D_vertical_wall")
 
 [node name="SurvivorPlayer" parent="." unique_id=1962552224 instance=ExtResource("4_player")]
 
-<<<<<<< HEAD
 [node name="SurvivorGameManager" type="Node" parent="." node_paths=PackedStringArray("spawnPoint", "playerHealth", "spellController", "spawnDirector")]
-=======
-[node name="SurvivorGameManager" type="Node" parent="." unique_id=1130531547 node_paths=PackedStringArray("spawnPoint", "playerHealth", "spellController")]
->>>>>>> 99da64b (feat: added bigChaser enemy that spawns small enemies)
 script = ExtResource("1_manager")
 spawnPoint = NodePath("../SpawnPoint")
 playerHealth = NodePath("PlayerHealth")
@@ -91,11 +87,8 @@ script = ExtResource("5_spawner")
 manager = NodePath("../SurvivorGameManager")
 player = NodePath("../SurvivorPlayer")
 enemyCatalog = ExtResource("6_enemy_catalog")
-<<<<<<< HEAD
 enemyLimit = 40
 initialEnemyDelay = 0.7
 baseSpawnInterval = 2.4
 minimumSpawnInterval = 1.0
 spawnAccelerationPerSecond = 0.018
-=======
->>>>>>> 99da64b (feat: added bigChaser enemy that spawns small enemies)
