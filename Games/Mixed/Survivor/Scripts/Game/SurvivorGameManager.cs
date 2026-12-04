@@ -171,6 +171,9 @@ namespace GameHub.Survivor
 
             if (activeScreen != null)
             {
+                if (activeScreen is SurvivorUpgradeMenu && FrameInput.KeyDown(Key.R) && TryShuffle())
+                    return;
+
                 int? selection = activeScreen.Tick(unscaledDelta);
                 if (selection.HasValue)
                     screenSelected!(selection.Value);
@@ -250,6 +253,7 @@ namespace GameHub.Survivor
                 if (boss != null)
                 {
                     boss = null;
+                    bossesDefeated++;
                     bossDefeated = true;
                     bossWarned = false;
                     hud!.SetBoss(null, 0f);
@@ -393,7 +397,10 @@ namespace GameHub.Survivor
             {
                 (Vector2 position, int experience, SurvivorSound sound, bool chest) = pendingDeaths.Dequeue();
                 if (chest)
+                {
+                    elitesDefeated++;
                     SurvivorPickup.Spawn(GetParent(), position, SurvivorPickupKind.Chest);
+                }
 
                 SurvivorBurst.Spawn(position, DeathBurstRadius, DeathBurstColor);
                 SurvivorSounds.PlayAt(sound, position);
@@ -411,7 +418,7 @@ namespace GameHub.Survivor
                 return;
 
             int multiplier = waveEvent == SurvivorWaveEvent.DoubleExperience ? 2 : 1;
-            pendingUpgrades += progression.AddExperience(amount * multiplier);
+            pendingUpgrades += progression.AddExperience(Math.Max(1, Mathf.RoundToInt(amount * multiplier * experienceMultiplier)));
             if (IsPlaying)
                 OpenNextUpgrade();
         }
@@ -491,8 +498,14 @@ namespace GameHub.Survivor
         {
             BeginRunState();
             bool spellInputReady = await spellController.BeginRunAsync();
-            if (!IsInsideTree() || !IsPlaying || spellInputReady)
+            if (!IsInsideTree() || !IsPlaying)
                 return;
+
+            if (spellInputReady)
+            {
+                ApplyMeta();
+                return;
+            }
 
             spellController.EndRun();
             ClearRunEntities();
@@ -503,6 +516,7 @@ namespace GameHub.Survivor
 
         private void BeginRunState()
         {
+            ResetMetaRun();
             boss = null;
             bossWarned = false;
             bossDefeated = false;
@@ -530,7 +544,7 @@ namespace GameHub.Survivor
 
         private void OnPlayerDepleted()
         {
-            if (IsPlaying)
+            if (IsPlaying && !TryUseSecondChance())
                 EndRun(victory: false);
         }
 
@@ -542,11 +556,14 @@ namespace GameHub.Survivor
             hud!.SetVisible(false);
             int seconds = Mathf.FloorToInt(score.SurvivalTime);
             bool isNewBest = SurvivorRecords.Submit(score.Score, seconds);
+            int essence = AwardEssence(victory, seconds);
             string heading = victory
                 ? SurvivorLocalization.Text("Victory", "Victoire")
                 : SurvivorLocalization.Text("Defeat", "Défaite");
             (string Name, SurvivorSpellStats.Entry Stats) top = SpellLines().FirstOrDefault();
-            OpenRunMenu(heading, RetryText(), SurvivorLocalization.RunSummary(score.Score, seconds, isNewBest, top.Name, top.Stats?.Damage ?? 0));
+            string summary = SurvivorLocalization.RunSummary(score.Score, seconds, isNewBest, top.Name, top.Stats?.Damage ?? 0) +
+                "\n" + SurvivorLocalization.Text($"+{essence} essence ({SurvivorMetaProgress.Essence})", $"+{essence} essence ({SurvivorMetaProgress.Essence})");
+            OpenRunMenu(heading, RetryText(), summary);
             SurvivorSounds.Play(victory ? SurvivorSound.Victory : SurvivorSound.Defeat);
         }
 
@@ -693,7 +710,8 @@ namespace GameHub.Survivor
                             cards,
                             progression.Level,
                             spellController.ChoosePrompt,
-                            CreateStatLines()),
+                            CreateStatLines(),
+                            ShufflePrompt()),
                         CompleteUpgrade);
                     return;
                 }
@@ -717,6 +735,9 @@ namespace GameHub.Survivor
 
         private void OnChoiceVoiceRecognized(IReadOnlyList<string> commandIds)
         {
+            if (activeScreen is SurvivorUpgradeMenu && commandIds.Contains(SurvivorSpellController.ShuffleVoiceId) && TryShuffle())
+                return;
+
             if (activeScreen is SurvivorUpgradeMenu upgradeMenu &&
                 upgradeMenu.HandleVoice(commandIds, SurvivorSpellController.ChooseVoiceId) is int selectedIndex)
             {

@@ -132,6 +132,23 @@ namespace GameHub.Survivor
 
                     return $"Arena theme {ThemeNames[debugTheme]}";
                 }),
+                SurvivorDebugRow.Command("Grant 100 essence", () =>
+                {
+                    SurvivorMetaProgress.AddEssence(100);
+                    return $"Essence {SurvivorMetaProgress.Essence}";
+                }),
+                SurvivorDebugRow.Command("Clear all stages", () =>
+                {
+                    foreach (SurvivorStageDefinition cleared in stageCatalog.Stages)
+                        SurvivorMetaProgress.MarkCleared(cleared.Id);
+
+                    return "Every stage unlocked";
+                }),
+                SurvivorDebugRow.Command("Reset meta progress", () =>
+                {
+                    SurvivorMetaProgress.Reset();
+                    return "Essence, upgrades and cleared stages reset";
+                }),
                 SurvivorDebugRow.Command("Reset best records", ResetRecords, () => $"{SurvivorRecords.BestScore} - {SurvivorLocalization.Time(SurvivorRecords.BestSeconds)}"),
             };
         }

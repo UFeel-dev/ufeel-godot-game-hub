@@ -145,16 +145,21 @@ namespace GameHub.Survivor
             SurvivorSounds.Play(SurvivorSound.WaveEvent);
         }
 
-        private void LevelUpBurst()
+        private void PushEnemiesAway(Color color)
         {
             Vector2 center = player!.GlobalPosition;
             SurvivorTargeting.EnemiesWithin(center, LevelUpRadius, enemyQuery);
             foreach (SurvivorEnemyBase enemy in enemyQuery)
                 enemy.RepulseFrom(center, LevelUpRepulse);
 
-            SurvivorBurst.Spawn(center, LevelUpRadius, LevelUpColor, 0.5f);
+            SurvivorBurst.Spawn(center, LevelUpRadius, color, 0.5f);
+        }
+
+        private void LevelUpBurst()
+        {
+            PushEnemiesAway(LevelUpColor);
             Shout(SurvivorLocalization.Text("LEVEL UP!", "NIVEAU SUPÉRIEUR !"), LevelUpColor);
-            player.Shake(0.3f);
+            player!.Shake(0.3f);
             SurvivorSounds.Play(SurvivorSound.LevelUp);
         }
 

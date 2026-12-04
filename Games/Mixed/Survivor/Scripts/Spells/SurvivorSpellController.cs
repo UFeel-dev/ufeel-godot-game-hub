@@ -16,6 +16,7 @@ namespace GameHub.Survivor
         public const float MinimumBaseCooldown = 1.5f;
         public const float MinimumCooldown = 1f;
         public const string ChooseVoiceId = "@choose";
+        public const string ShuffleVoiceId = "@shuffle";
 
         private const string UpgradeVoicePrefix = "@upgrade:";
 
@@ -348,7 +349,7 @@ namespace GameHub.Survivor
 
             Dictionary<SpeechLanguage, HashSet<string>> phrasesByLanguage = new();
             foreach (SpeechLanguage language in Enum.GetValues<SpeechLanguage>())
-                phrasesByLanguage.Add(language, new HashSet<string>(StringComparer.Ordinal) { PhraseKey(ChooseCommand(language)) });
+                phrasesByLanguage.Add(language, new HashSet<string>(StringComparer.Ordinal) { PhraseKey(ChooseCommand(language)), PhraseKey(ShuffleCommand(language)) });
 
             foreach (SurvivorSpellDefinition? definition in spellCatalog.Spells)
             {
@@ -469,7 +470,7 @@ namespace GameHub.Survivor
         private VoiceVocabulary BuildVocabulary(SpeechLanguage language)
         {
             chooseCommand = ChooseCommand(language);
-            List<VoicePhrase> phrases = new() { new VoicePhrase(ChooseVoiceId, chooseCommand) };
+            List<VoicePhrase> phrases = new() { new VoicePhrase(ChooseVoiceId, chooseCommand), new VoicePhrase(ShuffleVoiceId, ShuffleCommand(language)) };
             foreach (SpellRuntime spell in spells)
             {
                 foreach (string phrase in NormalizedPhrases(spell.Definition, language))
@@ -532,6 +533,16 @@ namespace GameHub.Survivor
         {
             if (isActive)
                 speechAdapter.UpdateVocabulary(BuildVocabulary(UFeelAPI.SpeechToText.Language));
+        }
+
+        public static string ShuffleCommand(SpeechLanguage language)
+        {
+            return language switch
+            {
+                SpeechLanguage.French => "mélanger",
+                SpeechLanguage.German => "mischen",
+                _ => "shuffle",
+            };
         }
 
         private static string ChooseCommand(SpeechLanguage language)

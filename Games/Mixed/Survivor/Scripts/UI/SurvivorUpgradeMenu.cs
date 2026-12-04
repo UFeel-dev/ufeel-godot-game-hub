@@ -45,7 +45,8 @@ namespace GameHub.Survivor
             IReadOnlyList<SurvivorUpgradeCard> choices,
             int level,
             string choosePrompt,
-            IReadOnlyList<string> statLines)
+            IReadOnlyList<string> statLines,
+            string? shufflePrompt = null)
         {
             ArgumentNullException.ThrowIfNull(choices);
             if (choices.Count == 0)
@@ -93,7 +94,7 @@ namespace GameHub.Survivor
                 new Vector2(Mathf.Max(1f, panelWidth - 48f), instructionHeight));
             instruction.Text = SurvivorLocalization.Text(
                 $"SAY A NAME, THEN {choosePrompt}",
-                $"DITES UN NOM, PUIS {choosePrompt}");
+                $"DITES UN NOM, PUIS {choosePrompt}") + (shufflePrompt == null ? string.Empty : $" - {shufflePrompt}");
             statsButton = kit.NewRounded("StatsButton", panel, ButtonColor, 10f);
             float statsButtonWidth = Mathf.Max(1f, Mathf.Min(280f, panelWidth - 32f));
             UiLayout.Place(

@@ -79,6 +79,11 @@ namespace GameHub.Survivor
             Heal(1);
         }
 
+        public void Revive(int amount)
+        {
+            CurrentHealth = Math.Clamp(amount, 1, currentMaxHealth);
+        }
+
         public void ScaleMaximum(float multiplier)
         {
             currentMaxHealth = Math.Max(1, (int)MathF.Round(maxHealth * multiplier));
