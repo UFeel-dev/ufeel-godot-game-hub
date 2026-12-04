@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SurvivorUpgradeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="1_definition"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorVitalityUpgradeEffect.cs" id="2_effect"]
+
+[sub_resource type="Resource" id="SurvivorVitalityUpgradeEffect_vitality"]
+script = ExtResource("2_effect")
+healthIncrease = 1
+
+[resource]
+script = ExtResource("1_definition")
+Id = "vitality"
+DisplayName = "Vitality"
+Description = "Gain one maximum heart"
+Effect = SubResource("SurvivorVitalityUpgradeEffect_vitality")
+MaximumStacks = 5
+ChoiceWeight = 1.0

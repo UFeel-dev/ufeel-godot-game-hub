@@ -7,9 +7,11 @@ namespace GameHub.Survivor
     {
         [Export] private int maxHealth = 5;
 
+        private int currentMaxHealth;
+
         public int CurrentHealth { get; private set; }
 
-        public int MaxHealth => maxHealth;
+        public int MaxHealth => currentMaxHealth;
 
         public event Action? Depleted;
 
@@ -21,7 +23,8 @@ namespace GameHub.Survivor
                 return;
             }
 
-            CurrentHealth = maxHealth;
+            currentMaxHealth = maxHealth;
+            CurrentHealth = currentMaxHealth;
         }
 
         public void Reset()
@@ -29,7 +32,8 @@ namespace GameHub.Survivor
             if (maxHealth <= 0)
                 throw new InvalidOperationException($"{Name} must have a positive maximum health.");
 
-            CurrentHealth = maxHealth;
+            currentMaxHealth = maxHealth;
+            CurrentHealth = currentMaxHealth;
         }
 
         public void TakeDamage(int amount)
@@ -49,7 +53,15 @@ namespace GameHub.Survivor
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
 
             if (CurrentHealth > 0)
-                CurrentHealth = (int)Math.Min(maxHealth, (long)CurrentHealth + amount);
+                CurrentHealth = (int)Math.Min(currentMaxHealth, (long)CurrentHealth + amount);
+        }
+
+        public void IncreaseMaxHealth(int amount)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
+
+            currentMaxHealth = checked(currentMaxHealth + amount);
+            CurrentHealth = checked(CurrentHealth + amount);
         }
     }
 }

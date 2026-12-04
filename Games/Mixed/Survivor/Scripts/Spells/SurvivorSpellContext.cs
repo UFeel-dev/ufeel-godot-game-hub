@@ -6,13 +6,16 @@ namespace GameHub.Survivor
     {
         private readonly Node entityOwner;
 
-        internal SurvivorSpellContext(SurvivorPlayerController caster, Node entityOwner)
+        internal SurvivorSpellContext(SurvivorPlayerController caster, Node entityOwner, int damageBonus)
         {
             Caster = caster;
             this.entityOwner = entityOwner;
+            DamageBonus = damageBonus;
         }
 
         public SurvivorPlayerController Caster { get; }
+
+        public int DamageBonus { get; }
 
         public T SpawnRunEntity<T>(T entity, Vector2 globalPosition) where T : Node2D
         {

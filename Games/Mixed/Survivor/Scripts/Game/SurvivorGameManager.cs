@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GameHub.Common;
 using GameHub.Hub;
 using Godot;
@@ -14,11 +15,19 @@ namespace GameHub.Survivor
         [Export] private Node2D spawnPoint = null!;
         [Export] private SurvivorHealth playerHealth = null!;
         [Export] private SurvivorSpellController spellController = null!;
+        [Export] private PackedScene experienceOrbScene = null!;
+        [Export] private SurvivorUpgradeCatalog upgradeCatalog = null!;
 
         private readonly SurvivorScoreManager score = new();
+        private readonly SurvivorRunProgression progression = new();
+        private SurvivorUpgradeController? upgradeController;
         private SurvivorPlayerController? player;
         private SurvivorHud? hud;
         private SurvivorMenu? menu;
+        private SurvivorUpgradeMenu? upgradeMenu;
+        private IReadOnlyList<SurvivorUpgradeDefinition> currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
+        private int pendingUpgrades;
+        private float playerDamageCooldown;
         private SurvivorGameState state = SurvivorGameState.Menu;
         private bool gameEntered;
 
@@ -30,6 +39,12 @@ namespace GameHub.Survivor
 
         public int EnemiesDefeated => score.EnemiesDefeated;
 
+        public int Level => progression.Level;
+
+        public int Experience => progression.Experience;
+
+        public int ExperienceToNextLevel => progression.ExperienceToNextLevel;
+
         public event Action<SurvivorGameState>? StateChanged;
 
         public override void _EnterTree()
@@ -39,9 +54,22 @@ namespace GameHub.Survivor
 
         public override void _Ready()
         {
-            if (spawnPoint == null || playerHealth == null || playerHealth.MaxHealth <= 0 || spellController == null)
+            ProcessMode = ProcessModeEnum.Always;
+            if (spawnPoint == null || playerHealth == null || playerHealth.MaxHealth <= 0 ||
+                spellController == null || experienceOrbScene == null || upgradeCatalog == null)
             {
-                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, and player health with a positive maximum.");
+                GD.PushError($"{nameof(SurvivorGameManager)} needs its spawn point, spell controller, experience orb scene, upgrade catalog, and player health with a positive maximum.");
+                SetProcess(false);
+                return;
+            }
+
+            try
+            {
+                upgradeController = new SurvivorUpgradeController(upgradeCatalog);
+            }
+            catch (ArgumentException exception)
+            {
+                GD.PushError(exception.Message);
                 SetProcess(false);
                 return;
             }
@@ -71,6 +99,15 @@ namespace GameHub.Survivor
 
             hud?.SetGaze(player?.GazePoint, (float)delta);
 
+            if (upgradeMenu != null)
+            {
+                int? upgrade = upgradeMenu.Tick((float)delta);
+                if (upgrade.HasValue)
+                    CompleteUpgrade(upgrade.Value);
+
+                return;
+            }
+
             if (menu != null)
             {
                 int? selection = menu.Tick((float)delta);
@@ -90,11 +127,17 @@ namespace GameHub.Survivor
                 return;
 
             score.Tick((float)delta);
+            playerDamageCooldown = Mathf.Max(0f, playerDamageCooldown - (float)delta);
             SurvivorHud activeHud = hud ?? throw new InvalidOperationException("The Survivor HUD has not been initialized.");
-            activeHud.SetStats(score.SurvivalTime, score.Score, playerHealth.CurrentHealth);
+            activeHud.SetStats(score.SurvivalTime, score.Score, playerHealth.CurrentHealth, playerHealth.MaxHealth);
+            activeHud.SetProgression(progression.Level, progression.Experience, progression.ExperienceToNextLevel);
+            activeHud.SetEncounter(score.SurvivalTime);
             activeHud.SetControlMode(player!.IsMouseControl);
             foreach (SurvivorSpellDefinition spell in spellController.SpellDefinitions)
-                activeHud.SetSpellCooldown(spell.Id, spellController.CooldownRemaining(spell.Id));
+                activeHud.SetSpellCooldown(
+                    spell.Id,
+                    spellController.CooldownRemaining(spell.Id),
+                    spellController.CooldownDuration(spell.Id));
         }
 
         public override void _ExitTree()
@@ -102,20 +145,43 @@ namespace GameHub.Survivor
             if (playerHealth != null)
                 playerHealth.Depleted -= OnPlayerDepleted;
 
+            GetTree().Paused = false;
             spellController?.EndRun();
             menu?.Close();
+            upgradeMenu?.Close();
         }
 
-        public void DamagePlayer(int amount)
+        public void DamagePlayer(int amount, Vector2 sourcePosition)
         {
-            if (IsPlaying)
-                playerHealth.TakeDamage(amount);
+            if (!IsPlaying || playerDamageCooldown > 0f)
+                return;
+
+            playerDamageCooldown = 0.85f;
+            player?.ApplyHitKnockback(player.GlobalPosition - sourcePosition);
+            playerHealth.TakeDamage(amount);
         }
 
-        public void RegisterEnemyDefeated()
+        public void RegisterEnemyDefeated(Vector2 position, int experience)
         {
-            if (IsPlaying)
-                score.RegisterEnemyDefeated();
+            if (!IsPlaying)
+                return;
+
+            score.RegisterEnemyDefeated();
+            SurvivorExperienceOrb orb = experienceOrbScene.Instantiate<SurvivorExperienceOrb>();
+            orb.Initialize(experience);
+            orb.AddToGroup(RunEntityGroup);
+            GetParent().AddChild(orb);
+            orb.GlobalPosition = position;
+        }
+
+        public void CollectExperience(int amount)
+        {
+            if (!IsPlaying || upgradeMenu != null)
+                return;
+
+            pendingUpgrades += progression.AddExperience(amount);
+            if (pendingUpgrades > 0)
+                OpenNextUpgrade();
         }
 
         private async void StartGame()
@@ -123,8 +189,13 @@ namespace GameHub.Survivor
             if (player == null || hud == null)
                 throw new InvalidOperationException("The Survivor game has not entered its room yet.");
 
+            GetTree().Paused = false;
+            pendingUpgrades = 0;
+            progression.Reset();
+            upgradeController!.Reset();
             ClearRunEntities();
             score.BeginRun();
+            playerDamageCooldown = 0f;
             playerHealth.Reset();
             player.ResetForRun(spawnPoint.GlobalPosition);
             ChangeState(SurvivorGameState.Playing);
@@ -136,6 +207,7 @@ namespace GameHub.Survivor
                 return;
 
             spellController.EndRun();
+            GetTree().Paused = false;
             ClearRunEntities();
             ChangeState(SurvivorGameState.Menu);
             hud.SetVisible(false);
@@ -148,6 +220,9 @@ namespace GameHub.Survivor
                 return;
 
             spellController!.EndRun();
+            upgradeMenu?.Close();
+            upgradeMenu = null;
+            GetTree().Paused = false;
             ChangeState(SurvivorGameState.GameOver);
             ClearRunEntities();
             hud!.SetVisible(false);
@@ -168,6 +243,60 @@ namespace GameHub.Survivor
 
             state = next;
             StateChanged?.Invoke(state);
+        }
+
+        private void OpenNextUpgrade()
+        {
+            if (pendingUpgrades <= 0 || !IsPlaying || hud == null || player == null)
+                return;
+
+            currentUpgradeChoices = upgradeController!.CreateChoices(CreateUpgradeContext(), 3);
+            if (currentUpgradeChoices.Count == 0)
+            {
+                pendingUpgrades = 0;
+                ResumeRunAfterUpgrade();
+                return;
+            }
+
+            pendingUpgrades--;
+            spellController.PauseRun();
+            GetTree().Paused = true;
+            upgradeMenu = new SurvivorUpgradeMenu(UiKit.Shared, this, currentUpgradeChoices, progression.Level);
+        }
+
+        private void CompleteUpgrade(int choiceIndex)
+        {
+            if ((uint)choiceIndex >= (uint)currentUpgradeChoices.Count)
+                throw new ArgumentOutOfRangeException(nameof(choiceIndex));
+
+            upgradeMenu?.Close();
+            upgradeMenu = null;
+            upgradeController!.Apply(currentUpgradeChoices[choiceIndex], CreateUpgradeContext());
+            currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
+            PointerInput.ShowCursor(player?.IsMouseControl == true);
+
+            if (pendingUpgrades > 0)
+            {
+                OpenNextUpgrade();
+                return;
+            }
+
+            ResumeRunAfterUpgrade();
+        }
+
+        private void ResumeRunAfterUpgrade()
+        {
+            GetTree().Paused = false;
+            spellController.ResumeRun();
+            PointerInput.ShowCursor(player?.IsMouseControl == true);
+        }
+
+        private SurvivorUpgradeContext CreateUpgradeContext()
+        {
+            return new SurvivorUpgradeContext(
+                player ?? throw new InvalidOperationException("The Survivor player has not been initialized."),
+                playerHealth,
+                spellController);
         }
 
         private void ClearRunEntities()

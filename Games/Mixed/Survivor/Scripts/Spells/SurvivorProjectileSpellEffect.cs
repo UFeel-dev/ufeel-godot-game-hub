@@ -27,7 +27,7 @@ namespace GameHub.Survivor
 
             Vector2 direction = context.Caster.LookDirection;
             context.SpawnRunEntity(projectile, context.Caster.GlobalPosition + (direction * spawnOffset));
-            projectile.Initialize(direction);
+            projectile.Initialize(direction, context.DamageBonus);
             return true;
         }
     }

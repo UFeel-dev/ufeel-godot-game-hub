@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Game/SurvivorGameManager.cs" id="1_manager"]
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorHealth.cs" id="2_health"]
@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Game/SurvivorArena.cs" id="7_arena"]
 [ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellController.cs" id="8_spell"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Spells/Spells.tres" id="9_spell_catalog"]
+[ext_resource type="PackedScene" path="res://Games/Mixed/Survivor/Enemies/ExperienceOrb/ExperienceOrb.tscn" id="10_experience_orb"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Resources/Upgrades/Upgrades.tres" id="11_upgrade_catalog"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
 size = Vector2(10000, 64)
@@ -63,6 +65,8 @@ script = ExtResource("1_manager")
 spawnPoint = NodePath("../SpawnPoint")
 playerHealth = NodePath("PlayerHealth")
 spellController = NodePath("SpellController")
+experienceOrbScene = ExtResource("10_experience_orb")
+upgradeCatalog = ExtResource("11_upgrade_catalog")
 
 [node name="PlayerHealth" type="Node" parent="SurvivorGameManager"]
 script = ExtResource("2_health")

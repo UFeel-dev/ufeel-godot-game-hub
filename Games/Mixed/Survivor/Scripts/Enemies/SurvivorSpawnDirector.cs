@@ -4,6 +4,9 @@ namespace GameHub.Survivor
 {
     public partial class SurvivorSpawnDirector : Node2D
     {
+        public const float EncounterCycleSeconds = 45f;
+        public const float BreatherDurationSeconds = 5f;
+
         [Export] private SurvivorGameManager manager = null!;
         [Export] private SurvivorPlayerController player = null!;
         [Export] private SurvivorEnemyCatalog enemyCatalog = null!;
@@ -39,7 +42,8 @@ namespace GameHub.Survivor
                     !float.IsFinite(enemy.SpawnWeight) || enemy.SpawnWeight <= 0f ||
                     !float.IsFinite(enemy.MinimumSpawnDistance) || enemy.MinimumSpawnDistance < 0f ||
                     !float.IsFinite(enemy.MaximumSpawnDistance) ||
-                    enemy.MaximumSpawnDistance < enemy.MinimumSpawnDistance)
+                    enemy.MaximumSpawnDistance < enemy.MinimumSpawnDistance ||
+                    !float.IsFinite(enemy.MinimumSurvivalTime) || enemy.MinimumSurvivalTime < 0f)
                 {
                     GD.PushError($"{nameof(SurvivorEnemyCatalog)} contains an invalid enemy definition.");
                     SetProcess(false);
@@ -70,11 +74,21 @@ namespace GameHub.Survivor
             if (!wasPlaying)
                 BeginRun();
 
+            if (IsBreather)
+            {
+                enemyTimer = Mathf.Max(enemyTimer, 0.2f);
+                return;
+            }
+
             enemyTimer -= (float)delta;
             if (enemyTimer <= 0f)
             {
                 if (GetTree().GetNodesInGroup(SurvivorGameManager.EnemyGroup).Count < enemyLimit)
-                    Spawn(ChooseEnemy());
+                {
+                    SurvivorEnemyDefinition? enemy = ChooseEnemy();
+                    if (enemy != null)
+                        Spawn(enemy);
+                }
 
                 enemyTimer = Mathf.Max(
                     minimumSpawnInterval,
@@ -82,27 +96,49 @@ namespace GameHub.Survivor
             }
         }
 
+        public int EncounterNumber => Mathf.FloorToInt(manager.SurvivalTime / EncounterCycleSeconds) + 1;
+
+        public bool IsBreather =>
+            manager.SurvivalTime > 0f &&
+            manager.SurvivalTime % EncounterCycleSeconds < BreatherDurationSeconds;
+
         private void BeginRun()
         {
             enemyTimer = initialEnemyDelay;
             wasPlaying = true;
         }
 
-        private SurvivorEnemyDefinition ChooseEnemy()
+        private SurvivorEnemyDefinition? ChooseEnemy()
         {
             float totalWeight = 0f;
             foreach (SurvivorEnemyDefinition enemy in enemyCatalog.Enemies)
-                totalWeight += enemy.SpawnWeight;
+            {
+                if (enemy.MinimumSurvivalTime <= manager.SurvivalTime)
+                    totalWeight += enemy.SpawnWeight;
+            }
+
+            if (totalWeight <= 0f)
+                return null;
 
             float choice = random.RandfRange(0f, totalWeight);
             foreach (SurvivorEnemyDefinition enemy in enemyCatalog.Enemies)
             {
+                if (enemy.MinimumSurvivalTime > manager.SurvivalTime)
+                    continue;
+
                 choice -= enemy.SpawnWeight;
                 if (choice <= 0f)
                     return enemy;
             }
 
-            return enemyCatalog.Enemies[^1];
+            for (int i = enemyCatalog.Enemies.Count - 1; i >= 0; i--)
+            {
+                SurvivorEnemyDefinition enemy = enemyCatalog.Enemies[i];
+                if (enemy.MinimumSurvivalTime <= manager.SurvivalTime)
+                    return enemy;
+            }
+
+            return null;
         }
 
         private void Spawn(SurvivorEnemyDefinition enemy)

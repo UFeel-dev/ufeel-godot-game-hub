@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Combat/SurvivorNova.cs" id="1_nova"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_nova"]
+radius = 0.1
+
+[node name="ArcaneNova" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+script = ExtResource("1_nova")
+radius = 150.0
+expandDuration = 0.24
+lifetime = 0.5
+damage = 2
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_nova")

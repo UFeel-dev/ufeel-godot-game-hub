@@ -18,11 +18,16 @@ namespace GameHub.Survivor
         private readonly List<SurvivorSpellDefinition> configuredDefinitions = new();
         private readonly List<string> vocabulary = new();
         private float elapsedTime;
+        private float cooldownMultiplier = 1f;
+        private int damageBonus;
         private int runGeneration;
         private bool isConfigured;
         private bool isActive;
+        private bool isPaused;
 
         public IReadOnlyList<SurvivorSpellDefinition> SpellDefinitions => configuredDefinitions;
+
+        public float CooldownMultiplier => cooldownMultiplier;
 
         public override void _Ready()
         {
@@ -45,7 +50,7 @@ namespace GameHub.Survivor
         public override void _Process(double delta)
         {
             elapsedTime += (float)delta;
-            if (!isActive)
+            if (!isActive || isPaused)
                 return;
 
             foreach (SpellRuntime spell in spells)
@@ -64,6 +69,9 @@ namespace GameHub.Survivor
                 return false;
 
             int generation = ++runGeneration;
+            cooldownMultiplier = 1f;
+            damageBonus = 0;
+            isPaused = false;
             foreach (SpellRuntime spell in spells)
                 spell.Reset();
 
@@ -79,6 +87,7 @@ namespace GameHub.Survivor
         {
             runGeneration++;
             isActive = false;
+            isPaused = false;
             speechAdapter?.StopListening();
             foreach (SpellRuntime spell in spells)
                 spell.ResetRecognition();
@@ -90,6 +99,38 @@ namespace GameHub.Survivor
                 throw new KeyNotFoundException($"No Survivor spell is configured with id '{spellId}'.");
 
             return spell.CooldownRemaining;
+        }
+
+        public float CooldownDuration(string spellId)
+        {
+            if (!spellsById.TryGetValue(spellId, out SpellRuntime? spell))
+                throw new KeyNotFoundException($"No Survivor spell is configured with id '{spellId}'.");
+
+            return spell.Definition.CooldownSeconds * cooldownMultiplier;
+        }
+
+        public void IncreaseDamage(int amount)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
+            damageBonus = checked(damageBonus + amount);
+        }
+
+        public void ReduceCooldowns(float reduction)
+        {
+            if (!float.IsFinite(reduction) || reduction <= 0f || reduction >= 1f)
+                throw new ArgumentOutOfRangeException(nameof(reduction));
+
+            cooldownMultiplier = Mathf.Max(0.5f, cooldownMultiplier * (1f - reduction));
+        }
+
+        public void PauseRun()
+        {
+            isPaused = true;
+        }
+
+        public void ResumeRun()
+        {
+            isPaused = false;
         }
 
         private bool TryConfigureSpells()
@@ -172,7 +213,7 @@ namespace GameHub.Survivor
 
         private void OnCommandRecognized(string speech)
         {
-            if (!isActive)
+            if (!isActive || isPaused)
                 return;
 
             foreach (SpellRuntime spell in spells)
@@ -199,11 +240,11 @@ namespace GameHub.Survivor
                 return;
             }
 
-            SurvivorSpellContext context = new(player, entityOwner);
+            SurvivorSpellContext context = new(player, entityOwner, damageBonus);
             if (!spell.Definition.Effect!.Cast(context))
                 return;
 
-            spell.StartCooldown();
+            spell.StartCooldown(CooldownDuration(spell.Definition.Id));
         }
 
         private sealed class SpellRuntime
@@ -230,9 +271,9 @@ namespace GameHub.Survivor
                 CooldownRemaining = Mathf.Max(0f, CooldownRemaining - delta);
             }
 
-            public void StartCooldown()
+            public void StartCooldown(float duration)
             {
-                CooldownRemaining = Definition.CooldownSeconds;
+                CooldownRemaining = duration;
             }
 
             public void Reset()

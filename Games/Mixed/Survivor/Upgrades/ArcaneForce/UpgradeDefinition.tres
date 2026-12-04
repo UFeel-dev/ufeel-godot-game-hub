@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SurvivorUpgradeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="1_definition"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/Effects/SurvivorSpellPowerUpgradeEffect.cs" id="2_effect"]
+
+[sub_resource type="Resource" id="SurvivorSpellPowerUpgradeEffect_arcane_force"]
+script = ExtResource("2_effect")
+damageIncrease = 1
+
+[resource]
+script = ExtResource("1_definition")
+Id = "arcane_force"
+DisplayName = "Arcane force"
+Description = "+1 damage to every spell"
+Effect = SubResource("SurvivorSpellPowerUpgradeEffect_arcane_force")
+MaximumStacks = 8
+ChoiceWeight = 1.0

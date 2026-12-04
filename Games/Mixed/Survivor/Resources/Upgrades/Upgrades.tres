@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SurvivorUpgradeCatalog" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeCatalog.cs" id="1_catalog"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Upgrades/SurvivorUpgradeDefinition.cs" id="2_definition"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/ArcaneForce/UpgradeDefinition.tres" id="3_arcane_force"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/QuickThinking/UpgradeDefinition.tres" id="4_quick_thinking"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/FleetFoot/UpgradeDefinition.tres" id="5_fleet_foot"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Upgrades/Vitality/UpgradeDefinition.tres" id="6_vitality"]
+
+[resource]
+script = ExtResource("1_catalog")
+Upgrades = Array[ExtResource("2_definition")]([ExtResource("3_arcane_force"), ExtResource("4_quick_thinking"), ExtResource("5_fleet_foot"), ExtResource("6_vitality")])

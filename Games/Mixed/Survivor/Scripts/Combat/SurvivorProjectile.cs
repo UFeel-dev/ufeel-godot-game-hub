@@ -13,6 +13,7 @@ namespace GameHub.Survivor
 
         protected float Speed => speed;
 
+        private int damageBonus;
         private float timeLeft;
 
         public override void _Ready()
@@ -38,16 +39,18 @@ namespace GameHub.Survivor
                 QueueFree();
         }
 
-        public virtual void Initialize(Vector2 travelDirection)
+        public virtual void Initialize(Vector2 travelDirection, int bonusDamage = 0)
         {
             if (!float.IsFinite(travelDirection.X) ||
                 !float.IsFinite(travelDirection.Y) ||
-                travelDirection.LengthSquared() <= 0f)
+                travelDirection.LengthSquared() <= 0f ||
+                bonusDamage < 0)
             {
-                throw new ArgumentException("A projectile needs a finite, non-zero travel direction.", nameof(travelDirection));
+                throw new ArgumentException("A projectile needs a finite, non-zero travel direction and non-negative damage bonus.");
             }
 
             Direction = travelDirection.Normalized();
+            damageBonus = bonusDamage;
         }
 
         protected virtual void OnBodyEntered(Node2D body)
@@ -55,7 +58,7 @@ namespace GameHub.Survivor
             if (!body.IsInGroup(SurvivorGameManager.EnemyGroup) || body is not ISurvivorDamageable damageable)
                 return;
 
-            damageable.TakeDamage(damage);
+            damageable.TakeDamage((int)Math.Min(int.MaxValue, (long)damage + damageBonus));
             QueueFree();
         }
     }

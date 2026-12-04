@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Game/SurvivorExperienceOrb.cs" id="1_orb"]
+
+[node name="ExperienceOrb" type="Node2D"]
+script = ExtResource("1_orb")
+pickupRadius = 96.0
+attractionSpeed = 520.0
+collectionDistance = 20.0

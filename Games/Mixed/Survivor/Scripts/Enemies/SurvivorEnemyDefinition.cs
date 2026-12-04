@@ -15,5 +15,8 @@ namespace GameHub.Survivor
 
         [Export(PropertyHint.Range, "0,5000,1,or_greater")]
         public float MaximumSpawnDistance { get; set; } = 900f;
+
+        [Export(PropertyHint.Range, "0,3600,1,or_greater")]
+        public float MinimumSurvivalTime { get; set; }
     }
 }

@@ -20,6 +20,9 @@ namespace GameHub.Survivor
         public (float X, float Y)? GazePoint { get; private set; }
         public bool IsMouseControl { get; private set; }
 
+        private float runMoveSpeedBonus;
+        private Vector2 knockbackVelocity;
+        private float hitFlashRemaining;
         private SurvivorGameManager? manager;
         private Vector2 gazeDirection;
 
@@ -42,6 +45,7 @@ namespace GameHub.Survivor
 
             camera.Offset = Vector2.Zero;
             camera.MakeCurrent();
+            Modulate = Colors.White;
         }
 
         public override void _ExitTree()
@@ -75,6 +79,7 @@ namespace GameHub.Survivor
             if (manager?.IsPlaying != true)
             {
                 Velocity = Vector2.Zero;
+                knockbackVelocity = Vector2.Zero;
                 return;
             }
 
@@ -89,17 +94,50 @@ namespace GameHub.Survivor
             if (movement.LengthSquared() > 0f)
                 SetLookDirection(movement);
 
-            Velocity = movement * moveSpeed;
+            Velocity = (movement * (moveSpeed + runMoveSpeedBonus)) + knockbackVelocity;
             MoveAndSlide();
+            knockbackVelocity = knockbackVelocity.MoveToward(Vector2.Zero, 1050f * (float)delta);
+
+            hitFlashRemaining = Mathf.Max(0f, hitFlashRemaining - (float)delta);
+            Modulate = hitFlashRemaining > 0f ? new Color(1f, 0.52f, 0.48f) : Colors.White;
         }
 
         public void ResetForRun(Vector2 position)
         {
+            runMoveSpeedBonus = 0f;
+            knockbackVelocity = Vector2.Zero;
+            hitFlashRemaining = 0f;
             GlobalPosition = position;
             Velocity = Vector2.Zero;
             camera.Offset = Vector2.Zero;
             PointerInput.ShowCursor(IsMouseControl);
             SetLookDirection(Vector2.Right);
+            Modulate = Colors.White;
+        }
+
+        public void ApplyHitKnockback(Vector2 direction)
+        {
+            if (!float.IsFinite(direction.X) || !float.IsFinite(direction.Y))
+                throw new ArgumentException("Knockback direction must be finite.", nameof(direction));
+
+            Vector2 impulseDirection = direction.LengthSquared() > 0f ? direction.Normalized() : LookDirection;
+            knockbackVelocity = (impulseDirection * 340f) + (knockbackVelocity * 0.2f);
+            hitFlashRemaining = 0.18f;
+        }
+
+        public void IncreaseRunMoveSpeed(float amount)
+        {
+            if (!CanIncreaseRunMoveSpeed(amount))
+                throw new ArgumentOutOfRangeException(nameof(amount), "The movement speed bonus is invalid or has reached its run limit.");
+
+            runMoveSpeedBonus += amount;
+        }
+
+        public bool CanIncreaseRunMoveSpeed(float amount)
+        {
+            return float.IsFinite(amount) &&
+                   amount > 0f &&
+                   runMoveSpeedBonus + amount <= moveSpeed;
         }
 
         private Vector2 GetMouseMovement()
