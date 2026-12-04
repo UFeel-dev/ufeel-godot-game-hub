@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" format=3]
+
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/Leap/Leap.tres" id="1_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorCastSpellEffect.cs" id="2_r"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/Shockwave/Shockwave.tres" id="3_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorRepeatSpellEffect.cs" id="4_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellEffect.cs" id="5_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorCompositeSpellEffect.cs" id="6_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="7_r"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("2_r")
+spell = ExtResource("1_r")
+damageMultiplier = 2.0
+areaMultiplier = 1.3
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("2_r")
+spell = ExtResource("3_r")
+damageMultiplier = 2.0
+areaMultiplier = 1.5
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("4_r")
+effect = SubResource("sub_2")
+count = 3
+interval = 0.35
+
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("6_r")
+effects = Array[ExtResource("5_r")]([SubResource("sub_1"), SubResource("sub_3")])
+
+[resource]
+script = ExtResource("7_r")
+Id = "earthshatter"
+DisplayName = "Earthshatter"
+FrenchDisplayName = "Brise-terre"
+StartsUnlocked = false
+Effect = SubResource("sub_4")
+CooldownSeconds = 10.0
+IconColor = Color(0.9, 0.7, 0.4, 1)
+Role = 1
+CastCue = "CastQuake"
+ImpactCue = "ImpactQuake"

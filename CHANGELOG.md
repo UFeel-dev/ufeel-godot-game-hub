@@ -22,6 +22,7 @@
 - Survivor: kill combos with milestone banners, critical hits and a Lucky strike upgrade, heart, magnet and bomb drops, a level-up nova, the spell name shouted on cast, a low-health warning and a decorated arena.
 - Survivor: its own upbeat music.
 - Survivor: 10 new enemies, each with one mechanic shown before it hits: spitter, bomber, slime, bat swarm, shield-bearer, shaman, blinker, necromancer, orb thief and lobber. Each enemy type is named on screen the first time it appears in a run.
+- Survivor: 8 evolutions. Once two paired spells reach level 5, a Legendary card unlocks their evolution, cast by saying both spell names: Armageddon, Absolute Zero, Plague Vortex, Blade Cyclone, Phantom Legion, Earthshatter, Comet Lance and Reaper's Harvest.
 - Survivor: four stages with their own look, enemies and boss. Verdant Grove ends with the Grove Warden, Ember Wastes with the Ember Wyrm, Hollow Crypt with the Void Lich, and the endless Rift sends a boss every 5 minutes. A boss warns 10 s ahead, has a health bar and changes its attacks twice, and beating it wins the stage.
 - Survivor: elites, an enemy with a colored ring and one modifier (swift, armored, vampiric, volatile, splitting or frenzied). An elite drops a chest that offers spell levels only.
 - Survivor: the music is muffled while paused or choosing an upgrade. A layered soundtrack whose drums follow the number of enemies, with a boss layer, can be tried from the debug Audio tab.

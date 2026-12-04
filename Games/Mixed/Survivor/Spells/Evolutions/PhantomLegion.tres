@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="SurvivorSpellDefinition" format=3]
+
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/ShadowStep/ShadowStep.tres" id="1_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorCastSpellEffect.cs" id="2_r"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Spells/Decoy/Decoy.tres" id="3_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorRepeatSpellEffect.cs" id="4_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellEffect.cs" id="5_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/Effects/SurvivorCompositeSpellEffect.cs" id="6_r"]
+[ext_resource type="Script" path="res://Games/Mixed/Survivor/Scripts/Spells/SurvivorSpellDefinition.cs" id="7_r"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("2_r")
+spell = ExtResource("1_r")
+damageMultiplier = 1.5
+areaMultiplier = 1.0
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("2_r")
+spell = ExtResource("3_r")
+damageMultiplier = 2.0
+areaMultiplier = 1.0
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("4_r")
+effect = SubResource("sub_2")
+count = 3
+interval = 0.25
+
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("6_r")
+effects = Array[ExtResource("5_r")]([SubResource("sub_1"), SubResource("sub_3")])
+
+[resource]
+script = ExtResource("7_r")
+Id = "phantom_legion"
+DisplayName = "Phantom Legion"
+FrenchDisplayName = "Légion fantôme"
+StartsUnlocked = false
+Effect = SubResource("sub_4")
+CooldownSeconds = 14.0
+IconColor = Color(0.55, 0.35, 0.85, 1)
+Role = 2
+CastCue = "CastShadow"
