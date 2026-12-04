@@ -47,21 +47,19 @@ namespace GameHub.Survivor
 
         public void Play(string song)
         {
-            if (song != Song)
-            {
-                Song = song;
-                for (int i = 0; i < Layers.Length; i++)
-                {
-                    players[i].Stream = LoadLoop(song + Layers[i].Stem);
-                    levels[i] = 0f;
-                    players[i].VolumeDb = GameAudio.Decibels(0f);
-                }
-            }
-            else if (layered)
-            {
+            if (song == Song && layered)
                 return;
+
+            for (int i = 0; i < Layers.Length; i++)
+            {
+                if (song != Song)
+                    players[i].Stream = LoadLoop(song + Layers[i].Stem);
+
+                levels[i] = 0f;
+                players[i].VolumeDb = GameAudio.Decibels(0f);
             }
 
+            Song = song;
             Layered = true;
         }
 
