@@ -29,6 +29,7 @@ namespace GameHub.Survivor
                 RenderingServer.FreeRid(item);
 
             items.Clear();
+            premultiplied.Dispose();
         }
 
         public override Vector2 MeasureText(string text, int fontSize)
