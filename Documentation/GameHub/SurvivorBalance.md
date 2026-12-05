@@ -18,7 +18,7 @@ The budget of one level 1 cast is the damage it deals to a standard pack of 6 en
 `budget(C) = 5 * (C / 1.5) ^ 0.65` HP, for a base cooldown of `C` seconds.
 
 | Cooldown | 1.5 s | 2.5 s | 6 s | 9 s | 12 s | 15 s | 20 s |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Budget | 5 | 7 | 12 | 16 | 19 | 22 | 27 |
 
 Enemies hit per cast, by shape:
@@ -32,7 +32,7 @@ Enemies hit per cast, by shape:
 Damage over time counts in full.
 
 | Role | Share of the budget as damage | The rest is worth |
-|---|---|---|
+| --- | --- | --- |
 | Damage | 100% | - |
 | Area | 100% | - |
 | Control | 40% | the status |
@@ -44,7 +44,7 @@ Damage over time counts in full.
 Each level above 1 multiplies the cooldown by 0.92, so level 5 has 72% of the base cooldown. The rest depends on the role. Spells that deal no damage, such as Confusion, Silence, Slow Time, Dash and Teleport, skip the damage bonus.
 
 | Role | Damage per level | Area per level | Effect per level |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Damage | +30% | +5% | - |
 | Area | +20% | +10% | - |
 | Control | +10% | +8% | status duration +15% |
@@ -60,7 +60,7 @@ Each level above 1 multiplies the cooldown by 0.92, so level 5 has 72% of the ba
 - Speed +1.5% per minute, up to +15%.
 
 | Tier | Health | Damage | Speed | XP | Example |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Fodder | 2 | 1 | 100 | 1 | Chaser, bat, slime piece |
 | Regular | 6 | 1 | 85 | 2 | Brute, spitter, shield-bearer |
 | Heavy | 16 | 2 | 65 | 5 | Big chaser, necromancer |
@@ -68,7 +68,7 @@ Each level above 1 multiplies the cooldown by 0.92, so level 5 has 72% of the ba
 | Boss | 600 | 2 | - | 50 | One per stage, scaled by the stage multipliers only |
 
 | Stage | Health | Damage |
-|---|---|---|
+| --- | --- | --- |
 | Verdant Grove | x1 | x1 |
 | Ember Wastes | x1.7 | x1.25 |
 | Hollow Crypt | x2.6 | x1.5 |
@@ -79,7 +79,7 @@ Each level above 1 multiplies the cooldown by 0.92, so level 5 has 72% of the ba
 Casts of a typical damage spell at the level a player usually has by then.
 
 | Tier | 1 min | 5 min | 10 min |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Fodder | 1 | 1 | 1 |
 | Regular | 2 | 2 to 3 | 3 |
 | Heavy | 4 | 4 to 6 | 5 to 6 |
@@ -91,7 +91,7 @@ Expected damage multiplier: x1 at 1 min, x1.8 at 5 min (main spell level 3, one 
 ## Pressure
 
 | Minute | 0 | 1 | 3 | 5 | 8 | 10 |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | Enemies alive | 0 | 8 | 25 | 40 | 60 | boss + 30 |
 
 - Waves last 45 s with a 5 s break. A horde moment near the end of a wave doubles spawns for 8 s.
@@ -101,7 +101,7 @@ Expected damage multiplier: x1 at 1 min, x1.8 at 5 min (main spell level 3, one 
 ## Statuses
 
 | Status | Effect | Stacking | Elites | Bosses |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Burn | 1 damage per s for 3 s, blocks regeneration | refreshes | full | full |
 | Poison | 1 damage per s per stack for 4 s | up to 3 stacks | full | full |
 | Bleed | 1 damage per s, 2 while moving, 4 s | refreshes | full | full |
