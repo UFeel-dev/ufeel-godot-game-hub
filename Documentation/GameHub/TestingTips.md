@@ -69,7 +69,7 @@
 - From the hub, enter the **Survivor** door, pick **Stage** then **Start**.
 - Say a spell name shown on the HUD, such as "fireball" in English or "boule de feu" in French. It casts once per utterance.
 - On a level-up, say a card's name, then the choose word.
-- Press **F9** in a debug build for the debug menu. The Voice tab shows what each utterance did.
+- Press **F9** in a debug build for the debug menu, during a run or in the start menus. The Voice tab shows what each utterance did.
 
 ### Troubleshooting Survivor
 

@@ -32,7 +32,11 @@
 - Survivor: bosses have animated looks with an aura that grows fiercer at each phase.
 - Table, button and chip grid UI components, and a lock icon.
 - Survivor: a Voice tab in the debug menu shows each utterance with its word confidences and what it did, and tunes the voice thresholds live (`Resources/Voice/VoiceTuning.tres`).
-- Survivor: Settings and Exit in the pause, start and end menus.
+- Survivor: Settings in the pause and start menus, and Exit in the start menu.
+- Survivor: a results screen at the end of a run with the score, time, kills, level, essence, each spell's damage, kills and casts, and the kills of each enemy.
+- Survivor: **Menu** in the pause menu ends the run and returns to the start menu.
+- Survivor: a Bestiary in the start menu, by category, with the stats, ability and counter of each enemy, elite and boss met.
+- Survivor: the debug menu also opens in the start menus, with the Progress, Voice and Audio tabs. Turning off its **Muffle music** toggle keeps the music clear while it is open.
 - **Settings > Audio > Speech language** switches speech recognition between French (default) and English without restarting. The Escape Room commands, hints, clues and end card follow it. The game ships the English speech model next to the French one.
 
 ### Changed
@@ -43,6 +47,8 @@
 - Survivor: the stage select, upgrade shop and stats screen are tables. Locked stages are grayed out with a lock. The shop shows each upgrade's effect per rank, current bonus, rank and cost. The stats screen closes with **Esc**.
 - Survivor: evolutions have their own row above the spell bar, and spells keep the order they were unlocked in.
 - Survivor: confused enemies only attack enemies that are not confused, and level-up cards no longer promise damage to spells that deal none.
+- Survivor: refused purchases and locked stages play a short muted sound instead of the falling chime.
+- Losing the window focus opens a game's own pause menu when it has one (Survivor, Rhythm Game).
 - The speech language setting no longer has a caption.
 - Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic, the Escape Room speech matching, the pause menu, settings, key bindings and UFeel screens. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`).
 - Escape Room: words spoken more than 4 s apart no longer combine into a command.
@@ -58,6 +64,7 @@
 - Survivor: the level-up menu is no longer upside down, and the start menu has no gap under its title.
 - Survivor: a spell panel no longer stays highlighted after a denied cast, and a new spell no longer looks grayed out.
 - Survivor: menus and the HUD switch language as soon as the new speech language is loaded.
+- Survivor: hovering the debug menu tabs no longer repeats the move sound.
 - Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.
 - Hub: a game that finishes loading after another door was picked no longer replaces the hub.
 - Hub: the Car and Escape Room no longer act inside the hub while their door is open. They load away from the hub, and the Escape Room starts its radio, hints and speech detection once the player walks in.
