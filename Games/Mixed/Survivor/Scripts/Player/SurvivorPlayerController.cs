@@ -16,6 +16,7 @@ namespace GameHub.Survivor
         private static readonly Color HasteAfterimageColor = new(1f, 0.9f, 0.35f, 0.5f);
         private const float ShakeDecay = 2.5f;
         private const float MaximumShakeOffset = 18f;
+        private const float GazeLostStop = 0.5f;
 
         private static readonly Color HitFlashTint = new(1f, 0.52f, 0.48f);
         private static readonly Color InvulnerableTint = new(1f, 1f, 1f, 0.45f);
@@ -57,6 +58,7 @@ namespace GameHub.Survivor
         private float shake;
         private SurvivorGameManager? manager;
         private readonly SurvivorGazeGrid gazeGrid = new();
+        private float gazeLostTime;
 
         public static SurvivorPlayerController? Current { get; private set; }
 
@@ -108,10 +110,17 @@ namespace GameHub.Survivor
             if (eyeTracking.IsTracked && !eyeTracking.AreEyesClosed &&
                 float.IsFinite(eyeTracking.GazeX) && float.IsFinite(eyeTracking.GazeY))
             {
-                GazePoint = (Mathf.Clamp(eyeTracking.GazeX, 0f, 1f), Mathf.Clamp(eyeTracking.GazeY, 0f, 1f));
-                gazeGrid.Tick((GazePoint.Value.X * 2f) - 1f, (GazePoint.Value.Y * 2f) - 1f, (float)delta);
+                float x = Mathf.Clamp(eyeTracking.GazeX, -1f, 1f);
+                float y = Mathf.Clamp(eyeTracking.GazeY, -1f, 1f);
+                gazeLostTime = 0f;
+                GazePoint = (0.5f + (x * 0.5f), 0.5f + (y * 0.5f));
+                gazeGrid.Tick(x, y, (float)delta);
                 return;
             }
+
+            gazeLostTime += (float)delta;
+            if (gazeLostTime < GazeLostStop)
+                return;
 
             GazePoint = null;
             gazeGrid.Reset();
