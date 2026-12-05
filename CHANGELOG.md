@@ -48,6 +48,7 @@
 - Survivor: evolutions have their own row above the spell bar, and spells keep the order they were unlocked in.
 - Survivor: confused enemies only attack enemies that are not confused, and level-up cards no longer promise damage to spells that deal none.
 - Survivor: refused purchases and locked stages play a short muted sound instead of the falling chime.
+- Survivor: the eyes steer in 8 directions from a 3x3 grid, with a frame around the player to stand still, instead of following the exact gaze.
 - Losing the window focus opens a game's own pause menu when it has one (Survivor, Rhythm Game).
 - The speech language setting no longer has a caption.
 - Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic, the Escape Room speech matching, the pause menu, settings, key bindings and UFeel screens. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`).

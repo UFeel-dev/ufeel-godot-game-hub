@@ -171,7 +171,7 @@ namespace GameHub.Survivor
             perfOverlay!.Tick(unscaledDelta);
             voiceOverlay!.Tick();
             UpdateTimeScale(unscaledDelta);
-            hud!.SetGaze(player!.GazePoint, unscaledDelta);
+            hud!.SetGaze(player!.GazePoint, IsPlaying && !player.IsMouseControl, unscaledDelta);
             hud.Tick(unscaledDelta);
             TickMusic(unscaledDelta);
 

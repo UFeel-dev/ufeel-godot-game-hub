@@ -24,6 +24,7 @@ namespace GameHub.Survivor
         private readonly SurvivorTargetIndicator targetIndicator;
         private readonly List<TextureRect> healthIcons = new();
         private readonly GazeMarker gazeMarker;
+        private readonly SurvivorGazeZone gazeZone = new() { Name = "GazeZone", Visible = false };
         private readonly Dictionary<string, SpellIndicator> spellIndicators = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<SpellIndicator> orderedSpellIndicators = new();
         private static readonly Color PanelColor = UiTheme.Fade(UiTheme.Backdrop, 0.88f);
@@ -164,6 +165,7 @@ namespace GameHub.Survivor
             targetCanvas.AddChild(targetIndicator);
 
             Control gazeCanvas = UiCanvas.Create("SurvivorGaze", owner, UiCanvas.FullScreenGameOrder + 1);
+            gazeCanvas.AddChild(gazeZone);
             gazeMarker = new GazeMarker(kit, gazeCanvas);
             statsCanvas.Visible = false;
         }
@@ -262,8 +264,9 @@ namespace GameHub.Survivor
             targetIndicator.Track(statsCanvas.Visible ? target : null);
         }
 
-        public void SetGaze((float X, float Y)? gazePoint, float deltaTime)
+        public void SetGaze((float X, float Y)? gazePoint, bool steering, float deltaTime)
         {
+            gazeZone.Visible = gazePoint.HasValue && steering;
             gazeMarker.Set(gazePoint, 0f, deltaTime);
         }
 

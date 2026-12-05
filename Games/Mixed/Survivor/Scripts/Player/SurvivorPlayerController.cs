@@ -9,7 +9,6 @@ namespace GameHub.Survivor
     {
         public const string PlayerGroup = "SurvivorPlayer";
 
-        private const float GazeDeadZone = 0.1f;
         private const float MouseStopDistance = 16f;
         private const float ArenaMargin = 64f;
         private const float HasteAfterimageInterval = 0.07f;
@@ -57,7 +56,7 @@ namespace GameHub.Survivor
         private float hasteAfterimageTimer;
         private float shake;
         private SurvivorGameManager? manager;
-        private Vector2 gazeDirection;
+        private readonly SurvivorGazeGrid gazeGrid = new();
 
         public static SurvivorPlayerController? Current { get; private set; }
 
@@ -98,7 +97,7 @@ namespace GameHub.Survivor
             if (manager?.IsPlaying != true)
             {
                 GazePoint = null;
-                gazeDirection = Vector2.Zero;
+                gazeGrid.Reset();
                 return;
             }
 
@@ -110,15 +109,12 @@ namespace GameHub.Survivor
                 float.IsFinite(eyeTracking.GazeX) && float.IsFinite(eyeTracking.GazeY))
             {
                 GazePoint = (Mathf.Clamp(eyeTracking.GazeX, 0f, 1f), Mathf.Clamp(eyeTracking.GazeY, 0f, 1f));
-                gazeDirection = new Vector2((GazePoint.Value.X * 2f) - 1f, (GazePoint.Value.Y * 2f) - 1f);
-                Vector2 responsiveGaze = ApplyDeadZone(gazeDirection);
-                if (!IsMouseControl && responsiveGaze.LengthSquared() > 0f)
-                    SetLookDirection(responsiveGaze);
+                gazeGrid.Tick((GazePoint.Value.X * 2f) - 1f, (GazePoint.Value.Y * 2f) - 1f, (float)delta);
                 return;
             }
 
             GazePoint = null;
-            gazeDirection = Vector2.Zero;
+            gazeGrid.Reset();
         }
 
         public override void _PhysicsProcess(double delta)
@@ -146,7 +142,7 @@ namespace GameHub.Survivor
             else if (IsMouseControl)
                 movement = GetMouseMovement();
             else if (GazePoint.HasValue)
-                movement = ApplyDeadZone(gazeDirection);
+                movement = GazeMovement();
             if (movement.LengthSquared() > 1f)
                 movement = movement.Normalized();
 
@@ -242,14 +238,10 @@ namespace GameHub.Survivor
             PointerInput.ShowCursor(enabled);
         }
 
-        private static Vector2 ApplyDeadZone(Vector2 direction)
+        private Vector2 GazeMovement()
         {
-            float magnitude = Mathf.Clamp(direction.Length(), 0f, 1f);
-            if (magnitude <= GazeDeadZone)
-                return Vector2.Zero;
-
-            float response = (magnitude - GazeDeadZone) / (1f - GazeDeadZone);
-            return direction.Normalized() * response;
+            (float x, float y) = gazeGrid.Direction;
+            return new Vector2(x, y);
         }
 
         private void SetLookDirection(Vector2 direction)

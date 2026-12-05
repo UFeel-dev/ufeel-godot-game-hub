@@ -12,6 +12,7 @@
 
 - Pick a stage in the start menu and survive its waves.
 - Move with the eyes, the keys, or toward the mouse.
+- The eyes steer in 8 directions. Looking inside the frame around the player stands still.
 - Each stage ends with a boss. Beating it unlocks the next stage. The Rift is endless, with a boss every 5 minutes.
 - Level-up: say a card's name, then the choose word.
 - Two paired spells at level 5 unlock their evolution, cast by saying both names.
