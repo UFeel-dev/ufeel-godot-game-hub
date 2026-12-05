@@ -1,5 +1,4 @@
-#if TOOLS
-namespace GameHub.Survivor.Editor
+namespace GameHub.Survivor
 {
     public enum SurvivorDrumStyle
     {
@@ -9,4 +8,3 @@ namespace GameHub.Survivor.Editor
         Club,
     }
 }
-#endif

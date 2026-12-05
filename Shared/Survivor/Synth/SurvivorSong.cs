@@ -1,7 +1,6 @@
-#if TOOLS
 using System.Collections.Generic;
 
-namespace GameHub.Survivor.Editor
+namespace GameHub.Survivor
 {
     public sealed record SurvivorSong(
         string Name,
@@ -16,4 +15,3 @@ namespace GameHub.Survivor.Editor
         float PluckDecay = 14f,
         int ShakerEvery = 1);
 }
-#endif

@@ -1,10 +1,7 @@
-#if TOOLS
-#nullable enable
-
 using System;
-using static GameHub.Common.Editor.ProceduralAudio;
+using static GameHub.Common.Synth.ProceduralAudio;
 
-namespace GameHub.Common.Editor
+namespace GameHub.Common.Synth
 {
     public static class GameSynth
     {
@@ -21,6 +18,12 @@ namespace GameHub.Common.Editor
 
         private static readonly float[] PadDetune = { 0.998f, 1.002f };
         private static readonly float[] HorrorDetune = { 0.995f, 1.005f };
+
+        private static readonly float[][] HorrorChords =
+        {
+            new[] { 55f, 82.41f, 110f, 130.81f },
+            new[] { 51.91f, 77.78f, 103.83f, 123.47f },
+        };
 
         private static readonly float[][] HubChords =
         {
@@ -292,6 +295,14 @@ namespace GameHub.Common.Editor
             return Normalize(samples, 0.5f);
         }
 
+        public static float[] HorrorMusic()
+        {
+            float[] samples = new float[Count(MusicSeconds)];
+            AddPad(samples, HorrorChords, HorrorDetune, 0.2f, 0.05f);
+            AddAir(samples, 0.08f, 31);
+            return Normalize(samples, 0.45f);
+        }
+
         public static float[] EscapeRoomMusic()
         {
             float[] samples = Bars(EscapeRoomTempo, SongBars, out int step);
@@ -448,4 +459,3 @@ namespace GameHub.Common.Editor
         }
     }
 }
-#endif

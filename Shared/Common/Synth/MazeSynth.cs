@@ -1,8 +1,7 @@
-#if TOOLS
 using System;
-using static GameHub.Common.Editor.ProceduralAudio;
+using static GameHub.Common.Synth.ProceduralAudio;
 
-namespace GameHub.Maze.Editor
+namespace GameHub.Common.Synth
 {
     public static class MazeSynth
     {
@@ -53,4 +52,3 @@ namespace GameHub.Maze.Editor
         }
     }
 }
-#endif

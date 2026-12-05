@@ -1,9 +1,8 @@
-#if TOOLS
 using System;
 using System.Collections.Generic;
-using static GameHub.Common.Editor.ProceduralAudio;
+using static GameHub.Common.Synth.ProceduralAudio;
 
-namespace GameHub.Survivor.Editor
+namespace GameHub.Survivor
 {
     public static class SurvivorMusicSynth
     {
@@ -363,4 +362,3 @@ namespace GameHub.Survivor.Editor
         }
     }
 }
-#endif
