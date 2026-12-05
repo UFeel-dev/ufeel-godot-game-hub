@@ -72,7 +72,13 @@ namespace GameHub.RhythmGame
             offsetCalibration = new OffsetCalibrationController(context, CreateSource("Metronome", AudioChannel.Effects));
             hudLayout = new HudLayoutController(context);
             flatline = new FlatlineSequence(context);
+            GamePause.UseCustomPause(OnFocusLost);
             EnterSongSelect();
+        }
+
+        public override void _ExitTree()
+        {
+            GamePause.ReleaseCustomPause(OnFocusLost);
         }
 
         public override void _Process(double delta)
@@ -118,9 +124,9 @@ namespace GameHub.RhythmGame
             }
         }
 
-        public override void _Notification(int what)
+        private void OnFocusLost()
         {
-            if (what == NotificationApplicationFocusOut && state is RhythmState.Playing or RhythmState.Resuming)
+            if (state is RhythmState.Playing or RhythmState.Resuming)
                 Pause();
         }
 

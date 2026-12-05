@@ -154,6 +154,7 @@ namespace GameHub.Survivor
             spellController.CastDenied += OnCastDenied;
             spellController.SpellChanged += OnSpellChanged;
             UFeelAPI.SpeechToText.LanguageChanged += OnLanguageChanged;
+            GamePause.UseCustomPause(OnFocusLost);
         }
 
         public override void _Process(double delta)
@@ -332,8 +333,15 @@ namespace GameHub.Survivor
             }
 
             UFeelAPI.SpeechToText.LanguageChanged -= OnLanguageChanged;
+            GamePause.ReleaseCustomPause(OnFocusLost);
             HubServices.Clock.TimeScale = 1f;
             activeScreen?.Close();
+        }
+
+        private void OnFocusLost()
+        {
+            if (state == SurvivorGameState.Playing && activeScreen == null)
+                PauseGame();
         }
 
         private void OnLanguageChanged()
