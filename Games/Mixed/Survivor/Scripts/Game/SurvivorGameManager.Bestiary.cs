@@ -110,12 +110,12 @@ namespace GameHub.Survivor
 
             (string ability, string counter) = modifier switch
             {
-                SurvivorEliteModifier.Swift => (SurvivorLocalization.Text("Much faster than other elites.", "Bien plus rapide que les autres élites."), string.Empty),
+                SurvivorEliteModifier.Swift => (SurvivorLocalization.Text("50% faster than other elites.", "50 % plus rapide que les autres élites."), string.Empty),
                 SurvivorEliteModifier.Armored => (SurvivorLocalization.Text("+2 armor. Barely knocked back.", "+2 d'armure. Presque insensible au recul."), SurvivorLocalization.Text("High-damage hits.", "Coups puissants.")),
-                SurvivorEliteModifier.Vampiric => (SurvivorLocalization.Text("Regenerates 3% health per second once hurt.", "Régénère 3 % de sa vie par seconde une fois blessé."), SurvivorLocalization.Text("Burst it down.", "L'abattre d'un coup.")),
-                SurvivorEliteModifier.Volatile => (SurvivorLocalization.Text("Explodes on death after a short warning.", "Explose à sa mort après un court avertissement."), SurvivorLocalization.Text("Leave the ring.", "Sortir du cercle.")),
+                SurvivorEliteModifier.Vampiric => (SurvivorLocalization.Text("Regenerates 3% health per second once hurt.", "Régénère 3 % de sa vie par seconde une fois blessé."), SurvivorLocalization.Text("Burst it down.", "Abattez-le d'un coup.")),
+                SurvivorEliteModifier.Volatile => (SurvivorLocalization.Text("Explodes on death after a short warning.", "Explose à sa mort après un court avertissement."), SurvivorLocalization.Text("Leave the ring.", "Sortez du cercle.")),
                 SurvivorEliteModifier.Splitting => (SurvivorLocalization.Text("Splits into 2 copies on death.", "Se divise en 2 copies à sa mort."), SurvivorLocalization.Text("Area spells.", "Sorts de zone.")),
-                _ => (SurvivorLocalization.Text("Below half health, faster and hits twice as often.", "Sous la moitié de sa vie, plus rapide et frappe deux fois plus souvent."), SurvivorLocalization.Text("Finish it fast.", "L'achever vite.")),
+                _ => (SurvivorLocalization.Text("Below half health, faster and hits twice as often.", "Sous la moitié de sa vie, plus rapide et frappe deux fois plus souvent."), SurvivorLocalization.Text("Finish it fast.", "Achevez-le vite.")),
             };
             float speed = SurvivorElites.SpeedMultiplier * (modifier == SurvivorEliteModifier.Swift ? 1.5f : 1f);
             List<(string Caption, string Value, Color Tint)> tiles = new()
