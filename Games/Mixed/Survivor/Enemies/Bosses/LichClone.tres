@@ -8,6 +8,7 @@ script = ExtResource("1_definition")
 Scene = ExtResource("2_scene")
 DisplayName = "Lich clone"
 FrenchDisplayName = "Clone de liche"
+Id = "lich_clone"
 Tier = 0
 SpawnWeight = 1.0
 MinimumSpawnDistance = 680.0

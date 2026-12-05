@@ -8,6 +8,7 @@ script = ExtResource("1_definition")
 Scene = ExtResource("2_scene")
 DisplayName = "Slime"
 FrenchDisplayName = "Slime"
+Id = "slime"
 Tier = 0
 SpawnWeight = 0.5
 MinimumSpawnDistance = 680.0

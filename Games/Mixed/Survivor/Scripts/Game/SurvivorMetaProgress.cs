@@ -23,9 +23,11 @@ namespace GameHub.Survivor
         private const int Version = 1;
         private const string Section = "meta";
         private const string RanksSection = "ranks";
+        private const string BestiarySection = "bestiary";
 
         private static readonly HashSet<string> Cleared = new();
         private static readonly Dictionary<SurvivorMetaUpgrade, int> Ranks = new();
+        private static readonly Dictionary<string, int> Kills = new();
         private static bool loaded;
         private static int essence;
         private static string lastStage = string.Empty;
@@ -140,6 +142,30 @@ namespace GameHub.Survivor
                 Save();
         }
 
+        public static bool HasMet(string id)
+        {
+            Load();
+            return Kills.ContainsKey(id);
+        }
+
+        public static int KillsOf(string id)
+        {
+            Load();
+            return Kills.TryGetValue(id, out int kills) ? kills : 0;
+        }
+
+        public static void RecordEncounters(IReadOnlyDictionary<string, int> encounters)
+        {
+            Load();
+            if (encounters.Count == 0)
+                return;
+
+            foreach ((string id, int kills) in encounters)
+                Kills[id] = KillsOf(id) + kills;
+
+            Save();
+        }
+
         public static bool IsUnlocked(SurvivorStageDefinition stage)
         {
             return string.IsNullOrEmpty(stage.RequiredStage) || IsCleared(stage.RequiredStage);
@@ -152,6 +178,7 @@ namespace GameHub.Survivor
             lastStage = string.Empty;
             Ranks.Clear();
             Cleared.Clear();
+            Kills.Clear();
             Save();
         }
 
@@ -172,6 +199,12 @@ namespace GameHub.Survivor
 
             foreach (SurvivorMetaUpgrade upgrade in Upgrades)
                 Ranks[upgrade] = Math.Clamp((int)file.GetValue(RanksSection, upgrade.ToString(), 0), 0, MaxRank(upgrade));
+
+            if (file.HasSection(BestiarySection))
+            {
+                foreach (string id in file.GetSectionKeys(BestiarySection))
+                    Kills[id] = Math.Max(0, (int)file.GetValue(BestiarySection, id, 0));
+            }
         }
 
         private static void Save()
@@ -185,6 +218,9 @@ namespace GameHub.Survivor
             file.SetValue(Section, "cleared", cleared);
             foreach ((SurvivorMetaUpgrade upgrade, int rank) in Ranks)
                 file.SetValue(RanksSection, upgrade.ToString(), rank);
+
+            foreach ((string id, int kills) in Kills)
+                file.SetValue(BestiarySection, id, kills);
 
             if (file.Save(Path) != Error.Ok)
                 GD.PushError($"Survivor could not save its progress to {Path}.");

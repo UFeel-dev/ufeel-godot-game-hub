@@ -7,7 +7,6 @@ namespace GameHub.Survivor
 {
     public sealed class SurvivorStatsView
     {
-        private const float TileHeight = 72f;
         private const float SectionGap = 22f;
         private const float ColumnGap = 32f;
         private const float RowHeight = 44f;
@@ -22,9 +21,9 @@ namespace GameHub.Survivor
             root = UiKit.NewRect("StatsView", parent);
             UiBox.Set(root, area);
             float width = area.Size.X;
-            AddTiles(kit, width, snapshot);
+            SurvivorTiles.Add(kit, root, new Rect2(0f, 0f, width, SurvivorTiles.Height), Tiles(snapshot));
 
-            const float top = TileHeight + SectionGap;
+            const float top = SurvivorTiles.Height + SectionGap;
             float height = Mathf.Max(RowHeight, area.Size.Y - top);
             float statsWidth = (width - ColumnGap) * StatsShare;
             statsTable = new UiTable(
@@ -44,17 +43,9 @@ namespace GameHub.Survivor
                 kit,
                 root,
                 new Rect2(statsWidth + ColumnGap, top, width - statsWidth - ColumnGap, height),
-                new TableColumn[]
-                {
-                    new(SurvivorLocalization.Text("Spell", "Sort"), Weight: 1.4f),
-                    new(SurvivorLocalization.Text("Level", "Niveau"), 100f),
-                    new(SurvivorLocalization.Text("Damage", "Dégâts"), 100f, Align: TextAlign.Right),
-                    new(SurvivorLocalization.Text("Kills", "Élim."), 80f, Align: TextAlign.Right),
-                    new(SurvivorLocalization.Text("Casts", "Lancers"), 90f, Align: TextAlign.Right),
-                    new(SurvivorLocalization.Text("Share", "Part"), Weight: 1f),
-                },
+                SpellColumns(),
                 RowHeight) { Interactive = false };
-            spellTable.SetRows(SpellRows(kit, snapshot), 0);
+            spellTable.SetRows(SpellRows(kit, snapshot.Spells), 0);
         }
 
         public bool Visible
@@ -92,14 +83,24 @@ namespace GameHub.Survivor
             return rows;
         }
 
-        private static List<TableRow> SpellRows(UiKit kit, SurvivorStatsSnapshot snapshot)
+        public static TableColumn[] SpellColumns() => new TableColumn[]
+        {
+            new(SurvivorLocalization.Text("Spell", "Sort"), Weight: 1.4f),
+            new(SurvivorLocalization.Text("Level", "Niveau"), 100f),
+            new(SurvivorLocalization.Text("Damage", "Dégâts"), 100f, Align: TextAlign.Right),
+            new(SurvivorLocalization.Text("Kills", "Élim."), 80f, Align: TextAlign.Right),
+            new(SurvivorLocalization.Text("Casts", "Lancers"), 90f, Align: TextAlign.Right),
+            new(SurvivorLocalization.Text("Share", "Part"), Weight: 1f),
+        };
+
+        public static List<TableRow> SpellRows(UiKit kit, IReadOnlyList<SurvivorSpellLine> spells)
         {
             List<TableRow> rows = new();
             int total = 0;
-            foreach (SurvivorSpellLine spell in snapshot.Spells)
+            foreach (SurvivorSpellLine spell in spells)
                 total += spell.Damage;
 
-            foreach (SurvivorSpellLine spell in snapshot.Spells)
+            foreach (SurvivorSpellLine spell in spells)
             {
                 float share = total > 0 ? (float)spell.Damage / total : 0f;
                 rows.Add(new TableRow(new[]
@@ -126,9 +127,9 @@ namespace GameHub.Survivor
             return $"{Mathf.RoundToInt(share * 100f).ToString(CultureInfo.InvariantCulture)}%";
         }
 
-        private void AddTiles(UiKit kit, float width, SurvivorStatsSnapshot snapshot)
+        private static (string Caption, string Value, Color Tint)[] Tiles(SurvivorStatsSnapshot snapshot)
         {
-            (string Caption, string Value, Color Tint)[] tiles =
+            return new[]
             {
                 (SurvivorLocalization.Text("Health", "Vie"), $"{Number(snapshot.Health)}/{Number(snapshot.MaxHealth)}", UiTheme.Danger),
                 (SurvivorLocalization.Text("Level", "Niveau"), Number(snapshot.Level), UiTheme.Accent),
@@ -136,18 +137,6 @@ namespace GameHub.Survivor
                 (SurvivorLocalization.Text("Time", "Temps"), SurvivorLocalization.Time(snapshot.Seconds), UiTheme.Text),
                 ("Score", Number(snapshot.Score), UiTheme.Warning),
             };
-            float tileWidth = width / tiles.Length;
-            for (int i = 0; i < tiles.Length; i++)
-            {
-                Panel tile = kit.NewRounded("Tile", root, UiTheme.Fade(UiTheme.Text, 0.04f), 12f);
-                UiBox.Set(tile, (i * tileWidth) + 4f, 0f, tileWidth - 8f, TileHeight);
-                Label value = kit.NewText("Value", tile, UiTheme.Heading, true, TextAlign.Center, tiles[i].Tint);
-                UiBox.Set(value, 0f, 4f, tileWidth - 8f, 40f);
-                value.Text = tiles[i].Value;
-                Label caption = kit.NewText("Caption", tile, UiTheme.Tiny, false, TextAlign.Center, UiTheme.TextDim);
-                UiBox.Set(caption, 0f, 42f, tileWidth - 8f, 24f);
-                caption.Text = tiles[i].Caption.ToUpperInvariant();
-            }
         }
     }
 }

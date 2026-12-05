@@ -22,6 +22,16 @@ namespace GameHub.Survivor
 
         [Export] public string FrenchDisplayName { get; set; } = string.Empty;
 
+        [Export] public string Id { get; set; } = string.Empty;
+
+        [Export] public string Ability { get; set; } = string.Empty;
+
+        [Export] public string FrenchAbility { get; set; } = string.Empty;
+
+        [Export] public string Counter { get; set; } = string.Empty;
+
+        [Export] public string FrenchCounter { get; set; } = string.Empty;
+
         [Export] public SurvivorEnemyTier Tier { get; set; } = SurvivorEnemyTier.Fodder;
 
         [Export] public string DeathCue { get; set; } = nameof(SurvivorSound.EnemyDeath);
@@ -45,10 +55,14 @@ namespace GameHub.Survivor
             return language == SpeechLanguage.French && !string.IsNullOrWhiteSpace(FrenchDisplayName) ? FrenchDisplayName : DisplayName;
         }
 
+        public string AbilityFor(SpeechLanguage language) => Localized(language, Ability, FrenchAbility);
+
+        public string CounterFor(SpeechLanguage language) => Localized(language, Counter, FrenchCounter);
+
         public string? ValidationError()
         {
-            if (Scene == null || string.IsNullOrWhiteSpace(DisplayName))
-                return "an enemy needs a scene and a display name";
+            if (Scene == null || string.IsNullOrWhiteSpace(DisplayName) || string.IsNullOrWhiteSpace(Id))
+                return "an enemy needs a scene, a display name and an id";
 
             if (!SurvivorValidation.IsPositive(SpawnWeight) || PackSize < 1 || !SurvivorValidation.IsNonNegative(MinimumSpawnDistance) ||
                 !float.IsFinite(MaximumSpawnDistance) || MaximumSpawnDistance < MinimumSpawnDistance)
@@ -57,6 +71,11 @@ namespace GameHub.Survivor
             }
 
             return Enum.TryParse(DeathCue, out SurvivorSound _) ? null : $"enemy '{DisplayName}' names an unknown death cue";
+        }
+
+        private static string Localized(SpeechLanguage language, string english, string french)
+        {
+            return language == SpeechLanguage.French && !string.IsNullOrWhiteSpace(french) ? french : english;
         }
     }
 }

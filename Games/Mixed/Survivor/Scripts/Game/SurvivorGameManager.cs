@@ -370,6 +370,7 @@ namespace GameHub.Survivor
 
         public void AnnounceEnemy(SurvivorEnemyDefinition definition)
         {
+            RecordEncounter(definition, 0);
             if (!seenEnemies.Add(definition.DisplayName) || score.SurvivalTime < AnnounceAfterSeconds || hud == null)
                 return;
 
@@ -395,16 +396,24 @@ namespace GameHub.Survivor
 
         public void AnnounceElite(SurvivorEnemyDefinition definition, SurvivorEliteModifier modifier)
         {
+            RecordElite(modifier, 0);
             string name = definition.DisplayNameFor(UFeelAPI.SpeechToText.Language);
             string text = SurvivorLocalization.Text($"Elite - {SurvivorElites.Name(modifier)} {name}", $"Élite - {name} {SurvivorElites.Name(modifier)}");
             hud?.ShowBanner(text.ToUpperInvariant(), SurvivorElites.Color(modifier));
         }
 
-        public void EnqueueDeath(Vector2 position, int experience, SurvivorSound sound, bool chest)
+        public void EnqueueDeath(SurvivorEnemyDefinition? definition, SurvivorEliteModifier? elite, Vector2 position, int experience, SurvivorSound sound)
         {
             if (!IsRunInProgress)
                 return;
 
+            if (definition != null)
+                RecordEncounter(definition, 1);
+
+            if (elite is SurvivorEliteModifier modifier)
+                RecordElite(modifier, 1);
+
+            bool chest = elite != null;
             pendingDeaths.Enqueue((position, experience, sound, chest));
             recentDeaths.Enqueue((position, score.SurvivalTime));
             if (recentDeaths.Count > RecentDeathCapacity)
@@ -546,6 +555,8 @@ namespace GameHub.Survivor
         private void BeginRunState()
         {
             ResetMetaRun();
+            runEnemies.Clear();
+            runElites.Clear();
             boss = null;
             bossWarned = false;
             bossDefeated = false;
@@ -578,42 +589,6 @@ namespace GameHub.Survivor
                 EndRun(victory: false);
         }
 
-        private void EndRun(bool victory)
-        {
-            if (isSimulation)
-            {
-                EndSimulation(victory);
-                return;
-            }
-
-            spellController.EndRun();
-            state = SurvivorGameState.GameOver;
-            ClearRunEntities();
-            music.Layered = false;
-            hud!.SetVisible(false);
-            int seconds = Mathf.FloorToInt(score.SurvivalTime);
-            bool isNewBest = SurvivorRecords.Submit(score.Score, seconds);
-            int essence = AwardEssence(victory, seconds);
-            bool endless = stage.Endless;
-            int finalScore = score.Score;
-            string? topSpellId = SpellStats.ByDamage.Select(entry => entry.SpellId).FirstOrDefault();
-            int topDamage = topSpellId == null ? 0 : SpellStats.For(topSpellId)!.Damage;
-            OpenRunMenu(() =>
-            {
-                string heading = SurvivorLocalization.Text("Defeat", "Défaite");
-                if (victory)
-                    heading = SurvivorLocalization.Text("Victory", "Victoire");
-                else if (endless)
-                    heading = SurvivorLocalization.Text("Run over", "Fin de partie");
-
-                string? topName = topSpellId == null ? null : spellController.HudName(spellController.Definition(topSpellId));
-                string summary = SurvivorLocalization.RunSummary(finalScore, seconds, isNewBest, topName, topDamage) +
-                    "\n" + SurvivorLocalization.Text($"+{essence} essence, {SurvivorMetaProgress.Essence} in total", $"+{essence} essence, {SurvivorMetaProgress.Essence} au total");
-                return (heading, RetryText(), summary);
-            });
-            SurvivorSounds.Play(victory ? SurvivorSound.Victory : SurvivorSound.Defeat);
-        }
-
         private void PauseGame()
         {
             state = SurvivorGameState.Paused;
@@ -628,8 +603,7 @@ namespace GameHub.Survivor
                 SurvivorLocalization.Text("Resume", "Reprendre"),
                 "Stats",
                 SettingsText(),
-                SurvivorLocalization.Text("Hub", "Accueil"),
-                ExitText(),
+                "Menu",
             };
             SurvivorMenu menu = new(UiKit.Shared, this, "Pause", actions, 0, selected: selected);
             OpenScreen(menu, selection =>
@@ -648,11 +622,7 @@ namespace GameHub.Survivor
                         break;
                     case 3:
                         CloseScreen();
-                        LeaveToHub();
-                        break;
-                    case 4:
-                        CloseScreen();
-                        ExitGame();
+                        AbandonRun();
                         break;
                     default:
                         throw new ArgumentOutOfRangeException(nameof(selection));

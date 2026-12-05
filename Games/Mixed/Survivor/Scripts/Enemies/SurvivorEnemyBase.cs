@@ -401,7 +401,7 @@ namespace GameHub.Survivor
                 OnEliteDeath(modifier);
 
             int experience = (experienceReward * (Elite != null ? SurvivorElites.ExperienceMultiplier : 1)) + BonusExperience;
-            Manager?.EnqueueDeath(GlobalPosition, experience, Definition?.DeathSound ?? SurvivorSound.EnemyDeath, Elite != null);
+            Manager?.EnqueueDeath(Definition, Elite, GlobalPosition, experience, Definition?.DeathSound ?? SurvivorSound.EnemyDeath);
             QueueFree();
         }
     }

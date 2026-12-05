@@ -20,13 +20,6 @@ namespace GameHub.Survivor
             return $"{(seconds / 60).ToString("00", CultureInfo.InvariantCulture)}:{(seconds % 60).ToString("00", CultureInfo.InvariantCulture)}";
         }
 
-        public static string RunSummary(int score, int seconds, bool isNewBest, string? topSpell, int topSpellDamage)
-        {
-            string best = isNewBest ? Text("NEW BEST!", "NOUVEAU RECORD !") : BestLine();
-            string spell = topSpell == null ? string.Empty : "\n" + Text($"Top spell {topSpell} - {topSpellDamage} damage", $"Meilleur sort {topSpell} - {topSpellDamage} dégâts");
-            return $"Score {score} - {Time(seconds)}{spell}\n{best}";
-        }
-
         public static string MetaName(SurvivorMetaUpgrade upgrade)
         {
             return upgrade switch

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
@@ -64,6 +65,10 @@ namespace GameHub.Survivor
                 case "upgrade":
                     CollectExperience(progression.ExperienceToNextLevel - progression.Experience);
                     break;
+                case "results":
+                    hud!.SetVisible(false);
+                    OpenScreen(new SurvivorResultsScreen(Common.UiKit.Shared, this, PreviewResult()), _ => OpenMainMenu());
+                    break;
                 case "debug":
                     debugTab = index;
                     OpenDebugMenu();
@@ -84,6 +89,24 @@ namespace GameHub.Survivor
                         boss.GlobalPosition = player.GlobalPosition + new Vector2(260f, -60f);
                     break;
             }
+        }
+
+        private SurvivorRunResult PreviewResult()
+        {
+            SurvivorStatsSnapshot snapshot = CreateStatsSnapshot();
+            List<SurvivorSpellLine> spells = snapshot.Spells
+                .Select((spell, i) => spell with { Damage = 1200 / (i + 1), Kills = 160 / (i + 1), Casts = 40 / (i + 1) })
+                .ToList();
+            List<SurvivorEnemyTally> enemies = new()
+            {
+                new("Grove Warden", SurvivorEnemyTier.Boss, 1),
+                new("Chaser", SurvivorEnemyTier.Fodder, 182),
+                new("Bat", SurvivorEnemyTier.Fodder, 96),
+                new("Brute", SurvivorEnemyTier.Regular, 41),
+                new("Spitter", SurvivorEnemyTier.Regular, 23),
+                new("Big chaser", SurvivorEnemyTier.Heavy, 7),
+            };
+            return new SurvivorRunResult(SurvivorRunOutcome.Victory, StageName(stage), 48210, 600, 349, 23, 64, true, spells, enemies);
         }
 
         private int CountUnlocked()
