@@ -59,6 +59,7 @@
 
 ### Fixed
 
+- The F1 panel gives the speech its own row and shows its latest words, so a long sentence no longer runs over the heart rate.
 - Survivor: a black hole active during a level-up or pause no longer breaks enemies and floods the log with knockback errors.
 - Survivor: the score at the end of a run stays inside the menu, and hit sounds no longer pile up into a drone.
 - Survivor: level-ups always offer a choice, experience picked up during an upgrade choice is no longer lost, and the German choose prompt matches the command.
