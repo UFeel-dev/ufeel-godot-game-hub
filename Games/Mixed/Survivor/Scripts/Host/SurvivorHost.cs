@@ -30,7 +30,7 @@ namespace GameHub.Survivor
                     Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000.0,
                     Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)),
             };
-            game = world.Add(new SurvivorGameManager(launch, new GodotSurvivorUi(kit, this, world.Sounds)));
+            game = world.Add(new SurvivorGameManager(launch, new SurvivorUi(new GodotSurvivorUiBackend(kit, this), world.Sounds)));
             GamePause.UseCustomPause(game.OnFocusLost);
         }
 

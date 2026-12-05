@@ -13,7 +13,6 @@ namespace GameHub.Common
         private const float RepeatDelay = 0.35f;
         private const float RepeatInterval = 0.08f;
 
-        private readonly Control root;
         private readonly Control content;
         private readonly List<UiButton> chips = new();
         private readonly List<(int Row, int Column)> cells = new();
@@ -31,10 +30,10 @@ namespace GameHub.Common
             ArgumentNullException.ThrowIfNull(kit);
             ArgumentNullException.ThrowIfNull(sections);
             this.chipHeight = chipHeight;
-            root = UiKit.NewRect("ChipGrid", parent);
-            UiBox.Set(root, area);
-            root.ClipContents = true;
-            content = UiKit.NewRect("Content", root);
+            Root = UiKit.NewRect("ChipGrid", parent);
+            UiBox.Set(Root, area);
+            Root.ClipContents = true;
+            content = UiKit.NewRect("Content", Root);
             UiBox.Set(content, 0f, 0f, area.Size.X, area.Size.Y);
 
             float chipWidth = (area.Size.X - ((columns - 1) * Gap)) / columns;
@@ -72,6 +71,8 @@ namespace GameHub.Common
             Paint();
         }
 
+        public Control Root { get; }
+
         public int Selected { get; private set; }
 
         public bool HasFocus { get; set; }
@@ -87,7 +88,7 @@ namespace GameHub.Common
             if (chips.Count == 0)
                 return default;
 
-            if (mouse.Scroll != 0f && mouse.IsOver(root))
+            if (mouse.Scroll != 0f && mouse.IsOver(Root))
             {
                 ScrollBy(mouse.Scroll > 0f ? -ScrollStep : ScrollStep);
                 return default;
@@ -95,7 +96,7 @@ namespace GameHub.Common
 
             for (int i = 0; i < chips.Count; i++)
             {
-                if (!mouse.IsOver(chips[i].Root) || !mouse.IsOver(root))
+                if (!mouse.IsOver(chips[i].Root) || !mouse.IsOver(Root))
                     continue;
 
                 if (mouse.Pressed)
@@ -228,7 +229,7 @@ namespace GameHub.Common
         private void Reveal()
         {
             float top = chips[Selected].Root.OffsetTop;
-            float height = root.Size.Y;
+            float height = Root.Size.Y;
             if (top - TitleHeight < scroll)
                 ScrollBy(top - TitleHeight - scroll);
             else if (top + chipHeight > scroll + height)
@@ -237,9 +238,9 @@ namespace GameHub.Common
 
         private void ScrollBy(float amount)
         {
-            scroll = Mathf.Clamp(scroll + amount, 0f, Mathf.Max(0f, contentHeight - root.Size.Y));
+            scroll = Mathf.Clamp(scroll + amount, 0f, Mathf.Max(0f, contentHeight - Root.Size.Y));
             content.OffsetTop = -scroll;
-            content.OffsetBottom = root.Size.Y - scroll;
+            content.OffsetBottom = Root.Size.Y - scroll;
         }
     }
 }

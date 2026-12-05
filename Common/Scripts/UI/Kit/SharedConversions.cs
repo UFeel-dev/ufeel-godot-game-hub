@@ -13,5 +13,7 @@ namespace GameHub.Common
         public static Vector2 ToGodot(this System.Numerics.Vector2 vector) => new(vector.X, vector.Y);
 
         public static System.Numerics.Vector2 ToNumerics(this Vector2 vector) => new(vector.X, vector.Y);
+
+        public static Rect2 ToRect2(this UiRect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
     }
 }

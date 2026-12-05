@@ -20,6 +20,8 @@ namespace GameHub.Survivor
             return (view.GetCanvasTransform().AffineInverse() * screen).ToNumerics();
         }
 
+        public System.Numerics.Vector2 WorldToScreen(System.Numerics.Vector2 world) => (view.GetCanvasTransform() * world.ToGodot()).ToNumerics();
+
         public void ShowCursor(bool visible)
         {
             PointerInput.ShowCursor(visible);
