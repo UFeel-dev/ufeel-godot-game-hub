@@ -13,6 +13,7 @@ namespace GameHub.Common
         private const float RepeatInterval = 0.07f;
         private const float AnimationSpeed = 18f;
         private const float BarWidth = 3f;
+        private const float HoverStrength = 0.6f;
         private const float ScrollbarWidth = 4f;
         private const float ScrollbarGap = 6f;
 
@@ -133,7 +134,7 @@ namespace GameHub.Common
         {
             float blend = 1f - Mathf.Exp(-AnimationSpeed * deltaTime);
             for (int i = 0; i < views.Count; i++)
-                views[i].Animate(Interactive && HasFocus && windowStart + i == Selected, blend, deltaTime, pointer);
+                views[i].Animate(Interactive && HasFocus && windowStart + i == Selected, IsHovered(views[i]), blend, deltaTime, pointer);
         }
 
         private static (float[] X, float[] Widths) Layout(IReadOnlyList<TableColumn> columns, float width)
@@ -307,6 +308,11 @@ namespace GameHub.Common
             }
         }
 
+        private bool IsHovered(RowView view)
+        {
+            return Interactive && pointer != null && Input.MouseMode == Input.MouseModeEnum.Visible && pointer.IsOver(view.Root);
+        }
+
         private void Refresh(bool snap, bool keepWindow = false)
         {
             if (!keepWindow)
@@ -322,7 +328,7 @@ namespace GameHub.Common
                 int index = windowStart + i;
                 views[i].Bind(index < rows.Count ? rows[index] : null, index);
                 if (snap)
-                    views[i].Animate(Interactive && HasFocus && index == Selected, 1f, 0f, pointer);
+                    views[i].Animate(Interactive && HasFocus && index == Selected, IsHovered(views[i]), 1f, 0f, pointer);
             }
 
             bool scrolls = rows.Count > VisibleRows;
@@ -343,6 +349,7 @@ namespace GameHub.Common
             private readonly TextureRect bar;
             private readonly CellView[] cells;
             private float selection;
+            private float hover;
             private bool enabled = true;
 
             public RowView(UiKit kit, Control parent, float top, float height, float width, float[] x, float[] widths, IReadOnlyList<TableColumn> columns)
@@ -375,11 +382,12 @@ namespace GameHub.Common
                     cells[i].Bind(i < row.Cells.Count ? row.Cells[i] : TableCell.Empty, enabled);
             }
 
-            public void Animate(bool isSelected, float blend, float deltaTime, PointerInput? mouse)
+            public void Animate(bool isSelected, bool isHovered, float blend, float deltaTime, PointerInput? mouse)
             {
                 selection = Mathf.Lerp(selection, isSelected ? 1f : 0f, blend);
+                hover = Mathf.Lerp(hover, isHovered ? 1f : 0f, blend);
                 Color accent = enabled ? UiTheme.Accent : UiTheme.TextFaint;
-                highlight.SelfModulate = UiTheme.Fade(accent, 0.08f * selection);
+                highlight.SelfModulate = UiTheme.Fade(accent, 0.08f * Mathf.Max(selection, hover * HoverStrength));
                 bar.SelfModulate = UiTheme.Fade(accent, selection);
                 foreach (CellView cell in cells)
                     cell.Tick(deltaTime, mouse);
