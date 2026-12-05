@@ -7,7 +7,7 @@ using UFeel;
 
 namespace GameHub.Survivor
 {
-    public sealed class SurvivorHud
+    public sealed class SurvivorHud : ISurvivorHud
     {
         private readonly Control statsCanvas;
         private readonly Control targetCanvas;
@@ -251,15 +251,15 @@ namespace GameHub.Survivor
             combo.SelfModulate = count >= 10 ? color : UiTheme.Accent;
         }
 
-        public void ShowBanner(string text, Color color)
+        public void ShowBanner(string text, Rgba color)
         {
             banner.Text = text;
-            banner.SelfModulate = color;
+            banner.SelfModulate = color.ToColor();
             banner.Visible = true;
             bannerTime = 0f;
         }
 
-        public void SetTarget(Node2D? target)
+        public void SetTarget(SurvivorEnemyBase? target)
         {
             targetIndicator.Track(statsCanvas.Visible ? target : null);
         }
@@ -382,7 +382,7 @@ namespace GameHub.Survivor
 
         private void BuildSpellIndicators(UiKit kit, IReadOnlyList<SurvivorSpellDefinition> spells, Func<SurvivorSpellDefinition, bool> isEvolution)
         {
-            Color legendary = SurvivorLocalization.RarityColor(SurvivorUpgradeRarity.Legendary);
+            Color legendary = SurvivorLocalization.RarityColor(SurvivorUpgradeRarity.Legendary).ToColor();
             foreach (SurvivorSpellDefinition spell in spells)
             {
                 bool evolution = isEvolution(spell);
@@ -396,7 +396,7 @@ namespace GameHub.Survivor
                     UiBox.Set(crest, 10f, 0f, width - 20f, 2f);
                 }
 
-                TextureRect core = UiKit.NewImage("Icon", panel, kit.Sprites.Circle, spell.IconColor);
+                TextureRect core = UiKit.NewImage("Icon", panel, kit.Sprites.Circle, spell.IconColor.ToColor());
                 UiLayout.Place(core, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(8f, 9f), new Vector2(10f, 10f));
 
                 Label name = kit.NewText("Name", panel, UiTheme.Tiny, true, TextAlign.Center, evolution ? legendary : UiTheme.Text);
@@ -404,7 +404,7 @@ namespace GameHub.Survivor
 
                 TextureRect track = kit.NewSolid("ChargeTrack", panel, UiTheme.Line);
                 UiLayout.Place(track, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 29f), new Vector2(inner + 4f, SpellChargeHeight));
-                TextureRect charge = kit.NewSolid("Charge", panel, spell.IconColor);
+                TextureRect charge = kit.NewSolid("Charge", panel, spell.IconColor.ToColor());
                 UiLayout.Place(charge, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(-(inner + 4f) / 2f, 29f), new Vector2(inner + 4f, SpellChargeHeight));
 
                 Label cooldown = kit.NewText("Cooldown", panel, UiTheme.Tiny, true, evolution ? TextAlign.Center : TextAlign.Right, UiTheme.Accent);
@@ -416,7 +416,7 @@ namespace GameHub.Survivor
                 TextureRect[] pips = new TextureRect[evolution ? 0 : SurvivorSpellController.MaximumSpellLevel];
                 for (int i = 0; i < pips.Length; i++)
                 {
-                    pips[i] = UiKit.NewImage("LevelPip", panel, kit.Sprites.Circle, spell.IconColor);
+                    pips[i] = UiKit.NewImage("LevelPip", panel, kit.Sprites.Circle, spell.IconColor.ToColor());
                     UiLayout.Place(pips[i], Vector2.Zero, Vector2.Zero, new Vector2(8f + (i * (LevelPipSize + 2f)), 40f), new Vector2(LevelPipSize, LevelPipSize));
                 }
 
@@ -544,7 +544,7 @@ namespace GameHub.Survivor
                 panel.SelfModulate = PanelColor;
                 panel.Visible = IsUnlocked;
                 for (int i = 0; i < pips.Length; i++)
-                    pips[i].SelfModulate = i < level ? definition.IconColor : UiTheme.Fade(UiTheme.TextFaint, 0.5f);
+                    pips[i].SelfModulate = i < level ? definition.IconColor.ToColor() : UiTheme.Fade(UiTheme.TextFaint, 0.5f);
 
                 RefreshName();
             }
@@ -598,7 +598,7 @@ namespace GameHub.Survivor
                         ? SurvivorLocalization.Text("READY", "PR\u00caT")
                         : $"{seconds}s";
                     cooldownLabel.SelfModulate = ready ? UiTheme.Accent : UiTheme.TextDim;
-                    icon.SelfModulate = ready ? definition.IconColor : UiTheme.TextFaint;
+                    icon.SelfModulate = ready ? definition.IconColor.ToColor() : UiTheme.TextFaint;
                 }
 
                 float chargeProgress = duration <= 0f ? 1f : 1f - (cooldown / duration);

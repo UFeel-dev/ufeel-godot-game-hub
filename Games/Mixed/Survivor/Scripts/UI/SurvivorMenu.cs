@@ -6,7 +6,7 @@ using Godot;
 
 namespace GameHub.Survivor
 {
-    public sealed class SurvivorMenu : ISurvivorScreen
+    public sealed class SurvivorMenu : ISurvivorMenuScreen
     {
         private const int ConfirmAction = 1;
         private const int BackAction = 2;

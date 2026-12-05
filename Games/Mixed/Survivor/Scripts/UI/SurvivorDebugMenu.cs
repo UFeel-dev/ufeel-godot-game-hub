@@ -6,7 +6,7 @@ using Godot;
 
 namespace GameHub.Survivor
 {
-    public sealed class SurvivorDebugMenu : ISurvivorScreen
+    public sealed class SurvivorDebugMenu : ISurvivorDebugScreen
     {
         public const int Closed = 0;
 
@@ -35,6 +35,7 @@ namespace GameHub.Survivor
         };
 
         private readonly IReadOnlyList<SurvivorDebugCategory> categories;
+        private readonly SurvivorSounds sounds;
         private readonly UiKit kit;
         private readonly Control canvas;
         private readonly Scrim scrim;
@@ -53,8 +54,9 @@ namespace GameHub.Survivor
         private int focusedRow = -1;
         private int? marked;
 
-        public SurvivorDebugMenu(UiKit kit, Node owner, IReadOnlyList<SurvivorDebugCategory> categories, int tab, int row)
+        public SurvivorDebugMenu(UiKit kit, Node owner, SurvivorSounds sounds, IReadOnlyList<SurvivorDebugCategory> categories, int tab, int row)
         {
+            this.sounds = sounds;
             ArgumentNullException.ThrowIfNull(kit);
             ArgumentNullException.ThrowIfNull(categories);
             if (categories.Count == 0 || categories.Any(entry => entry.Rows.Count == 0 && entry.Grid == null))
@@ -244,7 +246,7 @@ namespace GameHub.Survivor
         {
             if (button.IsEnabled?.Invoke() == false)
             {
-                SurvivorSounds.Denied();
+                sounds.Denied();
                 return null;
             }
 
@@ -275,7 +277,7 @@ namespace GameHub.Survivor
             for (int i = 0; i < categories.Count; i++)
             {
                 bool active = i == category;
-                names.Add(new TableRow(new[] { TableCell.Plain(categories[i].Name, active ? UiTheme.Accent : UiTheme.TextDim, active) }));
+                names.Add(new TableRow(new[] { TableCell.Plain(categories[i].Name, (active ? UiTheme.Accent : UiTheme.TextDim).ToRgba(), active) }));
             }
 
             sidebar.SetRows(names, category);
@@ -348,7 +350,7 @@ namespace GameHub.Survivor
                     new[]
                     {
                         TableCell.Plain(row.Label),
-                        TableCell.Plain(row.Value?.Invoke() ?? string.Empty, UiTheme.TextDim),
+                        TableCell.Plain(row.Value?.Invoke() ?? string.Empty, UiTheme.TextDim.ToRgba()),
                         controls,
                     },
                     enabled));

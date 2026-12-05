@@ -6,7 +6,7 @@ using Godot;
 
 namespace GameHub.Survivor
 {
-    public sealed class SurvivorBestiaryScreen : ISurvivorScreen
+    public sealed class SurvivorBestiaryScreen : ISurvivorBestiaryScreen
     {
         private const int BackAction = 1;
         private const float Padding = 40f;
@@ -177,8 +177,8 @@ namespace GameHub.Survivor
             foreach (SurvivorBestiaryEntry entry in pages[page].Entries)
             {
                 TableCell cell = entry.Known
-                    ? TableCell.Iconed(kit.Sprites.Circle, entry.Name, entry.Ring ?? UiTheme.Accent, true)
-                    : TableCell.Iconed(kit.Sprites.Lock, "???", UiTheme.TextFaint);
+                    ? TableCell.Iconed(UiIcon.Circle, entry.Name, entry.Ring ?? UiTheme.Accent.ToRgba(), true)
+                    : TableCell.Iconed(UiIcon.Lock, "???", UiTheme.TextFaint.ToRgba());
                 rows.Add(new TableRow(new[] { cell }, entry.Known));
             }
 
@@ -207,28 +207,11 @@ namespace GameHub.Survivor
                 return;
 
             SurvivorTiles.Add(kit, tilesRoot, tilesArea, entry!.Tiles);
-            if (entry.Scene != null)
-                AddVisuals(entry.Scene, entry.PreviewScale);
+            if (entry.Create != null)
+                previewStage.AddChild(new SurvivorStillView(kit, entry.Create(), entry.PreviewScale));
 
-            if (entry.Ring is Color ring)
-                previewStage.AddChild(new SurvivorRingPreview { Radius = 30f * entry.PreviewScale, Color = ring });
-        }
-
-        private void AddVisuals(PackedScene scene, float scale)
-        {
-            Node root = scene.Instantiate();
-            Node2D visuals = new() { Name = "Visuals", Scale = Vector2.One * scale };
-            foreach (Node child in root.GetChildren())
-            {
-                if (child is not CanvasItem || child is CollisionShape2D)
-                    continue;
-
-                root.RemoveChild(child);
-                visuals.AddChild(child);
-            }
-
-            root.Free();
-            previewStage.AddChild(visuals);
+            if (entry.Ring is Rgba ring)
+                previewStage.AddChild(new SurvivorRingPreview { Radius = 30f * entry.PreviewScale, Color = ring.ToColor() });
         }
     }
 }

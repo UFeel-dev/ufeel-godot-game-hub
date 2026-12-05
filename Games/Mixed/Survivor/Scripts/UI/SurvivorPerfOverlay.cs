@@ -4,16 +4,18 @@ using Godot;
 
 namespace GameHub.Survivor
 {
-    public sealed class SurvivorPerfOverlay
+    public sealed class SurvivorPerfOverlay : ISurvivorOverlay
     {
         private const float RefreshInterval = 0.25f;
 
+        private readonly SurvivorGameManager game;
         private readonly Control canvas;
         private readonly Label text;
         private float refreshTimer;
 
-        public SurvivorPerfOverlay(UiKit kit, Node owner)
+        public SurvivorPerfOverlay(UiKit kit, Node owner, SurvivorGameManager game)
         {
+            this.game = game;
             canvas = UiCanvas.Create("SurvivorPerf", owner, UiCanvas.FullScreenGameOrder + 2, hideUnderMenus: false);
             text = kit.NewText("PerfText", canvas, UiTheme.Tiny, false, TextAlign.Left, UiTheme.Text);
             text.AddThemeConstantOverride("outline_size", 6);
@@ -45,7 +47,7 @@ namespace GameHub.Survivor
             text.Text = string.Join('\n', Lines());
         }
 
-        private static string[] Lines()
+        private string[] Lines()
         {
             CultureInfo c = CultureInfo.InvariantCulture;
             return new[]
@@ -56,7 +58,7 @@ namespace GameHub.Survivor
                 string.Format(c, "Draw calls {0:0}", Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)),
                 string.Format(c, "Nodes {0:0}", Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)),
                 string.Format(c, "2D physics objects {0:0}", Performance.GetMonitor(Performance.Monitor.Physics2DActiveObjects)),
-                string.Format(c, "Enemies {0}", SurvivorEnemyRegistry.Current?.Count ?? 0),
+                string.Format(c, "Enemies {0}", game.World.Enemies.Count),
                 string.Format(c, "Orbs {0}", SurvivorPerfCounters.Orbs),
                 string.Format(c, "Texts {0} - FX {1}", SurvivorPerfCounters.FloatingTexts, SurvivorPerfCounters.Effects),
                 string.Format(c, "Queued deaths {0}", SurvivorPerfCounters.QueuedDeaths),

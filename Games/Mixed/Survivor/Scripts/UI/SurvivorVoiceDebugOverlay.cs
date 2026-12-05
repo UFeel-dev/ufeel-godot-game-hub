@@ -8,7 +8,7 @@ using UFeel;
 
 namespace GameHub.Survivor
 {
-    public sealed class SurvivorVoiceDebugOverlay
+    public sealed class SurvivorVoiceDebugOverlay : ISurvivorOverlay
     {
         private const int MaxEntries = 6;
 
@@ -42,7 +42,7 @@ namespace GameHub.Survivor
             }
         }
 
-        public void Tick()
+        public void Tick(float unscaledDelta)
         {
             if (canvas.Visible && (voice.HeldCommand != shownHeld || voice.IsVoiceInputEnabled != shownEnabled))
                 Refresh();

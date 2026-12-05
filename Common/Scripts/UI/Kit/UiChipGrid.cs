@@ -103,7 +103,7 @@ namespace GameHub.Common
                     HasFocus = true;
                     Selected = i;
                     Paint();
-                    return new TableEvent(TableAction.Confirmed, i, FromPointer: true);
+                    return new TableEvent(TableAction.Confirmed, i, fromPointer: true);
                 }
 
                 if (mouse.Moved && (Selected != i || !HasFocus))
@@ -111,7 +111,7 @@ namespace GameHub.Common
                     HasFocus = true;
                     Selected = i;
                     Paint();
-                    return new TableEvent(TableAction.Moved, i, FromPointer: true);
+                    return new TableEvent(TableAction.Moved, i, fromPointer: true);
                 }
             }
 

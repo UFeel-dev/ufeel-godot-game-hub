@@ -1,3 +1,4 @@
+using GameHub.Common;
 using Godot;
 
 namespace GameHub.Survivor
@@ -17,16 +18,16 @@ namespace GameHub.Survivor
             Visible = false;
         }
 
-        public void Track(Node2D? target)
+        public void Track(SurvivorEnemyBase? target)
         {
-            if (target == null || !GodotObject.IsInstanceValid(target))
+            if (target == null || !target.IsActive)
             {
                 Visible = false;
                 return;
             }
 
             Vector2 viewport = GetViewportRect().Size;
-            Vector2 targetPosition = target.GetGlobalTransformWithCanvas().Origin;
+            Vector2 targetPosition = GetViewport().GetCanvasTransform() * target.Position.ToGodot();
             Vector2 center = viewport / 2f;
             Vector2 direction = targetPosition - center;
             isOffscreen = targetPosition.X < 0f || targetPosition.Y < 0f ||

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using GameHub.Common;
 using Godot;
 
@@ -7,6 +8,11 @@ namespace GameHub.Survivor
     public static class SurvivorTiles
     {
         public const float Height = 72f;
+
+        public static void Add(UiKit kit, Control parent, Rect2 area, IReadOnlyList<(string Caption, string Value, Rgba Tint)> tiles)
+        {
+            Add(kit, parent, area, tiles.Select(tile => (tile.Caption, tile.Value, tile.Tint.ToColor())).ToArray());
+        }
 
         public static void Add(UiKit kit, Control parent, Rect2 area, IReadOnlyList<(string Caption, string Value, Color Tint)> tiles)
         {

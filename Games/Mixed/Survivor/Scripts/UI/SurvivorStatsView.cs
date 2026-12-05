@@ -45,7 +45,7 @@ namespace GameHub.Survivor
                 new Rect2(statsWidth + ColumnGap, top, width - statsWidth - ColumnGap, height),
                 SpellColumns(),
                 RowHeight) { Interactive = false };
-            spellTable.SetRows(SpellRows(kit, snapshot.Spells), 0);
+            spellTable.SetRows(SpellRows(snapshot.Spells), 0);
         }
 
         public bool Visible
@@ -74,9 +74,9 @@ namespace GameHub.Survivor
                 Color tint = bonus <= 0f ? UiTheme.TextFaint : UiTheme.Text;
                 rows.Add(new TableRow(new[]
                 {
-                    TableCell.Plain(SurvivorLocalization.StatName(stat), UiTheme.TextDim),
-                    TableCell.Plain(SurvivorLocalization.StatValue(stat, bonus), capped ? UiTheme.Accent : tint, true),
-                    TableCell.Plain(float.IsFinite(cap) ? SurvivorLocalization.StatValue(stat, cap) : "-", UiTheme.TextFaint),
+                    TableCell.Plain(SurvivorLocalization.StatName(stat), UiTheme.TextDim.ToRgba()),
+                    TableCell.Plain(SurvivorLocalization.StatValue(stat, bonus), (capped ? UiTheme.Accent : tint).ToRgba(), true),
+                    TableCell.Plain(float.IsFinite(cap) ? SurvivorLocalization.StatValue(stat, cap) : "-", UiTheme.TextFaint.ToRgba()),
                 }));
             }
 
@@ -93,7 +93,7 @@ namespace GameHub.Survivor
             new(SurvivorLocalization.Text("Share", "Part"), Weight: 1f),
         };
 
-        public static List<TableRow> SpellRows(UiKit kit, IReadOnlyList<SurvivorSpellLine> spells)
+        public static List<TableRow> SpellRows(IReadOnlyList<SurvivorSpellLine> spells)
         {
             List<TableRow> rows = new();
             int total = 0;
@@ -105,19 +105,19 @@ namespace GameHub.Survivor
                 float share = total > 0 ? (float)spell.Damage / total : 0f;
                 rows.Add(new TableRow(new[]
                 {
-                    TableCell.Iconed(spell.IsEvolution ? kit.Sprites.Ring : kit.Sprites.Circle, spell.Name, spell.Color, true),
+                    TableCell.Iconed(spell.IsEvolution ? UiIcon.Ring : UiIcon.Circle, spell.Name, spell.Color, true),
                     spell.IsEvolution
                         ? TableCell.Plain(SurvivorLocalization.Text("Evolved", "Évolué"), SurvivorLocalization.RarityColor(SurvivorUpgradeRarity.Legendary))
                         : TableCell.Pips(spell.Level, SurvivorSpellController.MaximumSpellLevel, spell.Color),
                     TableCell.Plain(Number(spell.Damage), bold: true),
-                    TableCell.Plain(Number(spell.Kills), UiTheme.TextDim),
-                    TableCell.Plain(Number(spell.Casts), UiTheme.TextDim),
+                    TableCell.Plain(Number(spell.Kills), UiTheme.TextDim.ToRgba()),
+                    TableCell.Plain(Number(spell.Casts), UiTheme.TextDim.ToRgba()),
                     TableCell.Bar(share, Percent(share), spell.Color),
                 }));
             }
 
             if (rows.Count == 0)
-                rows.Add(new TableRow(new[] { TableCell.Plain(SurvivorLocalization.Text("No spell yet", "Aucun sort"), UiTheme.TextFaint) }));
+                rows.Add(new TableRow(new[] { TableCell.Plain(SurvivorLocalization.Text("No spell yet", "Aucun sort"), UiTheme.TextFaint.ToRgba()) }));
 
             return rows;
         }

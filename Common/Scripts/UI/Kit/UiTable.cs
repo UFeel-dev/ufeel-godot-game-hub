@@ -195,7 +195,7 @@ namespace GameHub.Common
                     Refresh(false);
                     (int column, int button) = view.ButtonAt(mouse);
                     if (column < 0)
-                        return new TableEvent(TableAction.Confirmed, index, FromPointer: true);
+                        return new TableEvent(TableAction.Confirmed, index, fromPointer: true);
 
                     TableAction action = rows[index].Cells[column].Kind switch
                     {
@@ -211,7 +211,7 @@ namespace GameHub.Common
                     HasFocus = true;
                     Selected = index;
                     Refresh(false);
-                    return new TableEvent(TableAction.Moved, index, FromPointer: true);
+                    return new TableEvent(TableAction.Moved, index, fromPointer: true);
                 }
 
                 break;
@@ -453,7 +453,7 @@ namespace GameHub.Common
                 label.Visible = true;
                 kit.ApplyFont(label, cell.Bold);
                 label.Text = cell.Content;
-                Color text = cell.Kind == TableCellKind.Text && cell.Tint is Color tint ? tint : UiTheme.Text;
+                Color text = cell.Kind == TableCellKind.Text && cell.Tint is Rgba tint ? tint.ToColor() : UiTheme.Text;
                 label.SelfModulate = enabled ? text : text.Lerp(UiTheme.TextFaint, 0.85f);
                 UiKit.SetAlignment(label, Vertical(align));
                 UiBox.Set(label, 0f, 0f, size.X, size.Y);
@@ -534,8 +534,8 @@ namespace GameHub.Common
                 icon ??= UiKit.NewImage("Icon", root, kit.Sprites.Solid, UiTheme.Text);
                 icon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
                 icon.Visible = true;
-                icon.Texture = cell.Icon;
-                Color tint = cell.Tint ?? UiTheme.TextDim;
+                icon.Texture = kit.Sprites.Icon(cell.Icon);
+                Color tint = cell.Tint?.ToColor() ?? UiTheme.TextDim;
                 icon.SelfModulate = enabled ? tint : tint.Lerp(UiTheme.TextFaint, 0.6f);
                 UiBox.Set(icon, 0f, (size.Y - IconSize) / 2f, IconSize, IconSize);
                 UiKit.SetAlignment(label, TextAlign.Left);
@@ -550,7 +550,7 @@ namespace GameHub.Common
                 float pipsWidth = (cell.Total * (PipSize + PipGap)) - PipGap;
                 float textWidth = cell.Content.Length > 0 ? UiKit.Measure(label, cell.Content).X + 10f : 0f;
                 float x = StartX(pipsWidth + textWidth);
-                Color tint = cell.Tint ?? UiTheme.Accent;
+                Color tint = cell.Tint?.ToColor() ?? UiTheme.Accent;
                 for (int i = 0; i < cell.Total; i++)
                 {
                     pips[i].Visible = true;
@@ -570,7 +570,7 @@ namespace GameHub.Common
                 float trackWidth = Mathf.Max(1f, size.X - BarValueWidth - 8f);
                 UiBox.Set(barTrack, 0f, (size.Y - BarHeight) / 2f, trackWidth, BarHeight);
                 UiBox.Set(barFill, 0f, 0f, trackWidth * cell.Ratio, BarHeight);
-                Color tint = cell.Tint ?? UiTheme.Accent;
+                Color tint = cell.Tint?.ToColor() ?? UiTheme.Accent;
                 barFill.SelfModulate = enabled ? tint : UiTheme.TextFaint;
                 UiKit.SetAlignment(label, TextAlign.Right);
                 UiBox.Set(label, size.X - BarValueWidth, 0f, BarValueWidth, size.Y);

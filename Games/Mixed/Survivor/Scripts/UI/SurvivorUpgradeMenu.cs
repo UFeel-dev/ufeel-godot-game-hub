@@ -8,7 +8,7 @@ using UFeel;
 
 namespace GameHub.Survivor
 {
-    public sealed class SurvivorUpgradeMenu : ISurvivorScreen
+    public sealed class SurvivorUpgradeMenu : ISurvivorUpgradeScreen
     {
         private const float MaximumPanelWidth = 1320f;
         private const float MaximumPanelHeight = 740f;
@@ -33,6 +33,7 @@ namespace GameHub.Survivor
         private readonly List<TextureRect> newPips = new();
         private readonly PointerInput mouse = new();
         private readonly IReadOnlyList<SurvivorUpgradeCard> choices;
+        private readonly SurvivorSounds sounds;
         private float time;
 
         private int selectedIndex = -1;
@@ -43,6 +44,7 @@ namespace GameHub.Survivor
         public SurvivorUpgradeMenu(
             UiKit kit,
             Node owner,
+            SurvivorSounds sounds,
             IReadOnlyList<SurvivorUpgradeCard> choices,
             int level,
             string choosePrompt,
@@ -54,6 +56,7 @@ namespace GameHub.Survivor
                 throw new ArgumentException("At least one upgrade choice is required.", nameof(choices));
 
             this.choices = choices;
+            this.sounds = sounds;
             canvas = UiCanvas.Create("SurvivorUpgradeMenu", owner, UiCanvas.FullScreenGameOrder);
             Vector2 center = new(0.5f, 0.5f);
             Vector2 viewport = canvas.GetViewportRect().Size;
@@ -123,7 +126,7 @@ namespace GameHub.Survivor
                     UiTheme.Tiny,
                     true,
                     TextAlign.Center,
-                    SurvivorLocalization.RarityColor(choices[i].Definition.Rarity));
+                    SurvivorLocalization.RarityColor(choices[i].Definition.Rarity).ToColor());
                 UiBox.Set(rarity, 14f, Mathf.Min(12f, cardHeight * 0.04f), Mathf.Max(1f, cardWidth - 28f), Mathf.Min(24f, cardHeight * 0.12f));
                 rarity.Text = SurvivorLocalization.RarityName(choices[i].Definition.Rarity);
 
@@ -206,7 +209,7 @@ namespace GameHub.Survivor
             if (selectedIndex < 0 || statsOverlay.Visible)
                 return null;
 
-            SurvivorSounds.Play(SurvivorSound.UpgradePick);
+            sounds.Play(SurvivorSound.UpgradePick);
             return selectedIndex;
         }
 

@@ -66,7 +66,7 @@ namespace GameHub.Survivor
             float enemyWidth = (width - ColumnGap) * EnemyShare;
             float spellWidth = width - ColumnGap - enemyWidth;
             spellTable = new UiTable(kit, panel, new Rect2(Padding, y, spellWidth, tableHeight), SurvivorStatsView.SpellColumns(), RowHeight) { Interactive = false };
-            spellTable.SetRows(SurvivorStatsView.SpellRows(kit, result.Spells), 0);
+            spellTable.SetRows(SurvivorStatsView.SpellRows(result.Spells), 0);
 
             enemyTable = new UiTable(
                 kit,
@@ -150,13 +150,13 @@ namespace GameHub.Survivor
                 Color tint = enemy.Tier == SurvivorEnemyTier.Boss ? UiTheme.Danger : UiTheme.Text;
                 rows.Add(new TableRow(new[]
                 {
-                    TableCell.Plain(enemy.Name, tint, enemy.Tier == SurvivorEnemyTier.Boss),
+                    TableCell.Plain(enemy.Name, tint.ToRgba(), enemy.Tier == SurvivorEnemyTier.Boss),
                     TableCell.Plain(Number(enemy.Kills), bold: true),
                 }));
             }
 
             if (rows.Count == 0)
-                rows.Add(new TableRow(new[] { TableCell.Plain("-", UiTheme.TextFaint), TableCell.Empty }));
+                rows.Add(new TableRow(new[] { TableCell.Plain("-", UiTheme.TextFaint.ToRgba()), TableCell.Empty }));
 
             return rows;
         }

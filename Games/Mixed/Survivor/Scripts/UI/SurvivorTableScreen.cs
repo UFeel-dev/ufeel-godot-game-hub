@@ -4,10 +4,8 @@ using Godot;
 
 namespace GameHub.Survivor
 {
-    public sealed class SurvivorTableScreen : ISurvivorScreen
+    public sealed class SurvivorTableScreen : ISurvivorTableScreen
     {
-        public const int Back = -1;
-
         private const int ConfirmAction = 1;
         private const int BackAction = 2;
         private const float Padding = 40f;
@@ -87,13 +85,13 @@ namespace GameHub.Survivor
             if (clicked == ConfirmAction)
                 return table.Selected;
             if (clicked == BackAction)
-                return Back;
+                return ISurvivorTableScreen.Back;
 
             TableEvent result = table.HandleInput(deltaTime, mouse);
             return result.Action switch
             {
                 TableAction.Confirmed => result.Row,
-                TableAction.Back => Back,
+                TableAction.Back => ISurvivorTableScreen.Back,
                 _ => null,
             };
         }

@@ -114,6 +114,22 @@ namespace GameHub.Common
 
         public Texture2D Lock { get; }
 
+        public Texture2D? Icon(UiIcon icon) => icon switch
+        {
+            UiIcon.Circle => Circle,
+            UiIcon.Ring => Ring,
+            UiIcon.Heart => Heart,
+            UiIcon.Triangle => Triangle,
+            UiIcon.Arrow => Arrow,
+            UiIcon.Chevron => Chevron,
+            UiIcon.Play => Play,
+            UiIcon.Reset => Reset,
+            UiIcon.Checked => Checked,
+            UiIcon.Unchecked => Unchecked,
+            UiIcon.Lock => Lock,
+            _ => null,
+        };
+
         private static void Write(byte[] pixels, Rect2I area, int x, int y, float alpha)
         {
             int row = AtlasSize - 1 - (area.Position.Y + y);
