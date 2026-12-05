@@ -41,6 +41,11 @@ namespace GameHub.Survivor
                 case "bestiary":
                     OpenBestiary(OpenMainMenu, true, index);
                     return;
+                case "menu-debug":
+                    OpenMainMenu();
+                    menuDebugTab = index;
+                    OpenMenuDebug();
+                    return;
                 case "settings":
                     OpenScreen(new SurvivorSettingsMenu(Common.UiKit.Shared, this), _ => OpenMainMenu());
                     return;

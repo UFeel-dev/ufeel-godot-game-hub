@@ -33,6 +33,9 @@ namespace GameHub.Survivor
         private int debugTheme;
         private int debugTab;
         private int debugRow;
+        private int menuDebugTab;
+        private int menuDebugRow;
+        private bool debugMuffle = true;
 
         private static bool IsDebugAvailable => OS.IsDebugBuild() || OS.GetCmdlineUserArgs().Contains(DebugArgument);
 
@@ -98,6 +101,12 @@ namespace GameHub.Survivor
 
         private void OpenDebugMenu()
         {
+            if (!IsRunInProgress)
+            {
+                OpenMenuDebug();
+                return;
+            }
+
             state = SurvivorGameState.Paused;
             hud!.SetTarget(null);
             SurvivorDebugMenu menu = new(UiKit.Shared, this, DebugCategories(), debugTab, debugRow);
@@ -121,7 +130,31 @@ namespace GameHub.Survivor
                 new("Spells", SpellRows()),
                 new("Enemies", EnemyRows()),
                 new("Events", EventRows()),
+                new("Progress", ProgressRows()),
                 new("Perf", PerfRows()),
+                new("Voice", VoiceRows()),
+                AudioCategory(),
+            };
+        }
+
+        private void OpenMenuDebug()
+        {
+            Action reopen = reopenScreen ?? OpenMainMenu;
+            SurvivorDebugMenu menu = new(UiKit.Shared, this, MenuDebugCategories(), menuDebugTab, menuDebugRow);
+            OpenScreen(menu, _ =>
+            {
+                menuDebugTab = menu.Tab;
+                menuDebugRow = menu.Row;
+                CloseScreen();
+                reopen();
+            });
+        }
+
+        private List<SurvivorDebugCategory> MenuDebugCategories()
+        {
+            return new List<SurvivorDebugCategory>
+            {
+                new("Progress", ProgressRows()),
                 new("Voice", VoiceRows()),
                 AudioCategory(),
             };
@@ -153,12 +186,6 @@ namespace GameHub.Survivor
                         SurvivorLocalization.Time((int)lastSeconds),
                         () => Skip(lastSeconds - score.SurvivalTime),
                         IsEnabled: () => !stage.Endless && score.SurvivalTime < lastSeconds)),
-                SurvivorDebugRow.Stepper("Stage", () => stage.DisplayName, step =>
-                {
-                    int count = stageCatalog.Stages.Count;
-                    SelectStage(stageCatalog.Stages[(stageCatalog.Stages.IndexOf(stage) + Math.Sign(step) + count) % count]);
-                    return $"Stage {stage.DisplayName}";
-                }),
                 SurvivorDebugRow.Stepper("Arena theme", () => ThemeNames[debugTheme], step =>
                 {
                     debugTheme = (debugTheme + Math.Sign(step) + ThemeNames.Length) % ThemeNames.Length;
@@ -172,6 +199,19 @@ namespace GameHub.Survivor
                     null,
                     new SurvivorDebugButton("Win", Resume: () => EndRun(victory: true)),
                     new SurvivorDebugButton("Lose", Resume: () => EndRun(victory: false))),
+            };
+        }
+
+        private List<SurvivorDebugRow> ProgressRows()
+        {
+            return new List<SurvivorDebugRow>
+            {
+                SurvivorDebugRow.Stepper("Stage", () => stage.DisplayName, step =>
+                {
+                    int count = stageCatalog.Stages.Count;
+                    SelectStage(stageCatalog.Stages[(stageCatalog.Stages.IndexOf(stage) + Math.Sign(step) + count) % count]);
+                    return $"Stage {stage.DisplayName}";
+                }),
                 SurvivorDebugRow.Stepper("Essence", () => Count(SurvivorMetaProgress.Essence), step =>
                 {
                     SurvivorMetaProgress.AddEssence(step * EssenceStep);
@@ -187,6 +227,7 @@ namespace GameHub.Survivor
 
                         return "Every stage unlocked";
                     })),
+                SurvivorDebugRow.Actions("Bestiary", BestiaryProgress, new SurvivorDebugButton("Meet all", MeetAll)),
                 SurvivorDebugRow.Actions("Meta progress", null, new SurvivorDebugButton("Reset", ResetMeta)),
                 SurvivorDebugRow.Command("Best records", ResetRecords, () => $"{SurvivorRecords.BestScore} - {SurvivorLocalization.Time(SurvivorRecords.BestSeconds)}", "Reset"),
             };
@@ -430,6 +471,7 @@ namespace GameHub.Survivor
 
             List<SurvivorDebugRow> rows = new()
             {
+                SurvivorDebugRow.Toggle("Muffle music", () => debugMuffle, value => debugMuffle = value),
                 SurvivorDebugRow.Stepper("Song", () => music.Song.Length == 0 ? stage.Music : music.Song, step =>
                 {
                     string[] songs = stageCatalog.Stages.Select(entry => entry.Music).Distinct().ToArray();
@@ -491,7 +533,14 @@ namespace GameHub.Survivor
         private static string ResetMeta()
         {
             SurvivorMetaProgress.Reset();
-            return "Essence, upgrades and cleared stages reset";
+            return "Essence, upgrades, cleared stages and bestiary reset";
+        }
+
+        private string MeetAll()
+        {
+            Dictionary<string, int> met = BestiaryEnemies().Select(enemy => enemy.Id).Concat(Enum.GetValues<SurvivorEliteModifier>().Select(EliteId)).ToDictionary(id => id, _ => 0);
+            SurvivorMetaProgress.RecordEncounters(met);
+            return "Every enemy met";
         }
 
         private string StressSpawn()

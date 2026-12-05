@@ -31,7 +31,7 @@ namespace GameHub.Survivor
             new("Adjust", 0, KeyHint.Left, KeyHint.Right),
             new("Faster", 0, "Shift"),
             new("Run", 0, "Enter"),
-            new("Resume", ResumeAction, "Esc"),
+            new("Close", ResumeAction, "Esc"),
         };
 
         private readonly IReadOnlyList<SurvivorDebugCategory> categories;
@@ -82,7 +82,7 @@ namespace GameHub.Survivor
                 new Rect2(frame.Position.X + Padding, listTop, SidebarWidth, frame.Size.Y - (listTop - frame.Position.Y) - Padding),
                 new[] { new TableColumn(string.Empty) },
                 SidebarRowHeight,
-                showHeader: false) { HasFocus = false, AllowBack = false };
+                showHeader: false) { HasFocus = false, AllowBack = false, PlaysSounds = false };
 
             float contentX = frame.Position.X + Padding + SidebarWidth + ColumnGap;
             float contentWidth = frame.End.X - Padding - contentX;

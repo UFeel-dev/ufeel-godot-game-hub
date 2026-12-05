@@ -177,6 +177,9 @@ namespace GameHub.Survivor
 
             if (activeScreen != null)
             {
+                if (activeScreen is not SurvivorDebugMenu and not SurvivorResultsScreen && !IsRunInProgress && TryOpenDebugMenu())
+                    return;
+
                 if (activeScreen is SurvivorUpgradeMenu && FrameInput.KeyDown(Key.R) && TryShuffle())
                     return;
 
@@ -306,7 +309,8 @@ namespace GameHub.Survivor
             float intensity = IsRunInProgress
                 ? SurvivorMusic.Intensity(SurvivorEnemyRegistry.Current?.Count ?? 0, playerHealth.CurrentHealth == 1)
                 : 0f;
-            music.Tick(unscaledDelta, intensity, state is SurvivorGameState.Paused or SurvivorGameState.UpgradeSelection);
+            bool muffled = activeScreen is SurvivorDebugMenu ? debugMuffle : state is SurvivorGameState.Paused or SurvivorGameState.UpgradeSelection;
+            music.Tick(unscaledDelta, intensity, muffled);
         }
 
         private void TickHeartbeat(float deltaTime)
