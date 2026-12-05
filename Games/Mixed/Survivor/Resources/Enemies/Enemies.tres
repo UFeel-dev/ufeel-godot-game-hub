@@ -15,7 +15,9 @@
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/Necromancer/Necromancer.tres" id="17_necromancer"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/OrbThief/OrbThief.tres" id="18_orb_thief"]
 [ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/Lobber/Lobber.tres" id="19_lobber"]
+[ext_resource type="Resource" path="res://Games/Mixed/Survivor/Enemies/Necromancer/Skeleton.tres" id="20_skeleton"]
 
 [resource]
 script = ExtResource("1_catalog")
 Enemies = Array[ExtResource("1_pb1b1")]([ExtResource("2_chaser"), ExtResource("3_charging_brute"), ExtResource("4_idy16"), ExtResource("10_spitter"), ExtResource("11_bomber"), ExtResource("12_slime"), ExtResource("13_bat"), ExtResource("14_shield_bearer"), ExtResource("15_shaman"), ExtResource("16_blinker"), ExtResource("17_necromancer"), ExtResource("18_orb_thief"), ExtResource("19_lobber")])
+Summoned = Array[ExtResource("1_pb1b1")]([ExtResource("20_skeleton")])

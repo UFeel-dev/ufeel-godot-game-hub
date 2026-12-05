@@ -36,6 +36,8 @@ namespace GameHub.Survivor
 
         public IReadOnlyList<SurvivorEnemyDefinition> EnemyTypes => enemyCatalog.Enemies;
 
+        public IReadOnlyList<SurvivorEnemyDefinition> SummonedTypes => enemyCatalog.Summoned;
+
         private static int LivingEnemies => SurvivorEnemyRegistry.Current?.Count ?? 0;
 
         public override void _Ready()

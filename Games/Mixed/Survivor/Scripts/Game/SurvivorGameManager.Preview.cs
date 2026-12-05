@@ -38,6 +38,9 @@ namespace GameHub.Survivor
                 case "shop":
                     OpenShop(OpenMainMenu);
                     return;
+                case "bestiary":
+                    OpenBestiary(OpenMainMenu, true, index);
+                    return;
                 case "settings":
                     OpenScreen(new SurvivorSettingsMenu(Common.UiKit.Shared, this), _ => OpenMainMenu());
                     return;
