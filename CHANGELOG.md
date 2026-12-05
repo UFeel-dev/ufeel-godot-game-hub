@@ -6,9 +6,9 @@
 
 ### Added
 
-- A privacy screen at the first launch: UFeel opens no camera or microphone before the player accepts. **Settings > Sensors > Privacy** shows it again. [Privacy](PRIVACY.md) page.
-- A startup check after it, and on **F5**: camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations. It opens by itself at the first launch only, unless **Hide at startup** is unticked in it.
-- Demo mode: `--ufeel-video PATH` or `UFEEL_VIDEO=PATH` plays a video instead of the camera: an MJPEG .avi video or an image sequence (see the UFeel API page to convert a video).
+- A privacy screen at the first launch. UFeel opens no camera or microphone before the player accepts. **Settings > Sensors > Privacy** shows it again. [Privacy](PRIVACY.md) page.
+- A startup check after it, and on **F5**, for the camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations. It opens by itself at the first launch only, unless **Hide at startup** is unticked in it.
+- Demo mode: `--ufeel-video PATH` or `UFEEL_VIDEO=PATH` plays a video instead of the camera, from an MJPEG .avi file or an image sequence (see the UFeel API page to convert a video).
 - The watch is paired with the code shown in the F1 panel and the startup check. Packets without it are ignored, so the watch app needs the code. **Settings > Sensors > Watch code** draws a new one.
 - The F1 panel shows the processing time of emotions and eye tracking, and why the camera is unavailable.
 - UFeel messages go to the game log instead of stderr.
@@ -42,7 +42,7 @@
 ### Changed
 
 - Survivor: level-up cards are picked by saying their name instead of showing an emotion. Spell levels show as pips instead of a number after the name.
-- Survivor: spells, statuses and enemies follow a [balance model](Documentation/GameHub/SurvivorBalance.md). Each spell has a role that sets what its levels raise, and every cooldown is at least 1.5 s. Enemies grow tougher and faster over the stage, and Verdant Grove ramps up in five steps with four horde moments. Poison stacks up to 5 times, a third chill freezes, damage over time follows the caster's damage, and elites and bosses resist control. The stats screen and the run summary show the damage, kills and casts of each spell.
+- Survivor: spells, statuses and enemies follow a [balance model](Documentation/Mixed/Survivor/Balance.md). Each spell has a role that sets what its levels raise, and every cooldown is at least 1.5 s. Enemies grow tougher and faster over the stage, and Verdant Grove ramps up in five steps with four horde moments. Poison stacks up to 5 times, a third chill freezes, damage over time follows the caster's damage, and elites and bosses resist control. The stats screen and the run summary show the damage, kills and casts of each spell.
 - Survivor: damage upgrades add a percentage instead of a flat point, and waves grow larger.
 - Survivor: the stage select, upgrade shop and stats screen are tables. Locked stages are grayed out with a lock. The shop shows each upgrade's effect per rank, current bonus, rank and cost. The stats screen closes with **Esc**.
 - Survivor: evolutions have their own row above the spell bar, and spells keep the order they were unlocked in.
@@ -53,7 +53,7 @@
 - Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic, the Escape Room speech matching, the pause menu, settings, key bindings and UFeel screens. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`).
 - Escape Room: words spoken more than 4 s apart no longer combine into a command.
 - The hub welcome screen waits until the privacy screen, the startup check and the calibrations started from it are closed.
-- UFeel 2.2: an unplugged or busy camera is reopened without restarting the game. Eye-tracking calibrations from UFeel 2.0 no longer load: players calibrate again.
+- UFeel 2.2: an unplugged or busy camera is reopened without restarting the game. Eye-tracking calibrations from UFeel 2.0 no longer load, so players calibrate again.
 - UFeel carries its own D-Bus client, so Bluetooth heart rate needs no `libdbus` on the player's system, only BlueZ.
 
 ### Fixed
@@ -74,7 +74,7 @@
 - The mouse stays free under the startup check. Starting a scene no longer locks it, which lost it when the window lost focus.
 - Car: the car starts on the ground under the arrow, also when the game is entered from the hub.
 - Escape Room: a command acts only when its whole phrase is said in one breath. A single word, talk around the command or speech the room does not know no longer opens the next step. UFeel 2.3 gives each spoken word with its confidence.
-- Survivor: the French Cleaver, Thrust and Arcane Nova can be cast again: their names used words the speech model does not know. They are now Hachoir, Transpercer and Nova. Scythe and Leap became Coup de faux and Bondir, so "faut" and "bon" no longer cast them. Two French upgrade names changed for the same reason.
+- Survivor: the French Cleaver, Thrust and Arcane Nova can be cast again. Their names used words the speech model does not know. They are now Hachoir, Transpercer and Nova. Scythe and Leap became Coup de faux and Bondir, so "faut" and "bon" no longer cast them. Two French upgrade names changed for the same reason.
 - Survivor: a spell is cast only when its whole name is said in one breath, and once per utterance. Talk, a single word of a longer name, a locked spell or an upgrade name no longer casts a spell, and saying the same spell twice in a row always works. A spell said up to 0.35 s before it is ready is cast as soon as it is, and an earlier one shows its remaining cooldown with a sound.
 
 ### Changed
@@ -97,7 +97,7 @@
 
 ### Changed
 
-- Escape Room commands need full sentences again (an action and an object, e.g. "allume la lumière" or "active la lampe"). One table defines each command's alternatives, and the recognition, the speech vocabulary and the hints come from it.
+- Escape Room commands need full sentences again (an action and an object, such as "allume la lumière" or "active la lampe"). One table defines each command's alternatives, and the recognition, the speech vocabulary and the hints come from it.
 - Car eye driving: the car pushes with full force at the gaze cruise speed, so it no longer stays stuck where friction held the reduced force back.
 - Car eye driving: the car only turns when the player looks far left or far right, and goes straight around the middle of the screen.
 - The carousel is built at runtime from `Hub/CarouselLayout.tres`, which replaces the Carousel Builder and its JSON layout.

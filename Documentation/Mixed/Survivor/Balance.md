@@ -1,6 +1,6 @@
-# Survivor balance model
+# Survivor Balance Model
 
-> [<- Back to Scenes](Scenes.md)
+> [<- Survivor](README.md)
 
 The numbers every Survivor spell, enemy, stage and upgrade is tuned against. `m` is the minute of the stage.
 
