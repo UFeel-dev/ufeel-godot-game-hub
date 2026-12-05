@@ -90,7 +90,6 @@ namespace GameHub.Survivor
                 UiKit.Shared,
                 this,
                 SurvivorLocalization.Text("Stage", "Niveau"),
-                SurvivorLocalization.Text("Beat a stage to unlock the next one.", "Battez un niveau pour débloquer le suivant."),
                 columns,
                 rows,
                 selected,
@@ -184,13 +183,11 @@ namespace GameHub.Survivor
                 UiKit.Shared,
                 this,
                 SurvivorLocalization.Text("Upgrades", "Améliorations"),
-                SurvivorLocalization.Text("Permanent bonuses, bought with the essence of every run.", "Bonus permanents, achetés avec l'essence de chaque partie."),
                 columns,
                 ShopRows(),
                 selected,
                 SurvivorLocalization.Text("Buy", "Acheter"),
-                ShopSize,
-                ShopDescription);
+                ShopSize);
             screen.SetInfo(EssenceText());
             OpenScreen(screen, selection =>
             {
@@ -232,21 +229,6 @@ namespace GameHub.Survivor
             }
 
             return rows;
-        }
-
-        private static string ShopDescription(int index)
-        {
-            SurvivorMetaUpgrade upgrade = SurvivorMetaProgress.Upgrades[index];
-            int rank = SurvivorMetaProgress.Rank(upgrade);
-            if (rank >= SurvivorMetaProgress.MaxRank(upgrade))
-                return SurvivorLocalization.Text("Fully upgraded.", "Amélioration au maximum.");
-
-            int cost = SurvivorMetaProgress.Cost(upgrade);
-            string next = SurvivorLocalization.MetaEffect(upgrade, rank + 1);
-            string missing = SurvivorMetaProgress.Essence >= cost
-                ? string.Empty
-                : SurvivorLocalization.Text($" {cost - SurvivorMetaProgress.Essence} more essence needed.", $" Il manque {cost - SurvivorMetaProgress.Essence} essence.");
-            return SurvivorLocalization.Text($"Next rank gives {next} in total for {cost} essence.", $"Le rang suivant donne {next} au total pour {cost} essence.") + missing;
         }
     }
 }

@@ -143,8 +143,9 @@ namespace GameHub.Survivor
                 phraseLabels[i] = kit.NewText("Phrase", card, UiTheme.Body, true, TextAlign.Center, UiTheme.Accent);
                 UiBox.Set(phraseLabels[i], 14f, phraseTop, Mathf.Max(1f, cardWidth - 28f), phraseHeight);
                 phraseLabels[i].AutowrapMode = TextServer.AutowrapMode.WordSmart;
-                phraseLabels[i].Text = SurvivorLocalization.Text("SAY", "DITES") +
-                    $" \"{choices[i].Phrases[0].ToUpperInvariant()}\"";
+                string phrase = choices[i].Phrases[0];
+                bool saysName = string.Equals(phrase, name.Text, StringComparison.OrdinalIgnoreCase);
+                phraseLabels[i].Text = saysName ? string.Empty : SurvivorLocalization.Text("SAY", "DITES") + $" \"{phrase.ToUpperInvariant()}\"";
             }
 
             statsOverlay = kit.NewRounded("StatsOverlay", panel, UiTheme.Backdrop, 14f);
