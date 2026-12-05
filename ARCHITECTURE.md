@@ -21,12 +21,12 @@ graph TD
 | Path | Role |
 | --- | --- |
 | `Runtime/Core/` | C# adapter synced from the ufeel package (`tools/update-ufeel.sh`). Do not edit here, change it in the ufeel repo. |
-| `Runtime/UFeelAPI.cs` | Autoload: starts the session, loads the eye-tracking and emotion calibration profiles, evaluates rules in `_Process`, disposes on exit. |
+| `Runtime/UFeelAPI.cs` | Autoload. Starts the session, loads the eye-tracking and emotion calibration profiles, evaluates rules in `_Process`, disposes on exit. |
 | `Runtime/UFeelPackagePaths.cs` | Native folder: `native/linux-x86_64` in the editor, `ufeel/` next to the executable in exports. |
-| `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking`, `.SpeechToText`, `.HeartRate`, `.CameraFeed`: read the per-frame snapshot and keep the read features running. |
+| `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking`, `.SpeechToText`, `.HeartRate` and `.CameraFeed` read the per-frame snapshot and keep the read features running. |
 | `Runtime/CameraFeed/` | Copies the webcam frames into an `ImageTexture` for `UFeelAPI.CameraFeed` while capturing. |
 | `native/linux-x86_64/` | Native library, `dependencies/` (found through RUNPATH), `models/` and the licenses, hidden from the editor by `.gdignore`. |
-| `UFeelPlugin.cs`, `UFeelExportPlugin.cs` | Editor plugin: registers the autoload and copies the native folder next to Linux exports. |
+| `UFeelPlugin.cs`, `UFeelExportPlugin.cs` | Editor plugin. Registers the autoload and copies the native folder next to Linux exports. |
 
 ## Threading
 
@@ -38,7 +38,7 @@ graph TD
 
 | Path | Role |
 | --- | --- |
-| `Hub/` | `GameHub` scene: first-person lobby with the door carousel, room menu (mouse, keys, door number or eyes) and loading of the games. `Hub/CarouselLayout.tres` lists the doors. |
+| `Hub/` | `GameHub` scene, the first-person lobby with the door carousel, room menu (mouse, keys, door number or eyes) and loading of the games. `Hub/CarouselLayout.tres` lists the doors. |
 | `Common/` | Code shared by the hub and the games: UI kit, pause menu, settings, UFeel screens, keyboard-layout-aware input, gaze direction, first-person player (`Common/Player/Player.tscn`), return to the hub, heart rate tempo, groups and scene names. `Common/Audio` holds the cues, music and footsteps. |
 | `Games/<Category>/<Game>/` | One folder per game (`Scenes`, `Scripts`, and the game's own `Prefabs`, `Materials`, `Audio`, `Shaders`, `Levels` or `Songs`). |
 | `Shared/` | Engine-free code copied from the [Unity game hub](https://github.com/UFeel-dev/ufeel-unity-game-hub) by `tools/update-shared.sh` (see [Shared code](#shared-code)): the pause menu, settings, key bindings and UFeel screens logic, `GameSettings`, menu keys, gaze menus, rhythm analysis, charts, judging and grading, speech matching, session recordings. Do not edit it here, change it and its tests in the Unity hub. |
@@ -67,13 +67,13 @@ The hub starts loading a game in the background when its door is selected, and a
 
 ## Settings and audio
 
-`UserPrefs` saves the settings, key bindings and progress in `user://settings.cfg`. `GameSettings` applies them at startup. The audio buses are `Master`, `Music` and `Effects`: every player must use the Music or Effects bus, set in the inspector or with `GameAudio.Route`.
+`UserPrefs` saves the settings, key bindings and progress in `user://settings.cfg`. `GameSettings` applies them at startup. The audio buses are `Master`, `Music` and `Effects`. Every player must use the Music or Effects bus, set in the inspector or with `GameAudio.Route`.
 
 `GameSounds.Play(SoundCue)` plays shared cues from `Common/Audio/Cues`. `SceneMusic` loops `Common/Audio/Music/<active scene>.wav` when it exists, crossfades on scene changes, and keeps the hub track while a room is only previewed through a door (`PlayerScene`). `FirstPersonController` plays footsteps from `Common/Audio/Steps/<scene>`, or `Default`. `MenuList` plays the menu cues itself unless `PlaysSounds` is false. The cues, music and footsteps are baked by **Project > Tools > Bake Common Sounds** (`GameSynth`).
 
 ## Input
 
-Gameplay keys go through `KeyBinds` (`KeyAction`), never hardcoded keys. Bindings are physical keys. `KeyLayout` names them for the current layout. Menu keys (arrows, Enter, Esc) are fixed in `MenuKeys`. `MenuKeys.Back()` consumes Escape for the frame: menus handle it first, and `PauseMenu` runs last and opens only if Escape is unused and no UI holds focus. A `MenuList` whose `AllowBack` is false lets Escape through.
+Gameplay keys go through `KeyBinds` (`KeyAction`), never hardcoded keys. Bindings are physical keys. `KeyLayout` names them for the current layout. Menu keys (arrows, Enter, Esc) are fixed in `MenuKeys`. `MenuKeys.Back()` consumes Escape for the frame. Menus handle it first, and `PauseMenu` runs last and opens only if Escape is unused and no UI holds focus. A `MenuList` whose `AllowBack` is false lets Escape through.
 
 ## UI
 
@@ -82,7 +82,7 @@ All UI is built in code from the kit in `Common/Scripts/UI/Kit`.
 | Component | Role |
 | --- | --- |
 | `UiTheme` | Text sizes, margins and colours |
-| `UiKit` | `UiKit.Shared`: generated sprites, Barlow fonts, factories for rects, images, texts (`Label`, or `RichTextLabel` with BBCode) and edge shades |
+| `UiKit` | `UiKit.Shared` with generated sprites, Barlow fonts, factories for rects, images, texts (`Label`, or `RichTextLabel` with BBCode) and edge shades |
 | `UiCanvas` | `CanvasLayer` with the sort orders of the hub, games, pause menu and UFeel screens. It hides with its 3D owner. |
 | `UiLayout` | Anchoring helpers, in a y-up layout space |
 | `UiFocus`, `MenuCover` | The open menu that receives the input. Menus below it ignore the keys and hide their list and key bar, the player locks the cursor only while no menu is open, and canvases below the pause menu fade out |

@@ -5,17 +5,15 @@
 ## General Requirements
 
 - A working webcam with permissions granted (may be requested on first launch).
-- No other application monopolizing the webcam (e.g., Zoom, Teams).
+- No other application using the webcam, such as Zoom or Teams.
 
 ## Emotion Detection Scene
-
-**Scene Purpose:** Demonstrates UFeel's facial emotion recognition by gating player progression through doors.
 
 ### Testing Steps for Emotion Detection
 
 - From the hub, enter the **Maze** door and pick **Level 1**.
 - The camera feed should activate automatically.
-- Walk towards a fog door: the closest one is outlined. Show the emotion written on it (**Happy** or **Surprised** in Level 1).
+- Walk towards a fog door. The closest one is outlined. Show the emotion written on it (**Happy** or **Surprised** in Level 1).
 - After about two seconds the fog clears and you can walk through.
 
 ### Troubleshooting Emotion Detection
@@ -23,11 +21,9 @@
 - **Emotion not recognized?**
   - Check for sufficient front-facing light.
   - Ensure your face is fully visible in the webcam's field of view.
-  - Press **F2** to calibrate the emotions to your face: act each emotion shown on screen for a few seconds (about one minute in total). The profile is saved and reloaded at the next launch. **Settings > Sensors > Reset emotion calibration** returns to the general model.
+  - Press **F2** to calibrate the emotions to your face. Act each emotion shown on screen for a few seconds (about one minute in total). The profile is saved and reloaded at the next launch. **Settings > Sensors > Reset emotion calibration** returns to the general model.
 
 ## Eye Tracking Scene
-
-**Scene Purpose:** Drives a vehicle with the eyes.
 
 ### Testing Steps for Eye Tracking
 
@@ -43,8 +39,6 @@
 
 ## Game Hub (`GameHub`)
 
-**Scene Purpose:** Main menu hub used to load other scenes additively.
-
 ### Testing Steps for the Game Hub
 
 - Open the project in Godot and press Play.
@@ -59,7 +53,7 @@
 - **No heart rate?**
   - A Bluetooth strap or watch must be paired in the system Bluetooth settings. A watch needs its built-in heart-rate broadcast turned on, or a heart-rate broadcast app from its store ([details](https://github.com/UFeel-dev/ufeel/blob/main/docs/heart-rate.md#bluetooth-strap-or-watch)).
   - The UFeel watch app needs the code from **Settings > Sensors > Watch code**.
-- **A door shows "In progress"**
+- **A door shows "In progress"?**
   - Its game is flagged as in progress in `Hub/CarouselLayout.tres`, or its scene file is missing.
 
 ## Survivor
@@ -69,14 +63,14 @@
 - From the hub, enter the **Survivor** door, pick **Stage** then **Start**.
 - Say a spell name shown on the HUD, such as "fireball" in English or "boule de feu" in French. It casts once per utterance.
 - On a level-up, say a card's name, then the choose word.
-- Press **F9** in a debug build for the debug menu, during a run or in the start menus. The Voice tab shows what each utterance did.
+- **F9** opens the debug menu in a debug build. Its Voice tab shows what each utterance did.
 
 ### Troubleshooting Survivor
 
 - **A spell is not cast?** Say its whole name in one breath, close to the microphone. The Voice overlay shows the heard words with their confidence and the reason for a rejection. Lower the confidence thresholds in the Voice tab if needed.
 - **Spells cast on their own?** Game sounds may reach the microphone. Use a headset, or raise the minimum peak level in the Voice tab.
 - **Frame drops?** Run `--survivor-benchmark` from the command line and compare its frame times.
-- **A screen looks wrong?** `--survivor-preview=<screen>` opens it directly without changing progress, for example `--survivor-preview=shop` or `--survivor-preview=boss:2`.
+- **A screen looks wrong?** `--survivor-preview=<screen>` opens it directly without saving, for example `--survivor-preview=shop`.
 
 ## Tips
 
@@ -86,4 +80,4 @@
 - Vary your facial expression intensity to check threshold tuning.
 - Test with multiple people to evaluate detection robustness.
 
-**See also:** [Scene Reference](Scenes.md) - [API Reference](../../addons/ufeel/API.md)
+**See also:** [Scene Reference](Scenes.md) | [API Reference](../../addons/ufeel/API.md) | [Survivor](../Mixed/Survivor/README.md)

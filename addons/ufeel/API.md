@@ -51,7 +51,7 @@ bool running = UFeelAPI.EyeTracking.IsCalibrating;
 bool inUse = UFeelAPI.EyeTracking.IsInUse; // read during the last second
 ```
 
-When the player selects a target by looking at it, pass its position: later estimates around it are corrected toward it until the next calibration. Targets spread over the screen also correct the whole screen.
+When the player selects a target by looking at it, pass its position. Later estimates around it are corrected toward it until the next calibration. Targets spread over the screen also correct the whole screen.
 
 ```csharp
 UFeelAPI.EyeTracking.CorrectDrift(target); // 0..1, origin top-left
@@ -127,12 +127,12 @@ float? stress = UFeelAPI.HeartRate.Stress;     // 0..1: variability drop from th
 bool started = UFeelAPI.IsAvailable;         // false before consent or when the library failed to start
 string? reason = UFeelAPI.StartError;         // why it failed
 UFeelStatus camera = UFeelAPI.FrameStatus;    // CameraUnavailable while unplugged or busy, reopened every second
-string? message = UFeelAPI.StatusMessage;     // e.g. "Camera unavailable, reconnecting"
+string? message = UFeelAPI.StatusMessage;     // such as "Camera unavailable, reconnecting"
 FeatureTiming timing = UFeelAPI.Timing(DetectionType.Emotions); // CapturedAt (Clock timestamp), ProcessingTime
 float brightness = UFeelAPI.CameraFeed.Brightness; // 0..1, -1 without a frame, while capturing
 var size = UFeelAPI.CameraFeed.FrameSize;          // (Width, Height) the camera delivers, null without a frame, while capturing
 string code = UFeelAPI.HeartRate.PairingCode;  // to enter in the watch app, drawn once and saved
-UFeelAPI.HeartRate.RenewPairingCode();         // new code, e.g. after a public demo
+UFeelAPI.HeartRate.RenewPairingCode();         // new code, for example after a public demo
 ```
 
 UFeel starts once the player consents, which is saved in user://ufeel.cfg:
