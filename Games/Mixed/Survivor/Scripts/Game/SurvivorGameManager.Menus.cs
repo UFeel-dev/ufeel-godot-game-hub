@@ -110,7 +110,7 @@ namespace GameHub.Survivor
                 SurvivorStageDefinition chosen = stageCatalog.Stages[selection];
                 if (!SurvivorMetaProgress.IsUnlocked(chosen))
                 {
-                    GameSounds.Play(SoundCue.Fail);
+                    SurvivorSounds.Denied();
                     return;
                 }
 
@@ -202,7 +202,11 @@ namespace GameHub.Survivor
                 }
 
                 bool bought = SurvivorMetaProgress.Buy(SurvivorMetaProgress.Upgrades[selection]);
-                GameSounds.Play(bought ? SoundCue.Success : SoundCue.Fail);
+                if (bought)
+                    GameSounds.Play(SoundCue.Success);
+                else
+                    SurvivorSounds.Denied();
+
                 screen.SetRows(ShopRows());
                 screen.SetInfo(EssenceText());
             });

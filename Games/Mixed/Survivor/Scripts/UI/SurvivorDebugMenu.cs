@@ -244,7 +244,7 @@ namespace GameHub.Survivor
         {
             if (button.IsEnabled?.Invoke() == false)
             {
-                GameSounds.Play(SoundCue.Fail);
+                SurvivorSounds.Denied();
                 return null;
             }
 
