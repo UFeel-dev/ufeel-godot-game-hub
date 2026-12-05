@@ -119,6 +119,7 @@ namespace GameHub.Common
                     MenuKey.Right => Key.Right,
                     MenuKey.Debug => Key.F9,
                     MenuKey.Tab => Key.Tab,
+                    MenuKey.Space => Key.Space,
                     _ => Key.Shift,
                 };
             }

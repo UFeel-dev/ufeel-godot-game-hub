@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Godot;
 
 namespace GameHub.Common
@@ -38,7 +37,7 @@ namespace GameHub.Common
 
         public IUiText Text(UiRect rect, float size, bool bold, TextAlign align, Rgba color, IUiNode? parent = null)
         {
-            return new GodotUiTinted(kit.NewText("Text", Parent(Canvas, parent), size, bold, align, color.ToColor()), rect);
+            return new GodotUiTinted(kit.NewText("Text", Parent(Canvas, parent), size, bold, align, color.ToColor()), rect, kit, bold, align);
         }
 
         public IUiIcon Icon(UiRect rect, UiIcon icon, Rgba color, IUiNode? parent = null)
@@ -46,18 +45,6 @@ namespace GameHub.Common
             TextureRect image = UiKit.NewImage("Icon", Parent(Canvas, parent), kit.Sprites.Icon(icon)!, color.ToColor());
             return new GodotUiTinted(image, rect, kit.Sprites, icon);
         }
-
-        public IUiTable Table(UiRect rect, IReadOnlyList<TableColumn> columns, float rowHeight, bool showHeader = true, IUiNode? parent = null)
-        {
-            return new GodotUiTable(new UiTable(kit, Parent(Canvas, parent), rect.ToRect2(), columns, rowHeight, showHeader), rect);
-        }
-
-        public IUiChipGrid ChipGrid(UiRect rect, IReadOnlyList<ChipSection> sections, int columns, float chipHeight = 38f, IUiNode? parent = null)
-        {
-            return new GodotUiChipGrid(new UiChipGrid(kit, Parent(Canvas, parent), rect.ToRect2(), sections, columns, chipHeight), rect);
-        }
-
-        public IUiButton Button(string text, float fontSize = UiType.Tiny, IUiNode? parent = null) => new GodotUiButton(new UiButton(kit, Parent(Canvas, parent), text, fontSize));
 
         public IUiMenuList MenuList(UiRect rect, int visibleRows, float rowHeight, float labelSize)
         {

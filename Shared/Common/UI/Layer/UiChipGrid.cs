@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Godot;
+using GameHub.Platform;
 
 namespace GameHub.Common
 {
-    public sealed class UiChipGrid
+    public sealed class UiChipGrid : IUiChipGrid
     {
         private const float TitleHeight = 30f;
         private const float Gap = 8f;
@@ -13,36 +13,30 @@ namespace GameHub.Common
         private const float RepeatDelay = 0.35f;
         private const float RepeatInterval = 0.08f;
 
-        private readonly Control content;
+        private readonly IUiNode root;
+        private readonly IUiNode content;
         private readonly List<UiButton> chips = new();
         private readonly List<(int Row, int Column)> cells = new();
-        private readonly List<float> rowTops = new();
         private readonly float chipHeight;
         private readonly float contentHeight;
 
         private float scroll;
         private int repeatDirection;
         private float repeatTimer;
-        private PointerInput? pointer;
+        private IUiPointer? pointer;
 
-        public UiChipGrid(UiKit kit, Control parent, Rect2 area, IReadOnlyList<ChipSection> sections, int columns, float chipHeight = 38f)
+        public UiChipGrid(IUiLayer layer, UiRect area, IReadOnlyList<ChipSection> sections, int columns, float chipHeight = 38f, IUiNode? parent = null)
         {
-            ArgumentNullException.ThrowIfNull(kit);
-            ArgumentNullException.ThrowIfNull(sections);
             this.chipHeight = chipHeight;
-            Root = UiKit.NewRect("ChipGrid", parent);
-            UiBox.Set(Root, area);
-            Root.ClipContents = true;
-            content = UiKit.NewRect("Content", Root);
-            UiBox.Set(content, 0f, 0f, area.Size.X, area.Size.Y);
+            root = layer.Group(area, true, parent);
+            content = layer.Group(new UiRect(0f, 0f, area.Width, area.Height), false, root);
 
-            float chipWidth = (area.Size.X - ((columns - 1) * Gap)) / columns;
+            float chipWidth = (area.Width - ((columns - 1) * Gap)) / columns;
             float y = 0f;
             int row = 0;
             foreach (ChipSection section in sections)
             {
-                Label title = kit.NewText("Section", content, UiTheme.Tiny, true, TextAlign.Left, UiTheme.TextFaint);
-                UiBox.Set(title, 4f, y, area.Size.X, TitleHeight);
+                IUiText title = layer.Text(new UiRect(4f, y, area.Width, TitleHeight), UiType.Tiny, true, TextAlign.Left, UiPalette.TextFaint, content);
                 title.Text = section.Title.ToUpperInvariant();
                 y += TitleHeight;
                 for (int i = 0; i < section.Items.Count; i++)
@@ -54,11 +48,10 @@ namespace GameHub.Common
                         row++;
                     }
 
-                    if (column == 0)
-                        rowTops.Add(y);
-
-                    UiButton chip = new(kit, content, section.Items[i]);
-                    UiBox.Set(chip.Root, column * (chipWidth + Gap), y, chipWidth, chipHeight);
+                    UiButton chip = new(layer, section.Items[i], UiType.Tiny, content)
+                    {
+                        Rect = new UiRect(column * (chipWidth + Gap), y, chipWidth, chipHeight),
+                    };
                     chips.Add(chip);
                     cells.Add((row, column));
                 }
@@ -71,7 +64,29 @@ namespace GameHub.Common
             Paint();
         }
 
-        public Control Root { get; }
+        public UiRect Rect
+        {
+            get => root.Rect;
+            set => root.Rect = value;
+        }
+
+        public bool Visible
+        {
+            get => root.Visible;
+            set => root.Visible = value;
+        }
+
+        public float Alpha
+        {
+            get => root.Alpha;
+            set => root.Alpha = value;
+        }
+
+        public float Scale
+        {
+            get => root.Scale;
+            set => root.Scale = value;
+        }
 
         public int Selected { get; private set; }
 
@@ -81,14 +96,15 @@ namespace GameHub.Common
 
         public int Count => chips.Count;
 
-        public TableEvent HandleInput(float deltaTime, PointerInput mouse)
+        public void Remove() => root.Remove();
+
+        public TableEvent HandleInput(float deltaTime, IUiPointer mouse)
         {
-            ArgumentNullException.ThrowIfNull(mouse);
             pointer = mouse;
             if (chips.Count == 0)
                 return default;
 
-            if (mouse.Scroll != 0f && mouse.IsOver(Root))
+            if (mouse.Scroll != 0f && mouse.IsOver(root))
             {
                 ScrollBy(mouse.Scroll > 0f ? -ScrollStep : ScrollStep);
                 return default;
@@ -96,7 +112,7 @@ namespace GameHub.Common
 
             for (int i = 0; i < chips.Count; i++)
             {
-                if (!mouse.IsOver(chips[i].Root) || !mouse.IsOver(Root))
+                if (!mouse.IsOver(chips[i]) || !mouse.IsOver(root))
                     continue;
 
                 if (mouse.Pressed)
@@ -119,7 +135,7 @@ namespace GameHub.Common
             if (!HasFocus)
                 return default;
 
-            if (MenuKeys.Confirm() || FrameInput.KeyDown(Key.Space))
+            if (MenuKeys.Confirm() || HubServices.Keys.Down(MenuKey.Space))
                 return new TableEvent(TableAction.Confirmed, Selected);
 
             int direction = Direction();
@@ -196,14 +212,14 @@ namespace GameHub.Common
             Selected = next;
             Paint();
             Reveal();
-            GameSounds.Play(SoundCue.MenuMove);
+            HubServices.Sounds.Play(SoundCue.MenuMove);
             return new TableEvent(TableAction.Moved, Selected);
         }
 
         private int Closest(int targetRow, int column, int step)
         {
             int best = Selected;
-            for (int candidateRow = targetRow; candidateRow >= cells[0].Row && candidateRow <= cells[^1].Row; candidateRow += step)
+            for (int candidateRow = targetRow; candidateRow >= cells[0].Row && candidateRow <= cells[cells.Count - 1].Row; candidateRow += step)
             {
                 int bestDistance = int.MaxValue;
                 for (int i = 0; i < cells.Count; i++)
@@ -228,8 +244,8 @@ namespace GameHub.Common
 
         private void Reveal()
         {
-            float top = chips[Selected].Root.OffsetTop;
-            float height = Root.Size.Y;
+            float top = chips[Selected].Rect.Y;
+            float height = root.Rect.Height;
             if (top - TitleHeight < scroll)
                 ScrollBy(top - TitleHeight - scroll);
             else if (top + chipHeight > scroll + height)
@@ -238,9 +254,9 @@ namespace GameHub.Common
 
         private void ScrollBy(float amount)
         {
-            scroll = Mathf.Clamp(scroll + amount, 0f, Mathf.Max(0f, contentHeight - Root.Size.Y));
-            content.OffsetTop = -scroll;
-            content.OffsetBottom = Root.Size.Y - scroll;
+            float height = root.Rect.Height;
+            scroll = Math.Clamp(scroll + amount, 0f, Math.Max(0f, contentHeight - height));
+            content.Rect = new UiRect(0f, -scroll, root.Rect.Width, height);
         }
     }
 }

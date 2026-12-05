@@ -38,6 +38,8 @@ namespace GameHub.Common
             return rect.IsVisibleInTree() && rect.GetGlobalRect().HasPoint(Screen);
         }
 
+        public bool CursorVisible => Input.MouseMode == Input.MouseModeEnum.Visible;
+
         public bool IsOver(IUiNode node) => node is GodotUiNode target && IsOver(target.Control);
 
         public Vector2 LocalIn(Control rect)

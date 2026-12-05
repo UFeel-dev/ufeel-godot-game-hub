@@ -5,13 +5,24 @@ namespace GameHub.Common
     public sealed class GodotUiTinted : GodotUiNode, IUiBox, IUiText, IUiIcon
     {
         private readonly SpriteLibrary? sprites;
+        private readonly UiKit? kit;
         private UiIcon icon;
+        private bool bold;
+        private TextAlign align;
 
         public GodotUiTinted(Control control, UiRect rect, SpriteLibrary? sprites = null, UiIcon icon = UiIcon.None)
             : base(control, rect)
         {
             this.sprites = sprites;
             this.icon = icon;
+        }
+
+        public GodotUiTinted(Label label, UiRect rect, UiKit kit, bool bold, TextAlign align)
+            : base(label, rect)
+        {
+            this.kit = kit;
+            this.bold = bold;
+            this.align = align;
         }
 
         public Rgba Color
@@ -34,6 +45,26 @@ namespace GameHub.Common
                 Label label = (Label)Control;
                 label.AutowrapMode = value ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
                 label.TextOverrunBehavior = value ? TextServer.OverrunBehavior.NoTrimming : TextServer.OverrunBehavior.TrimEllipsis;
+            }
+        }
+
+        public bool Bold
+        {
+            get => bold;
+            set
+            {
+                bold = value;
+                kit?.ApplyFont((Label)Control, value);
+            }
+        }
+
+        public TextAlign Align
+        {
+            get => align;
+            set
+            {
+                align = value;
+                UiKit.SetAlignment((Label)Control, value);
             }
         }
 
