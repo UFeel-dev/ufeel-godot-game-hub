@@ -17,14 +17,14 @@ namespace GameHub.RhythmGame
         private static readonly KeyHint[] PauseHints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Confirm", 0, "Enter"),
-            new("Resume", 0, "Esc"),
+            new("Confirm", 0, HintKey.Confirm),
+            new("Resume", 0, HintKey.Back),
         };
 
         private static readonly KeyHint[] ResultHints =
         {
-            new("Continue", ContinueAction, "Enter"),
-            new("Retry", RetryAction, "R"),
+            new("Continue", ContinueAction, HintKey.Confirm),
+            new("Retry", RetryAction, HintKey.Of("R", PadBindings.Reset)),
         };
 
         private static readonly MenuEntry[] PauseEntries =
@@ -72,7 +72,13 @@ namespace GameHub.RhythmGame
             offsetCalibration = new OffsetCalibrationController(context, CreateSource("Metronome", AudioChannel.Effects));
             hudLayout = new HudLayoutController(context);
             flatline = new FlatlineSequence(context);
+            GamePause.UseCustomPause(OnFocusLost);
             EnterSongSelect();
+        }
+
+        public override void _ExitTree()
+        {
+            GamePause.ReleaseCustomPause(OnFocusLost);
         }
 
         public override void _Process(double delta)
@@ -118,9 +124,9 @@ namespace GameHub.RhythmGame
             }
         }
 
-        public override void _Notification(int what)
+        private void OnFocusLost()
         {
-            if (what == NotificationApplicationFocusOut && state is RhythmState.Playing or RhythmState.Resuming)
+            if (state is RhythmState.Playing or RhythmState.Resuming)
                 Pause();
         }
 
@@ -279,7 +285,7 @@ namespace GameHub.RhythmGame
         {
             if (session == null)
                 return;
-            if (MenuKeys.Back())
+            if (MenuKeys.Pause())
             {
                 Pause();
                 return;
@@ -350,7 +356,7 @@ namespace GameHub.RhythmGame
 
         private void UpdateResuming(float deltaTime)
         {
-            if (MenuKeys.Back())
+            if (MenuKeys.Pause())
             {
                 Pause();
                 return;
@@ -392,7 +398,7 @@ namespace GameHub.RhythmGame
         private void UpdateResults()
         {
             int clicked = Stage.KeyBar.Clicked(context.Mouse);
-            if (clicked == RetryAction || FrameInput.LabelDown(Key.R))
+            if (clicked == RetryAction || FrameInput.LabelDown(Key.R) || PadInput.Down(PadBindings.Reset))
             {
                 Retry();
                 return;

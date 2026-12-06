@@ -51,7 +51,7 @@ bool running = UFeelAPI.EyeTracking.IsCalibrating;
 bool inUse = UFeelAPI.EyeTracking.IsInUse; // read during the last second
 ```
 
-When the player selects a target by looking at it, pass its position: later estimates around it are corrected toward it until the next calibration. Targets spread over the screen also correct the whole screen.
+When the player selects a target by looking at it, pass its position. Later estimates around it are corrected toward it until the next calibration. Targets spread over the screen also correct the whole screen.
 
 ```csharp
 UFeelAPI.EyeTracking.CorrectDrift(target); // 0..1, origin top-left
@@ -65,6 +65,16 @@ UFeelAPI.SpeechToText.SetClearDelay(TimeSpan.FromSeconds(1)); // how long Curren
 UFeelAPI.SpeechToText.StartDetection();
 string? text = UFeelAPI.SpeechToText.Current; // null while stopped
 UFeelAPI.SpeechToText.StopDetection();
+```
+
+For commands, read the utterances instead of `Current`. Each one lists its words with their confidence, and `[unk]` marks speech outside the vocabulary:
+
+```csharp
+UFeelAPI.SpeechToText.SetEndpointer(new SpeechEndpointer(SpeechEndpointerMode.Fast, 0.25f)); // an utterance ends after 0.25 s of silence
+while (UFeelAPI.SpeechToText.TryDequeueUtterance(out SpeechUtterance? utterance)) // each frame
+    if (utterance.IsFinal)
+        Handle(utterance.Words); // SpeechWord: Text, Confidence, IsUnknown
+bool known = await UFeelAPI.SpeechToText.IsWordKnownAsync("porte"); // false: the model cannot recognize it
 ```
 
 The French model is used until another language is picked. The hubs ship the French and English models:
@@ -117,12 +127,12 @@ float? stress = UFeelAPI.HeartRate.Stress;     // 0..1: variability drop from th
 bool started = UFeelAPI.IsAvailable;         // false before consent or when the library failed to start
 string? reason = UFeelAPI.StartError;         // why it failed
 UFeelStatus camera = UFeelAPI.FrameStatus;    // CameraUnavailable while unplugged or busy, reopened every second
-string? message = UFeelAPI.StatusMessage;     // e.g. "Camera unavailable, reconnecting"
+string? message = UFeelAPI.StatusMessage;     // such as "Camera unavailable, reconnecting"
 FeatureTiming timing = UFeelAPI.Timing(DetectionType.Emotions); // CapturedAt (Clock timestamp), ProcessingTime
 float brightness = UFeelAPI.CameraFeed.Brightness; // 0..1, -1 without a frame, while capturing
 var size = UFeelAPI.CameraFeed.FrameSize;          // (Width, Height) the camera delivers, null without a frame, while capturing
 string code = UFeelAPI.HeartRate.PairingCode;  // to enter in the watch app, drawn once and saved
-UFeelAPI.HeartRate.RenewPairingCode();         // new code, e.g. after a public demo
+UFeelAPI.HeartRate.RenewPairingCode();         // new code, for example after a public demo
 ```
 
 UFeel starts once the player consents, which is saved in user://ufeel.cfg:

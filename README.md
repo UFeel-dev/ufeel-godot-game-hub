@@ -11,7 +11,7 @@
 
 A Godot project demonstrating the [UFeel](addons/ufeel) library - emotion detection, eye tracking, speech recognition, and heart rate sensing as gameplay inputs.
 
-You can find the website [here](https://ufeel.guitt.re).
+Website: [ufeel.guitt.re](https://ufeel.guitt.re).
 
 ## Documentation
 

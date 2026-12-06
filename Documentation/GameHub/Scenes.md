@@ -9,7 +9,8 @@ Scenes live in `Hub/Scenes` and `Games/<Category>/<Game>/Scenes`.
 **Role:** Lobby used to reach every game.
 
 - First-person controller with mouse look.
-- Door carousel: pick a room in the room menu (one sub-menu per category, with the mouse, the arrow keys, the door number or the eyes). The door comes down halfway and a staircase rises to it. Climb it and press **E**. Picking another door lowers the staircase first.
+- Door carousel. The room menu has one sub-menu per category, driven by the mouse, the arrow keys, the door number or the eyes.
+- The picked door comes down halfway and a staircase rises to it. Climb it and press **E**.
 - Doors whose game is not ready show "In progress" and stay closed.
 
 **Main scripts:** `CarouselRotator`, `DoorSelectionManager`, `DoorPicker`, `DoorTrigger`, `SceneLoader`
@@ -42,12 +43,6 @@ Scenes live in `Hub/Scenes` and `Games/<Category>/<Game>/Scenes`.
 
 **See also:** [Car README](../EyeTracking/Car/README.md)
 
-### Survivor
-
-**Role:** Eye-tracking survival game.
-
-**Status:** Not ported, its door shows "In progress".
-
 ## Speech-To-Text Games
 
 ### Escape Room
@@ -70,6 +65,14 @@ Scenes live in `Hub/Scenes` and `Games/<Category>/<Game>/Scenes`.
 
 ### Horror Room
 
-**Role:** Proof of concept: a heartbeat sound and a red flash follow the heart rate.
+**Role:** Proof of concept. A heartbeat sound and a red flash follow the heart rate.
 
-**Status:** Not ported, its door shows "In progress".
+## Mixed-Feature Games
+
+### Survivor
+
+**Role:** 2D top-down survival game with spells cast by voice.
+
+**Main scripts:** `SurvivorHost`, `SurvivorGameManager` (`Shared/Survivor`)
+
+**See also:** [Survivor README](../Mixed/Survivor/README.md)

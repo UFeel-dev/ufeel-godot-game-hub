@@ -24,7 +24,7 @@ namespace GameHub.Common
 
         public override void _Notification(int what)
         {
-            if (what == NotificationApplicationFocusOut)
+            if (what == NotificationApplicationFocusOut && !GamePause.HandleFocusLost())
                 screen.OnFocusLost();
         }
 

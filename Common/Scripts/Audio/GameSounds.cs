@@ -14,9 +14,9 @@ namespace GameHub.Common
 
         private static OneShotAudio? source;
 
-        public static void Play(SoundCue cue, float volume = 1f)
+        public static void Play(SoundCue cue, float volume = 1f, float pitch = 1f)
         {
-            source?.Play(Clip(cue), volume * (cue is SoundCue.MenuMove or SoundCue.MenuConfirm or SoundCue.MenuBack ? MenuVolume : CueVolume));
+            source?.Play(Clip(cue), volume * (cue is SoundCue.MenuMove or SoundCue.MenuConfirm or SoundCue.MenuBack ? MenuVolume : CueVolume), pitch);
         }
 
         public static AudioStream? Clip(SoundCue cue)
