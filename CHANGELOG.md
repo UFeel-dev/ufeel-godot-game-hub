@@ -36,7 +36,8 @@
 - Survivor: a results screen at the end of a run with the score, time, kills, level, essence, each spell's damage, kills and casts, and the kills of each enemy.
 - Survivor: **Menu** in the pause menu ends the run and returns to the start menu.
 - Survivor: a Bestiary in the start menu, by category, with the stats, ability and counter of each enemy, elite and boss met.
-- Survivor: a Spellbook in the start menu, by role, with the phrase, effects, damage, cooldown, range, casts and kills of each spell and evolution. A spell cast once shows a live preview on dummies.
+- Survivor: a Spellbook in the start menu, by role, with the phrase, effects, damage, cooldown, range, casts and kills of each spell and evolution. A spell cast once shows a live preview on dummies, staged for that spell.
+- Survivor: the debug Player tab shows the gaze grid, with the direction the eyes pick.
 - Survivor: the Unity hub runs the same game.
 - Survivor: the debug menu also opens in the start menus, with the Progress, Voice and Audio tabs. Turning off its **Muffle music** toggle keeps the music clear while it is open.
 - **Settings > Audio > Speech language** switches speech recognition between French (default) and English without restarting. The Escape Room commands, hints, clues and end card follow it. The game ships the English speech model next to the French one.
@@ -50,7 +51,7 @@
 - Survivor: evolutions have their own row above the spell bar, and spells keep the order they were unlocked in.
 - Survivor: confused enemies only attack enemies that are not confused, and level-up cards no longer promise damage to spells that deal none.
 - Survivor: refused purchases and locked stages play a short muted sound instead of the falling chime.
-- Survivor: the eyes steer in 8 directions from a 3x3 grid, with a frame around the player to stand still, instead of following the exact gaze.
+- Survivor: the eyes steer in 8 directions, and the player stands still only while the eyes look right at it, instead of following the exact gaze.
 - Losing the window focus opens a game's own pause menu when it has one (Survivor, Rhythm Game).
 - The speech language setting no longer has a caption.
 - Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic and records, the Escape Room speech matching, the pause menu, settings, key bindings, UFeel screens, scene flow, door categories and the sound synths. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`, `IUiLayer`).
