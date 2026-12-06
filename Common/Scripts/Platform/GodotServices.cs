@@ -82,16 +82,25 @@ namespace GameHub.Common
 
             public bool Held(KeyAction action) => KeyBinds.Held(action);
 
+            public bool UsesGamepad => PadInput.IsActive;
+
+            public PadStyle PadStyle => PadInput.Style;
+
             public string Label(KeyAction action) => KeyBinds.Label(action);
+
+            public string KeyLabel(KeyAction action) => KeyBinds.KeyLabel(action);
+
+            public string PadLabel(KeyAction action) => KeyBinds.PadLabel(action);
 
             public bool Down(MenuKey key)
             {
-                return key == MenuKey.Confirm
+                bool keyDown = key == MenuKey.Confirm
                     ? FrameInput.KeyDown(Key.Enter) || FrameInput.KeyDown(Key.KpEnter)
                     : FrameInput.KeyDown(Code(key));
+                return keyDown || (Button(key) is PadButton button && PadInput.Down(button)) || (key == MenuKey.Back && PadInput.Down(PadBindings.Pause));
             }
 
-            public bool Held(MenuKey key) => FrameInput.KeyHeld(Code(key));
+            public bool Held(MenuKey key) => FrameInput.KeyHeld(Code(key)) || (Button(key) is PadButton button && PadInput.Held(button));
 
             public bool LetterDown(char letter) => FrameInput.LabelDown((Key)char.ToUpperInvariant(letter));
 
@@ -113,7 +122,7 @@ namespace GameHub.Common
                 return key switch
                 {
                     MenuKey.Confirm => Key.Enter,
-                    MenuKey.Back => Key.Escape,
+                    MenuKey.Back or MenuKey.Pause => Key.Escape,
                     MenuKey.Up => Key.Up,
                     MenuKey.Down => Key.Down,
                     MenuKey.Left => Key.Left,
@@ -122,6 +131,23 @@ namespace GameHub.Common
                     MenuKey.Tab => Key.Tab,
                     MenuKey.Space => Key.Space,
                     _ => Key.Shift,
+                };
+            }
+
+            private static PadButton? Button(MenuKey key)
+            {
+                return key switch
+                {
+                    MenuKey.Confirm => PadBindings.Confirm,
+                    MenuKey.Back => PadBindings.Back,
+                    MenuKey.Pause => PadBindings.Pause,
+                    MenuKey.Up => PadButton.Up,
+                    MenuKey.Down => PadButton.Down,
+                    MenuKey.Left => PadButton.Left,
+                    MenuKey.Right => PadButton.Right,
+                    MenuKey.Shift => PadBindings.Fine,
+                    MenuKey.Tab => PadBindings.NextTab,
+                    _ => null,
                 };
             }
         }
