@@ -43,6 +43,9 @@ namespace GameHub.Survivor
         public override void _Process(double delta)
         {
             world.Tick((float)delta, GameTime.UnscaledDelta);
+            if (!IsInsideTree())
+                return;
+
             if (world.Player is SurvivorPlayerController player)
                 camera.Position = (player.Position + world.CameraOffset).ToGodot();
 
