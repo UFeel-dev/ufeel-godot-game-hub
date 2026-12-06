@@ -36,6 +36,7 @@ namespace GameHub.Survivor
 
         public override void _ExitTree()
         {
+            GamePause.ReleaseCustomPause(game.OnFocusLost);
             world.Clear(_ => true);
             canvas.Dispose();
         }

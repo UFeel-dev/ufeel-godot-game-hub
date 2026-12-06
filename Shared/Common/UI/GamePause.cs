@@ -22,7 +22,7 @@ namespace GameHub.Common
             if (FocusLostHandlers.Count == 0)
                 return false;
 
-            FocusLostHandlers[^1]();
+            FocusLostHandlers[FocusLostHandlers.Count - 1]();
             return true;
         }
     }
