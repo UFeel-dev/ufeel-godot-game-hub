@@ -73,6 +73,6 @@ Scenes live in `Hub/Scenes` and `Games/<Category>/<Game>/Scenes`.
 
 **Role:** 2D top-down survival game with spells cast by voice.
 
-**Main script:** `SurvivorGameManager`
+**Main scripts:** `SurvivorHost`, `SurvivorGameManager` (`Shared/Survivor`)
 
 **See also:** [Survivor README](../Mixed/Survivor/README.md)

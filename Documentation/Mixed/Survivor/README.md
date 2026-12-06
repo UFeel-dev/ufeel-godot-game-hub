@@ -21,6 +21,7 @@
 - Runs earn essence for permanent upgrades in the start menu.
 - The results screen shows each spell's damage and each enemy's kills.
 - The Bestiary in the start menu lists the enemies, elites and bosses met, with their stats and counter.
+- The Spellbook in the start menu lists the spells and evolutions by role. Each spell cast once shows a live preview on dummies, its phrase, effects, damage, cooldown, range, casts and kills.
 
 Balance: [Survivor Balance Model](Balance.md).
 
@@ -29,7 +30,7 @@ Balance: [Survivor Balance Model](Balance.md).
 - One utterance gives at most one action.
 - A spell is cast only when its whole name is heard. Talk, single words and locked spells do nothing.
 - A spell said up to 0.35 s before it is ready waits for it.
-- Thresholds: `Resources/Voice/VoiceTuning.tres`, tuned live in the debug Voice tab.
+- The thresholds are in `Shared/Survivor/Data/SurvivorVoiceDefaults.cs` and can be tuned live in the debug Voice tab.
 
 ## Keyboard Shortcuts
 
@@ -44,16 +45,31 @@ Balance: [Survivor Balance Model](Balance.md).
 
 Keys can be rebound in **Pause > Settings > Controls > Key bindings**.
 
-## Main Scripts
+## Code
+
+The game is engine-free code in `Shared/Survivor`, synced from the Unity hub (see [Shared code](../../../ARCHITECTURE.md#shared-code)). The Unity hub runs the same game.
 
 | Script | Role |
 | --- | --- |
+| `SurvivorWorld` | Entities, fixed-order tick, timers and drawing |
 | `SurvivorGameManager` | Run state, menus, rewards, debug and test modes, one partial file each |
 | `SurvivorPlayerController` | Movement and aim |
 | `SurvivorSpawnDirector` | Waves, elites and bosses |
 | `SurvivorSpellController` | Spells, levels and evolutions |
 | `SurvivorSpeechCommandAdapter` | Utterances to spell casts and card picks |
-| `SurvivorAudio` | Cue playback, voice limits and mixing |
+| `SurvivorSounds` | Cue playback, voice limits and mixing |
+| `SurvivorMeshCanvas` | Draws everything as one premultiplied triangle list per run, with text in between |
+| `SurvivorUi` | Screens and HUD, built on the `IUiLayer` widgets |
+
+`Games/Mixed/Survivor/Scripts/Host` is the Godot side:
+
+| Script | Role |
+| --- | --- |
+| `SurvivorHost` | Scene root. Ticks the world, follows the player with the camera and draws the world |
+| `GodotSurvivorCanvas` | `SurvivorMeshCanvas` on `RenderingServer` canvas items |
+| `GodotSurvivorAudio` | Cue players, music stems and the Survivor buses |
+| `GodotSurvivorUiBackend` | UI layers and drawing nodes for the screens |
+| `GodotSurvivorInput` | Mouse and screen-to-world conversions |
 
 ## Debug Menu
 
@@ -66,7 +82,7 @@ Keys can be rebound in **Pause > Settings > Controls > Key bindings**.
 | Spells | Spell levels, evolutions, cooldowns |
 | Enemies | Spawns, elites, patterns, bosses, stage scaling |
 | Events | Wave events, pickups |
-| Progress | Stage, essence, cleared stages, bestiary, meta progress, records |
+| Progress | Stage, essence, cleared stages, bestiary, spellbook, meta progress, records |
 | Perf | Perf overlay, auto-cast, enemy cap, stress spawns |
 | Voice | Utterance overlay, voice thresholds |
 | Audio | Music muffle, song and layers, every sound cue |
@@ -85,51 +101,51 @@ Arguments go after `--`, for example `./build/GameHub.x86_64 -- --survivor-debug
 | `--survivor-sim` | A bot plays a fresh run, casting every 1.3 s, and prints its progress |
 | `--survivor-preview=<screen>[:<index>]` | Opens one screen, saving nothing |
 
-Preview screens: `menu`, `stages`, `shop`, `settings`, `stats`, `upgrade`, `results`, `bestiary:<page>`, `debug:<tab>`, `menu-debug:<tab>`, `pause`, `hud`, `boss:<index>`.
+Preview screens: `menu`, `stages`, `shop`, `settings`, `stats`, `upgrade`, `results`, `bestiary:<page>`, `spellbook:<page>`, `debug:<tab>`, `menu-debug:<tab>`, `pause`, `hud`, `boss:<index>`.
 
 ## Adding Content
 
+The catalogs in `Shared/Survivor/Data` hold every stage, enemy, spell, evolution, status, upgrade, cue and arena theme. Change them in the Unity hub's `Assets/Shared`, then run `tools/update-shared.sh`.
+
 ### Stages
 
-- A `SurvivorStageDefinition` in `Resources/Stages/`, listed in `Stages.tres`.
-- It holds the wave segments, scripted spawns, health and damage growth, boss, theme and music.
+- A `SurvivorStageDefinition` in `SurvivorStages`, with its wave segments, scripted spawns, health and damage growth, boss, theme and music.
 
 ### Enemies
 
-- A folder under `Enemies/` with the scene, a script deriving from `SurvivorEnemyBase` (`SurvivorBossBase` for a boss) and a `SurvivorEnemyDefinition`.
-- The definition goes in `Resources/Enemies/Enemies.tres`, in `Summoned` when only another enemy spawns it.
+- A class deriving from `SurvivorEnemyBase` (`SurvivorBossBase` for a boss) in `Shared/Survivor/Enemies/<Name>`, and a `SurvivorEnemyDefinition` in `SurvivorEnemies`, in `Summoned` when only another enemy spawns it.
+- Its shape and particles go in `SurvivorScenes`.
 - Its id, ability and counter fill the Bestiary.
 - Attacks use the telegraph, projectile and hazard fields, and warn at least 0.5 s ahead.
 
 ### Spells
 
-- A folder under `Spells/` with a `SurvivorSpellDefinition` (English, French and German phrases), listed in `Resources/Spells/Spells.tres`.
+- A `SurvivorSpellDefinition` in `SurvivorSpells`, with English, French and German phrases and an English and French description for the Spellbook.
 - `Effect` picks the behavior: projectile, strike, zone, scatter, dash, teleport, grapple, shield, haste, decoy, slow time or echo.
-- `SurvivorHit` sets damage, knockback, shake, statuses and hit effects. Statuses are in `Resources/Effects/`.
-- A spell with `StartsUnlocked` off needs an upgrade with a `SurvivorUnlockSpellUpgradeEffect` in `Resources/Upgrades/Upgrades.tres`.
+- `SurvivorHit` sets damage, knockback, shake, statuses and hit effects. Statuses are in `SurvivorStatuses`.
+- A spell with `StartsUnlocked` off needs an upgrade with a `SurvivorUnlockSpellUpgradeEffect` in `SurvivorUpgrades`.
 - Levels 2 to 5 are generated for every spell.
-- `Resources/Evolutions/Evolutions.tres` pairs two spells with their evolution.
-- Scenes hold only the hitbox and visuals. Reusable visuals are in `Scripts/Combat/Visuals/`.
+- `SurvivorEvolutions` pairs two spells with their evolution.
+- Its visuals go in `SurvivorScenes`.
 
 ### Sounds
 
-- **Project > Tools > Bake Survivor Sounds** bakes the cues (`Editor/SurvivorSynth.cs`) and music stems (`Editor/SurvivorMusicSynth.cs`).
+- **Project > Tools > Bake Survivor Sounds** bakes the cues (`SurvivorSynth`) and music stems (`SurvivorMusicSynth`) into `Audio/`.
 - Each song has a base, pulse and boss stem, named after the stage's `Music` field. The menus play `Common/Audio/Music/Survivor.wav`.
-- Volume, pitch, voice cap and priority of each cue: `Resources/Audio/Cues.tres`.
+- `SurvivorCues` sets the volume, pitch, voice cap and priority of each cue.
 
 ## Folders
 
 | Folder | Content |
 | --- | --- |
-| `Scripts/Game` | Game manager, arena, meta progress, records |
-| `Scripts/Player` | Player controller and buffs |
-| `Scripts/Spells`, `Spells/` | Spell definitions, effects and scenes |
-| `Scripts/Enemies`, `Enemies/` | Enemy base classes, spawning, one folder per enemy |
-| `Scripts/Combat` | Hits, statuses, projectiles, zones, telegraphs |
-| `Scripts/Stages` | Stage definitions and waves |
-| `Scripts/Upgrades`, `Upgrades/` | Level-up cards |
-| `Scripts/Input` | Voice commands and tuning |
-| `Scripts/Audio`, `Audio/` | Cues, mixer, music |
-| `Scripts/UI` | HUD and screens |
-| `Resources/` | Catalogs, themes, cues and voice tuning |
-| `Editor/` | Sound and music synths |
+| `Shared/Survivor/Data` | Catalogs |
+| `Shared/Survivor/World`, `Core` | World, entities, collisions, math |
+| `Shared/Survivor/Game` | Game manager, arena, meta progress, records, Spellbook preview |
+| `Shared/Survivor/Player`, `Spells`, `Enemies`, `Combat`, `Stages`, `Upgrades` | Gameplay |
+| `Shared/Survivor/Input` | Voice commands and tuning |
+| `Shared/Survivor/Audio`, `Synth` | Cues, mixer, music, synths |
+| `Shared/Survivor/Visuals` | Canvas, particles, glows, boss looks |
+| `Shared/Survivor/Screens`, `UI` | HUD and screens |
+| `Games/Mixed/Survivor/Scripts/Host` | Godot host |
+| `Games/Mixed/Survivor/Audio` | Baked cues and music stems |
+| `Games/Mixed/Survivor/Editor` | Sound baker |

@@ -30,12 +30,14 @@
 - Survivor: every spell has its own cast sound, and blades, fire, arcane, quake, meteor and lightning hits their own impact. Enemy hits and deaths, pickups, combos, wave starts, level-ups, a broken shield, the low-health heartbeat, victory and defeat have their own sounds. Sounds are capped and mixed so a large fight does not clip, the music dips under heavy fights, and sounds slow down with slow motion.
 - Survivor: a debug menu on **F9** in debug builds, with steppers, toggles and a grid of every sound.
 - Survivor: bosses have animated looks with an aura that grows fiercer at each phase.
-- Table, button and chip grid UI components, and a lock icon.
-- Survivor: a Voice tab in the debug menu shows each utterance with its word confidences and what it did, and tunes the voice thresholds live (`Resources/Voice/VoiceTuning.tres`).
+- Table, button and chip grid UI components, and a lock icon. They are built in `Shared/Common/UI/Layer` over the `IUiLayer` primitives, so both hubs use the same ones.
+- Survivor: a Voice tab in the debug menu shows each utterance with its word confidences and what it did, and tunes the voice thresholds live (`Shared/Survivor/Data/SurvivorVoiceDefaults.cs`).
 - Survivor: Settings in the pause and start menus, and Exit in the start menu.
 - Survivor: a results screen at the end of a run with the score, time, kills, level, essence, each spell's damage, kills and casts, and the kills of each enemy.
 - Survivor: **Menu** in the pause menu ends the run and returns to the start menu.
 - Survivor: a Bestiary in the start menu, by category, with the stats, ability and counter of each enemy, elite and boss met.
+- Survivor: a Spellbook in the start menu, by role, with the phrase, effects, damage, cooldown, range, casts and kills of each spell and evolution. A spell cast once shows a live preview on dummies.
+- Survivor: the Unity hub runs the same game.
 - Survivor: the debug menu also opens in the start menus, with the Progress, Voice and Audio tabs. Turning off its **Muffle music** toggle keeps the music clear while it is open.
 - **Settings > Audio > Speech language** switches speech recognition between French (default) and English without restarting. The Escape Room commands, hints, clues and end card follow it. The game ships the English speech model next to the French one.
 
@@ -51,7 +53,9 @@
 - Survivor: the eyes steer in 8 directions from a 3x3 grid, with a frame around the player to stand still, instead of following the exact gaze.
 - Losing the window focus opens a game's own pause menu when it has one (Survivor, Rhythm Game).
 - The speech language setting no longer has a caption.
-- Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic, the Escape Room speech matching, the pause menu, settings, key bindings and UFeel screens. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`).
+- Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic and records, the Escape Room speech matching, the pause menu, settings, key bindings, UFeel screens, scene flow, door categories and the sound synths. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`, `IUiLayer`).
+- Survivor: the game is engine-free code in `Shared/Survivor` with a thin Godot host. Its spells, enemies, stages, upgrades and cues are C# catalogs in `Shared/Survivor/Data` instead of `.tres` resources.
+- **Project > Tools > Bake Sounds** replaces Bake Common Sounds, Bake Hub Sounds and Bake Maze Sounds.
 - Escape Room: words spoken more than 4 s apart no longer combine into a command.
 - The hub welcome screen waits until the privacy screen, the startup check and the calibrations started from it are closed.
 - UFeel 2.2: an unplugged or busy camera is reopened without restarting the game. Eye-tracking calibrations from UFeel 2.0 no longer load, so players calibrate again.
@@ -67,6 +71,7 @@
 - Survivor: a spell panel no longer stays highlighted after a denied cast, and a new spell no longer looks grayed out.
 - Survivor: menus and the HUD switch language as soon as the new speech language is loaded.
 - Survivor: hovering the debug menu tabs no longer repeats the move sound.
+- Survivor: leaving the game releases its pause handler, so losing focus later no longer calls the closed game.
 - Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.
 - Hub: a game that finishes loading after another door was picked no longer replaces the hub.
 - Hub: the Car and Escape Room no longer act inside the hub while their door is open. They load away from the hub, and the Escape Room starts its radio, hints and speech detection once the player walks in.

@@ -14,7 +14,7 @@ Godot project showcasing the [UFeel](../../addons/ufeel) biometric input library
 - Background scene loading, one namespace per game
 - Round room with textures, floating dust and a coloured light above each room door (`Hub/Prefabs/HubRoom.tscn`)
 - The selected door stops halfway down and a staircase rises up to it, the room behind is shown through the doorway
-- Carousel sounds in `Hub/Audio` (regenerate them with **Project > Tools > Bake Hub Sounds**), and a welcome screen on first launch
+- Carousel sounds in `Hub/Audio` (regenerate them with **Project > Tools > Bake Sounds**), and a welcome screen on first launch
 
 ## Technologies
 
