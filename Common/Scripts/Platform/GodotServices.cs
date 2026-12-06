@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using GameHub.Platform;
 using Godot;
 
@@ -139,13 +140,11 @@ namespace GameHub.Common
 
         private sealed class Flow : IHubFlow
         {
-            public string Scene => PlayerScene.Name;
+            public string LoadedScene => Path.GetFileNameWithoutExtension(GameTime.Tree.CurrentScene?.SceneFilePath ?? string.Empty);
 
-            public bool IsInHub => PlayerScene.ActiveName == SceneNames.Hub;
+            public void LoadHub() => GameTime.Tree.ChangeSceneToFile(SceneNames.HubPath);
 
-            public void ReturnToHub() => GameFlow.ReturnToHub();
-
-            public void Quit() => GameFlow.Quit();
+            public void Quit() => GameTime.Tree.Quit();
         }
     }
 }

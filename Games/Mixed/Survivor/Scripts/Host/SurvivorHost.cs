@@ -1,6 +1,5 @@
 using System.Globalization;
 using GameHub.Common;
-using GameHub.Platform;
 using Godot;
 
 namespace GameHub.Survivor
@@ -22,7 +21,7 @@ namespace GameHub.Survivor
             camera.MakeCurrent();
             canvas = new GodotSurvivorCanvas(this, kit);
             world = new SurvivorWorld(audio, new GodotSurvivorInput(this));
-            SurvivorLaunch launch = new(OS.GetCmdlineUserArgs(), OS.IsDebugBuild(), HubServices.Flow.IsInHub)
+            SurvivorLaunch launch = new(OS.GetCmdlineUserArgs(), OS.IsDebugBuild(), GameFlow.IsInHub)
             {
                 EngineStats = () => string.Format(
                     CultureInfo.InvariantCulture,

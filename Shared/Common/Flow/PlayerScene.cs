@@ -1,4 +1,4 @@
-using System.IO;
+using GameHub.Platform;
 
 namespace GameHub.Common
 {
@@ -8,7 +8,7 @@ namespace GameHub.Common
 
         public static string? Active { get; set; }
 
-        public static string ActiveName => Active ?? Path.GetFileNameWithoutExtension(GameTime.Tree.CurrentScene?.SceneFilePath ?? string.Empty);
+        public static string ActiveName => Active ?? HubServices.Flow.LoadedScene;
 
         public static string Name => Pinned ?? ActiveName;
 
