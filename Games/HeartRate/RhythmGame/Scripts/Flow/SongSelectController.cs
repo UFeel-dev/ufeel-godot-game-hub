@@ -19,7 +19,7 @@ namespace GameHub.RhythmGame
             new("Base / Scaling", 0, KeyHint.Up, KeyHint.Down),
             new("Adjust", 0, KeyHint.Left, KeyHint.Right),
             new("Play", PlayAction, HintKey.Confirm),
-            new("Options", OptionsAction, "O"),
+            new("Options", OptionsAction, HintKey.Of("O", PadBindings.Options)),
         };
 
         private readonly IReadOnlyList<RhythmSong> songs;
@@ -103,7 +103,7 @@ namespace GameHub.RhythmGame
             int songStep = SongStep();
             if (songStep != 0 && View.List.Step(songStep) == MenuAction.Moved)
                 OnMoved();
-            if (FrameInput.LabelDown(Key.O))
+            if (FrameInput.LabelDown(Key.O) || PadInput.Down(PadBindings.Options))
             {
                 context.Sounds.Confirm();
                 return Navigation.Options;

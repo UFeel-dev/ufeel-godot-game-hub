@@ -24,7 +24,7 @@ namespace GameHub.RhythmGame
         private static readonly KeyHint[] ResultHints =
         {
             new("Continue", ContinueAction, HintKey.Confirm),
-            new("Retry", RetryAction, "R"),
+            new("Retry", RetryAction, HintKey.Of("R", PadBindings.Reset)),
         };
 
         private static readonly MenuEntry[] PauseEntries =
@@ -398,7 +398,7 @@ namespace GameHub.RhythmGame
         private void UpdateResults()
         {
             int clicked = Stage.KeyBar.Clicked(context.Mouse);
-            if (clicked == RetryAction || FrameInput.LabelDown(Key.R))
+            if (clicked == RetryAction || FrameInput.LabelDown(Key.R) || PadInput.Down(PadBindings.Reset))
             {
                 Retry();
                 return;

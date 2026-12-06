@@ -19,13 +19,13 @@ namespace GameHub.RhythmGame
         private static readonly KeyHint[] TapHints =
         {
             new("Tap", 0, HintKey.Lanes),
-            new("Cancel", CancelAction, HintKey.Back),
+            new("Cancel", CancelAction, HintKey.Pause),
         };
 
         private static readonly KeyHint[] DoneHints =
         {
             new("Apply", ApplyAction, HintKey.Confirm),
-            new("Again", RestartAction, "R"),
+            new("Again", RestartAction, HintKey.Of("R", PadBindings.Reset)),
             new("Cancel", CancelAction, HintKey.Back),
         };
 
@@ -72,7 +72,7 @@ namespace GameHub.RhythmGame
             View.SetBeat(beat < 0d ? 0f : Mathf.Exp(-(float)(beat - Math.Floor(beat)) * PulseDecay));
 
             int clicked = context.Stage.KeyBar.Clicked(context.Mouse);
-            if (clicked == CancelAction || MenuKeys.Back())
+            if (clicked == CancelAction || (done ? MenuKeys.Back() : MenuKeys.Pause()))
             {
                 context.Sounds.Back();
                 return Navigation.Back;
@@ -89,7 +89,7 @@ namespace GameHub.RhythmGame
 
         private Navigation TickDone(int clicked)
         {
-            if (clicked == RestartAction || FrameInput.LabelDown(Key.R))
+            if (clicked == RestartAction || FrameInput.LabelDown(Key.R) || PadInput.Down(PadBindings.Reset))
             {
                 Restart();
                 return Navigation.None;
