@@ -21,7 +21,7 @@ sync() { rsync -a --delete --exclude='*.asmdef' --exclude='*.uid' "$@"; }
 
 mkdir -p "$native_dir"
 sync "$source_dir/libufeel_wrapper.so" "$native_dir/"
-sync "$source_dir/dependencies/" "$native_dir/dependencies/"
+sync --copy-links --exclude='*.so.*.*.*' "$source_dir/dependencies/" "$native_dir/dependencies/"
 sync "$source_dir/models/" "$native_dir/models/"
 sync "$source_dir/licenses/" "$native_dir/licenses/"
 sync "$source_dir/LICENSE" "$source_dir/THIRD_PARTY_NOTICES.md" "$native_dir/"
