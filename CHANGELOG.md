@@ -47,7 +47,7 @@
 
 ### Changed
 
-- CI is split into the Lint, Test and Build workflows, run on pull requests and pushes to `main`. Lint checks the C# formatting, the C# analyzers, the shell scripts, the workflows, the UFeel version and the Godot sidecar files. Test checks that the import leaves the tree unchanged, and Build checks that UFeel starts in the Linux export. The release workflow reuses Build.
+- CI is split into the Lint, Test and Build workflows, run on pull requests to `main`. Lint checks the C# formatting, the C# analyzers, the shell scripts, the workflows, the UFeel version and the Godot sidecar files. Test checks that the import leaves the tree unchanged, and Build checks that UFeel starts in the Linux export. Pushing to `release` runs only the release workflow, which reuses Build to create the release archives.
 - The UFeel addon moved to its own repository, [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot), used as a Git submodule in `addons/ufeel`. Clone with `--recurse-submodules`. `tools/update-ufeel.sh` moved there.
 - UFeel speech now uses the official Vosk 0.3.45 library. A voice command ends 0.4 to 0.6 s after its last word, and the debug End silence goes down to 0.2 s, its new floor.
 - Survivor: level-up cards are picked by saying their name instead of showing an emotion. Spell levels show as pips instead of a number after the name.
