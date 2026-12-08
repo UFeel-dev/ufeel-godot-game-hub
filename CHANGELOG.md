@@ -45,6 +45,7 @@
 
 ### Changed
 
+- The UFeel addon moved to its own repository, [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot), used as a Git submodule in `addons/ufeel`. Clone with `--recurse-submodules`. `tools/update-ufeel.sh` moved there.
 - UFeel speech now uses the official Vosk 0.3.45 library. A voice command ends 0.4 to 0.6 s after its last word, and the debug End silence goes down to 0.2 s, its new floor.
 - Survivor: level-up cards are picked by saying their name instead of showing an emotion. Spell levels show as pips instead of a number after the name.
 - Survivor: spells, statuses and enemies follow a [balance model](Documentation/Mixed/Survivor/Balance.md). Each spell has a role that sets what its levels raise, and every cooldown is at least 1.5 s. Enemies grow tougher and faster over the stage, and Verdant Grove ramps up in five steps with four horde moments. Poison stacks up to 5 times, a third chill freezes, damage over time follows the caster's damage, and elites and bosses resist control. The stats screen and the run summary show the damage, kills and casts of each spell.

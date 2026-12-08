@@ -32,11 +32,11 @@ Website: [ufeel.guitt.re](https://ufeel.guitt.re).
 
 Needs Linux x86_64, Godot 4.7.2 .NET, the .NET 8 SDK, Git LFS (native libraries and models), a webcam, and a microphone for the speech games.
 
-1. Clone the [repository](https://github.com/UFeel-dev/ufeel-godot-game-hub) with Git LFS.
+1. Clone the [repository](https://github.com/UFeel-dev/ufeel-godot-game-hub) with Git LFS and its submodule: `git clone --recurse-submodules https://github.com/UFeel-dev/ufeel-godot-game-hub.git` (or `git submodule update --init` in an existing clone).
 2. Open `project.godot` in Godot 4.7.2 .NET.
 3. Press Play. The main scene is `Hub/Scenes/GameHub.tscn`.
 
-The UFeel addon is in `addons/ufeel`. `tools/update-ufeel.sh` updates it from a ufeel build.
+The UFeel addon is the [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot) repository, a Git submodule in `addons/ufeel`. `git submodule update --remote addons/ufeel` moves it to its latest commit, which is then committed here.
 
 ## Export
 

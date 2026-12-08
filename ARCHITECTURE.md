@@ -18,9 +18,11 @@ graph TD
 
 ## Addon (`addons/ufeel`)
 
+Git submodule of the [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot) repository. Change the addon there.
+
 | Path | Role |
 | --- | --- |
-| `Runtime/Core/` | C# adapter synced from the ufeel package (`tools/update-ufeel.sh`). Do not edit here, change it in the ufeel repo. |
+| `Runtime/Core/` | C# adapter synced from the ufeel package (`tools/update-ufeel.sh` in the addon). Do not edit here, change it in the ufeel repo. |
 | `Runtime/UFeelAPI.cs` | Autoload. Starts the session, loads the eye-tracking and emotion calibration profiles, evaluates rules in `_Process`, disposes on exit. |
 | `Runtime/UFeelPackagePaths.cs` | Native folder: `native/linux-x86_64` in the editor, `ufeel/` next to the executable in exports. |
 | `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking`, `.SpeechToText`, `.HeartRate` and `.CameraFeed` read the per-frame snapshot and keep the read features running. |
