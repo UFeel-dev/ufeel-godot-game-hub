@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace GameHub.EscapeRoom
@@ -10,6 +11,16 @@ namespace GameHub.EscapeRoom
         [Export] private float splitX;
         [Export] private bool keepRight;
 
+        private readonly List<Label3D> lines = new();
+        private bool isSplit;
+
+        public void ChangeText(string value)
+        {
+            Text = value;
+            if (isSplit)
+                Split();
+        }
+
         public override void _Ready()
         {
             Callable.From(Split).CallDeferred();
@@ -17,6 +28,11 @@ namespace GameHub.EscapeRoom
 
         private void Split()
         {
+            foreach (Label3D line in lines)
+                line.QueueFree();
+
+            lines.Clear();
+            isSplit = true;
             Font font = Font ?? ThemeDB.FallbackFont;
             TextParagraph paragraph = new() { Width = Width, BreakFlags = WordSmart };
             paragraph.AddString(Text, font, FontSize);
@@ -53,7 +69,7 @@ namespace GameHub.EscapeRoom
 
         private void AddLine(string text, Vector2 offset)
         {
-            AddChild(new Label3D
+            Label3D line = new()
             {
                 Text = text,
                 Font = Font,
@@ -64,7 +80,9 @@ namespace GameHub.EscapeRoom
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
                 Offset = offset,
-            });
+            };
+            lines.Add(line);
+            AddChild(line);
         }
     }
 }

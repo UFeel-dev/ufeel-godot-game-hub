@@ -18,6 +18,7 @@ namespace GameHub.Common
 
         public override void _EnterTree()
         {
+            GodotServices.Install();
             ProcessMode = ProcessModeEnum.Always;
             ProcessPriority = int.MinValue;
         }

@@ -1,0 +1,48 @@
+name: Test
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  smoke-test:
+    name: Smoke test
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: false
+          submodules: true
+
+      - name: Fetch Git LFS files
+        uses: ./.github/actions/lfs
+
+      - name: Set up Godot
+        uses: ./.github/actions/godot
+
+      - name: Install the UFeel audio runtime
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2 libpulse0
+
+      - name: Run every scene
+        run: tools/smoke-test.sh
+
+      - name: Check that the import changed no file
+        run: |
+          changes="$(git status --porcelain)"
+          if [[ -n "$changes" ]]; then
+            echo "$changes"
+            echo "::error::the Godot import created or changed these files, commit them"
+            exit 1
+          fi

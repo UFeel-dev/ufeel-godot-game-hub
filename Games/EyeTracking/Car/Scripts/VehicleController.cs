@@ -16,12 +16,15 @@ namespace GameHub.Car
         private const float RevVolume = 0.25f;
         private const float IdlePitch = 0.8f;
         private const float RevPitch = 0.9f;
-        private const float GazeDeadZone = 0.15f;
-        private const float GazeFullAt = 0.7f;
+        private const float GazeDeadZone = 0.5f;
+        private const float GazeFullAt = 0.85f;
         private const float CruiseShare = 0.6f;
         private const float ReverseDelay = 1.2f;
         private const float ClosedEyesStop = 0.5f;
         private const float SteeringFollow = 6f;
+        private const float OverturnedUp = 0.7f;
+        private const float UprightLift = 1f;
+        private const float SunkDepth = 0.5f;
 
         [ExportGroup("Movement")]
         [Export] private float accelerationForce = 800f;
@@ -31,6 +34,7 @@ namespace GameHub.Car
         [ExportGroup("References")]
         [Export] private CollisionShape3D hull = null!;
         [Export] private Node3D visual = null!;
+        [Export] private CarTerrain terrain = null!;
 
         private readonly GazeDwell shift = new();
 
@@ -47,6 +51,7 @@ namespace GameHub.Car
         private float lookDownTime;
         private Vector2? trackedGaze;
         private float closedTime;
+        private bool uprightRequested;
 
         public bool Driving
         {
@@ -87,6 +92,14 @@ namespace GameHub.Car
                 hud.SetMode(directionMode);
             }
 
+            bool overturned = GlobalBasis.Y.Dot(Vector3.Up) < OverturnedUp;
+            hud.SetOverturned(overturned && !uprightRequested);
+            if (overturned && KeyBinds.Down(KeyAction.UprightCar))
+            {
+                uprightRequested = true;
+                Sleeping = false;
+            }
+
             if (directionMode)
                 ReadDirections(deltaTime);
             else
@@ -96,6 +109,8 @@ namespace GameHub.Car
             steeringInput = (keySteering != 0f ? keySteering : gazeSteering) * SteeringScale;
 
             float keyThrottle = KeyBinds.VerticalAxis();
+            if (keyThrottle == 0f)
+                keyThrottle = PadInput.RightTrigger - PadInput.LeftTrigger;
             throttleInput = keyThrottle != 0f ? keyThrottle : gazeThrottle;
 
             if (directionMode)
@@ -114,6 +129,15 @@ namespace GameHub.Car
             if (!driving)
                 return;
 
+            Vector3 origin = state.Transform.Origin;
+            float ground = terrain.HeightAt(origin);
+            if (uprightRequested || origin.Y < ground - SunkDepth)
+            {
+                uprightRequested = false;
+                Upright(state, Mathf.Max(origin.Y, ground) + UprightLift);
+                return;
+            }
+
             float step = (float)state.Step;
             Vector3 velocity = state.LinearVelocity;
             Vector3 forward = -state.Transform.Basis.Z;
@@ -123,8 +147,22 @@ namespace GameHub.Car
             else if (throttleInput > 0f ? speed < maxSpeed * throttleInput : speed > maxSpeed * ReverseSpeedShare * throttleInput)
                 state.ApplyCentralForce(accelerationForce * Mathf.Sign(throttleInput) * step * forward);
 
-            Basis turn = new(Vector3.Up, -Mathf.DegToRad(steeringInput * steeringTorque * step));
-            state.Transform = new Transform3D(state.Transform.Basis * turn, state.Transform.Origin);
+            Vector3 up = state.Transform.Basis.Y;
+            float turnRate = -Mathf.DegToRad(steeringInput * steeringTorque);
+            state.AngularVelocity += up * (turnRate - state.AngularVelocity.Dot(up));
+        }
+
+        private static void Upright(PhysicsDirectBodyState3D state, float height)
+        {
+            Basis basis = state.Transform.Basis;
+            Vector3 heading = new(-basis.Z.X, 0f, -basis.Z.Z);
+            if (heading.LengthSquared() < 0.01f)
+                heading = new Vector3(basis.Y.X, 0f, basis.Y.Z);
+
+            Vector3 origin = state.Transform.Origin;
+            state.Transform = new Transform3D(Basis.LookingAt(heading.Normalized(), Vector3.Up), new Vector3(origin.X, height, origin.Z));
+            state.LinearVelocity = Vector3.Zero;
+            state.AngularVelocity = Vector3.Zero;
         }
 
         private static float Zone(float value)
@@ -148,6 +186,7 @@ namespace GameHub.Car
 
         private void StopDriving()
         {
+            uprightRequested = false;
             throttleInput = 0f;
             steeringInput = 0f;
             hud.SetVisible(false);

@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1rfjruuh631t"
-path="res://.godot/imported/Floor.jpg-04cb33b0ca5f4d1ace43e12b7c4ee5b5.ctex"
+path.s3tc="res://.godot/imported/Floor.jpg-04cb33b0ca5f4d1ace43e12b7c4ee5b5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://Games/SpeechToText/EscapeRoom/Textures/Floor.jpg"
-dest_files=["res://.godot/imported/Floor.jpg-04cb33b0ca5f4d1ace43e12b7c4ee5b5.ctex"]
+dest_files=["res://.godot/imported/Floor.jpg-04cb33b0ca5f4d1ace43e12b7c4ee5b5.s3tc.ctex"]
 
 [params]
 

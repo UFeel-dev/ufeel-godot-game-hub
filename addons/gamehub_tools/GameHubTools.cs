@@ -1,8 +1,7 @@
 #if TOOLS
 using GameHub.Common.Editor;
-using GameHub.Hub.Editor;
-using GameHub.Maze.Editor;
 using GameHub.RhythmGame.Editor;
+using GameHub.Survivor.Editor;
 using Godot;
 
 namespace GameHub.Tools
@@ -12,9 +11,8 @@ namespace GameHub.Tools
     {
         private static readonly (string Name, System.Action Run)[] Items =
         {
-            ("Bake Common Sounds", GameSoundBaker.Bake),
-            ("Bake Hub Sounds", HubSoundBaker.Bake),
-            ("Bake Maze Sounds", MazeSoundBaker.Bake),
+            ("Bake Sounds", GameSoundBaker.Bake),
+            ("Bake Survivor Sounds", SurvivorSoundBaker.Bake),
             ("Add Rhythm Song", AddSongWindow.Open),
         };
 

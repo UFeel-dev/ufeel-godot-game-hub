@@ -129,7 +129,7 @@ namespace GameHub.Animals
             isLevelActive = false;
             hud.SetLevel(level);
             GameSounds.Play(SoundCue.Start);
-            hud.ShowCard("Level " + level.ToString(CultureInfo.InvariantCulture), $"{newAnimal.Type}  ·  {newAnimal.EmotionLabel}", UiTheme.Accent);
+            hud.ShowCard("Level " + level.ToString(CultureInfo.InvariantCulture), $"{newAnimal.Type}  -  {newAnimal.EmotionLabel}", UiTheme.Accent);
             if (!await Delay(MessageDelay))
                 return false;
             hud.HideCard();

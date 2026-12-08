@@ -37,6 +37,14 @@ namespace GameHub.Car
                 Scatter(detail);
         }
 
+        public float HeightAt(Vector3 globalPosition)
+        {
+            Vector3 grid = gridToLocal.AffineInverse() * ToLocal(globalPosition);
+            float x = Math.Clamp(grid.X, 0f, width - 1);
+            float z = Math.Clamp(grid.Z, 0f, depth - 1);
+            return ToGlobal(gridToLocal * new Vector3(x, HeightAt(x, z), z)).Y;
+        }
+
         private Vector3 GridPoint(int x, int z)
         {
             x = Math.Clamp(x, 0, width - 1);

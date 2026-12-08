@@ -9,13 +9,13 @@ namespace GameHub.Hub
         [Export] private CarouselRotator carousel = null!;
 
         private HubWelcome? welcome;
+        private bool welcomeChecked;
 
         public HubAudio Audio { get; private set; } = null!;
 
         public override void _Ready()
         {
             Audio = new HubAudio(this, sounds);
-            welcome = HubWelcome.ShowOnFirstVisit(UiKit.Shared, this);
         }
 
         public override void _ExitTree()
@@ -28,6 +28,12 @@ namespace GameHub.Hub
         {
             bool hubActive = SceneLoader.IsHubActive;
             Audio.Tick((float)delta, hubActive, carousel.IsRotatingToTarget);
+
+            if (!welcomeChecked && !UFeelOverlay.IsShowingStartup)
+            {
+                welcomeChecked = true;
+                welcome = HubWelcome.ShowOnFirstVisit(UiKit.Shared, this);
+            }
 
             if (welcome != null && welcome.Tick(GameTime.UnscaledDelta))
                 welcome = null;

@@ -5,6 +5,8 @@ namespace GameHub.Common
 {
     public sealed partial class FrameInput : Node
     {
+        private const float MouseSwitchDistance = 8f;
+
         private static readonly HashSet<Key> Pressed = new();
         private static readonly HashSet<Key> Released = new();
         private static readonly HashSet<Key> Labels = new();
@@ -39,6 +41,13 @@ namespace GameHub.Common
         {
             ProcessMode = ProcessModeEnum.Always;
             ProcessPriority = int.MinValue;
+            Input.Singleton.JoyConnectionChanged += OnJoyConnectionChanged;
+            PadInput.RefreshDevices();
+        }
+
+        public override void _ExitTree()
+        {
+            Input.Singleton.JoyConnectionChanged -= OnJoyConnectionChanged;
         }
 
         public override void _Input(InputEvent inputEvent)
@@ -49,6 +58,7 @@ namespace GameHub.Common
                     Key physical = key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode;
                     if (key.Pressed)
                     {
+                        PadInput.SetActive(false);
                         PendingPressed.Add(physical);
                         PendingLabels.Add(key.Keycode);
                         if (pendingFirstKey == Key.None)
@@ -64,6 +74,7 @@ namespace GameHub.Common
                     pendingMotion += motion.ScreenRelative;
                     break;
                 case InputEventMouseButton { Pressed: true } button:
+                    PadInput.SetActive(false);
                     if (button.ButtonIndex == MouseButton.Left)
                         pendingClick = true;
                     else if (button.ButtonIndex == MouseButton.WheelUp)
@@ -87,6 +98,9 @@ namespace GameHub.Common
             Swap(Labels, PendingLabels);
             FirstKeyDown = pendingFirstKey;
             MouseDelta = pendingMotion;
+            if (pendingMotion.LengthSquared() > MouseSwitchDistance * MouseSwitchDistance)
+                PadInput.SetActive(false);
+
             Scroll = pendingScroll;
             MousePressed = pendingClick;
             MousePosition = GetViewport().GetMousePosition();
@@ -94,6 +108,12 @@ namespace GameHub.Common
             pendingMotion = Vector2.Zero;
             pendingScroll = 0f;
             pendingClick = false;
+            PadInput.Poll();
+        }
+
+        private static void OnJoyConnectionChanged(long device, bool connected)
+        {
+            PadInput.RefreshDevices();
         }
 
         private static void Swap(HashSet<Key> current, HashSet<Key> pending)

@@ -2,11 +2,13 @@ using Godot;
 
 namespace GameHub.Common
 {
-    public sealed class PointerInput
+    public sealed class PointerInput : IUiPointer
     {
         private const float MoveThreshold = 0.5f;
 
         public Vector2 Screen { get; private set; }
+
+        System.Numerics.Vector2 IUiPointer.Screen => new(Screen.X, Screen.Y);
 
         public bool Moved { get; private set; }
 
@@ -35,6 +37,10 @@ namespace GameHub.Common
         {
             return rect.IsVisibleInTree() && rect.GetGlobalRect().HasPoint(Screen);
         }
+
+        public bool CursorVisible => Input.MouseMode == Input.MouseModeEnum.Visible;
+
+        public bool IsOver(IUiNode node) => node is GodotUiNode target && IsOver(target.Control);
 
         public Vector2 LocalIn(Control rect)
         {

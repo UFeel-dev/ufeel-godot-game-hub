@@ -15,16 +15,18 @@ namespace GameHub.Hub
         private const float KeyShadeOpacity = 0.6f;
         private const float IdleAlpha = 0.55f;
         private const float FadeSpeed = 6f;
-        private const float GazeOffset = 60f;
 
         private readonly Control canvas;
         private readonly Control menu;
         private readonly ListScreen screen;
         private readonly KeyBar keys;
-        private readonly GazeIndicator gaze;
+        private readonly DoorCarousel carousel;
+        private readonly GazeMarker gazeMarker;
         private readonly List<KeyHint> hints = new();
 
         private (bool UsingMenu, bool InCategory, bool EyeControl, string? EnterLabel, int KeysVersion)? shownHints;
+        private string title = string.Empty;
+        private IReadOnlyList<MenuEntry> entries = new List<MenuEntry>();
 
         public DoorPicker(UiKit kit, Node owner, int rows)
         {
@@ -38,15 +40,16 @@ namespace GameHub.Hub
             screen = new ListScreen(kit, menu, "Doors", Mathf.Clamp(rows, 1, MaxRows), new Vector2(0f, 0.5f), new Vector2(UiTheme.Margin - 22f, 0f), Width, RowHeight);
             keys = new KeyBar(kit, canvas);
 
-            gaze = new GazeIndicator(kit, screen.Column);
-            UiLayout.Place(gaze.Root, Vector2.Zero, new Vector2(0f, 1f), new Vector2(22f, -GazeOffset), UiLayout.GetSize(gaze.Root));
-            gaze.Root.Visible = false;
+            carousel = new DoorCarousel(kit, canvas);
+            gazeMarker = new GazeMarker(kit, canvas);
         }
 
         public MenuList List => screen.List;
 
         public void Show(string title, IReadOnlyList<MenuEntry> entries, int selected)
         {
+            this.title = title;
+            this.entries = entries;
             screen.Show(title, entries, selected);
         }
 
@@ -69,33 +72,35 @@ namespace GameHub.Hub
             shownHints = wanted;
             hints.Clear();
             if (enterLabel != null)
-                hints.Add(new KeyHint(enterLabel, 0, KeyBinds.Label(KeyAction.Interact)));
+                hints.Add(new KeyHint(enterLabel, 0, HintKey.Of(KeyAction.Interact)));
 
             if (usingMenu)
             {
                 hints.Add(new KeyHint("Select", 0, KeyHint.Up, KeyHint.Down));
-                hints.Add(new KeyHint(inCategory ? "Go" : "Open", 0, "Enter"));
+                hints.Add(new KeyHint(inCategory ? "Go" : "Open", 0, HintKey.Confirm));
                 if (inCategory)
-                    hints.Add(new KeyHint("Back", 0, "Esc"));
-                hints.Add(new KeyHint("Look around", 0, KeyBinds.Label(KeyAction.FreeMouse)));
+                    hints.Add(new KeyHint("Back", 0, HintKey.Back));
+                hints.Add(new KeyHint("Look around", 0, HintKey.Of(KeyAction.FreeMouse)));
             }
             else
             {
-                hints.Add(new KeyHint("Use the menu", 0, KeyBinds.Label(KeyAction.FreeMouse)));
+                hints.Add(new KeyHint("Use the menu", 0, HintKey.Of(KeyAction.FreeMouse)));
             }
 
             hints.Add(new KeyHint("Door number", 0, "0-9"));
             string state = eyeControl ? $"[color=#{UiTheme.Hex(UiTheme.Accent)}]on[/color]" : "off";
-            hints.Add(new KeyHint($"Eye control {state}", 0, KeyBinds.Label(KeyAction.EyeControl)));
-            hints.Add(new KeyHint("Pause", 0, "Esc"));
+            hints.Add(new KeyHint($"Eye control {state}", 0, HintKey.Of(KeyAction.EyeControl)));
+            hints.Add(new KeyHint("Pause", 0, HintKey.Pause));
             keys.Set(hints);
         }
 
-        public void SetGaze(GazeMenuInput? input)
+        public void SetGaze(GazeMenuInput? input, bool tracking, float deltaTime)
         {
-            gaze.Root.Visible = input != null;
+            menu.Visible = input == null;
+            carousel.SetVisible(input != null);
             if (input != null)
-                gaze.Set(input.Direction, input.StepProgress, input.ConfirmProgress);
+                carousel.Set(title, entries, screen.List.Selected, input.Direction);
+            gazeMarker.Set(tracking ? input?.Point : null, input?.CloseProgress ?? 0f, deltaTime);
         }
 
         public void Tick(float deltaTime, bool active)

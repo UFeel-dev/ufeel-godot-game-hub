@@ -1,0 +1,96 @@
+name: Build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      archive:
+        description: Name prefix of the ZIP archives to upload, none when empty
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  export:
+    name: Export (${{ matrix.name }})
+    runs-on: ubuntu-22.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            platform: linux
+          - name: Windows
+            platform: windows
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: false
+          submodules: true
+
+      - name: Fetch Git LFS files
+        uses: ./.github/actions/lfs
+        with:
+          save-cache: ${{ matrix.platform == 'linux' }}
+
+      - name: Set up Godot
+        uses: ./.github/actions/godot
+        with:
+          export-templates: true
+
+      - name: Export the game
+        run: tools/export.sh ${{ matrix.platform }}
+
+      - name: Install the UFeel audio runtime
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2 libpulse0
+
+      - name: Run the exported game
+        if: matrix.platform == 'linux'
+        run: |
+          # UFeel starts only once the player accepts the privacy screen, so accept it beforehand.
+          user_dir=~/.local/share/godot/app_userdata/UFeelGameHub
+          mkdir -p "$user_dir"
+          printf '[UFeel]\n\nConsent="1"\n' > "$user_dir/ufeel.cfg"
+          status=0
+          timeout 180 build/linux/GameHub.x86_64 --headless --quit-after 300 > run.log 2>&1 || status=$?
+          cat run.log
+          if ((status != 0)) || grep -qE 'SCRIPT ERROR|Unhandled exception|System\.[A-Za-z.]*Exception' run.log; then
+            echo "::error::the exported game failed (exit $status)"
+            exit 1
+          fi
+          if ! grep -q '^UFeel started' run.log; then
+            echo "::error::UFeel did not start in the exported game"
+            exit 1
+          fi
+
+      - name: Create ZIP archive
+        if: inputs.archive != ''
+        env:
+          FOLDER: ${{ inputs.archive }}-${{ matrix.platform }}-x86_64
+        run: |
+          mkdir -p "dist/$FOLDER"
+          cp -a "build/${{ matrix.platform }}/." "dist/$FOLDER/"
+          (cd dist && zip -qr -y "$FOLDER.zip" "$FOLDER")
+          unzip -l "dist/$FOLDER.zip" | tail -1
+
+      - name: Upload ZIP
+        if: inputs.archive != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.archive }}-${{ matrix.platform }}-x86_64
+          path: dist/${{ inputs.archive }}-${{ matrix.platform }}-x86_64.zip
+          retention-days: 90

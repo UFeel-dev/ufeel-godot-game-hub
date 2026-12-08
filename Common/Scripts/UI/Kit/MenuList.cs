@@ -3,7 +3,7 @@ using Godot;
 
 namespace GameHub.Common
 {
-    public sealed class MenuList
+    public sealed class MenuList : IMenuList
     {
         private const float RepeatDelay = 0.35f;
         private const float RepeatInterval = 0.07f;
@@ -54,6 +54,8 @@ namespace GameHub.Common
             items[index] = item;
             Refresh(false);
         }
+
+        MenuAction IMenuList.HandleInput(float deltaTime, IPointer mouse) => HandleInput(deltaTime, (PointerInput)mouse);
 
         public MenuAction HandleInput(float deltaTime, PointerInput mouse)
         {
@@ -155,9 +157,9 @@ namespace GameHub.Common
                 return 1;
             if (UseVerticalKeys && MenuKeys.Down(true))
                 return 2;
-            if (MenuKeys.Left())
+            if (MenuKeys.Left(true))
                 return 3;
-            return MenuKeys.Right() ? 4 : 0;
+            return MenuKeys.Right(true) ? 4 : 0;
         }
 
         private MenuAction Apply(int direction)
@@ -269,7 +271,7 @@ namespace GameHub.Common
                 detail.Text = item.Value.Detail;
                 icon.Visible = item.Value.Icon != null;
                 if (item.Value.Icon != null)
-                    icon.Texture = item.Value.Icon;
+                    icon.Texture = (Texture2D)item.Value.Icon;
                 UiLayout.Stretch(detail);
                 detail.OffsetRight = item.Value.Icon != null ? -(IconSize + IconGap) : 0f;
                 UiKit.SetAlignment(label, hasCaption ? TextAlign.BottomLeft : TextAlign.Left);
