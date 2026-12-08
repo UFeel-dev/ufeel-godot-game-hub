@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 
 GameTime="*res://Common/Scripts/Flow/GameTime.cs"
 FrameInput="*res://Common/Scripts/Input/FrameInput.cs"
+UFeelVersion="*res://Common/Scripts/Platform/UFeelVersion.cs"
 UFeelAPI="*res://addons/ufeel/Runtime/UFeelAPI.cs"
 GameSettingsLoader="*res://Common/Scripts/Settings/GameSettingsLoader.cs"
 GameSounds="*res://Common/Scripts/Audio/GameSounds.cs"
