@@ -53,7 +53,7 @@ Pull requests and pushes to `main` run three workflows:
 
 - Lint: C# formatting, C# analyzers with warnings as errors, shell scripts, workflows, the UFeel version of the hub, addon and adapter, and leftover `.uid` and `.import` files.
 - Test: the smoke test, then a check that the Godot import created or changed no file.
-- Build: both exports, then the Linux export runs headless. The release workflow reuses it.
+- Build: both exports, then the Linux export runs headless and must start UFeel. The release workflow reuses it.
 
 Releases: [Versioning](VERSIONING.md).
 
