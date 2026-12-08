@@ -74,7 +74,10 @@ jobs:
         run: dotnet build UFeelGameHub.sln --nologo
 
       - name: Export the Linux build
-        run: tools/export-linux.sh
+        run: tools/export.sh linux
+
+      - name: Export the Windows build
+        run: tools/export.sh windows
 
       - name: Install the UFeel audio runtime
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2 libpulse0

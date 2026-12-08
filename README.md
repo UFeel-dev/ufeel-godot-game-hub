@@ -4,6 +4,7 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 ![Godot](https://img.shields.io/badge/Godot-%23478CBF.svg?logo=godotengine&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black)
+![Windows](https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white)
 
 ![C++](https://img.shields.io/badge/c++-%2300599C.svg?style=for-the-badge&logo=c%2B%2B&logoColor=white)
 ![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white)
@@ -30,7 +31,7 @@ Website: [ufeel.guitt.re](https://ufeel.guitt.re).
 
 ## Quick Start
 
-Needs Linux x86_64, Godot 4.7.2 .NET, the .NET 8 SDK, Git LFS (native libraries and models), a webcam, and a microphone for the speech games.
+Needs Linux x86_64 or Windows x86_64, Godot 4.7.2 .NET, the .NET 8 SDK, Git LFS (native libraries and models), a webcam, and a microphone for the speech games.
 
 1. Clone the [repository](https://github.com/UFeel-dev/ufeel-godot-game-hub) with Git LFS and its submodule: `git clone --recurse-submodules https://github.com/UFeel-dev/ufeel-godot-game-hub.git` (or `git submodule update --init` in an existing clone).
 2. Open `project.godot` in Godot 4.7.2 .NET.
@@ -41,12 +42,12 @@ The UFeel addon is the [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot) r
 ## Export
 
 ```sh
-GODOT=/path/to/Godot_v4.7.2-stable_mono_linux.x86_64 tools/export-linux.sh
+GODOT=/path/to/Godot_v4.7.2-stable_mono_linux.x86_64 tools/export.sh linux   # or windows
 ```
 
-This exports the Linux build to `build/`, with the UFeel native library and models in `build/ufeel/`. The game runs from `build/GameHub.x86_64` and needs the rest of the folder next to it.
+This exports the build of the platform to `build/linux/` or `build/windows/`, with the UFeel native library and models in `ufeel/`. The game runs from `GameHub.x86_64` or `GameHub.exe` and needs the rest of the folder next to it. Both exports run on Linux.
 
-`tools/smoke-test.sh` (same `GODOT`) runs every scene headless and fails on a crash or a C# error. Pull requests run the build, the export and this test.
+`tools/smoke-test.sh` (same `GODOT`) runs every scene headless and fails on a crash or a C# error. Pull requests run the build, both exports and this test.
 
 Releases: [Versioning](VERSIONING.md).
 

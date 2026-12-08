@@ -17,7 +17,7 @@ env:
 
 jobs:
   build:
-    name: Build GameHub (Linux)
+    name: Build GameHub (Linux, Windows)
     runs-on: ubuntu-latest
 
     steps:
@@ -56,7 +56,7 @@ jobs:
           {
             echo "tag=$tag"
             echo "prerelease=$prerelease"
-            echo "archive=GameHub-$tag-linux-x86_64"
+            echo "archive=GameHub-$tag"
           } >> "$GITHUB_OUTPUT"
 
       - name: Compute Git LFS cache key
@@ -112,23 +112,28 @@ jobs:
         run: echo "GODOT=$(find ~/godot -name "Godot_v$GODOT_VERSION-stable_mono_linux.x86_64" -type f)" >> "$GITHUB_ENV"
 
       - name: Build with Godot
-        run: tools/export-linux.sh
+        run: |
+          tools/export.sh linux
+          tools/export.sh windows
 
-      - name: Create ZIP archive
+      - name: Create ZIP archives
         env:
           ARCHIVE: ${{ steps.version.outputs.archive }}
         run: |
-          rm -rf "dist/$ARCHIVE"
-          mkdir -p "dist/$ARCHIVE"
-          cp -a build/. "dist/$ARCHIVE/"
-          (cd dist && zip -qr -y "$ARCHIVE.zip" "$ARCHIVE")
-          unzip -l "dist/$ARCHIVE.zip" | tail -1
+          rm -rf dist
+          for platform in linux windows; do
+            folder="$ARCHIVE-$platform-x86_64"
+            mkdir -p "dist/$folder"
+            cp -a "build/$platform/." "dist/$folder/"
+            (cd dist && zip -qr -y "$folder.zip" "$folder")
+            unzip -l "dist/$folder.zip" | tail -1
+          done
 
-      - name: Upload ZIP
+      - name: Upload ZIPs
         uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.version.outputs.archive }}
-          path: dist/${{ steps.version.outputs.archive }}.zip
+          path: dist/*.zip
           retention-days: 90
 
       - name: Publish Release
@@ -147,7 +152,7 @@ jobs:
 
           options=(--verify-tag --title "GameHub $TAG" --generate-notes)
           [[ "$PRERELEASE" == true ]] && options+=(--prerelease)
-          if ! gh release create "$TAG" "dist/$ARCHIVE.zip" "${options[@]}"; then
+          if ! gh release create "$TAG" "dist/$ARCHIVE-linux-x86_64.zip" "dist/$ARCHIVE-windows-x86_64.zip" "${options[@]}"; then
             git push --delete origin "refs/tags/$TAG"
             exit 1
           fi
