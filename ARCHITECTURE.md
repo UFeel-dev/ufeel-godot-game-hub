@@ -18,15 +18,17 @@ graph TD
 
 ## Addon (`addons/ufeel`)
 
+Git submodule of the [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot) repository. Change the addon there. The hub requires the ufeel version in `UFeelVersion.Required` (`Common/Scripts/Platform/UFeelVersion.cs`, an autoload listed before `UFeelAPI`): UFeel does not start with an addon pinned to another version, and the startup check shows why.
+
 | Path | Role |
 | --- | --- |
-| `Runtime/Core/` | C# adapter synced from the ufeel package (`tools/update-ufeel.sh`). Do not edit here, change it in the ufeel repo. |
+| `Runtime/Core/` | C# adapter synced from the ufeel package (`tools/update-ufeel.sh` in the addon). Do not edit here, change it in the ufeel repo. |
 | `Runtime/UFeelAPI.cs` | Autoload. Starts the session, loads the eye-tracking and emotion calibration profiles, evaluates rules in `_Process`, disposes on exit. |
-| `Runtime/UFeelPackagePaths.cs` | Native folder: `native/linux-x86_64` in the editor, `ufeel/` next to the executable in exports. |
+| `Runtime/UFeelPackagePaths.cs` | Native folder: `native/linux-x86_64` or `native/windows-x86_64` in the editor, `ufeel/` next to the executable in exports. |
 | `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking`, `.SpeechToText`, `.HeartRate` and `.CameraFeed` read the per-frame snapshot and keep the read features running. |
 | `Runtime/CameraFeed/` | Copies the webcam frames into an `ImageTexture` for `UFeelAPI.CameraFeed` while capturing. |
-| `native/linux-x86_64/` | Native library, `dependencies/` (found through RUNPATH), `models/` and the licenses, hidden from the editor by `.gdignore`. |
-| `UFeelPlugin.cs`, `UFeelExportPlugin.cs` | Editor plugin. Registers the autoload and copies the native folder next to Linux exports. |
+| `native/linux-x86_64/`, `native/windows-x86_64/` | Native library (with `dependencies/` found through RUNPATH on Linux, the DLLs it loads next to it on Windows), `models/` and the licenses, hidden from the editor by `.gdignore`. |
+| `UFeelPlugin.cs`, `UFeelExportPlugin.cs` | Editor plugin. Registers the autoload, checks that `UFEEL_VERSION` matches the C# adapter, and copies the native folder next to Linux and Windows exports. |
 
 ## Threading
 

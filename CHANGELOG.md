@@ -6,6 +6,8 @@
 
 ### Added
 
+- The hub requires ufeel 2.3.0 (`UFeelVersion.Required`). UFeel does not start when the addon is pinned to another version or holds another native library, and the startup check shows why.
+- Windows x86_64 exports: `tools/export.sh windows` (`tools/export.sh linux` replaces `tools/export-linux.sh`), into `build/<platform>/`. Pull requests and releases export both, and releases publish `GameHub-v<VERSION>-windows-x86_64.zip` next to the Linux archive.
 - Gamepad support, wired Switch pads included: movement, look, game actions, menus and settings. **+** pauses. On-screen hints follow the device used last. See the controls page.
 - A privacy screen at the first launch. UFeel opens no camera or microphone before the player accepts. **Settings > Sensors > Privacy** shows it again. [Privacy](PRIVACY.md) page.
 - A startup check after it, and on **F5**, for the camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations. It opens by itself at the first launch only, unless **Hide at startup** is unticked in it.
@@ -45,6 +47,8 @@
 
 ### Changed
 
+- CI is split into the Lint, Test and Build workflows, run on pull requests and pushes to `main`. Lint checks the C# formatting, the C# analyzers, the shell scripts, the workflows, the UFeel version and the Godot sidecar files. Test checks that the import leaves the tree unchanged, and Build checks that UFeel starts in the Linux export. The release workflow reuses Build.
+- The UFeel addon moved to its own repository, [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot), used as a Git submodule in `addons/ufeel`. Clone with `--recurse-submodules`. `tools/update-ufeel.sh` moved there.
 - UFeel speech now uses the official Vosk 0.3.45 library. A voice command ends 0.4 to 0.6 s after its last word, and the debug End silence goes down to 0.2 s, its new floor.
 - Survivor: level-up cards are picked by saying their name instead of showing an emotion. Spell levels show as pips instead of a number after the name.
 - Survivor: spells, statuses and enemies follow a [balance model](Documentation/Mixed/Survivor/Balance.md). Each spell has a role that sets what its levels raise, and every cooldown is at least 1.5 s. Enemies grow tougher and faster over the stage, and Verdant Grove ramps up in five steps with four horde moments. Poison stacks up to 5 times, a third chill freezes, damage over time follows the caster's damage, and elites and bosses resist control. The stats screen and the run summary show the damage, kills and casts of each spell.

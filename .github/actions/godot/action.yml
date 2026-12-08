@@ -1,0 +1,49 @@
+name: Godot .NET
+description: Installs the .NET SDK and Godot .NET, cached, and sets GODOT to its executable.
+
+inputs:
+  version:
+    description: Godot version
+    default: "4.7.2"
+  export-templates:
+    description: Cache the export templates, which tools/export.sh installs when missing
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Restore Godot cache
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: ~/godot
+        key: godot-${{ inputs.version }}-mono
+
+    - name: Restore export templates cache
+      if: inputs.export-templates == 'true'
+      uses: actions/cache@v6
+      with:
+        path: ~/.local/share/godot/export_templates
+        key: godot-templates-${{ inputs.version }}-mono
+
+    - name: Install Godot
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GODOT_VERSION: ${{ inputs.version }}
+      run: |
+        mkdir -p ~/godot
+        curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable/Godot_v$GODOT_VERSION-stable_mono_linux_x86_64.zip"
+        unzip -q godot.zip -d ~/godot
+        rm godot.zip
+
+    - name: Locate Godot
+      shell: bash
+      env:
+        GODOT_VERSION: ${{ inputs.version }}
+      run: echo "GODOT=$(find ~/godot -name "Godot_v$GODOT_VERSION-stable_mono_linux.x86_64" -type f)" >> "$GITHUB_ENV"

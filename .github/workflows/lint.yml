@@ -1,0 +1,100 @@
+name: Lint
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Check the C# formatting
+        run: dotnet format whitespace --folder --verify-no-changes --exclude ThirdParty addons/ufeel
+
+  analyzers:
+    name: C# analyzers
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Set up .NET
+        id: dotnet
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      # The runner also has newer SDKs, whose analyzers report other warnings.
+      - name: Use the .NET SDK set up above
+        run: dotnet new globaljson --sdk-version "${{ steps.dotnet.outputs.dotnet-version }}"
+
+      - name: Build with warnings as errors
+        run: dotnet build UFeelGameHub.sln --nologo -warnaserror
+
+  scripts:
+    name: Scripts and workflows
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check the shell scripts
+        run: shellcheck tools/*.sh
+
+      - name: Check the workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+
+  consistency:
+    name: Project consistency
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Check the UFeel version
+        run: |
+          required="$(sed -nE 's/.*const string Required = "([^"]+)".*/\1/p' Common/Scripts/Platform/UFeelVersion.cs)"
+          pinned="$(tr -d '[:space:]' < addons/ufeel/UFEEL_VERSION)"
+          adapter="$(sed -nE 's/.*const string Required = "([^"]+)".*/\1/p' addons/ufeel/Runtime/Core/Native/NativeVersion.cs)"
+          echo "hub: $required, addon pin: $pinned, addon C# adapter: $adapter"
+          if [[ -z "$required" || "$required" != "$pinned" || "$pinned" != "$adapter" ]]; then
+            echo "::error::UFeelVersion.Required, addons/ufeel/UFEEL_VERSION and the C# adapter of the addon must name the same ufeel version"
+            exit 1
+          fi
+
+      - name: Check the Godot sidecar files
+        run: |
+          orphans="$(LC_ALL=C comm -23 <(git ls-files '*.uid' '*.import' | sed -E 's/\.(uid|import)$//' | LC_ALL=C sort) <(git ls-files | LC_ALL=C sort))"
+          if [[ -n "$orphans" ]]; then
+            while IFS= read -r path; do
+              echo "::error::the .uid or .import file of $path is left over, $path no longer exists"
+            done <<< "$orphans"
+            exit 1
+          fi
