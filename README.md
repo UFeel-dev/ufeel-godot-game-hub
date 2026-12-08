@@ -49,7 +49,7 @@ This exports the build of the platform to `build/linux/` or `build/windows/`, wi
 
 `tools/smoke-test.sh` (same `GODOT`) runs every scene headless and fails on a crash or a C# error.
 
-Pull requests and pushes to `main` run three workflows:
+Pull requests to `main` run three workflows:
 
 - Lint: C# formatting, C# analyzers with warnings as errors, shell scripts, workflows, the UFeel version of the hub, addon and adapter, and leftover `.uid` and `.import` files.
 - Test: the smoke test, then a check that the Godot import created or changed no file.
