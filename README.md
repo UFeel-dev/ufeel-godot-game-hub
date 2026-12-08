@@ -47,7 +47,13 @@ GODOT=/path/to/Godot_v4.7.2-stable_mono_linux.x86_64 tools/export.sh linux   # o
 
 This exports the build of the platform to `build/linux/` or `build/windows/`, with the UFeel native library and models in `ufeel/`. The game runs from `GameHub.x86_64` or `GameHub.exe` and needs the rest of the folder next to it. Both exports run on Linux.
 
-`tools/smoke-test.sh` (same `GODOT`) runs every scene headless and fails on a crash or a C# error. Pull requests run the build, both exports and this test.
+`tools/smoke-test.sh` (same `GODOT`) runs every scene headless and fails on a crash or a C# error.
+
+Pull requests and pushes to `main` run three workflows:
+
+- Lint: C# formatting, C# analyzers with warnings as errors, shell scripts, workflows, the UFeel version of the hub, addon and adapter, and leftover `.uid` and `.import` files.
+- Test: the smoke test, then a check that the Godot import created or changed no file.
+- Build: both exports, then the Linux export runs headless. The release workflow reuses it.
 
 Releases: [Versioning](VERSIONING.md).
 
