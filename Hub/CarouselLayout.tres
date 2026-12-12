@@ -89,5 +89,5 @@ LightColor = Color(1, 0.35, 0.4, 1)
 [resource]
 script = ExtResource("1")
 DoorHolder = ExtResource("3")
-Radius = 19.7
+Radius = 20.29
 SpecialDoors = Array[ExtResource("2")]([SubResource("Door_0"), SubResource("Door_1"), SubResource("Door_2"), SubResource("Door_18"), SubResource("Door_19"), SubResource("Door_27"), SubResource("Door_28"), SubResource("Door_38"), SubResource("Door_41"), SubResource("Door_42")])

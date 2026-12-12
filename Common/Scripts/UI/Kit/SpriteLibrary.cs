@@ -7,7 +7,7 @@ namespace GameHub.Common
     {
         public const float PillBorder = 31f;
 
-        private const int AtlasSize = 512;
+        private const int AtlasSize = 1024;
         private const int PillSize = 64;
         private const float ArrowRounding = 6f;
         private const float OutlineThickness = 9f;
@@ -32,6 +32,12 @@ namespace GameHub.Common
         private static readonly Rect2I LockArea = new(216, 400, 64, 64);
         private static readonly Rect2I HexagonArea = new(288, 400, 64, 64);
         private static readonly Rect2I DoorArea = new(360, 400, 64, 64);
+        private static readonly Rect2I BulbArea = new(0, 480, 96, 96);
+        private static readonly Rect2I BulbLitArea = new(104, 480, 96, 96);
+        private static readonly Rect2I RadioArea = new(208, 480, 96, 96);
+        private static readonly Rect2I WindowArea = new(312, 480, 96, 96);
+        private static readonly Rect2I ScreenArea = new(416, 480, 96, 96);
+        private static readonly Rect2I MicrophoneArea = new(520, 480, 96, 96);
 
         private static readonly Vector2[] ArrowShape =
         {
@@ -62,6 +68,12 @@ namespace GameHub.Common
             PaintShape(pixels, LockArea, InLock);
             PaintShape(pixels, HexagonArea, InHexagon);
             PaintShape(pixels, DoorArea, InDoor);
+            PaintShape(pixels, BulbArea, UiShapes.InBulb);
+            PaintShape(pixels, BulbLitArea, UiShapes.InBulbLit);
+            PaintShape(pixels, RadioArea, UiShapes.InRadio);
+            PaintShape(pixels, WindowArea, UiShapes.InWindow);
+            PaintShape(pixels, ScreenArea, UiShapes.InScreen);
+            PaintShape(pixels, MicrophoneArea, UiShapes.InMicrophone);
 
             atlas = ImageTexture.CreateFromImage(Image.CreateFromData(AtlasSize, AtlasSize, false, Image.Format.Rgba8, pixels));
 
@@ -84,6 +96,12 @@ namespace GameHub.Common
             Lock = Create(LockArea);
             Hexagon = Create(HexagonArea);
             Door = Create(DoorArea);
+            Bulb = Create(BulbArea);
+            BulbLit = Create(BulbLitArea);
+            Radio = Create(RadioArea);
+            Window = Create(WindowArea);
+            Screen = Create(ScreenArea);
+            Microphone = Create(MicrophoneArea);
         }
 
         public Texture2D Vignette { get; }
@@ -124,6 +142,18 @@ namespace GameHub.Common
 
         public Texture2D Door { get; }
 
+        public Texture2D Bulb { get; }
+
+        public Texture2D BulbLit { get; }
+
+        public Texture2D Radio { get; }
+
+        public Texture2D Window { get; }
+
+        public Texture2D Screen { get; }
+
+        public Texture2D Microphone { get; }
+
         public Texture2D? Icon(UiIcon icon) => icon switch
         {
             UiIcon.Circle => Circle,
@@ -139,6 +169,17 @@ namespace GameHub.Common
             UiIcon.Lock => Lock,
             UiIcon.Hexagon => Hexagon,
             UiIcon.Door => Door,
+            UiIcon.Bulb => Bulb,
+            UiIcon.BulbLit => BulbLit,
+            UiIcon.Radio => Radio,
+            UiIcon.Window => Window,
+            UiIcon.Screen => Screen,
+            UiIcon.Microphone => Microphone,
+            UiIcon.Vignette => Vignette,
+            UiIcon.Glow => Glow,
+            UiIcon.Pill => Pill,
+            UiIcon.Fade => Fade,
+            UiIcon.ArrowOutline => ArrowOutline,
             _ => null,
         };
 

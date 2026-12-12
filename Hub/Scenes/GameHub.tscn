@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="PackedScene" path="res://Common/Player/Player.tscn" id="1"]
 [ext_resource type="Script" path="res://Common/Scripts/UI/PauseMenu.cs" id="2"]
@@ -16,7 +16,6 @@
 [ext_resource type="Script" path="res://Hub/Scripts/Doors/DoorSelectionManager.cs" id="14"]
 [ext_resource type="Resource" path="res://Hub/Audio/HubSounds.tres" id="15"]
 [ext_resource type="Script" path="res://Hub/Scripts/Atmosphere/HubAtmosphere.cs" id="16"]
-[ext_resource type="Script" path="res://Hub/Scripts/SceneLoading/RoomExitTrigger.cs" id="17"]
 [ext_resource type="Shader" path="res://Hub/Shaders/PortalScreen.gdshader" id="18"]
 [ext_resource type="Script" path="res://Hub/Scripts/SceneLoading/RoomPortal.cs" id="19"]
 
@@ -45,10 +44,10 @@ size = Vector2(10, 10)
 size = Vector3(42, 0.5, 42)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6"]
-size = Vector3(1, 1.9, 0.5)
+size = Vector3(1, 2.1, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7"]
-size = Vector3(1, 7.7, 0.5)
+size = Vector3(1, 7.5, 0.5)
 
 [sub_resource type="QuadMesh" id="QuadMesh_8"]
 size = Vector2(1, 1)
@@ -171,36 +170,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.6)
 [node name="Removable" type="MeshInstance3D" parent="Environment/Room/Wall_Front"]
 mesh = ExtResource("5")
 surface_material_override/0 = ExtResource("7")
-transform = Transform3D(1, 0, 0, 0, 1.9, 0, 0, 0, 0.5, 0, 6.35, 0)
+transform = Transform3D(1, 0, 0, 0, 2.1, 0, 0, 0, 0.5, 0, 6.45, 0)
 
 [node name="Body" type="StaticBody3D" parent="Environment/Room/Wall_Front/Removable"]
 
 [node name="Shape" type="CollisionShape3D" parent="Environment/Room/Wall_Front/Removable/Body"]
-transform = Transform3D(1, 0, 0, 0, 0.5263158, 0, 0, 0, 2, 0, 0, 0)
-shape = SubResource("BoxShape3D_6")
-
-[node name="RoomExitTrigger" type="Area3D" parent="Environment/Room/Wall_Front" node_paths=PackedStringArray("environmentToDisable")]
-transform = Transform3D(1, 0, 0, 0, 1.9, 0, 0, 0, 0.5, 0, 6.35, 0.35)
-script = ExtResource("17")
-environmentToDisable = NodePath("../../..")
-
-[node name="Shape" type="CollisionShape3D" parent="Environment/Room/Wall_Front/RoomExitTrigger"]
-transform = Transform3D(1, 0, 0, 0, 0.5263158, 0, 0, 0, 2, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0.4761905, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_6")
 
 [node name="Middle" type="Node3D" parent="Environment/Room/Wall_Front"]
-transform = Transform3D(1, 0, 0, 0, 7.7, 0, 0, 0, 0.5, 0, 11.15, 0)
+transform = Transform3D(1, 0, 0, 0, 7.5, 0, 0, 0, 0.5, 0, 11.25, 0)
 
 [node name="Body" type="StaticBody3D" parent="Environment/Room/Wall_Front/Middle"]
 
 [node name="Shape" type="CollisionShape3D" parent="Environment/Room/Wall_Front/Middle/Body"]
-transform = Transform3D(1, 0, 0, 0, 0.1298701, 0, 0, 0, 2, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0.1333333, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_7")
 
 [node name="Portal" type="MeshInstance3D" parent="Environment/Room/Wall_Front" node_paths=PackedStringArray("viewer", "hubRoot")]
 mesh = SubResource("QuadMesh_8")
 cast_shadow = 0
-transform = Transform3D(1, 0, 0, 0, 1.9, 0, 0, 0, 1, 0, 6.35, 0.26)
+transform = Transform3D(1, 0, 0, 0, 2.1, 0, 0, 0, 1, 0, 6.45, 0.25)
 script = ExtResource("19")
 screen = SubResource("ShaderMaterial_10")
 viewer = NodePath("../../../../Player/CameraRoot/Camera")

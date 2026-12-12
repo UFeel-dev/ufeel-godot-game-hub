@@ -12,13 +12,15 @@ namespace GameHub.EscapeRoom
         private const int MaxExtraWords = 2;
         private const float EndSilenceSeconds = 0.3f;
         private const float TextFadeDelay = 3f;
-        private const float HintOffset = 120f;
         private const float CommandVolume = 0.5f;
-        private const float EndOpacity = 0.92f;
         private const float HintDelay = 60f;
         private const float RadioPause = 5f;
         private const float EndScreenDelay = 2f;
-        private const float ReturnToHubDelay = 5f;
+        private const float EndFadeSeconds = 1f;
+        private const float EndHoldSeconds = 6f;
+        private const float DoorShutDistance = 1.2f;
+        private const float HeardSeconds = 3f;
+        private const float EdgeMargin = 0.04f;
 
         [ExportGroup("Scene References")]
         [Export] private VoiceDoorController doorController = null!;
@@ -41,11 +43,12 @@ namespace GameHub.EscapeRoom
         [Export] private Label3D tvHintText = null!;
         [Export] private Label3D bookHintText = null!;
 
-        [ExportGroup("End Game")]
-        [Export] private float fadeDuration = 5f;
+        [ExportGroup("Prompt")]
+        [Export] private Node3D[] stepAnchors = Array.Empty<Node3D>();
 
         private readonly VoiceMatchSettings voiceSettings = new() { MaxExtraWords = MaxExtraWords };
         private readonly List<string> voiceActions = new();
+        private readonly EscapeRun run = new();
 
         private EscapeRoomTexts texts = EscapeRoomTexts.French;
         private EscapeStep currentStep;
@@ -53,16 +56,18 @@ namespace GameHub.EscapeRoom
         private int radioRun;
         private VoiceListener listener = null!;
         private bool started;
-        private ulong startTicks;
-        private Toast hint = null!;
-        private TitleCard endCard = null!;
+        private bool doorShut;
+        private bool wayBackOpen;
+        private EscapeStep anchorStep = EscapeStep.Finished;
+        private Vector3? anchorPoint;
+        private EscapeHud hud = null!;
+        private bool promptShown;
+        private bool[] heard = Array.Empty<bool>();
+        private float heardTime;
 
         public override void _Ready()
         {
-            UiKit kit = UiKit.Shared;
-            Control canvas = UiCanvas.Create("EscapeRoomHud", this, UiCanvas.GameOrder);
-            hint = new Toast(kit, canvas, new Vector2(0.5f, 0f), HintOffset, UiTheme.Heading);
-            endCard = new TitleCard(kit, canvas, EndOpacity);
+            hud = new EscapeHud(new GodotUiLayers(UiKit.Shared, this));
 
             foreach (Label3D sceneHint in new[] { radioHintText, windowHintText, windowHintTextLeft, windowHintTextRight, tvHintText, bookHintText })
                 WorldText.Style(sceneHint, false, sceneHint.Modulate);
@@ -87,18 +92,27 @@ namespace GameHub.EscapeRoom
                 Begin();
             }
 
-            hint.Tick((float)delta);
-            endCard.Tick((float)delta);
-
+            float deltaTime = (float)delta;
             if (KeyBinds.Up(KeyAction.RestartListening))
                 UFeelAPI.SpeechToText.StartDetection();
 
             if (KeyBinds.Down(KeyAction.Hint))
-                ShowHint(texts.Hint(currentStep));
+                ShowHint();
 
             voiceActions.Clear();
             while (UFeelAPI.SpeechToText.TryDequeueUtterance(out SpeechUtterance? utterance))
+            {
                 listener.Process(utterance, GameTime.ScaledTime, voiceActions);
+                heard = texts.Heard(currentStep, utterance.Text);
+                heardTime = HeardSeconds;
+            }
+
+            heardTime -= deltaTime;
+            if (heardTime <= 0f)
+                heard = Array.Empty<bool>();
+
+            ShutDoorBehindPlayer();
+            hud.Update(texts, currentStep, promptShown, Anchor(), heard, deltaTime);
 
             string? expected = texts.CommandId(currentStep);
             if (expected == null || !voiceActions.Contains(expected))
@@ -142,7 +156,7 @@ namespace GameHub.EscapeRoom
         private void Begin()
         {
             started = true;
-            startTicks = Time.GetTicksMsec();
+            run.Start(Now());
             UFeelAPI.SpeechToText.SetVocabulary(texts.Vocabulary);
             UFeelAPI.SpeechToText.SetEndpointer(new SpeechEndpointer(SpeechEndpointerMode.Fast, EndSilenceSeconds));
             UFeelAPI.SpeechToText.StartDetection();
@@ -158,12 +172,14 @@ namespace GameHub.EscapeRoom
 
             listener.Reset();
             UFeelAPI.SpeechToText.ClearUtterances();
-            ShowHintAfterDelay(step);
+            heard = Array.Empty<bool>();
+            ShowHintAfterDelay();
         }
 
         private void ExecuteCurrentStep()
         {
             HideHint();
+            run.Complete(Now());
 
             switch (currentStep)
             {
@@ -236,29 +252,75 @@ namespace GameHub.EscapeRoom
         private void OpenDoor()
         {
             doorController.Open();
+            wayBackOpen = GameFlow.OpenWayBack();
             roomLight.Visible = true;
             SetStep(EscapeStep.Finished);
             ShowEndScreen();
         }
 
-        private void ShowHint(string text)
-        {
-            if (!string.IsNullOrEmpty(text))
-                hint.Show(text, float.PositiveInfinity);
-        }
+        private static float Now() => Time.GetTicksMsec() / 1000f;
+
+        private void ShowHint() => promptShown = true;
 
         private void HideHint()
         {
             hintRun++;
-            hint.Hide();
+            promptShown = false;
         }
 
-        private async void ShowHintAfterDelay(EscapeStep step)
+        private async void ShowHintAfterDelay()
         {
-            int run = ++hintRun;
+            int hintId = ++hintRun;
             await Wait.Seconds(HintDelay);
-            if (run == hintRun && IsInstanceValid(this))
-                ShowHint(texts.Hint(step));
+            if (hintId == hintRun && IsInstanceValid(this))
+                ShowHint();
+        }
+
+        private static Vector3? BoundsCenter(Node3D root)
+        {
+            Aabb? bounds = null;
+            foreach (Node node in root.FindChildren("*", nameof(MeshInstance3D), true, false))
+            {
+                MeshInstance3D mesh = (MeshInstance3D)node;
+                Aabb box = mesh.GlobalTransform * mesh.GetAabb();
+                bounds = bounds?.Merge(box) ?? box;
+            }
+
+            if (root is MeshInstance3D own)
+            {
+                Aabb box = own.GlobalTransform * own.GetAabb();
+                bounds = bounds?.Merge(box) ?? box;
+            }
+
+            return bounds?.GetCenter();
+        }
+
+        private void ShutDoorBehindPlayer()
+        {
+            Camera3D? camera = GetViewport().GetCamera3D();
+            if (doorShut || camera == null || doorController.DistanceInside(camera.GlobalPosition) < DoorShutDistance)
+                return;
+
+            doorShut = true;
+            doorController.Close();
+        }
+
+        private System.Numerics.Vector2? Anchor()
+        {
+            if (anchorStep != currentStep)
+            {
+                anchorStep = currentStep;
+                int index = (int)currentStep;
+                anchorPoint = index < stepAnchors.Length && stepAnchors[index] != null ? BoundsCenter(stepAnchors[index]) : null;
+            }
+
+            Camera3D? camera = GetViewport().GetCamera3D();
+            if (anchorPoint is not Vector3 target || camera == null || camera.IsPositionBehind(target))
+                return null;
+
+            Vector2 point = camera.UnprojectPosition(target) / GetViewport().GetVisibleRect().Size;
+            bool inside = point.X >= EdgeMargin && point.X <= 1f - EdgeMargin && point.Y >= EdgeMargin && point.Y <= 1f - EdgeMargin;
+            return inside ? point.ToNumerics() : null;
         }
 
         private async void FadeInText(Label3D text, float duration)
@@ -320,11 +382,14 @@ namespace GameHub.EscapeRoom
                 return;
 
             GameSounds.Play(SoundCue.Win);
-            ulong seconds = (Time.GetTicksMsec() - startTicks) / 1000;
-            endCard.Show(texts.EndTitle, FormattableString.Invariant($"{seconds / 60}:{seconds % 60:00}"), UiTheme.Accent, fadeDuration);
-            await Wait.Seconds(fadeDuration);
-            await Wait.Seconds(ReturnToHubDelay);
-            if (IsInstanceValid(this))
+            hud.ShowEnd(texts.EndTitle, run, EndFadeSeconds);
+            await Wait.Seconds(EndFadeSeconds + EndHoldSeconds);
+            if (!IsInstanceValid(this))
+                return;
+
+            if (wayBackOpen)
+                hud.HideEnd(EndFadeSeconds);
+            else
                 GameFlow.ReturnToHub();
         }
 

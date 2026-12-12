@@ -65,6 +65,8 @@ namespace GameHub.Common
             }
         }
 
+        public SpotLight3D? Flashlight => flashlight;
+
         public void Teleport(Vector3 position)
         {
             GlobalPosition = position;
