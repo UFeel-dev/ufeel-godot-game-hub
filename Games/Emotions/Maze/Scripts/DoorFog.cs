@@ -14,6 +14,10 @@ namespace GameHub.Maze
         private const float ChargeGlow = 0.4f;
         private const float LineHeight = 3.6f;
         private const float DetailScale = 0.55f;
+        private const float FillAlpha = 0.85f;
+        private const float FillWidth = 0.98f;
+        private const float FillDepth = 1.1f;
+        private const string LiquidShader = "res://Games/Emotions/Maze/Shaders/DoorLiquid.gdshader";
         private const string OpenCaption = "Open";
         private const string NoEntryCaption = "No entry";
 
@@ -31,6 +35,8 @@ namespace GameHub.Maze
         private bool usable;
         private bool open;
         private bool hinted;
+        private MeshInstance3D fill = null!;
+        private ShaderMaterial fillMaterial = null!;
 
         public BaseMaterial3D FogMaterial { get; private set; } = null!;
 
@@ -40,6 +46,19 @@ namespace GameHub.Maze
             SetSurfaceOverrideMaterial(0, FogMaterial);
             WorldText.Style(label, true, UiTheme.Backdrop);
             WorldText.Style(detailLabel, true, UiTheme.Backdrop);
+            Aabb box = GetAabb();
+            fillMaterial = new ShaderMaterial { Shader = GD.Load<Shader>(LiquidShader) };
+            fill = new MeshInstance3D
+            {
+                Name = "Fill",
+                Mesh = new BoxMesh(),
+                MaterialOverride = fillMaterial,
+                CastShadow = ShadowCastingSetting.Off,
+                Visible = false,
+                Position = box.GetCenter(),
+                Scale = box.Size * new Vector3(FillWidth, 1f, FillDepth),
+            };
+            AddChild(fill);
             RefreshLabel();
         }
 
@@ -51,6 +70,14 @@ namespace GameHub.Maze
             float pulse = open || progress <= 0f ? 0f : Mathf.Sin(GameTime.ScaledTime * PulseSpeed) * PulseAmplitude * progress;
             Color tint = open ? color : color.Lerp(Colors.White, progress * ChargeGlow);
             FogMaterial.AlbedoColor = UiTheme.Fade(tint, Mathf.Clamp(alpha + pulse, 0f, 1f));
+
+            bool filling = !open && progress > 0f;
+            fill.Visible = filling;
+            if (filling)
+            {
+                fillMaterial.SetShaderParameter("level", progress);
+                fillMaterial.SetShaderParameter("liquid_color", UiTheme.Fade(color, FillAlpha));
+            }
         }
 
         public void Setup(EmotionInfo emotion, PassageKind kind, bool usableFromHere)
@@ -90,6 +117,7 @@ namespace GameHub.Maze
 
         private void RefreshLabel()
         {
+
             string detail = hinted ? "Way out" : note ?? string.Empty;
             label.Text = open ? OpenCaption : caption;
             detailLabel.Text = detail;
