@@ -106,6 +106,7 @@
 - Survivor: the French Cleaver, Thrust and Arcane Nova can be cast again. Their names used words the speech model does not know. They are now Hachoir, Transpercer and Nova. Scythe and Leap became Coup de faux and Bondir, so "faut" and "bon" no longer cast them. Two French upgrade names changed for the same reason.
 - Survivor: a spell is cast only when its whole name is said in one breath, and once per utterance. Talk, a single word of a longer name, a locked spell or an upgrade name no longer casts a spell, and saying the same spell twice in a row always works. A spell said up to 0.35 s before it is ready is cast as soon as it is, and an earlier one shows its remaining cooldown with a sound.
 - Maze: the camera no longer sees through the walls.
+- Animals: the player starts centered in front of the stage.
 
 ### Changed
 
