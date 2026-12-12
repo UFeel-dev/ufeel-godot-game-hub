@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GameHub.Common;
 using GameHub.Speech;
@@ -52,6 +53,7 @@ namespace GameHub.EscapeRoom
         private int radioRun;
         private VoiceListener listener = null!;
         private bool started;
+        private ulong startTicks;
         private Toast hint = null!;
         private TitleCard endCard = null!;
 
@@ -140,6 +142,7 @@ namespace GameHub.EscapeRoom
         private void Begin()
         {
             started = true;
+            startTicks = Time.GetTicksMsec();
             UFeelAPI.SpeechToText.SetVocabulary(texts.Vocabulary);
             UFeelAPI.SpeechToText.SetEndpointer(new SpeechEndpointer(SpeechEndpointerMode.Fast, EndSilenceSeconds));
             UFeelAPI.SpeechToText.StartDetection();
@@ -317,7 +320,8 @@ namespace GameHub.EscapeRoom
                 return;
 
             GameSounds.Play(SoundCue.Win);
-            endCard.Show(texts.EndTitle, texts.EndSubtitle, UiTheme.Accent, fadeDuration);
+            ulong seconds = (Time.GetTicksMsec() - startTicks) / 1000;
+            endCard.Show(texts.EndTitle, FormattableString.Invariant($"{seconds / 60}:{seconds % 60:00}"), UiTheme.Accent, fadeDuration);
             await Wait.Seconds(fadeDuration);
             await Wait.Seconds(ReturnToHubDelay);
             if (IsInstanceValid(this))

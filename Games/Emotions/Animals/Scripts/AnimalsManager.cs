@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
@@ -100,21 +101,26 @@ namespace GameHub.Animals
             return animals;
         }
 
+        private string MatchedText()
+        {
+            return score == 1 ? "1 animal matched" : FormattableString.Invariant($"{score} animals matched");
+        }
+
         private async Task GameLoop()
         {
             for (int level = 1; level <= Animals.Length; level++)
             {
-                if (!await StartLevel(level) || !await PlayLevel())
+                if (!await StartLevel(level) || !await PlayLevel(level))
                     return;
 
                 if (remainingAnimals.Count > 0)
                 {
-                    await EndGame("Game over", "Back to the hub", UiTheme.Danger, SoundCue.Fail);
+                    await EndGame("Time's up", MatchedText(), UiTheme.Danger, SoundCue.Fail);
                     return;
                 }
             }
 
-            await EndGame("Congratulations", "You are a master of emotions!", UiTheme.Accent, SoundCue.Win);
+            await EndGame("You win", MatchedText(), UiTheme.Accent, SoundCue.Win);
         }
 
         private async Task<bool> Delay(float seconds)
@@ -129,7 +135,7 @@ namespace GameHub.Animals
             isLevelActive = false;
             hud.SetLevel(level);
             GameSounds.Play(SoundCue.Start);
-            hud.ShowCard("Level " + level.ToString(CultureInfo.InvariantCulture), $"{newAnimal.Type}  -  {newAnimal.EmotionLabel}", UiTheme.Accent);
+            hud.ShowCard("Level " + level.ToString(CultureInfo.InvariantCulture), $"Show {newAnimal.EmotionLabel.ToLowerInvariant()} to the {newAnimal.Type.ToString().ToLowerInvariant()}", UiTheme.Text);
             if (!await Delay(MessageDelay))
                 return false;
             hud.HideCard();
@@ -142,7 +148,7 @@ namespace GameHub.Animals
             return true;
         }
 
-        private async Task<bool> PlayLevel()
+        private async Task<bool> PlayLevel(int level)
         {
             SpawnNextAnimal();
 
@@ -154,7 +160,7 @@ namespace GameHub.Animals
                 if (remainingAnimals.Count == 0 && currentAnimal == null)
                 {
                     isLevelActive = false;
-                    hud.ShowCard("Level completed", string.Empty, UiTheme.Accent);
+                    hud.ShowCard($"Level {level} cleared", string.Empty, UiTheme.Accent);
                     if (!await Delay(LevelCompletedDelay))
                         return false;
                     hud.HideCard();

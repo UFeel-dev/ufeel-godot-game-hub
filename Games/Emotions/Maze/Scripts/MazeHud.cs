@@ -77,7 +77,7 @@ namespace GameHub.Maze
 
         public void ShowIntro(string heading, string detail)
         {
-            card.Show(heading, detail, UiTheme.Accent);
+            card.Show(heading, detail, UiTheme.Text);
             introRemaining = IntroSeconds;
         }
 

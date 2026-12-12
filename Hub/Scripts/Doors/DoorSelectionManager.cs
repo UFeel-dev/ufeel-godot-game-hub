@@ -14,7 +14,8 @@ namespace GameHub.Hub
         private const string RootTitle = "Rooms";
         private const string BackLabel = "Back";
         private const string InProgressCaption = "In progress";
-        private const string RoomSeparator = "  -  ";
+        private const string RoomSeparator = "      ";
+        private const float InProgressPlateAlpha = 0.4f;
 
         private static readonly Key[] DigitKeys = { Key.Key0, Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8, Key.Key9 };
         private static readonly Key[] KeypadKeys = { Key.Kp0, Key.Kp1, Key.Kp2, Key.Kp3, Key.Kp4, Key.Kp5, Key.Kp6, Key.Kp7, Key.Kp8, Key.Kp9 };
@@ -239,8 +240,11 @@ namespace GameHub.Hub
             entries.Clear();
             foreach (DoorIdentifier door in category.Doors)
             {
-                string caption = IsInProgress(door) ? InProgressCaption : string.Empty;
-                entries.Add(new MenuEntry(SplitName(door.DoorName).Room, door.Number.ToString(CultureInfo.InvariantCulture), caption));
+                bool inProgress = IsInProgress(door);
+                Color color = door.Controller.DoorColor;
+                Rgba plate = new(color.R, color.G, color.B, inProgress ? InProgressPlateAlpha : 1f);
+                string caption = inProgress ? InProgressCaption : string.Empty;
+                entries.Add(new MenuEntry(SplitName(door.DoorName).Room, door.Number.ToString(CultureInfo.InvariantCulture), caption, plate: plate));
             }
 
             entries.Add(new MenuEntry(BackLabel));
