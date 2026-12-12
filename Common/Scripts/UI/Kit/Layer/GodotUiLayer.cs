@@ -46,6 +46,8 @@ namespace GameHub.Common
             return new GodotUiTinted(image, rect, kit.Sprites, icon);
         }
 
+        public IUiDrawing Drawing(UiRect rect, IUiNode? parent = null) => new GodotUiDrawing(UiKit.NewRect("Drawing", Parent(Canvas, parent)), rect, kit);
+
         public IUiMenuList MenuList(UiRect rect, int visibleRows, float rowHeight, float labelSize)
         {
             Control area = UiKit.NewRect("List", Canvas);

@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using GameHub.Common;
 using Godot;
 using Matrix3x2 = System.Numerics.Matrix3x2;
 using Vector2 = System.Numerics.Vector2;
 
-namespace GameHub.Survivor
+namespace GameHub.Common
 {
-    public sealed class GodotSurvivorCanvas : SurvivorMeshCanvas, IDisposable
+    public sealed class GodotUiMeshCanvas : UiMeshCanvas, IDisposable
     {
         private readonly Rid parent;
         private readonly List<Rid> items = new();
@@ -17,7 +16,7 @@ namespace GameHub.Survivor
         private int used;
         private bool textItem;
 
-        public GodotSurvivorCanvas(CanvasItem owner, UiKit kit)
+        public GodotUiMeshCanvas(CanvasItem owner, UiKit kit)
         {
             parent = owner.GetCanvasItem();
             font = kit.Bold;

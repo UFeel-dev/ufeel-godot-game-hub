@@ -8,7 +8,7 @@ namespace GameHub.Survivor
     {
         private SurvivorWorld world = null!;
         private SurvivorGameManager game = null!;
-        private GodotSurvivorCanvas canvas = null!;
+        private GodotUiMeshCanvas canvas = null!;
         private Camera2D camera = null!;
 
         public override void _Ready()
@@ -19,7 +19,7 @@ namespace GameHub.Survivor
             camera = new Camera2D { Name = "Camera", PositionSmoothingEnabled = false };
             AddChild(camera);
             camera.MakeCurrent();
-            canvas = new GodotSurvivorCanvas(this, kit);
+            canvas = new GodotUiMeshCanvas(this, kit);
             world = new SurvivorWorld(audio, new GodotSurvivorInput(this));
             SurvivorLaunch launch = new(OS.GetCmdlineUserArgs(), OS.IsDebugBuild(), GameFlow.IsInHub)
             {

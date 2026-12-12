@@ -78,6 +78,7 @@
 - The hub welcome screen waits until the privacy screen, the startup check and the calibrations started from it are closed.
 - UFeel 2.2: an unplugged or busy camera is reopened without restarting the game. Eye-tracking calibrations from UFeel 2.0 no longer load, so players calibrate again.
 - UFeel carries its own D-Bus client, so Bluetooth heart rate needs no `libdbus` on the player's system, only BlueZ.
+- Shared screens can draw meshes through `IUiLayer.Drawing`. `UiMeshCanvas` and `UiTriangulation` moved from Survivor to `Shared/Common/UI/Layer`.
 
 ### Fixed
 
