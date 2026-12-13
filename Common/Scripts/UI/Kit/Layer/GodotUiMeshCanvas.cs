@@ -9,11 +9,16 @@ namespace GameHub.Common
 {
     public sealed class GodotUiMeshCanvas : UiMeshCanvas, IDisposable
     {
+        private const int BatchLife = 120;
+
         private readonly Rid parent;
         private readonly List<Rid> items = new();
+        private readonly Dictionary<UiMeshBatch, (ArrayMesh Mesh, int Frame)> batches = new();
+        private readonly List<UiMeshBatch> stale = new();
         private readonly CanvasItemMaterial premultiplied = new() { BlendMode = CanvasItemMaterial.BlendModeEnum.PremultAlpha };
         private readonly Font font;
         private int used;
+        private int frame;
         private bool textItem;
 
         public GodotUiMeshCanvas(CanvasItem owner, UiKit kit)
@@ -28,6 +33,10 @@ namespace GameHub.Common
                 RenderingServer.FreeRid(item);
 
             items.Clear();
+            foreach ((ArrayMesh mesh, int _) in batches.Values)
+                mesh.Dispose();
+
+            batches.Clear();
             premultiplied.Dispose();
         }
 
@@ -43,6 +52,43 @@ namespace GameHub.Common
                 RenderingServer.CanvasItemClear(items[i]);
 
             used = 0;
+            frame++;
+            foreach (KeyValuePair<UiMeshBatch, (ArrayMesh Mesh, int Frame)> entry in batches)
+            {
+                if (frame - entry.Value.Frame > BatchLife)
+                    stale.Add(entry.Key);
+            }
+
+            foreach (UiMeshBatch batch in stale)
+            {
+                batches[batch].Mesh.Dispose();
+                batches.Remove(batch);
+            }
+
+            stale.Clear();
+        }
+
+        protected override bool CanDrawBatch(Matrix3x2 transform, Rgba modulate) => true;
+
+        protected override void DrawBatch(UiMeshBatch batch, Matrix3x2 transform, Rgba modulate)
+        {
+            if (!batches.TryGetValue(batch, out (ArrayMesh Mesh, int Frame) entry))
+            {
+                Godot.Collections.Array arrays = new();
+                arrays.Resize((int)Godot.Mesh.ArrayType.Max);
+                arrays[(int)Godot.Mesh.ArrayType.Vertex] = MemoryMarshal.Cast<Vector2, Godot.Vector2>(batch.Vertices).ToArray();
+                arrays[(int)Godot.Mesh.ArrayType.Color] = MemoryMarshal.Cast<Rgba, Color>(batch.Shades).ToArray();
+                arrays[(int)Godot.Mesh.ArrayType.Index] = batch.Indices;
+                entry.Mesh = new ArrayMesh();
+                entry.Mesh.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arrays);
+            }
+
+            batches[batch] = (entry.Mesh, frame);
+            RenderingServer.CanvasItemAddMesh(
+                Item(false),
+                entry.Mesh.GetRid(),
+                new Transform2D(new Godot.Vector2(transform.M11, transform.M12), new Godot.Vector2(transform.M21, transform.M22), new Godot.Vector2(transform.M31, transform.M32)),
+                new Color(modulate.R * modulate.A, modulate.G * modulate.A, modulate.B * modulate.A, modulate.A));
         }
 
         protected override void Submit(ReadOnlySpan<Vector2> mesh, ReadOnlySpan<Rgba> shades, ReadOnlySpan<int> order)
