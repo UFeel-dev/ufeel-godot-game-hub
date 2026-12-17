@@ -16,7 +16,7 @@ namespace GameHub.RhythmGame
         [ExportGroup("Audio")]
         [Export] private AudioStream? ecgBeepClip;
 
-        private readonly Dictionary<RhythmSong, ChartSet> sets = new();
+        private readonly Dictionary<RhythmSong, ChartSet> sets = [];
 
         private PreviewPlayer preview = null!;
         private SessionContext context = null!;
@@ -388,8 +388,7 @@ namespace GameHub.RhythmGame
 
         private void UpdateResults()
         {
-            RhythmChoice choice = results?.Tick() ?? flatline.Screen?.Choice() ?? RhythmChoice.Continue;
-            switch (choice)
+            switch (results?.Tick() ?? flatline.Screen?.Choice() ?? RhythmChoice.Continue)
             {
                 case RhythmChoice.Retry:
                     Retry();

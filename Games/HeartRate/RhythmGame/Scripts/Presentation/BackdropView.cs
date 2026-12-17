@@ -44,7 +44,11 @@ namespace GameHub.RhythmGame
         public void Tick(float deltaTime, Color tint, float pulse, float flashIntensity)
         {
             bool monitor = Skin == RhythmSkin.Monitor;
-            targetDim = playing ? (monitor ? MonitorPlayDim : PlayDim) : (monitor ? MonitorMenuDim : MenuDim);
+            if (playing)
+                targetDim = monitor ? MonitorPlayDim : PlayDim;
+            else
+                targetDim = monitor ? MonitorMenuDim : MenuDim;
+
             float alpha = Mathf.MoveToward(dim.SelfModulate.A, targetDim, deltaTime * DimSpeed);
             dim.SelfModulate = UiTheme.Fade(UiTheme.Backdrop, alpha);
             vignette.SelfModulate = UiTheme.Fade(UiTheme.Backdrop.Lerp(tint, TintShare + (TintPulse * pulse)), VignetteAlpha);

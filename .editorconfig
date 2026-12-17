@@ -115,3 +115,4 @@ dotnet_diagnostic.CS8600.severity = none
 [Shared/**.cs]
 
 dotnet_diagnostic.CA2263.severity = none
+dotnet_style_prefer_collection_expression = never

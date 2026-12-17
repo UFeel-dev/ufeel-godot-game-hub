@@ -117,7 +117,6 @@ namespace GameHub.Maze
 
         private void RefreshLabel()
         {
-
             string detail = hinted ? "Way out" : note ?? string.Empty;
             label.Text = open ? OpenCaption : caption;
             detailLabel.Text = detail;

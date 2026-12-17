@@ -16,20 +16,20 @@ namespace GameHub.RhythmGame
         private const int NextSongAction = 3;
 
         private static readonly KeyHint[] Hints =
-        {
+        [
             new("Song", NextSongAction, HintKey.Tabs),
             new("Base / Scaling", 0, KeyHint.Up, KeyHint.Down),
             new("Adjust", 0, KeyHint.Left, KeyHint.Right),
             new("Play", PlayAction, HintKey.Confirm),
             new("Options", OptionsAction, HintKey.Of("O", PadBindings.Options)),
-        };
+        ];
 
         private readonly IReadOnlyList<RhythmSong> songs;
         private readonly SessionContext context;
         private readonly PreviewPlayer preview;
         private readonly Dictionary<RhythmSong, ChartSet> sets;
-        private readonly HashSet<RhythmSong> failed = new();
-        private readonly List<RhythmSongRow> items = new();
+        private readonly HashSet<RhythmSong> failed = [];
+        private readonly List<RhythmSongRow> items = [];
 
         private OnsetAnalyzer? analyzer;
         private RhythmSong? pending;
@@ -57,7 +57,7 @@ namespace GameHub.RhythmGame
 
         private RhythmSong? Current => selection < songs.Count ? songs[selection] : null;
 
-        private RhythmSong? Target => pending != null ? pending : Current;
+        private RhythmSong? Target => pending ?? Current;
 
         public void Enter()
         {
@@ -148,7 +148,7 @@ namespace GameHub.RhythmGame
             if (MenuKeys.Confirm())
                 return Confirm();
 
-            int direction = MenuKeys.Left(true) ? -1 : MenuKeys.Right(true) ? 1 : 0;
+            int direction = (MenuKeys.Right(true) ? 1 : 0) - (MenuKeys.Left(true) ? 1 : 0);
             if (direction == 0)
             {
                 adjustHold = 0f;

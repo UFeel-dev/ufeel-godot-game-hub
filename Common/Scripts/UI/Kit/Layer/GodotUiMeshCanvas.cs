@@ -78,7 +78,7 @@ namespace GameHub.Common
                 arrays.Resize((int)Godot.Mesh.ArrayType.Max);
                 arrays[(int)Godot.Mesh.ArrayType.Vertex] = MemoryMarshal.Cast<Vector2, Godot.Vector2>(batch.Vertices).ToArray();
                 arrays[(int)Godot.Mesh.ArrayType.Color] = MemoryMarshal.Cast<Rgba, Color>(batch.Shades).ToArray();
-                arrays[(int)Godot.Mesh.ArrayType.Index] = batch.Indices;
+                arrays[(int)Godot.Mesh.ArrayType.Index] = batch.Indices.ToArray();
                 entry.Mesh = new ArrayMesh();
                 entry.Mesh.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arrays);
             }
