@@ -1,4 +1,4 @@
-[gd_scene load_steps=55 format=3]
+[gd_scene load_steps=59 format=3]
 
 [ext_resource type="Script" path="res://Games/SpeechToText/EscapeRoom/Scripts/TextHalf.cs" id="1"]
 [ext_resource type="Material" path="res://Games/SpeechToText/EscapeRoom/Materials/Ground.tres" id="2"]
@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" path="res://ThirdParty/Gogo Casual Pack/Plant/Prefabs/Decoration_Plant_04_03.tscn" id="34"]
 [ext_resource type="Script" path="res://Games/SpeechToText/EscapeRoom/Scripts/SpeechManager.cs" id="35"]
 [ext_resource type="Script" path="res://Common/Scripts/Physics/MeshCollider.cs" id="36"]
+[ext_resource type="ArrayMesh" path="res://ThirdParty/Sofa/Meshes/Sofa_1.res" id="37"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.318, 0.404, 0.537, 1)
@@ -56,6 +57,15 @@ reflected_light_source = 1
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_4"]
 size = Vector2(10, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door0"]
+size = Vector3(2.11338, 10.24000, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door1"]
+size = Vector3(2.05338, 10.24000, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door2"]
+size = Vector3(1.83324, 6.66575, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5"]
 size = Vector3(15, 14, 2)
@@ -101,10 +111,13 @@ size = Vector3(11, 6, 0.3)
 
 [node name="EscapeRoom" type="Node3D"]
 
+[node name="Content" type="Node3D" parent="."]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -3.01800, 0.02400, -12.82400)
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_3")
 
-[node name="WindowHintLeft" type="Label3D" parent="."]
+[node name="WindowHintLeft" type="Label3D" parent="Content"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.51, 7.86, -51.61)
 offset = Vector2(-665.9916, 100.1029)
 text = "Les traces les plus discrètes ne se révèlent qu'à la lumière violette."
@@ -135,109 +148,142 @@ transform = Transform3D(10, 0, 0, 0, 1, 0, 0, 0, 10, 22, -0.1, -27.3)
 script = ExtResource("36")
 mesh = SubResource("PlaneMesh_4")
 
-[node name="Wall" type="Node3D" parent="."]
+[node name="Wall" type="Node3D" parent="Content"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.04029, 9.977606, -27.49063)
 
-[node name="Wall1" type="MeshInstance3D" parent="Wall"]
+[node name="Wall1" type="MeshInstance3D" parent="Content/Wall"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("4")
 transform = Transform3D(15, 0, 0, 0, 14, 0, 0, 0, 0.5, 8.459709, -2.977606, -24.50937)
 
-[node name="Body" type="StaticBody3D" parent="Wall/Wall1"]
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall1"]
 
-[node name="Shape" type="CollisionShape3D" parent="Wall/Wall1/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall1/Body"]
 transform = Transform3D(0.06666667, 0, 0, 0, 0.07142857, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_5")
 
-[node name="Wall1_3" type="MeshInstance3D" parent="Wall/Wall1"]
+[node name="Wall1_3" type="MeshInstance3D" parent="Content/Wall/Wall1"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("4")
 transform = Transform3D(0.6666667, 0, 0, 0, 0.2857143, 0, 0, 0, 1, -0.8333334, -0.355, 0)
 
-[node name="Body" type="StaticBody3D" parent="Wall/Wall1/Wall1_3"]
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall1/Wall1_3"]
 
-[node name="Shape" type="CollisionShape3D" parent="Wall/Wall1/Wall1_3/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall1/Wall1_3/Body"]
 transform = Transform3D(0.1, 0, 0, 0, 0.25, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_6")
 
-[node name="Wall1_4" type="MeshInstance3D" parent="Wall/Wall1"]
+[node name="Wall1_4" type="MeshInstance3D" parent="Content/Wall/Wall1"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("4")
-transform = Transform3D(0.7333333, 0, 0, 0, 0.2857143, 0, 0, 0, 1, -0.8593334, 0.3564285, 0)
+transform = Transform3D(0.6666667, 0, 0, 0, 0.2857143, 0, 0, 0, 1, -0.8333334, 0.3564285, 0)
 
-[node name="Body" type="StaticBody3D" parent="Wall/Wall1/Wall1_4"]
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall1/Wall1_4"]
 
-[node name="Shape" type="CollisionShape3D" parent="Wall/Wall1/Wall1_4/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall1/Wall1_4/Body"]
 transform = Transform3D(0.09090909, 0, 0, 0, 0.25, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_7")
 
-[node name="Wall1_2" type="MeshInstance3D" parent="Wall/Wall1"]
+[node name="Wall1_2" type="MeshInstance3D" parent="Content/Wall/Wall1"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("4")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.666, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6666667, 0, 0)
 
-[node name="Body" type="StaticBody3D" parent="Wall/Wall1/Wall1_2"]
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall1/Wall1_2"]
 
-[node name="Shape" type="CollisionShape3D" parent="Wall/Wall1/Wall1_2/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall1/Wall1_2/Body"]
 transform = Transform3D(0.06666667, 0, 0, 0, 0.07142857, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_5")
 
-[node name="Wall2" type="MeshInstance3D" parent="Wall"]
+[node name="Wall2" type="MeshInstance3D" parent="Content/Wall"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("4")
 transform = Transform3D(0.5, 0, 0, 0, 14, 0, 0, 0, 40, 15.70971, -2.977606, -4.509373)
 
-[node name="Body" type="StaticBody3D" parent="Wall/Wall2"]
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall2"]
 
-[node name="Shape" type="CollisionShape3D" parent="Wall/Wall2/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall2/Body"]
 transform = Transform3D(2, 0, 0, 0, 0.07142857, 0, 0, 0, 0.025, 0, 0, 0)
 shape = SubResource("BoxShape3D_8")
 
-[node name="Wall3" type="MeshInstance3D" parent="Wall"]
+[node name="Wall3" type="MeshInstance3D" parent="Content/Wall"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("4")
 transform = Transform3D(0.5, 0, 0, 0, 14, 0, 0, 0, 40, -23.79029, -2.977606, -4.509373)
 
-[node name="Body" type="StaticBody3D" parent="Wall/Wall3"]
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall3"]
 
-[node name="Shape" type="CollisionShape3D" parent="Wall/Wall3/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall3/Body"]
 transform = Transform3D(2, 0, 0, 0, 0.07142857, 0, 0, 0, 0.025, 0, 0, 0)
 shape = SubResource("BoxShape3D_8")
 
-[node name="Wall4" type="MeshInstance3D" parent="Wall"]
+[node name="Wall4" type="MeshInstance3D" parent="Content/Wall"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("4")
 transform = Transform3D(7, 0, 0, 0, 14, 0, 0, 0, 0.5, -20.54029, -2.977606, 15.53063)
 
-[node name="Body" type="StaticBody3D" parent="Wall/Wall4"]
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4"]
 
-[node name="Shape" type="CollisionShape3D" parent="Wall/Wall4/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall4/Body"]
 transform = Transform3D(0.1428571, 0, 0, 0, 0.07142857, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_9")
 
-[node name="Wall4_2" type="MeshInstance3D" parent="Wall/Wall4"]
+[node name="Wall4_2" type="MeshInstance3D" parent="Content/Wall/Wall4"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("4")
 transform = Transform3D(0.8571428, 0, 0, 0, 0.2714286, 0, 0, 0, 1, 0.9285713, 0.3642857, 0)
 
-[node name="Body" type="StaticBody3D" parent="Wall/Wall4/Wall4_2"]
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4/Wall4_2"]
 
-[node name="Shape" type="CollisionShape3D" parent="Wall/Wall4/Wall4_2/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall4/Wall4_2/Body"]
 transform = Transform3D(0.1666667, 0, 0, 0, 0.2631579, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_10")
 
-[node name="Wall4_3" type="MeshInstance3D" parent="Wall/Wall4"]
+[node name="Wall4_3" type="MeshInstance3D" parent="Content/Wall/Wall4"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("4")
 transform = Transform3D(3.857143, 0, 0, 0, 1, 0, 0, 0, 1, 3.285714, 0, 0)
 
-[node name="Body" type="StaticBody3D" parent="Wall/Wall4/Wall4_3"]
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4/Wall4_3"]
 
-[node name="Shape" type="CollisionShape3D" parent="Wall/Wall4/Wall4_3/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall4/Wall4_3/Body"]
 transform = Transform3D(0.03703704, 0, 0, 0, 0.07142857, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_11")
 
-[node name="WindowHint" type="Label3D" parent="."]
+[node name="DoorWallLeft" type="MeshInstance3D" parent="Content/Wall/Wall4"]
+mesh = ExtResource("3")
+surface_material_override/0 = ExtResource("4")
+transform = Transform3D(0.3019116, 0, 0, 0, 0.7314286, 0, 0, 0, 1, 0.6509558, -0.1371429, 0)
+
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4/DoorWallLeft"]
+
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall4/DoorWallLeft/Body"]
+transform = Transform3D(0.4731754, 0, 0, 0, 0.0976563, 0, 0, 0, 2, 0, 0, 0)
+shape = SubResource("BoxShape3D_door0")
+
+[node name="DoorWallRight" type="MeshInstance3D" parent="Content/Wall/Wall4"]
+mesh = ExtResource("3")
+surface_material_override/0 = ExtResource("4")
+transform = Transform3D(0.2933402, 0, 0, 0, 0.7314286, 0, 0, 0, 1, 1.2104728, -0.1371429, 0)
+
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4/DoorWallRight"]
+
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall4/DoorWallRight/Body"]
+transform = Transform3D(0.4870016, 0, 0, 0, 0.0976563, 0, 0, 0, 2, 0, 0, 0)
+shape = SubResource("BoxShape3D_door1")
+
+[node name="DoorWallTop" type="MeshInstance3D" parent="Content/Wall/Wall4"]
+mesh = ExtResource("3")
+surface_material_override/0 = ExtResource("4")
+transform = Transform3D(0.2618911, 0, 0, 0, 0.4761247, 0, 0, 0, 1, 0.9328571, -0.0094909, 0)
+
+[node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4/DoorWallTop"]
+
+[node name="Shape" type="CollisionShape3D" parent="Content/Wall/Wall4/DoorWallTop/Body"]
+transform = Transform3D(0.5454831, 0, 0, 0, 0.1500207, 0, 0, 0, 2, 0, 0, 0)
+shape = SubResource("BoxShape3D_door2")
+
+[node name="WindowHint" type="Label3D" parent="Content"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.16, 7.86, -51.61)
 offset = Vector2(-665.9916, 100.1029)
 text = "Les traces les plus discrètes ne se révèlent qu'à la lumière violette."
@@ -250,50 +296,50 @@ vertical_alignment = 0
 horizontal_alignment = 0
 modulate = Color(1, 1, 1, 0)
 
-[node name="WindowOutside" type="MeshInstance3D" parent="."]
+[node name="WindowOutside" type="MeshInstance3D" parent="Content"]
 mesh = SubResource("QuadMesh_12")
 surface_material_override/0 = ExtResource("5")
 transform = Transform3D(10, 0, 0, 0, -6, 0, 0, 0, -5, 14.98, 6.98, -52.045)
 
-[node name="Body" type="StaticBody3D" parent="WindowOutside"]
+[node name="Body" type="StaticBody3D" parent="Content/WindowOutside"]
 
-[node name="MeshShape" type="CollisionShape3D" parent="WindowOutside/Body"]
+[node name="MeshShape" type="CollisionShape3D" parent="Content/WindowOutside/Body"]
 script = ExtResource("36")
 mesh = SubResource("QuadMesh_12")
 
-[node name="RoomLight" type="SpotLight3D" parent="."]
+[node name="RoomLight" type="SpotLight3D" parent="Content"]
 light_color = Color(1, 0.9490196, 0.8, 1)
-light_energy = 100
-spot_range = 200
+light_energy = 36
+spot_range = 120
 spot_attenuation = 2.0
 spot_angle = 89.5
 visible = false
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 12.85, 11.493, -31.08)
 
-[node name="RoomLightRoof" type="OmniLight3D" parent="RoomLight"]
+[node name="RoomLightRoof" type="OmniLight3D" parent="Content/RoomLight"]
 light_color = Color(0.5283019, 0.436196, 0.1669633, 1)
-light_energy = 10
-omni_range = 1
+light_energy = 3.6
+omni_range = 0.6
 omni_attenuation = 2.0
 visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.47)
 
-[node name="RadioHint" type="Label3D" parent="."]
-transform = Transform3D(-0.01745257, 0, 0.9998477, 0, 1, 0, -0.9998477, 0, -0.01745257, -4.11, 4.43, -37.38)
-offset = Vector2(-533.3333, 83.41909)
+[node name="RadioHint" type="Label3D" parent="Content"]
+transform = Transform3D(-0.01745257, 0, 0.9998477, 0, 1, 0, -0.9998477, 0, -0.01745257, -4.11, 3.9, -31.26)
+offset = Vector2(0, 0)
 text = "Faites-la taire"
 font_size = 64
 pixel_size = 0.01875
 width = 440.6039
 autowrap_mode = 3
 outline_size = 0
-vertical_alignment = 0
-horizontal_alignment = 0
+vertical_alignment = 2
+horizontal_alignment = 1
 modulate = Color(1, 1, 1, 1)
 visible = false
 process_mode = 4
 
-[node name="WindowHintRight" type="Label3D" parent="."]
+[node name="WindowHintRight" type="Label3D" parent="Content"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.01, 7.86, -51.61)
 offset = Vector2(-665.9916, 100.1029)
 text = "Les traces les plus discrètes ne se révèlent qu'à la lumière violette."
@@ -311,7 +357,7 @@ script = ExtResource("1")
 splitX = -6.16
 keepRight = true
 
-[node name="WindowsShutters" type="Node3D" parent="." node_paths=PackedStringArray("leftShutter", "rightShutter", "leftShutterText", "rightShutterText")]
+[node name="WindowsShutters" type="Node3D" parent="Content" node_paths=PackedStringArray("leftShutter", "rightShutter", "leftShutterText", "rightShutterText")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.35, 6.582, -47.52505)
 script = ExtResource("6")
 leftShutter = NodePath("ShutterLeft")
@@ -319,61 +365,61 @@ rightShutter = NodePath("ShutterRight")
 leftShutterText = NodePath("../WindowHintLeft")
 rightShutterText = NodePath("../WindowHintRight")
 
-[node name="Audio" type="AudioStreamPlayer3D" parent="WindowsShutters"]
+[node name="Audio" type="AudioStreamPlayer3D" parent="Content/WindowsShutters"]
 stream = ExtResource("7")
 volume_db = -3.609121
 autoplay = true
 bus = &"Effects"
 max_distance = 500
-unit_size = 3.463211
+unit_size = 2.0779
 
-[node name="ShutterRight" type="MeshInstance3D" parent="WindowsShutters"]
+[node name="ShutterRight" type="MeshInstance3D" parent="Content/WindowsShutters"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("8")
 transform = Transform3D(5, 0, 0, 0, 6, 0, 0, 0, 0.05, 7, 0.3980002, -4.224953)
 
-[node name="Body" type="StaticBody3D" parent="WindowsShutters/ShutterRight"]
+[node name="Body" type="StaticBody3D" parent="Content/WindowsShutters/ShutterRight"]
 
-[node name="Shape" type="CollisionShape3D" parent="WindowsShutters/ShutterRight/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/WindowsShutters/ShutterRight/Body"]
 transform = Transform3D(0.2, 0, 0, 0, 0.1666667, 0, 0, 0, 20, 0, 0, 0)
 shape = SubResource("BoxShape3D_13")
 
-[node name="ShutterLeft" type="MeshInstance3D" parent="WindowsShutters"]
+[node name="ShutterLeft" type="MeshInstance3D" parent="Content/WindowsShutters"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("8")
 transform = Transform3D(5, 0, 0, 0, 6, 0, 0, 0, 0.05, -7.5, 0.3980002, -4.224953)
 
-[node name="Body" type="StaticBody3D" parent="WindowsShutters/ShutterLeft"]
+[node name="Body" type="StaticBody3D" parent="Content/WindowsShutters/ShutterLeft"]
 
-[node name="Shape" type="CollisionShape3D" parent="WindowsShutters/ShutterLeft/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/WindowsShutters/ShutterLeft/Body"]
 transform = Transform3D(0.2, 0, 0, 0, 0.1666667, 0, 0, 0, 20, 0, 0, 0)
 shape = SubResource("BoxShape3D_13")
 
-[node name="Floor" type="MeshInstance3D" parent="."]
+[node name="Floor" type="MeshInstance3D" parent="Content"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("9")
 transform = Transform3D(40, 0, 0, 0, 0.5, 0, 0, 0, 40, 15, -0.29, -32)
 
-[node name="Body" type="StaticBody3D" parent="Floor"]
+[node name="Body" type="StaticBody3D" parent="Content/Floor"]
 
-[node name="Shape" type="CollisionShape3D" parent="Floor/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Floor/Body"]
 transform = Transform3D(0.025, 0, 0, 0, 2, 0, 0, 0, 0.025, 0, 0, 0)
 shape = SubResource("BoxShape3D_14")
 
-[node name="Ceiling" type="MeshInstance3D" parent="."]
+[node name="Ceiling" type="MeshInstance3D" parent="Content"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("4")
 transform = Transform3D(42, 0, 0, 0, 0.5, 0, 0, 0, 42, 15.35, 13.93, -32)
 
-[node name="Body" type="StaticBody3D" parent="Ceiling"]
+[node name="Body" type="StaticBody3D" parent="Content/Ceiling"]
 
-[node name="Shape" type="CollisionShape3D" parent="Ceiling/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Ceiling/Body"]
 transform = Transform3D(0.02380952, 0, 0, 0, 2, 0, 0, 0, 0.02380952, 0, 0, 0)
 shape = SubResource("BoxShape3D_15")
 
-[node name="SpeechManager" type="Node" parent="." node_paths=PackedStringArray("doorController", "windowController", "radioAudio", "windAudio", "tvAudio", "roomLight", "dummyLight", "blueLight", "tvRenderer", "radioHintText", "windowHintText", "windowHintTextLeft", "windowHintTextRight", "tvHintText", "bookHintText")]
+[node name="SpeechManager" type="Node" parent="Content" node_paths=PackedStringArray("doorController", "windowController", "radioAudio", "windAudio", "tvAudio", "roomLight", "dummyLight", "blueLight", "tvRenderer", "radioHintText", "windowHintText", "windowHintTextLeft", "windowHintTextRight", "tvHintText", "bookHintText", "stepAnchors")]
 script = ExtResource("35")
-doorController = NodePath("../DoorRotation")
+doorController = NodePath("../../DoorRotation")
 windowController = NodePath("../WindowsShutters")
 radioAudio = NodePath("../Radio/Audio")
 windAudio = NodePath("../WindowsShutters/Audio")
@@ -388,49 +434,39 @@ windowHintTextLeft = NodePath("../WindowHintLeft")
 windowHintTextRight = NodePath("../WindowHintRight")
 tvHintText = NodePath("../Tv/TvHint")
 bookHintText = NodePath("../BookTable/Books/BookHint")
+stepAnchors = [NodePath("../Decoration_Light_FanLamp_01"), NodePath("../Radio"), NodePath("../WindowOutside"), NodePath("../BookTable/TableLamp"), NodePath("../Tv"), NodePath("../../DoorRotation")]
 
-[node name="Plant" type="Node3D" parent="."]
+[node name="Plant" type="Node3D" parent="Content"]
 transform = Transform3D(11, 0, 0, 0, 10, 0, 0, 0, 11, 32.11, -0.03999996, -48.1)
 
-[node name="Body" type="StaticBody3D" parent="Plant"]
+[node name="Body" type="StaticBody3D" parent="Content/Plant"]
 
-[node name="Shape" type="CollisionShape3D" parent="Plant/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Plant/Body"]
 transform = Transform3D(0.09090909, 0, 0, 0, 0.1, 0, 0, 0, 0.09090909, -1.825392e-07, 0.09601011, -2.272427e-07)
 shape = SubResource("BoxShape3D_16")
 
-[node name="DoorRotation" type="Node3D" parent="." node_paths=PackedStringArray("pivot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.37, 4.97, -22.08)
+[node name="DoorRotation" type="Node3D" parent="." node_paths=PackedStringArray("leaf")]
+transform = Transform3D(0.186, 0, 0, 0, 0.186, 0, 0, 0, 0.186, -0.49476, 0.93186, -21.88232)
 script = ExtResource("10")
-pivot = NodePath(".")
+leaf = NodePath("Door_01/Door_01/Door_Interactable")
 
-[node name="Door" type="MeshInstance3D" parent="DoorRotation"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("8")
-transform = Transform3D(6.1, 0, 0, 0, 10.3, 0, 0, 0, 0.5, 2.64, 0.14, 26.77)
-
-[node name="Body" type="StaticBody3D" parent="DoorRotation/Door"]
-
-[node name="Shape" type="CollisionShape3D" parent="DoorRotation/Door/Body"]
-transform = Transform3D(0.1639344, 0, 0, 0, 0.09708738, 0, 0, 0, 2, 0, 0, 0)
-shape = SubResource("BoxShape3D_17")
-
-[node name="Tv" type="MeshInstance3D" parent="."]
+[node name="Tv" type="MeshInstance3D" parent="Content"]
 mesh = ExtResource("3")
 surface_material_override/0 = ExtResource("11")
 transform = Transform3D(0, 0, -0.3, 0, 6, 0, 11, 0, 0, 34.33, 5.6, -31.42)
 
-[node name="Body" type="StaticBody3D" parent="Tv"]
+[node name="Body" type="StaticBody3D" parent="Content/Tv"]
 
-[node name="Shape" type="CollisionShape3D" parent="Tv/Body"]
+[node name="Shape" type="CollisionShape3D" parent="Content/Tv/Body"]
 transform = Transform3D(0.09090909, 0, 0, 0, 0.1666667, 0, 0, 0, 3.333333, 0, 0, 0)
 shape = SubResource("BoxShape3D_18")
 
-[node name="Audio" type="AudioStreamPlayer" parent="Tv"]
+[node name="Audio" type="AudioStreamPlayer" parent="Content/Tv"]
 stream = ExtResource("12")
 volume_db = -16.47817
 bus = &"Effects"
 
-[node name="TvHint" type="Label3D" parent="Tv"]
+[node name="TvHint" type="Label3D" parent="Content/Tv"]
 transform = Transform3D(0.0909091, 0, 0, 0, 0.1666667, 0, 0, 0, 3.333333, 0.5472717, 0.126667, 0.5999978)
 offset = Vector2(-533.3333, 83.41909)
 text = "Les mots justes ouvrent les portes"
@@ -443,33 +479,33 @@ vertical_alignment = 0
 horizontal_alignment = 0
 modulate = Color(0.6784314, 0.6235294, 0.6235294, 0)
 
-[node name="BookTable" parent="." instance=ExtResource("13")]
+[node name="BookTable" parent="Content" instance=ExtResource("13")]
 transform = Transform3D(0, 0, -1.5, 0, 0.75, 0, 1.5, 0, 0, 30.18, -0.04209322, -17.11)
 
-[node name="Mesh" parent="BookTable"]
+[node name="Mesh" parent="Content/BookTable"]
 surface_material_override/0 = ExtResource("14")
 
-[node name="Books" parent="BookTable" instance=ExtResource("15")]
+[node name="Books" parent="Content/BookTable" instance=ExtResource("15")]
 transform = Transform3D(0, 0, 1, 0, 2, 0, -1, 0, 0, -0.3550005, 1.033454, -0.3283336)
 
-[node name="Mesh" parent="BookTable/Books"]
+[node name="Mesh" parent="Content/BookTable/Books"]
 surface_material_override/0 = ExtResource("16")
 surface_material_override/1 = ExtResource("16")
 
-[node name="Books_29" parent="BookTable/Books" instance=ExtResource("17")]
+[node name="Books_29" parent="Content/BookTable/Books" instance=ExtResource("17")]
 transform = Transform3D(0, 0, -1.166666, 0, 1.166667, 0, 1.166666, 0, 0, -0.1650004, 0, 0.6800001)
 
-[node name="Mesh" parent="BookTable/Books/Books_29"]
+[node name="Mesh" parent="Content/BookTable/Books/Books_29"]
 surface_material_override/0 = ExtResource("16")
 surface_material_override/1 = ExtResource("16")
 
-[node name="OpennedBook" parent="BookTable/Books" instance=ExtResource("18")]
+[node name="OpennedBook" parent="Content/BookTable/Books" instance=ExtResource("18")]
 transform = Transform3D(-0.5833333, 0, -1.010363, 0, 1.166667, 0, 1.010363, 0, -0.5833333, -0.6168335, 0, 0.2923335)
 
-[node name="Mesh" parent="BookTable/Books/OpennedBook"]
+[node name="Mesh" parent="Content/BookTable/Books/OpennedBook"]
 surface_material_override/0 = ExtResource("16")
 
-[node name="BookHint" type="Label3D" parent="BookTable/Books"]
+[node name="BookHint" type="Label3D" parent="Content/BookTable/Books"]
 transform = Transform3D(-0.08333332, 0.1443375, 0, 0, 0, 0.1666667, 0.1443375, 0.08333333, 0, -1.765011, 0.05195522, 1.423333)
 offset = Vector2(-1280, 240.0872)
 text = "Ecran"
@@ -482,85 +518,91 @@ vertical_alignment = 0
 horizontal_alignment = 0
 modulate = Color(0.8304989, 0.1745283, 1, 0)
 
-[node name="TableLamp" parent="BookTable" instance=ExtResource("19")]
+[node name="TableLamp" parent="Content/BookTable" instance=ExtResource("19")]
 transform = Transform3D(0.6666667, 0, 0, 0, 1.333333, 0, 0, 0, 0.6666666, 0.1877588, 1.033454, 0.3913333)
 
-[node name="BlueLightLamp" type="OmniLight3D" parent="BookTable"]
+[node name="BlueLightLamp" type="OmniLight3D" parent="Content/BookTable"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08466625, 1.419031, 0.392)
 light_color = Color(0, 0.14352083, 1, 1)
-light_energy = 5
-omni_range = 10
+light_energy = 1.8
+omni_range = 6
 omni_attenuation = 2.0
 visible = false
 
-[node name="Radio" parent="." instance=ExtResource("20")]
+[node name="Radio" parent="Content" instance=ExtResource("20")]
 transform = Transform3D(0, 0, -6, 0, 4.6, 0, 4, 0, 0, -2.84, 2.09, -31.26)
 
-[node name="Mesh" parent="Radio"]
+[node name="Mesh" parent="Content/Radio"]
 surface_material_override/0 = ExtResource("21")
 
-[node name="Audio" type="AudioStreamPlayer" parent="Radio"]
+[node name="Audio" type="AudioStreamPlayer" parent="Content/Radio"]
 stream = ExtResource("22")
 volume_db = -9.118639
 bus = &"Effects"
 
-[node name="RadioTable" parent="." instance=ExtResource("23")]
+[node name="RadioTable" parent="Content" instance=ExtResource("23")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2.5, -2.85, -0.0469979, -31.21)
 
-[node name="Mesh" parent="RadioTable"]
+[node name="Mesh" parent="Content/RadioTable"]
 surface_material_override/0 = ExtResource("24")
 
-[node name="Clock" parent="." instance=ExtResource("25")]
+[node name="Clock" parent="Content" instance=ExtResource("25")]
 transform = Transform3D(0, 0, -7, 0, 7, 0, 7, 0, 0, -4.32, 9.48, -45.37)
 
-[node name="MinuteHand" parent="Clock/Arrow"]
+[node name="MinuteHand" parent="Content/Clock/Arrow"]
 surface_material_override/0 = ExtResource("26")
 
-[node name="HourHand" parent="Clock/Arrow"]
+[node name="HourHand" parent="Content/Clock/Arrow"]
 surface_material_override/0 = ExtResource("26")
 
-[node name="Nail" parent="Clock/Arrow"]
+[node name="Nail" parent="Content/Clock/Arrow"]
 surface_material_override/0 = ExtResource("26")
 
-[node name="SecondHand" parent="Clock/Arrow"]
+[node name="SecondHand" parent="Content/Clock/Arrow"]
 surface_material_override/0 = ExtResource("26")
 
-[node name="Face" parent="Clock"]
+[node name="Face" parent="Content/Clock"]
 surface_material_override/0 = ExtResource("26")
 
-[node name="Decoration_Light_FanLamp_01" parent="." instance=ExtResource("27")]
+[node name="Decoration_Light_FanLamp_01" parent="Content" instance=ExtResource("27")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 12.9, 13.68, -31.08)
 
-[node name="Sofa" parent="." instance=ExtResource("28")]
+[node name="Sofa" parent="Content" instance=ExtResource("28")]
 transform = Transform3D(0, 0, 3, 0, 3, 0, -3, 0, 0, 22.96, -0.03112711, -29.12)
 
-[node name="Mesh" parent="Sofa"]
+[node name="Mesh" parent="Content/Sofa"]
 surface_material_override/0 = ExtResource("29")
 surface_material_override/1 = ExtResource("5")
 surface_material_override/2 = ExtResource("5")
 
-[node name="Decoration_Vase_07_02" type="MeshInstance3D" parent="."]
+[node name="Decoration_Vase_07_02" type="MeshInstance3D" parent="Content"]
 transform = Transform3D(-10, 0, 0, 0, 10, 0, 0, 0, -10, 32.13, -0.07, -48.35)
 mesh = ExtResource("30")
 material_override = ExtResource("31")
 
-[node name="LightWall" parent="." instance=ExtResource("32")]
+[node name="LightWall" parent="Content" instance=ExtResource("32")]
 transform = Transform3D(0, 0, 5, 0, 5, 0, -5, 0, 0, 34.5, 9.94714, -40)
 
-[node name="Decoration_Light_WallLamp_02_01 (1)" parent="LightWall" instance=ExtResource("32")]
+[node name="Decoration_Light_WallLamp_02_01 (1)" parent="Content/LightWall" instance=ExtResource("32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, 0.01)
 
 [node name="Door_01" parent="DoorRotation" instance=ExtResource("33")]
-transform = Transform3D(6.8, 0, 0, 0, 4.6, 0, 0, 0, 5, 2.66, -5.01, 10.19)
+transform = Transform3D(6.7018, 0, 0, 0, 5.1530, 0, 0, 0, 5, 2.66, -5.01, 10.19)
 
-[node name="Decoration_Plant_04_03" parent="Plant" instance=ExtResource("34")]
+[node name="Decoration_Plant_04_03" parent="Content/Plant" instance=ExtResource("34")]
 transform = Transform3D(0.4545454, 0, 0, 0, 0.5, 0, 0, 0, 0.4545454, 0.00401758, 0.166, -0.025)
 
-[editable path="BookTable"]
-[editable path="BookTable/Books"]
-[editable path="BookTable/Books/Books_29"]
-[editable path="BookTable/Books/OpennedBook"]
-[editable path="Radio"]
-[editable path="RadioTable"]
-[editable path="Clock"]
-[editable path="Sofa"]
+[node name="Body" type="StaticBody3D" parent="Content/Sofa/Mesh"]
+
+[node name="MeshShape" type="CollisionShape3D" parent="Content/Sofa/Mesh/Body"]
+script = ExtResource("36")
+mesh = ExtResource("37")
+
+[editable path="Content/BookTable"]
+[editable path="Content/BookTable/Books"]
+[editable path="Content/BookTable/Books/Books_29"]
+[editable path="Content/BookTable/Books/OpennedBook"]
+[editable path="Content/Radio"]
+[editable path="Content/RadioTable"]
+[editable path="Content/Clock"]
+[editable path="Content/Sofa"]

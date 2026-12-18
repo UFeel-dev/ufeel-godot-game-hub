@@ -174,7 +174,7 @@ transform = Transform3D(1000, 0, 0, 0, 0.125, 0, 0, 0, 0.0006944444, 0, 0, 0)
 shape = SubResource("BoxShape3D_7")
 
 [node name="SpawnPoint" type="Node3D" parent="."]
-transform = Transform3D(0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, 0.7071068, 0, 0.485, -26.36)
+transform = Transform3D(0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, 0.7071068, -0.08, 0.485, -26.42)
 
 [node name="Stage" parent="." instance=ExtResource("6")]
 transform = Transform3D(0.5, 0, 0, 0, 0.4999238, 0.008726225, 0, -0.008726225, 0.4999238, -0.08, 0, -26.4)

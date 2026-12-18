@@ -7,6 +7,7 @@ namespace GameHub.RhythmGame
 {
     public sealed class OffsetCalibrationController
     {
+        private const int Taps = 16;
         private const double Interval = 0.5;
         private const double LeadIn = 1.0;
         private const double MaxError = 0.2;
@@ -32,8 +33,9 @@ namespace GameHub.RhythmGame
         private readonly SessionContext context;
         private readonly AudioStreamPlayer metronome;
         private readonly LaneInput input = new();
-        private readonly List<double> offsets = new(StageView.OffsetCalibrationTaps);
+        private readonly List<double> offsets = new(Taps);
 
+        private RhythmCalibration? view;
         private double start;
         private int result;
         private bool done;
@@ -46,12 +48,11 @@ namespace GameHub.RhythmGame
             metronome.Stream = ToneFactory.CreateMetronome(Interval);
         }
 
-        private OffsetCalibrationView View => context.Stage.OffsetCalibration;
+        private RhythmCalibration View => view!;
 
         public void Enter()
         {
-            View.SetVisible(true);
-            context.Stage.ShowScrim(true);
+            view = new RhythmCalibration(context.Stage.Layers, Taps, (float)MaxError);
             PointerInput.ShowCursor(true);
             input.Reload();
             Restart();
@@ -61,8 +62,8 @@ namespace GameHub.RhythmGame
         {
             isStartPending = false;
             metronome.Stop();
-            View.SetVisible(false);
-            context.Stage.ShowScrim(false);
+            view?.Close();
+            view = null;
         }
 
         public Navigation Tick()
@@ -70,6 +71,7 @@ namespace GameHub.RhythmGame
             StartClicks();
             double beat = (AudioClock.Now - start) / Interval;
             View.SetBeat(beat < 0d ? 0f : Mathf.Exp(-(float)(beat - Math.Floor(beat)) * PulseDecay));
+            View.Tick();
 
             int clicked = context.Stage.KeyBar.Clicked(context.Mouse);
             if (clicked == CancelAction || (done ? MenuKeys.Back() : MenuKeys.Pause()))
@@ -111,8 +113,7 @@ namespace GameHub.RhythmGame
             isStartPending = true;
             offsets.Clear();
             done = false;
-            View.SetProgress(0);
-            View.SetResult(string.Empty);
+            View.Restart();
             context.Stage.KeyBar.Set(TapHints);
         }
 
@@ -134,15 +135,15 @@ namespace GameHub.RhythmGame
                 return;
 
             offsets.Add(error);
-            View.SetProgress(offsets.Count);
-            if (offsets.Count < StageView.OffsetCalibrationTaps)
+            View.AddTap(error);
+            if (offsets.Count < Taps)
                 return;
 
             offsets.Sort();
             result = (int)Math.Round(offsets[offsets.Count / 2] * 1000d);
             done = true;
             metronome.Stop();
-            View.SetResult(FormattableString.Invariant($"{result:+0;-0;0} ms"));
+            View.ShowResult(result);
             context.Stage.KeyBar.Set(DoneHints);
         }
     }

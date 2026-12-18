@@ -31,7 +31,7 @@ InProgress = true
 [sub_resource type="Resource" id="Door_18"]
 script = ExtResource("2")
 DoorIndex = 18
-DoorName = "Eye Tracking - Car"
+DoorName = "Eye tracking - Car"
 TargetScene = "res://Games/EyeTracking/Car/Scenes/Car.tscn"
 DoorColor = Color(0.3003738, 0.6508866, 0.8490566, 1)
 LightColor = Color(0.35, 0.75, 1, 1)
@@ -39,7 +39,7 @@ LightColor = Color(0.35, 0.75, 1, 1)
 [sub_resource type="Resource" id="Door_19"]
 script = ExtResource("2")
 DoorIndex = 19
-DoorName = "Eye Tracking - Runner"
+DoorName = "Eye tracking - Runner"
 TargetScene = "res://Games/EyeTracking/Runner/Scenes/Runner.tscn"
 DoorColor = Color(0, 0.5490196, 1, 1)
 LightColor = Color(0.35, 0.75, 1, 1)
@@ -48,7 +48,7 @@ InProgress = true
 [sub_resource type="Resource" id="Door_27"]
 script = ExtResource("2")
 DoorIndex = 27
-DoorName = "Speech To Text - Escape Room"
+DoorName = "Speech to text - Escape Room"
 TargetScene = "res://Games/SpeechToText/EscapeRoom/Scenes/EscapeRoom.tscn"
 DoorColor = Color(0.745098, 0.3137255, 1, 1)
 LightColor = Color(0.7, 0.5, 1, 1)
@@ -56,25 +56,16 @@ LightColor = Color(0.7, 0.5, 1, 1)
 [sub_resource type="Resource" id="Door_28"]
 script = ExtResource("2")
 DoorIndex = 28
-DoorName = "Speech To Text - Unlock World"
+DoorName = "Speech to text - Unlock World"
 TargetScene = "res://Games/SpeechToText/UnlockWorld/Scenes/UnlockWorld.tscn"
 DoorColor = Color(0.5098039, 0, 1, 1)
 LightColor = Color(0.7, 0.5, 1, 1)
 InProgress = true
 
-[sub_resource type="Resource" id="Door_37"]
-script = ExtResource("2")
-DoorIndex = 37
-DoorName = "Heart Rate - Horror"
-TargetScene = "res://Games/HeartRate/HorrorRoom/Scenes/HorrorRoom.tscn"
-DoorColor = Color(1, 0.1568627, 0.1568627, 1)
-LightColor = Color(1, 0.35, 0.4, 1)
-InProgress = true
-
 [sub_resource type="Resource" id="Door_38"]
 script = ExtResource("2")
 DoorIndex = 38
-DoorName = "Heart Rate - Rhythm"
+DoorName = "Heart rate - Rhythm"
 TargetScene = "res://Games/HeartRate/RhythmGame/Scenes/RhythmGame.tscn"
 DoorColor = Color(1, 0.3529412, 0.6274511, 1)
 LightColor = Color(1, 0.35, 0.4, 1)
@@ -87,8 +78,16 @@ TargetScene = "res://Games/Mixed/Survivor/Scenes/Survivor.tscn"
 DoorColor = Color(0.35, 0.8, 0.5, 1)
 LightColor = Color(0.45, 1, 0.65, 1)
 
+[sub_resource type="Resource" id="Door_42"]
+script = ExtResource("2")
+DoorIndex = 42
+DoorName = "Mixed - Hush"
+TargetScene = "res://Games/Mixed/Horror/Scenes/Horror.tscn"
+DoorColor = Color(1, 0.1568627, 0.1568627, 1)
+LightColor = Color(1, 0.35, 0.4, 1)
+
 [resource]
 script = ExtResource("1")
 DoorHolder = ExtResource("3")
-Radius = 19.7
-SpecialDoors = Array[ExtResource("2")]([SubResource("Door_0"), SubResource("Door_1"), SubResource("Door_2"), SubResource("Door_18"), SubResource("Door_19"), SubResource("Door_27"), SubResource("Door_28"), SubResource("Door_37"), SubResource("Door_38"), SubResource("Door_41")])
+Radius = 20.29
+SpecialDoors = Array[ExtResource("2")]([SubResource("Door_0"), SubResource("Door_1"), SubResource("Door_2"), SubResource("Door_18"), SubResource("Door_19"), SubResource("Door_27"), SubResource("Door_28"), SubResource("Door_38"), SubResource("Door_41"), SubResource("Door_42")])

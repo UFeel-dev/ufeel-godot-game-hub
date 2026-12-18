@@ -13,9 +13,12 @@ namespace GameHub.Maze
         private const float PlayerHeight = 1f;
         private const float RelockDistance = 3f;
         private const float ResultDelay = 4f;
+        private const float ClearedDelay = 1f;
+        private const float MarkerMargin = 0.04f;
         private const float LeaveConfirmSeconds = 3f;
         private const int BonusRevealRadius = 2;
         private const int HintRouteLength = 3;
+        private const float NearClip = 0.05f;
 
         [Export] private PackedScene roomPrefab = null!;
         [Export] private FirstPersonController player = null!;
@@ -26,28 +29,32 @@ namespace GameHub.Maze
         private readonly Dictionary<EmotionType, float> emotionLevels = new();
         private readonly List<EmotionInfo> emotions = new();
         private readonly HashSet<Vector2I> usedBonuses = new();
+        private readonly List<MazeDoorView> doorViews = new();
         private MazeLevelMenu? menu;
         private MazeRun run;
         private MazeGrid? grid;
         private RoomController[,] rooms = new RoomController[0, 0];
         private Node3D? roomsRoot;
         private MazeHud hud = null!;
+        private MazeMinimap map = null!;
+        private Control? mapCanvas;
         private MazeIcons icons = null!;
         private MazeLook look = null!;
         private MazeAudio soundPlayer = null!;
-        private DoorHighlight? highlight;
         private Vector2I playerRoom;
         private int continuation;
         private Direction? entrySide;
         private bool hintRevealed;
         private bool playerWon;
         private float leaveConfirmUntil;
+        private float runTime;
 
         public override void _Ready()
         {
             icons = new MazeIcons();
             look = new MazeLook();
             soundPlayer = new MazeAudio(this, sounds);
+            player.GetNode<Camera3D>("CameraRoot/Camera").Near = NearClip;
             OpenMenu();
         }
 
@@ -71,6 +78,9 @@ namespace GameHub.Maze
                 return;
 
             hud.Tick(deltaTime);
+            if (!playerWon)
+                runTime += deltaTime;
+
             if (UiFocus.IsFree && KeyBinds.Down(KeyAction.LevelSelect))
             {
                 if (GameTime.ScaledTime > leaveConfirmUntil)
@@ -92,7 +102,7 @@ namespace GameHub.Maze
             UpdateLevels(deltaTime);
 
             Vector3 position = player.GlobalPosition;
-            hud.Map.Track(new Vector2(position.X / roomSpacing, -position.Z / roomSpacing), player.GlobalRotationDegrees.Y);
+            map.Track(new Vector2(position.X / roomSpacing, -position.Z / roomSpacing), player.GlobalRotationDegrees.Y);
             Vector2I room = RoomAt(position);
             if (room != playerRoom)
                 EnterRoom(room);
@@ -107,21 +117,58 @@ namespace GameHub.Maze
         private void OpenMenu()
         {
             player.SetProcess(false);
-            menu = new MazeLevelMenu(UiKit.Shared, this, catalog, icons);
+            PointerInput.ShowCursor(true);
+            menu = new MazeLevelMenu(new GodotUiLayers(UiKit.Shared, this), LevelInfos(), MazeSave.UnlockedLevels, MazeSave.UnlimitedBest);
         }
 
         private void UpdateMenu(float deltaTime)
         {
-            int? row = menu!.Tick(deltaTime);
-            if (row == null)
+            if (UiFocus.IsFree && Input.MouseMode != Input.MouseModeEnum.Visible)
+                PointerInput.ShowCursor(true);
+
+            MazeMenuChoice? choice = menu!.Tick(deltaTime);
+            if (choice is not MazeMenuChoice picked)
                 return;
 
-            if (row.Value == menu.HubRow)
+            if (picked.IsHub)
+            {
                 GameFlow.ReturnToHub();
-            else if (row.Value == menu.UnlimitedRow)
+            }
+            else if (picked.IsReset)
+            {
+                MazeSave.Reset();
+                menu.SetProgress(LevelInfos(), MazeSave.UnlockedLevels, MazeSave.UnlimitedBest);
+            }
+            else if (picked.Level >= catalog.Levels.Count)
+            {
                 StartRun(MazeRun.Unlimited(0));
+            }
             else
-                StartRun(MazeRun.Level(row.Value));
+            {
+                StartRun(MazeRun.Level(picked.Level));
+            }
+        }
+
+        private List<MazeLevelInfo> LevelInfos()
+        {
+            List<MazeLevelInfo> infos = new();
+            HashSet<EmotionType> previous = new();
+            for (int i = 0; i <= catalog.Levels.Count; i++)
+            {
+                bool unlimited = i == catalog.Levels.Count;
+                List<EmotionInfo> levelEmotions = catalog.EmotionsOf(unlimited ? catalog.Unlimited : catalog.Levels[i]);
+                List<MazeEmotionChip> chips = new();
+                foreach (EmotionInfo info in levelEmotions)
+                    chips.Add(new MazeEmotionChip(info.Emotion.ToString(), info.Color.ToRgba(), i > 0 && !unlimited && !previous.Contains(info.Emotion)));
+
+                previous.Clear();
+                foreach (EmotionInfo info in levelEmotions)
+                    previous.Add(info.Emotion);
+
+                infos.Add(new MazeLevelInfo(chips, unlimited ? null : MazeSave.BestTime(i)));
+            }
+
+            return infos;
         }
 
         private void StartRun(MazeRun chosen)
@@ -138,8 +185,10 @@ namespace GameHub.Maze
 
             emotions.AddRange(catalog.EmotionsOf(level));
             grid = MazeGrid.Generate(level, size, emotions);
-            highlight = new DoorHighlight(this);
-            hud = new MazeHud(UiKit.Shared, this, emotions, grid, icons);
+            hud = new MazeHud(new GodotUiLayers(UiKit.Shared, this));
+            mapCanvas = UiCanvas.Create("MazeMap", this, UiCanvas.GameOrder);
+            map = new MazeMinimap(UiKit.Shared, mapCanvas, grid, icons);
+            runTime = 0f;
             foreach (EmotionInfo info in emotions)
                 emotionLevels[info.Emotion] = 0f;
 
@@ -148,9 +197,9 @@ namespace GameHub.Maze
             playerRoom = grid.Start;
             EnterRoom(grid.Start);
             if (chosen.IsUnlimited)
-                hud.ShowIntro("Unlimited", $"Maze {chosen.Round + 1}");
+                hud.ShowIntro("Unlimited", System.Array.Empty<MazeEmotionChip>(), $"Maze {chosen.Round + 1}");
             else
-                hud.ShowIntro($"Level {chosen.LevelIndex + 1}", "Find the exit");
+                hud.ShowIntro($"Level {chosen.LevelIndex + 1}", LevelInfos()[chosen.LevelIndex].Emotions, string.Empty);
         }
 
         private void EndRun()
@@ -163,9 +212,10 @@ namespace GameHub.Maze
             roomsRoot?.QueueFree();
             roomsRoot = null;
 
-            hud.Destroy();
-            highlight?.Release();
-            highlight = null;
+            hud.Close();
+            mapCanvas?.GetParent().QueueFree();
+            mapCanvas = null;
+            doorViews.Clear();
             grid = null;
             emotionLevels.Clear();
             emotions.Clear();
@@ -179,7 +229,6 @@ namespace GameHub.Maze
         private void SetEmotionLevel(EmotionType emotion, float value)
         {
             emotionLevels[emotion] = value;
-            hud.SetLevel(emotion, value / PassEmotionLevel, emotion == UFeelAPI.Emotion.Dominant);
         }
 
         private void ResetLevels()
@@ -200,7 +249,6 @@ namespace GameHub.Maze
                 emotionLevels[info.Emotion] = info.Emotion == dominant
                     ? Mathf.Min(MaxEmotionLevel, value + deltaTime)
                     : Mathf.Max(0f, value - (DecayRate * deltaTime));
-                hud.SetLevel(info.Emotion, emotionLevels[info.Emotion] / PassEmotionLevel, info.Emotion == dominant);
             }
         }
 
@@ -208,50 +256,74 @@ namespace GameHub.Maze
         {
             RoomController room = RoomOf(playerRoom);
             Vector3 position = player.GlobalPosition;
-            Passage? target = null;
+            Camera3D? view = GetViewport().GetCamera3D();
+            Passage? opening = null;
             float closest = float.MaxValue;
+            float loudest = 0f;
+            Vector3 loudestDoor = Vector3.Zero;
+            doorViews.Clear();
             foreach (Direction direction in MazeGrid.Directions)
             {
                 Passage? passage = grid!.PassageAt(playerRoom, direction);
                 if (passage == null)
                     continue;
 
-                room.DoorOf(direction).SetProgress(0f);
+                DoorFog door = room.DoorOf(direction);
                 if (passage.IsOpen || !passage.CanTraverseFrom(playerRoom))
+                {
+                    door.SetProgress(0f);
                     continue;
+                }
 
-                Vector3 door = room.DoorOf(direction).GlobalPosition;
-                float distance = new Vector2(door.X - position.X, door.Z - position.Z).LengthSquared();
-                if (distance < closest)
+                float progress = Mathf.Clamp(emotionLevels[passage.Emotion.Emotion] / PassEmotionLevel, 0f, 1f);
+                door.SetProgress(progress);
+                Vector3 doorPosition = door.GlobalPosition;
+                if (view != null)
+                    doorViews.Add(ViewOf(view, doorPosition, passage.Emotion, progress));
+
+                if (progress > loudest)
+                {
+                    loudest = progress;
+                    loudestDoor = doorPosition;
+                }
+
+                float distance = new Vector2(doorPosition.X - position.X, doorPosition.Z - position.Z).LengthSquared();
+                if (progress >= 1f && distance < closest)
                 {
                     closest = distance;
-                    target = passage;
+                    opening = passage;
                 }
             }
 
-            if (target == null)
-            {
-                highlight!.Hide();
-                soundPlayer.StopCharge();
-            }
+            hud.SetDoors(doorViews);
+            if (loudest > 0f)
+                soundPlayer.Charge(loudestDoor, loudest);
             else
+                soundPlayer.StopCharge();
+
+            if (opening != null)
             {
-                DoorFog door = room.DoorOf(target.SideFrom(playerRoom));
-                float progress = Mathf.Clamp(emotionLevels[target.Emotion.Emotion] / PassEmotionLevel, 0f, 1f);
-                door.SetProgress(progress);
-                highlight!.Show(door, room.GlobalPosition, target.Emotion.Color, progress);
-                soundPlayer.Charge(door.GlobalPosition, progress);
-                if (progress >= 1f)
-                {
-                    target.Open(playerRoom);
-                    ShowPassage(target);
-                    SetEmotionLevel(target.Emotion.Emotion, 0f);
-                    soundPlayer.DoorOpened(door.GlobalPosition);
-                }
+                DoorFog door = room.DoorOf(opening.SideFrom(playerRoom));
+                opening.Open(playerRoom);
+                ShowPassage(opening);
+                SetEmotionLevel(opening.Emotion.Emotion, 0f);
+                soundPlayer.DoorOpened(door.GlobalPosition);
             }
 
             if (!hintRevealed && grid!.TryGetHint(playerRoom, out EmotionInfo? hint) && emotionLevels[hint.Emotion] >= PassEmotionLevel)
                 RevealHint();
+        }
+
+        private static MazeDoorView ViewOf(Camera3D view, Vector3 door, EmotionInfo emotion, float progress)
+        {
+            Vector2 size = view.GetViewport().GetVisibleRect().Size;
+            bool inFront = !view.IsPositionBehind(door);
+            Vector2 point = inFront ? view.UnprojectPosition(door) / size : Vector2.Zero;
+            bool onScreen = inFront && point.X > MarkerMargin && point.X < 1f - MarkerMargin && point.Y > MarkerMargin && point.Y < 1f - MarkerMargin;
+            Vector3 forward = -view.GlobalBasis.Z;
+            Vector3 toward = door - view.GlobalPosition;
+            float angle = Mathf.RadToDeg(Mathf.Atan2((forward.X * toward.Z) - (forward.Z * toward.X), (forward.X * toward.X) + (forward.Z * toward.Z)));
+            return new MazeDoorView(new System.Numerics.Vector2(point.X, point.Y), onScreen, angle, emotion.Emotion.ToString(), emotion.Color.ToRgba(), progress);
         }
 
         private void RevealHint()
@@ -264,7 +336,7 @@ namespace GameHub.Maze
             List<Vector2I> path = grid.PathToExit(playerRoom);
             List<Vector2I> route = path.GetRange(0, Mathf.Min(HintRouteLength, path.Count));
             route.Add(grid.Exit);
-            hud.Map.ShowRoute(route);
+            map.ShowRoute(route);
 
             EmotionType doorEmotion = grid.PassageAt(playerRoom, direction)!.Emotion.Emotion;
             hud.Notify(direction == entrySide
@@ -310,7 +382,7 @@ namespace GameHub.Maze
             playerRoom = room;
             hintRevealed = false;
             ResetLevels();
-            hud.Map.Visit(room);
+            map.Visit(room);
 
             switch (grid!.KindOf(room))
             {
@@ -325,7 +397,7 @@ namespace GameHub.Maze
                     EnterRoom(grid.Start);
                     break;
                 case RoomKind.Bonus when usedBonuses.Add(room):
-                    hud.Map.Reveal(room, BonusRevealRadius);
+                    map.Reveal(room, BonusRevealRadius);
                     hud.Notify("Bonus room: the map around you is revealed");
                     soundPlayer.Bonus();
                     break;
@@ -382,46 +454,43 @@ namespace GameHub.Maze
         private void Win()
         {
             playerWon = true;
-            highlight!.Hide();
+            doorViews.Clear();
+            hud.SetDoors(doorViews);
             soundPlayer.StopCharge();
             soundPlayer.Win();
-            MazeRun? next;
             if (run.IsUnlimited)
             {
                 MazeSave.RecordUnlimited(run.Round + 1);
-                next = MazeRun.Unlimited(run.Round + 1);
-                hud.ShowResult($"Maze {run.Round + 1} cleared", $"Next: maze {run.Round + 2}");
-            }
-            else
-            {
-                int number = run.LevelIndex + 1;
-                MazeSave.CompleteLevel(run.LevelIndex);
-                bool last = number >= catalog.Levels.Count;
-                next = last ? null : MazeRun.Level(number);
-                hud.ShowResult(
-                    $"Level {number} complete",
-                    last ? "Every level is cleared: Unlimited mode is unlocked" : $"Next: Level {number + 1}");
+                hud.ShowResult($"Maze {run.Round + 1} cleared", $"Next: Maze {run.Round + 2}");
+                ContinueAfterDelay(MazeRun.Unlimited(run.Round + 1));
+                return;
             }
 
-            ContinueAfterDelay(next);
+            MazeSave.CompleteLevel(run.LevelIndex);
+            MazeSave.RecordTime(run.LevelIndex, runTime);
+            ShowClearedAfterDelay(run.LevelIndex, runTime);
         }
 
-        private async void ContinueAfterDelay(MazeRun? next)
+        private async void ShowClearedAfterDelay(int level, float seconds)
+        {
+            int current = continuation;
+            await Wait.Seconds(ClearedDelay);
+            if (current != continuation || !IsInstanceValid(this))
+                return;
+
+            EndRun();
+            OpenMenu();
+            menu!.ShowCleared(level, seconds);
+        }
+
+        private async void ContinueAfterDelay(MazeRun next)
         {
             int current = continuation;
             await Wait.Seconds(ResultDelay);
             if (current != continuation || !IsInstanceValid(this))
                 return;
 
-            if (next.HasValue)
-            {
-                StartRun(next.Value);
-            }
-            else
-            {
-                EndRun();
-                OpenMenu();
-            }
+            StartRun(next);
         }
     }
 }

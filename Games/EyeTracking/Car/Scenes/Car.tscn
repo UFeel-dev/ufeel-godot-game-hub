@@ -178,7 +178,7 @@ shape = SubResource("SphereShape3D_11")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 10)
 physics_material_override = SubResource("PhysicsMaterial_4")
 center_of_mass_mode = 1
-center_of_mass = Vector3(0, -0.125, 0)
+center_of_mass = Vector3(0, -0.6, 0)
 can_sleep = false
 continuous_cd = true
 linear_damp_mode = 1
@@ -207,7 +207,7 @@ shape = SubResource("BoxShape3D_13")
 script = ExtResource("15")
 
 [node name="Camera" type="Camera3D" parent="Root/Environment/Vehicle/Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -1.5)
+transform = Transform3D(1, 0, 0, 0, 0.9945219, 0.104528464, 0, -0.104528464, 0.9945219, 0, 0.85, -1.5)
 fov = 60.0
 near = 0.3
 far = 1000.0

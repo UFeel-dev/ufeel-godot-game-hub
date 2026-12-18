@@ -8,13 +8,14 @@ namespace GameHub.Common
         private const float RepeatDelay = 0.35f;
         private const float RepeatInterval = 0.07f;
         private const float AnimationSpeed = 18f;
-        private const float BarWidth = 3f;
+        private const float CursorSize = 22f;
         private const float TextInset = 22f;
         private const float SelectedShift = 6f;
         private const float LineHeight = 1.25f;
         private const float IconSize = 26f;
         private const float IconGap = 12f;
         private const float RightColumn = 140f;
+        private static readonly Vector2 PlateSize = new(36f, 50f);
 
         private readonly Control area;
         private readonly List<Row> rows = new();
@@ -38,6 +39,10 @@ namespace GameHub.Common
         public bool AllowBack { get; set; } = true;
 
         public bool PlaysSounds { get; set; } = true;
+
+        public UiSkin? Skin { get; set; }
+
+        private UiSkin ActiveSkin => Skin ?? UiSkin.Current;
 
         public void SetItems(IReadOnlyList<MenuEntry> source, int selection)
         {
@@ -84,7 +89,7 @@ namespace GameHub.Common
         {
             float blend = 1f - Mathf.Exp(-AnimationSpeed * deltaTime);
             for (int i = 0; i < rows.Count; i++)
-                rows[i].Animate(windowStart + i == Selected, blend);
+                rows[i].Animate(windowStart + i == Selected, blend, ActiveSkin);
         }
 
         private MenuAction ReadInput(float deltaTime, PointerInput mouse)
@@ -210,7 +215,7 @@ namespace GameHub.Common
                 int index = windowStart + i;
                 rows[i].Bind(index < items.Count ? items[index] : null);
                 if (snap)
-                    rows[i].Animate(index == Selected, 1f);
+                    rows[i].Animate(index == Selected, 1f, ActiveSkin);
             }
         }
 
@@ -223,23 +228,31 @@ namespace GameHub.Common
             private readonly Label caption;
             private readonly RichTextLabel detail;
             private readonly TextureRect icon;
+            private readonly TextureRect plate;
+            private readonly Label plateNumber;
+            private readonly SpriteLibrary sprites;
             private readonly float height;
             private readonly float labelSize;
 
             private float selection;
             private bool isEnabled = true;
+            private Color plateColor;
+            private UiIcon marker;
 
             public Row(UiKit kit, Control parent, int index, float height, float labelSize)
             {
                 this.height = height;
                 this.labelSize = labelSize;
+                sprites = kit.Sprites;
                 Rect = UiKit.NewRect("Row", parent);
                 UiLayout.Row(Rect, index * height, height);
 
                 highlight = kit.NewSolid("Highlight", Rect, UiTheme.Clear);
                 UiLayout.Stretch(highlight);
-                bar = kit.NewSolid("Bar", Rect, UiTheme.Accent);
-                UiLayout.Place(bar, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.Zero, new Vector2(BarWidth, height - 16f));
+                marker = UiSkin.Current.MarkerIcon;
+                bar = UiKit.NewImage("Cursor", Rect, kit.Sprites.Icon(marker) ?? kit.Sprites.Play, UiTheme.Accent);
+                UiLayout.Place(bar, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.Zero, new Vector2(CursorSize, CursorSize));
+                bar.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
 
                 content = UiKit.NewRect("Content", Rect);
                 UiLayout.Stretch(content);
@@ -254,6 +267,10 @@ namespace GameHub.Common
                 icon = UiKit.NewImage("Icon", content, kit.Sprites.Solid, UiTheme.TextDim);
                 UiLayout.Place(icon, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.Zero, new Vector2(IconSize, IconSize));
                 icon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+                plate = UiKit.NewImage("Plate", content, kit.Sprites.Solid, Colors.White);
+                UiLayout.Place(plate, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.Zero, PlateSize);
+                plateNumber = kit.NewText("Number", plate, UiTheme.Body, true, TextAlign.Center, UiTheme.Backdrop);
+                UiLayout.Stretch(plateNumber);
             }
 
             public Control Rect { get; }
@@ -268,7 +285,17 @@ namespace GameHub.Common
                 isEnabled = item.Value.IsEnabled;
                 label.Text = item.Value.Label;
                 caption.Text = item.Value.Caption;
-                detail.Text = item.Value.Detail;
+                bool hasPlate = item.Value.Plate.HasValue;
+                detail.Text = hasPlate ? string.Empty : item.Value.Detail;
+                plate.Visible = hasPlate;
+                if (hasPlate)
+                {
+                    plateColor = item.Value.Plate!.Value.ToColor();
+                    plate.SelfModulate = plateColor;
+                    plateNumber.Text = item.Value.Detail;
+                    plateNumber.SelfModulate = plateColor.Luminance * plateColor.A < 0.35f ? UiTheme.Text : UiTheme.Backdrop;
+                }
+
                 icon.Visible = item.Value.Icon != null;
                 if (item.Value.Icon != null)
                     icon.Texture = (Texture2D)item.Value.Icon;
@@ -282,15 +309,21 @@ namespace GameHub.Common
                     UiLayout.SetOffsetMin(label, new Vector2(0f, Mathf.Min(height * 0.48f, height - (labelSize * LineHeight))));
                     UiLayout.SetOffsetMax(caption, new Vector2(0f, -height * 0.56f));
                 }
-                bool hasRight = !string.IsNullOrEmpty(item.Value.Detail) || item.Value.Icon != null;
+                bool hasRight = !string.IsNullOrEmpty(item.Value.Detail) || item.Value.Icon != null || hasPlate;
                 label.OffsetRight = hasRight ? -RightColumn : 0f;
             }
 
-            public void Animate(bool isSelected, float blend)
+            public void Animate(bool isSelected, float blend, UiSkin skin)
             {
                 selection = Mathf.Lerp(selection, isSelected ? 1f : 0f, blend);
-                Color accent = isEnabled ? UiTheme.Accent : UiTheme.TextFaint;
-                highlight.SelfModulate = UiTheme.Fade(accent, 0.06f * selection);
+                if (skin.MarkerIcon != marker)
+                {
+                    marker = skin.MarkerIcon;
+                    bar.Texture = sprites.Icon(marker) ?? sprites.Play;
+                }
+
+                Color accent = isEnabled ? skin.Accent.ToColor() : UiTheme.TextFaint;
+                highlight.SelfModulate = UiTheme.Fade(accent, (skin.Panel == UiPanelShape.Chamfered ? 0.2f : 0.05f) * selection);
                 bar.SelfModulate = UiTheme.Fade(accent, selection);
                 label.SelfModulate = isEnabled ? UiTheme.TextDim.Lerp(UiTheme.Text, selection) : UiTheme.TextFaint.Lerp(UiTheme.TextDim, selection * 0.5f);
                 caption.SelfModulate = UiTheme.TextFaint.Lerp(UiTheme.TextDim, selection);

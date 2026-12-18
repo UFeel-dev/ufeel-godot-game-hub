@@ -12,7 +12,6 @@ namespace GameHub.RhythmGame
         private const float FlashSeconds = 0.9f;
 
         private readonly SessionContext context;
-
         private float elapsed;
         private float startVolume;
         private float startPitch;
@@ -23,6 +22,8 @@ namespace GameHub.RhythmGame
             this.context = context;
         }
 
+        public RhythmFail? Screen { get; private set; }
+
         public void Begin(float currentLevel)
         {
             elapsed = 0f;
@@ -30,8 +31,8 @@ namespace GameHub.RhythmGame
             startVolume = Mathf.DbToLinear(context.Music.VolumeDb);
             startPitch = context.Music.PitchScale;
             context.Sounds.Flatline();
-            context.Stage.Overlay.Flash(UiTheme.Fade(UiTheme.Danger, FlashAlpha), FlashSeconds);
-            context.Stage.Overlay.SetHeadline("Flatline", UiTheme.Danger);
+            context.Stage.Overlay.Flash(new Rgba(UiPalette.Danger, FlashAlpha), FlashSeconds);
+            Screen = new RhythmFail(context.Stage.Layers, context.Stage.Shared.Skin);
         }
 
         public bool Tick(float deltaTime)
@@ -42,6 +43,7 @@ namespace GameHub.RhythmGame
             context.Music.VolumeDb = GameAudio.Decibels(Mathf.Lerp(startVolume, 0f, windDown));
             HeartRateMonitor monitor = context.Monitor;
             context.Stage.Hud.TickHeart(deltaTime, monitor.SmoothedBpm, monitor.HasReading, 0f, level, 0f, true);
+            Screen?.Tick(deltaTime);
             return elapsed >= Duration;
         }
 
@@ -49,7 +51,12 @@ namespace GameHub.RhythmGame
         {
             context.Music.Stop();
             context.Music.PitchScale = 1f;
-            context.Stage.Overlay.SetHeadline(string.Empty, UiTheme.Clear);
+        }
+
+        public void Close()
+        {
+            Screen?.Close();
+            Screen = null;
         }
     }
 }
