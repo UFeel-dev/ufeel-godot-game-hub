@@ -23,6 +23,8 @@ namespace GameHub.Common
 
         public static Vector2 MousePosition { get; private set; }
 
+        public static Vector2 ViewSize { get; private set; }
+
         public static float Scroll { get; private set; }
 
         public static bool MousePressed { get; private set; }
@@ -104,6 +106,7 @@ namespace GameHub.Common
             Scroll = pendingScroll;
             MousePressed = pendingClick;
             MousePosition = GetViewport().GetMousePosition();
+            ViewSize = GetViewport().GetVisibleRect().Size;
             pendingFirstKey = Key.None;
             pendingMotion = Vector2.Zero;
             pendingScroll = 0f;

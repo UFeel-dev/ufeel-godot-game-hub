@@ -84,11 +84,14 @@ namespace GameHub.Hub
                 return;
 
             float deltaTime = GameTime.UnscaledDelta;
+            if (UiFocus.IsFree)
+                HandControl.Listen();
+
             mouse.Tick();
             bool usingMenu = Input.MouseMode != Input.MouseModeEnum.Captured;
             picker.List.UseVerticalKeys = usingMenu;
-            picker.Tick(deltaTime, usingMenu || gaze.IsOn);
-            picker.SetHints(usingMenu, openCategory != null, gaze.IsOn, CurrentEnterLabel());
+            picker.Tick(deltaTime, usingMenu || gaze.IsOn || HandControl.IsAwake);
+            picker.SetHints(usingMenu, openCategory != null, gaze.IsOn, GameSettings.HandControl, CurrentEnterLabel());
             picker.SetGaze(gaze.IsOn ? gaze : null, UiFocus.IsFree, deltaTime);
 
             if (!UiFocus.IsFree)
@@ -96,12 +99,17 @@ namespace GameHub.Hub
 
             if (KeyBinds.Down(KeyAction.EyeControl))
                 gaze.Toggle();
+            if (KeyBinds.Down(KeyAction.HandControl))
+                GameSettings.ToggleHandControl();
 
+            picker.List.AllowBack = openCategory != null || typed.Length > 0;
             HandleDigits();
             HandleGaze(deltaTime);
 
             if (usingMenu)
-                HandleMenu(deltaTime);
+                HandleMenu(picker.List.HandleInput(deltaTime, mouse));
+            else if (HandControl.IsAwake)
+                HandleMenu(picker.List.HandlePointerInput(deltaTime, mouse));
             else if (typed.Length > 0 && MenuKeys.Confirm())
                 GoToTyped();
             else if (typed.Length > 0 && MenuKeys.Back())
@@ -161,10 +169,9 @@ namespace GameHub.Hub
             picker.List.Select((picker.List.Selected + step + entries.Count) % entries.Count);
         }
 
-        private void HandleMenu(float deltaTime)
+        private void HandleMenu(MenuAction action)
         {
-            picker.List.AllowBack = openCategory != null || typed.Length > 0;
-            switch (picker.List.HandleInput(deltaTime, mouse))
+            switch (action)
             {
                 case MenuAction.Confirmed when typed.Length > 0:
                     GoToTyped();

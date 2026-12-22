@@ -13,6 +13,7 @@ namespace GameHub.Common
         private readonly List<Label> labels = new();
         private readonly List<TextureRect> underlines = new();
         private readonly List<float> selection = new();
+        private readonly PointerPick pick = new(30f);
 
         public TabStrip(UiKit kit, Control parent, float height, IReadOnlyList<string> names)
         {
@@ -65,7 +66,7 @@ namespace GameHub.Common
             if (previous || FrameInput.KeyDown(Key.Tab) || PadInput.Down(PadBindings.NextTab))
                 next = (Selected + (previous ? labels.Count - 1 : 1)) % labels.Count;
             else if (mouse.Pressed)
-                next = labels.FindIndex(label => mouse.IsOver(label)) is int index and >= 0 ? index : Selected;
+                next = Pick(mouse);
 
             if (next == Selected)
                 return false;
@@ -79,6 +80,14 @@ namespace GameHub.Common
         public void Tick(float deltaTime)
         {
             Animate(1f - Mathf.Exp(-AnimationSpeed * deltaTime));
+        }
+
+        private int Pick(PointerInput mouse)
+        {
+            pick.Clear();
+            for (int i = 0; i < labels.Count; i++)
+                pick.Offer(i, mouse.DistanceTo(labels[i]));
+            return pick.Index < 0 ? Selected : pick.Index;
         }
 
         private void Animate(float blend)

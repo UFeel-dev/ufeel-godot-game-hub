@@ -70,6 +70,7 @@ namespace GameHub.Common
             UiLayerOrder.Screen => UiCanvas.FullScreenGameOrder,
             UiLayerOrder.Gaze => UiCanvas.FullScreenGameOrder + 1,
             UiLayerOrder.Overlay => UiCanvas.FullScreenGameOrder + 2,
+            UiLayerOrder.Hands => UiCanvas.SystemOrder + 1,
             _ => UiCanvas.PauseOrder,
         };
     }
