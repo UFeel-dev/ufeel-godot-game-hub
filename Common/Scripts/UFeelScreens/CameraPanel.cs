@@ -17,7 +17,7 @@ namespace GameHub.Common
         private const float RowHeight = 36f;
         private const float FaceLine = 2f;
         private const float LineHeight = 28f;
-        private const int MaxRows = 11;
+        private const int MaxRows = 13;
 
         private readonly Control root;
         private readonly TextureRect image;
