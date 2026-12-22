@@ -104,6 +104,8 @@ namespace GameHub.Common
 
             public bool LetterDown(char letter) => FrameInput.LabelDown((Key)char.ToUpperInvariant(letter));
 
+            public string TypedText => FrameInput.TypedText;
+
             public KeyBindResult? BindPressedKey(KeyAction action)
             {
                 Key key = FrameInput.FirstKeyDown;

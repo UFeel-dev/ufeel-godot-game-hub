@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using Godot;
 
 namespace GameHub.Common
@@ -13,6 +14,8 @@ namespace GameHub.Common
         private static readonly HashSet<Key> PendingPressed = new();
         private static readonly HashSet<Key> PendingReleased = new();
         private static readonly HashSet<Key> PendingLabels = new();
+
+        private static readonly StringBuilder PendingText = new();
 
         private static Key pendingFirstKey = Key.None;
         private static Vector2 pendingMotion;
@@ -30,6 +33,8 @@ namespace GameHub.Common
         public static bool MousePressed { get; private set; }
 
         public static Key FirstKeyDown { get; private set; } = Key.None;
+
+        public static string TypedText { get; private set; } = string.Empty;
 
         public static bool KeyDown(Key key) => Pressed.Contains(key);
 
@@ -54,6 +59,9 @@ namespace GameHub.Common
 
         public override void _Input(InputEvent inputEvent)
         {
+            if (inputEvent is InputEventKey { Pressed: true } typed)
+                AddText(typed);
+
             switch (inputEvent)
             {
                 case InputEventKey { Echo: false } key:
@@ -99,6 +107,8 @@ namespace GameHub.Common
             Swap(Released, PendingReleased);
             Swap(Labels, PendingLabels);
             FirstKeyDown = pendingFirstKey;
+            TypedText = PendingText.ToString();
+            PendingText.Clear();
             MouseDelta = pendingMotion;
             if (pendingMotion.LengthSquared() > MouseSwitchDistance * MouseSwitchDistance)
                 PadInput.SetActive(false);
@@ -112,6 +122,14 @@ namespace GameHub.Common
             pendingScroll = 0f;
             pendingClick = false;
             PadInput.Poll();
+        }
+
+        private static void AddText(InputEventKey key)
+        {
+            if (key.Keycode == Key.Backspace)
+                PendingText.Append('\b');
+            else if (key.Unicode is > 0 and <= char.MaxValue)
+                PendingText.Append((char)key.Unicode);
         }
 
         private static void OnJoyConnectionChanged(long device, bool connected)
