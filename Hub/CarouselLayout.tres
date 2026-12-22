@@ -28,6 +28,14 @@ DoorColor = Color(1, 0.4705881, 0, 1)
 LightColor = Color(1, 0.75, 0.3, 1)
 InProgress = true
 
+[sub_resource type="Resource" id="Door_10"]
+script = ExtResource("2")
+DoorIndex = 10
+DoorName = "Hand tracking - Fireflies"
+TargetScene = "res://Games/HandTracking/Fireflies/Scenes/Fireflies.tscn"
+DoorColor = Color(0.2, 0.72, 0.66, 1)
+LightColor = Color(0.4, 1, 0.9, 1)
+
 [sub_resource type="Resource" id="Door_18"]
 script = ExtResource("2")
 DoorIndex = 18
@@ -90,4 +98,4 @@ LightColor = Color(1, 0.35, 0.4, 1)
 script = ExtResource("1")
 DoorHolder = ExtResource("3")
 Radius = 20.29
-SpecialDoors = Array[ExtResource("2")]([SubResource("Door_0"), SubResource("Door_1"), SubResource("Door_2"), SubResource("Door_18"), SubResource("Door_19"), SubResource("Door_27"), SubResource("Door_28"), SubResource("Door_38"), SubResource("Door_41"), SubResource("Door_42")])
+SpecialDoors = Array[ExtResource("2")]([SubResource("Door_0"), SubResource("Door_1"), SubResource("Door_2"), SubResource("Door_10"), SubResource("Door_18"), SubResource("Door_19"), SubResource("Door_27"), SubResource("Door_28"), SubResource("Door_38"), SubResource("Door_41"), SubResource("Door_42")])
