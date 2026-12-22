@@ -10,7 +10,7 @@
 ![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white)
 ![Espressif](https://img.shields.io/badge/espressif-E7352C.svg?style=for-the-badge&logo=espressif&logoColor=white)
 
-A Godot project demonstrating the [UFeel](addons/ufeel) library - emotion detection, eye tracking, hand tracking, body tracking, speech recognition, and heart rate sensing as gameplay inputs.
+A Godot project demonstrating the [UFeel](addons/ufeel) library - emotion detection, eye tracking, hand tracking, body tracking, face recognition, speech recognition, and heart rate sensing as gameplay inputs.
 
 Website: [ufeel.guitt.re](https://ufeel.guitt.re).
 
