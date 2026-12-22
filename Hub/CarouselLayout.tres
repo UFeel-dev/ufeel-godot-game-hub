@@ -36,6 +36,14 @@ TargetScene = "res://Games/HandTracking/Fireflies/Scenes/Fireflies.tscn"
 DoorColor = Color(0.2, 0.72, 0.66, 1)
 LightColor = Color(0.4, 1, 0.9, 1)
 
+[sub_resource type="Resource" id="Door_11"]
+script = ExtResource("2")
+DoorIndex = 11
+DoorName = "Body tracking - Semaphore"
+TargetScene = "res://Games/BodyTracking/Semaphore/Scenes/Semaphore.tscn"
+DoorColor = Color(0.36, 0.46, 0.78, 1)
+LightColor = Color(0.55, 0.68, 1, 1)
+
 [sub_resource type="Resource" id="Door_18"]
 script = ExtResource("2")
 DoorIndex = 18
@@ -98,4 +106,4 @@ LightColor = Color(1, 0.35, 0.4, 1)
 script = ExtResource("1")
 DoorHolder = ExtResource("3")
 Radius = 20.29
-SpecialDoors = Array[ExtResource("2")]([SubResource("Door_0"), SubResource("Door_1"), SubResource("Door_2"), SubResource("Door_10"), SubResource("Door_18"), SubResource("Door_19"), SubResource("Door_27"), SubResource("Door_28"), SubResource("Door_38"), SubResource("Door_41"), SubResource("Door_42")])
+SpecialDoors = Array[ExtResource("2")]([SubResource("Door_0"), SubResource("Door_1"), SubResource("Door_2"), SubResource("Door_10"), SubResource("Door_11"), SubResource("Door_18"), SubResource("Door_19"), SubResource("Door_27"), SubResource("Door_28"), SubResource("Door_38"), SubResource("Door_41"), SubResource("Door_42")])
