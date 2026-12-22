@@ -2,7 +2,7 @@
 
 > [<- Back to README](README.md)
 
-The UFeel Godot Game Hub is a Godot 4.7.2 .NET project demonstrating the **UFeel** native library (emotions, eye tracking, speech to text, heart rate).
+The UFeel Godot Game Hub is a Godot 4.7.2 .NET project demonstrating the **UFeel** native library (emotions, eye tracking, hand tracking, speech to text, heart rate).
 
 ```mermaid
 graph TD
@@ -43,7 +43,7 @@ Git submodule of the [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot) rep
 | `Hub/` | `GameHub` scene, the first-person lobby with the door carousel, room menu (mouse, keys, door number or eyes) and loading of the games. `Hub/CarouselLayout.tres` lists the doors. |
 | `Common/` | Code shared by the hub and the games: UI kit, pause menu, settings, UFeel screens, keyboard-layout-aware input, gaze direction, first-person player (`Common/Player/Player.tscn`), return to the hub, heart rate tempo, groups and scene names. `Common/Audio` holds the cues, music and footsteps. |
 | `Games/<Category>/<Game>/` | One folder per game (`Scenes`, `Scripts`, and the game's own `Prefabs`, `Materials`, `Audio`, `Shaders`, `Levels` or `Songs`). |
-| `Shared/` | Engine-free code copied from the [Unity game hub](https://github.com/UFeel-dev/ufeel-unity-game-hub) by `tools/update-shared.sh` (see [Shared code](#shared-code)): the pause menu, settings, key bindings and UFeel screens logic, `GameSettings`, scene flow, door categories, menu keys, gaze menus, UI layer widgets, sound synths, rhythm analysis, charts, judging, grading and records, speech matching, session recordings, the whole Survivor game and the Hush horror demo except its engine side. Do not edit it here, change it and its tests in the Unity hub. |
+| `Shared/` | Engine-free code copied from the [Unity game hub](https://github.com/UFeel-dev/ufeel-unity-game-hub) by `tools/update-shared.sh` (see [Shared code](#shared-code)): the pause menu, settings, key bindings and UFeel screens logic, `GameSettings`, scene flow, door categories, menu keys, gaze menus, UI layer widgets, sound synths, rhythm analysis, charts, judging, grading and records, speech matching, session recordings, the whole Survivor and Fireflies games and the Hush horror demo except its engine side. Do not edit it here, change it and its tests in the Unity hub. |
 | `ThirdParty/` | Imported packs and models as distributed, with one `.tscn` per original prefab. |
 | `addons/gamehub_tools/` | **Project > Tools** menu entries. Their code lives in each feature's `Editor/` folder, behind `#if TOOLS`. |
 
@@ -79,6 +79,8 @@ The hub starts loading a game in the background when its door is selected, and a
 
 Gameplay keys go through `KeyBinds` (`KeyAction`), never hardcoded keys. Bindings are physical keys. `KeyLayout` names them for the current layout. Menu keys (arrows, Enter, Esc) are fixed in `MenuKeys`. `MenuKeys.Back()` and `MenuKeys.Pause()` consume Escape for the frame. Menus handle it first, and `PauseMenu` runs last and opens only if Escape is unused and no UI holds focus. Gamepads go through `PadInput` (polled by `FrameInput`) with the fixed layout of `PadBindings`, which `KeyBinds` and `MenuKeys` read next to the keys. B goes back in menus but does not pause, since it jumps in the hub. **+** pauses and goes back, like Esc. Key bars take `HintKey`s, labelled for the device used last (`PadInput.IsActive`) and rebuilt when it changes. On a gamepad, `HintCap` draws arrow keys as a stick, lanes as a D-pad, and L/R/ZL/ZR as shoulder and trigger caps. `KeyBinds.Label` follows it too, and `KeyBinds.Version` changes with it. A `MenuList` whose `AllowBack` is false lets Escape through.
 
+`HandControl` (`Shared/Common/Input`) points and pinches in every `MenuList` while hand control is on. It takes over from the mouse when a hand wakes it, and the mouse takes over again when it moves. A game that reads the hands itself calls `HandControl.Require` to keep the pointer active with the setting off, and `HandControl.Release` when it ends.
+
 ## UI
 
 All UI is built in code from the kit in `Common/Scripts/UI/Kit`.
@@ -106,6 +108,8 @@ All UI is built in code from the kit in `Common/Scripts/UI/Kit`.
 | Privacy screen (first launch), startup check (after it, F5), camera feedback and readings (F1), emotion calibration (F2), eye-tracking calibration (F3), microphone (F4) | `UFeelScreens` autoload, running `UFeelOverlay`. Calibration screens pause the game time while shown. |
 | Game HUDs | `AnimalsHud`, `MazeHud`, `CarHud`, `SpeechManager`, `StageView` (rhythm game) |
 | Maze level select | `MazeLevelMenu` |
+| Hand pointer and camera view of the hands | `HandControlView` |
+| Fireflies menus and HUD | `FirefliesMenu`, `FirefliesGame` (`Shared/Fireflies`) |
 | Survivor menus, HUD and screens | `SurvivorUi` (`Shared/Survivor/UI`) |
 
 **See also:** [API Reference](addons/ufeel/API.md)
