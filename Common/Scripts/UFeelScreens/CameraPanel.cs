@@ -22,6 +22,7 @@ namespace GameHub.Common
         private readonly Control root;
         private readonly TextureRect image;
         private readonly Control face;
+        private readonly GodotUiDrawing hands;
         private readonly Label[] labels = new Label[MaxRows];
         private readonly Label[] values = new Label[MaxRows];
         private readonly TextureRect[] lines = new TextureRect[MaxRows];
@@ -40,7 +41,9 @@ namespace GameHub.Common
             UiLayout.Stretch(panel);
 
             image = UiKit.NewImage("Frame", root, kit.Sprites.Solid, Colors.White);
+            image.FlipH = true;
             face = FaceOutline(image);
+            hands = new GodotUiDrawing(UiKit.NewRect("Hands", image), default, kit);
 
             for (int i = 0; i < MaxRows; i++)
             {
@@ -91,6 +94,8 @@ namespace GameHub.Common
                 shownStatus = hasStatus;
                 Layout();
             }
+
+            HandDrawing.OverCamera(hands, ufeel.HandTracking, image.Size.ToNumerics());
         }
 
         private static Control FaceOutline(Control parent)
@@ -129,9 +134,9 @@ namespace GameHub.Common
             if (box is not FaceBox value)
                 return;
 
-            face.AnchorLeft = value.X;
+            face.AnchorLeft = 1f - value.X - value.Width;
             face.AnchorTop = value.Y;
-            face.AnchorRight = value.X + value.Width;
+            face.AnchorRight = 1f - value.X;
             face.AnchorBottom = value.Y + value.Height;
             face.OffsetLeft = 0f;
             face.OffsetTop = 0f;

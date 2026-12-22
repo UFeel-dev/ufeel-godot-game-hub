@@ -38,6 +38,7 @@ namespace GameHub.Common
             title.Text = "Emotion calibration";
 
             frame = UiKit.NewImage("Frame", root, kit.Sprites.Solid, Colors.White);
+            frame.FlipH = true;
 
             emotion = kit.NewText("Emotion", root, UiTheme.Display, true, TextAlign.Center, UiTheme.Accent);
             UiLayout.Place(emotion, center, new Vector2(0f, -150f), new Vector2(1200f, 90f));
