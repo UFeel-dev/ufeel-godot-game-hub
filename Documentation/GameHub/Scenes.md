@@ -53,6 +53,16 @@ Scenes live in `Hub/Scenes` and `Games/<Category>/<Game>/Scenes`.
 
 **See also:** [Fireflies README](../HandTracking/Fireflies/README.md)
 
+## Body-Tracking Games
+
+### Semaphore
+
+**Role:** Arcade game played with both arms.
+
+**Main scripts:** `SemaphoreHost`, `SemaphoreGame` (`Shared/Semaphore`)
+
+**See also:** [Semaphore README](../BodyTracking/Semaphore/README.md)
+
 ## Speech-To-Text Games
 
 ### Escape Room

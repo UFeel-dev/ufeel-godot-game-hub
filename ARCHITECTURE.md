@@ -2,7 +2,7 @@
 
 > [<- Back to README](README.md)
 
-The UFeel Godot Game Hub is a Godot 4.7.2 .NET project demonstrating the **UFeel** native library (emotions, eye tracking, hand tracking, speech to text, heart rate).
+The UFeel Godot Game Hub is a Godot 4.7.2 .NET project demonstrating the **UFeel** native library (emotions, eye tracking, hand tracking, body tracking, speech to text, heart rate).
 
 ```mermaid
 graph TD
@@ -43,7 +43,7 @@ Git submodule of the [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot) rep
 | `Hub/` | `GameHub` scene, the first-person lobby with the door carousel, room menu (mouse, keys, door number or eyes) and loading of the games. `Hub/CarouselLayout.tres` lists the doors. |
 | `Common/` | Code shared by the hub and the games: UI kit, pause menu, settings, UFeel screens, keyboard-layout-aware input, gaze direction, first-person player (`Common/Player/Player.tscn`), return to the hub, heart rate tempo, groups and scene names. `Common/Audio` holds the cues, music and footsteps. |
 | `Games/<Category>/<Game>/` | One folder per game (`Scenes`, `Scripts`, and the game's own `Prefabs`, `Materials`, `Audio`, `Shaders`, `Levels` or `Songs`). |
-| `Shared/` | Engine-free code copied from the [Unity game hub](https://github.com/UFeel-dev/ufeel-unity-game-hub) by `tools/update-shared.sh` (see [Shared code](#shared-code)): the pause menu, settings, key bindings and UFeel screens logic, `GameSettings`, scene flow, door categories, menu keys, gaze menus, UI layer widgets, sound synths, rhythm analysis, charts, judging, grading and records, speech matching, session recordings, the whole Survivor and Fireflies games and the Hush horror demo except its engine side. Do not edit it here, change it and its tests in the Unity hub. |
+| `Shared/` | Engine-free code copied from the [Unity game hub](https://github.com/UFeel-dev/ufeel-unity-game-hub) by `tools/update-shared.sh` (see [Shared code](#shared-code)): the pause menu, settings, key bindings and UFeel screens logic, `GameSettings`, scene flow, door categories, menu keys, gaze menus, UI layer widgets, sound synths, rhythm analysis, charts, judging, grading and records, speech matching, session recordings, the whole Survivor, Fireflies and Semaphore games and the Hush horror demo except its engine side. Do not edit it here, change it and its tests in the Unity hub. |
 | `ThirdParty/` | Imported packs and models as distributed, with one `.tscn` per original prefab. |
 | `addons/gamehub_tools/` | **Project > Tools** menu entries. Their code lives in each feature's `Editor/` folder, behind `#if TOOLS`. |
 
@@ -110,6 +110,7 @@ All UI is built in code from the kit in `Common/Scripts/UI/Kit`.
 | Maze level select | `MazeLevelMenu` |
 | Hand pointer and camera view of the hands | `HandControlView` |
 | Fireflies menus and HUD | `FirefliesMenu`, `FirefliesGame` (`Shared/Fireflies`) |
+| Semaphore menus and HUD | `SemaphoreMenu`, `SemaphoreGame` (`Shared/Semaphore`) |
 | Survivor menus, HUD and screens | `SurvivorUi` (`Shared/Survivor/UI`) |
 
 **See also:** [API Reference](addons/ufeel/API.md)

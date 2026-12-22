@@ -10,7 +10,7 @@ Godot project showcasing the [UFeel](../../addons/ufeel) biometric input library
 
 - First-person hub with a door carousel leading to each game
 - Room menu with one sub-menu per category, driven by the mouse, the arrow keys, the door number, the eyes or a hand
-- Games driven by emotion detection, eye tracking, hand tracking, speech to text and heart rate
+- Games driven by emotion detection, eye tracking, hand tracking, body tracking, speech to text and heart rate
 - Background scene loading, one namespace per game
 - Round room with textures, floating dust and a coloured light above each room door (`Hub/Prefabs/HubRoom.tscn`)
 - The selected door stops halfway down and a staircase rises up to it, the room behind is shown through the doorway
@@ -19,7 +19,7 @@ Godot project showcasing the [UFeel](../../addons/ufeel) biometric input library
 ## Technologies
 
 - Godot 4.7.2 .NET (Forward+)
-- UFeel (emotion detection, eye tracking, hand tracking and speech to text through the webcam and microphone, heart rate through a Bluetooth strap or watch, the watch app or a sensor)
+- UFeel (emotion detection, eye tracking, hand tracking, body tracking and speech to text through the webcam and microphone, heart rate through a Bluetooth strap or watch, the watch app or a sensor)
 - C# and Jolt Physics
 
 ## Keyboard shortcuts
