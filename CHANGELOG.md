@@ -25,6 +25,7 @@
 - **Car**: the path on the ground shows driving, braking and reversing by color, and replaces the gear pad. The car tilts less.
 - **Rhythm Game**: a heart monitor look, with the Standard skin in the options. Song select draws the difficulty against the heart rate, and results draw the run.
 - **Camera**: the picture is mirrored.
+- **Performance**: the hub and the 3D rooms run smoother, Car most of all.
 - **F1 panel**: a two-column table, with the tracked hands and body drawn on the camera picture.
 
 ### Fixed
@@ -36,6 +37,7 @@
 ### Internal
 
 - Shared screens draw meshes through `IUiLayer.Drawing`. `UiMeshBatch` keeps a drawing as a GPU mesh.
+- The Mobile renderer replaces Forward+.
 - `RoomExitTrigger` and the `RoomReturn` anchor are removed.
 
 ## [2.3.0] - 2026-12-08

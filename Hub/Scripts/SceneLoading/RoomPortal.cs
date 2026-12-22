@@ -12,6 +12,7 @@ namespace GameHub.Hub
         private const float CrossMargin = 0.03f;
         private const float ScreenDepth = 0.5f;
         private const float ScreenInset = 0.998f;
+        private const float ResolutionSteps = 4f;
 
         [Export] private Camera3D viewer = null!;
         [Export] private Node3D hubRoot = null!;
@@ -123,7 +124,7 @@ namespace GameHub.Hub
         private void Build()
         {
             Release();
-            viewport = new SubViewport { Name = "PortalView", RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+            viewport = new SubViewport { Name = "PortalView", UseDebanding = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
             AddChild(viewport);
             portalCamera = new Camera3D { Name = "PortalCamera", Current = true };
             viewport.AddChild(portalCamera);
@@ -222,8 +223,11 @@ namespace GameHub.Hub
             bool close = distance < viewer.Near;
             screen.SetShaderParameter("screen_space", close);
             Vector2I screenSize = ((Vector2I)GetViewport().GetVisibleRect().Size).Max(Vector2I.One);
-            Vector2I size = close ? screenSize : new Vector2I(Mathf.Max(1, Mathf.RoundToInt(screenSize.Y * portalSize.X / portalSize.Y)), screenSize.Y);
-            if (viewport!.Size != size)
+            viewport!.RenderTargetUpdateMode = close || IsOnScreen(portalSize) ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
+            float share = portalSize.Y / (2f * Mathf.Max(distance, viewer.Near) * Mathf.Tan(Mathf.DegToRad(viewer.Fov) / 2f));
+            float height = screenSize.Y * Mathf.Clamp(Mathf.Ceil(share * ResolutionSteps) / ResolutionSteps, 1f / ResolutionSteps, 1f);
+            Vector2I size = close ? screenSize : new Vector2I(Mathf.Max(1, Mathf.RoundToInt(height * portalSize.X / portalSize.Y)), Mathf.RoundToInt(height));
+            if (viewport.Size != size)
                 viewport.Size = size;
 
             if (close)
@@ -236,6 +240,23 @@ namespace GameHub.Hub
             Vector3 toCenter = center - eye;
             portalCamera!.GlobalTransform = new Transform3D(new Basis(right, up, -facing), eye);
             portalCamera.SetFrustum(portalSize.Y, new Vector2(toCenter.Dot(right), toCenter.Dot(up)), distance, viewer.Far);
+        }
+
+        private bool IsOnScreen(Vector2 portalSize)
+        {
+            Vector3 middle = InRoom ? GlobalPosition + offset : GlobalPosition;
+            Vector3 right = GlobalBasis.X.Normalized() * portalSize.X / 2f;
+            Vector3 up = GlobalBasis.Y.Normalized() * portalSize.Y / 2f;
+            foreach (Plane plane in viewer.GetFrustum())
+            {
+                if (plane.IsPointOver(middle - right - up) && plane.IsPointOver(middle - right + up) &&
+                    plane.IsPointOver(middle + right - up) && plane.IsPointOver(middle + right + up))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private FirstPersonController GetPlayer()

@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Terrain/Snow_MaskMap.png" id="25"]
 
 [resource]
+render_priority = 1
 shader = ExtResource("1")
 shader_parameter/splat_0 = ExtResource("2")
 shader_parameter/splat_1 = ExtResource("3")
