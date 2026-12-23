@@ -39,6 +39,8 @@ namespace GameHub.Common
 
         public bool UseVerticalKeys { get; set; } = true;
 
+        public bool UseGaze { get; set; } = true;
+
         public bool AllowBack { get; set; } = true;
 
         public bool PlaysSounds { get; set; } = true;
@@ -112,7 +114,8 @@ namespace GameHub.Common
 
         private MenuAction ReadInput(float deltaTime, PointerInput mouse)
         {
-            EyeControl.Listen();
+            if (UseGaze)
+                EyeControl.Listen();
             if (AllowBack && MenuKeys.Back())
                 return MenuAction.Back;
             if (MenuKeys.Confirm() || FrameInput.KeyDown(Key.Space))

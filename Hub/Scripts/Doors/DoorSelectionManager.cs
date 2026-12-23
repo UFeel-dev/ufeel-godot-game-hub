@@ -90,6 +90,7 @@ namespace GameHub.Hub
             bool walking = SceneLoader.Instance != null && SceneLoader.Instance.IsWalkingIn;
             bool usingMenu = Input.MouseMode != Input.MouseModeEnum.Captured;
             picker.List.UseVerticalKeys = usingMenu;
+            picker.List.UseGaze = !walking;
             picker.Tick(deltaTime, usingMenu || EyeControl.IsOn || HandControl.IsAwake);
             picker.SetHints(usingMenu, openCategory != null, EyeControl.IsOn, GameSettings.HandControl, CurrentEnterLabel());
             picker.SetGaze(EyeControl.IsOn, walking);
