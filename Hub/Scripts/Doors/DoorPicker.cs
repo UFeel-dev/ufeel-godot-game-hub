@@ -21,7 +21,6 @@ namespace GameHub.Hub
         private readonly ListScreen screen;
         private readonly KeyBar keys;
         private readonly DoorCarousel carousel;
-        private readonly GazeMarker gazeMarker;
         private readonly List<KeyHint> hints = new();
 
         private (bool UsingMenu, bool InCategory, bool EyeControl, bool HandControl, string? EnterLabel, int KeysVersion)? shownHints;
@@ -42,7 +41,6 @@ namespace GameHub.Hub
             keys = new KeyBar(kit, canvas);
 
             carousel = new DoorCarousel(kit, canvas);
-            gazeMarker = new GazeMarker(kit, canvas);
         }
 
         public MenuList List => screen.List;
@@ -97,13 +95,12 @@ namespace GameHub.Hub
 
         private static string State(bool on) => on ? $"[color=#{UiTheme.Hex(UiTheme.Accent)}]on[/color]" : "off";
 
-        public void SetGaze(GazeMenuInput? input, bool tracking, float deltaTime)
+        public void SetGaze(bool eyeControl, bool walking)
         {
-            menu.Visible = input == null;
-            carousel.SetVisible(input != null);
-            if (input != null)
-                carousel.Set(title, entries, screen.List.Selected, input.Direction);
-            gazeMarker.Set(tracking ? input?.Point : null, input?.CloseProgress ?? 0f, deltaTime);
+            menu.Visible = !eyeControl;
+            carousel.SetVisible(eyeControl && !walking);
+            if (eyeControl)
+                carousel.Set(title, entries, screen.List.Selected, EyeControl.IsListening ? EyeControl.Current.Direction : 0);
         }
 
         public void Tick(float deltaTime, bool active)

@@ -35,6 +35,8 @@ namespace GameHub.Hub
 
         public bool InRoom { get; private set; }
 
+        public Vector3 RoomOffset => InRoom ? offset : Vector3.Zero;
+
         public Node3D HubRoot => hubRoot;
 
         public override void _Ready()

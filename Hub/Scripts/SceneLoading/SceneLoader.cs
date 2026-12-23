@@ -20,6 +20,7 @@ namespace GameHub.Hub
 
         private readonly List<Camera3D> deferredCameras = new();
         private readonly HashSet<string> fetching = new();
+        private readonly RoomWalk walk = new();
         private Environment? roomEnvironment;
         private Environment? hubEnvironmentResource;
         private Node? room;
@@ -37,6 +38,18 @@ namespace GameHub.Hub
         public bool IsLoading { get; private set; }
 
         public bool HasPendingRoom => room != null;
+
+        public bool IsWalkingIn => walk.IsWalking;
+
+        private RoomState Room
+        {
+            get
+            {
+                if (IsLoading)
+                    return RoomState.Loading;
+                return HasPendingRoom ? RoomState.Open : RoomState.Closed;
+            }
+        }
 
         public override void _EnterTree()
         {
@@ -63,6 +76,15 @@ namespace GameHub.Hub
                 GameFlow.WayBack = null;
             PlayerScene.Pinned = null;
         }
+
+        public override void _Process(double delta)
+        {
+            walk.Tick((float)delta, Room, roomEntered, portal.RoomOffset);
+        }
+
+        public void WalkIn(FirstPersonController player, DoorTrigger door, Func<bool> stairsReady) => walk.Start(player, door, stairsReady);
+
+        public void StopWalking() => walk.Stop();
 
         public void LoadAdditiveSceneAtPosition(string scenePath, Vector3 position, Action? onLoaded = null, Action? onUnloaded = null)
         {

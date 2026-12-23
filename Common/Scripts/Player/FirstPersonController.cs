@@ -7,6 +7,7 @@ namespace GameHub.Common
         private const float MaxPitch = 89f;
         private const float MouseScale = 0.07f;
         private const float PadLookDegreesPerSecond = 70f;
+        private const float TurnRate = 4f;
         private const float StepHeight = 0.3f;
         private const float StepProbe = 0.05f;
         private const float StepClearance = 0.01f;
@@ -52,10 +53,13 @@ namespace GameHub.Common
             if (isMouseLookEnabled && GetWindow().HasFocus() && Input.MouseMode != Input.MouseModeEnum.Captured)
                 SetCursorLocked(true);
 
-            if (isMouseLookEnabled)
+            if (isMouseLookEnabled || Heading != null)
             {
                 Move((float)delta);
-                Look((float)delta);
+                if (Heading is { } heading)
+                    Face(heading, (float)delta);
+                else
+                    Look((float)delta);
             }
 
             if (KeyBinds.Down(KeyAction.FreeMouse))
@@ -64,6 +68,11 @@ namespace GameHub.Common
                 SetCursorLocked(isMouseLookEnabled);
             }
         }
+
+        /// <summary>The way to walk by itself, up to a length of 1. Null gives control back to the player.</summary>
+        public Vector3? Heading { get; set; }
+
+        public float FootHeight => GlobalPosition.Y - footOffset;
 
         public SpotLight3D? Flashlight => flashlight;
 
@@ -91,7 +100,7 @@ namespace GameHub.Common
 
         private void Move(float deltaTime)
         {
-            Vector3 move = (GlobalBasis.X * KeyBinds.HorizontalAxis()) - (GlobalBasis.Z * KeyBinds.VerticalAxis());
+            Vector3 move = Heading ?? ((GlobalBasis.X * KeyBinds.HorizontalAxis()) - (GlobalBasis.Z * KeyBinds.VerticalAxis()));
             verticalVelocity += gravity * deltaTime;
             if (jumpHeight > 0f && IsOnFloor() && KeyBinds.Down(KeyAction.Jump))
                 verticalVelocity = Mathf.Sqrt(2f * -gravity * jumpHeight / moveSpeed);
@@ -125,6 +134,15 @@ namespace GameHub.Common
                 return;
 
             GlobalPosition += Vector3.Up * rise;
+        }
+
+        private void Face(Vector3 heading, float deltaTime)
+        {
+            float blend = 1f - Mathf.Exp(-TurnRate * deltaTime);
+            pitch = Mathf.Lerp(pitch, 0f, blend);
+            cameraRoot.RotationDegrees = new Vector3(-pitch, 0f, 0f);
+            if (heading != Vector3.Zero)
+                Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, Mathf.Atan2(-heading.X, -heading.Z), blend), 0f);
         }
 
         private void Look(float deltaTime)

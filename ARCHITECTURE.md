@@ -81,6 +81,10 @@ Gameplay keys go through `KeyBinds` (`KeyAction`), never hardcoded keys. Binding
 
 `HandControl` (`Shared/Common/Input`) points and pinches in every `MenuList` while hand control is on. It takes over from the mouse when a hand wakes it, and the mouse takes over again when it moves. A game that reads the hands itself calls `HandControl.Require` to keep the pointer active with the setting off, and `HandControl.Release` when it ends.
 
+`EyeControl` (`Shared/Common/Input`) does the same with the gaze. A menu calls `Listen`, a room that can pause calls `MenuKeys.PauseGesture`, which reads only a held fist or closed eyes. A game that gives these another meaning calls `Reserve` on `HandControl` or `EyeControl`.
+
+`DoorWalk` (`Shared/Hub`) decides the way from anywhere in the hub into a room, and `RoomWalk` applies it to the player. A room with a place to reach sets `RoomArrival.Target`.
+
 ## UI
 
 All UI is built in code from the kit in `Common/Scripts/UI/Kit`.
@@ -96,7 +100,7 @@ All UI is built in code from the kit in `Common/Scripts/UI/Kit`.
 | `MenuList`, `ListScreen` | Animated list with keyboard, mouse and wheel input, and a titled list screen with an optional header |
 | `TabStrip` | Tabs switched with Tab, Shift+Tab or a click, used by the settings |
 | `KeyBar`, `KeyHint` | Key hints at the bottom of the screen, clickable |
-| `GazeDwell`, `GazeMenuInput`, `GazeMarker` | Gaze held to one side for a moment as a step, eye control of a menu that ignores drift (a glance to a side and back steps, eyes closed for 1 s open) and the ring showing the gaze, filled with the progress (`GazeDwell` and `GazeMenuInput` are in `Shared/Common/Input`) |
+| `GazeDwell`, `GazeMenuInput`, `GazeMarker` | Gaze held to one side for a moment as a step, eye control of a menu that ignores drift (a glance to a side and back steps, eyes closed for 1 s select, 3 s go back) and the ring showing the gaze, filled with the progress (`GazeDwell` and `GazeMenuInput` are in `Shared/Common/Input`) |
 | `SliderView`, `MeterView`, `StatView`, `LineGraph` | Slider, read-only bar, value with a caption, line chart |
 | `Scrim`, `Toast`, `TitleCard`, `Fader` | Dimmed background, short message, large centred title, fade |
 | `WorldText` | Applies the font and a theme colour to `Label3D` texts |

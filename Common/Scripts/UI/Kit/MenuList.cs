@@ -74,7 +74,15 @@ namespace GameHub.Common
 
         public MenuAction HandlePointerInput(float deltaTime, PointerInput mouse)
         {
-            MenuAction action = AllowBack && HandControl.Back ? MenuAction.Back : HandlePointer(deltaTime, mouse);
+            MenuAction action = AllowBack && MenuKeys.GestureBack() ? MenuAction.Back : HandlePointer(deltaTime, mouse);
+            Feedback(action);
+            return action;
+        }
+
+        public MenuAction HandleGazeInput()
+        {
+            EyeControl.Listen();
+            MenuAction action = AllowBack && MenuKeys.GestureBack() ? MenuAction.Back : ReadGaze();
             Feedback(action);
             return action;
         }
@@ -104,10 +112,15 @@ namespace GameHub.Common
 
         private MenuAction ReadInput(float deltaTime, PointerInput mouse)
         {
+            EyeControl.Listen();
             if (AllowBack && MenuKeys.Back())
                 return MenuAction.Back;
             if (MenuKeys.Confirm() || FrameInput.KeyDown(Key.Space))
                 return items.Count > 0 ? MenuAction.Confirmed : MenuAction.None;
+
+            MenuAction gazeAction = ReadGaze();
+            if (gazeAction != MenuAction.None)
+                return gazeAction;
 
             MenuAction pointerAction = HandlePointer(deltaTime, mouse);
             if (pointerAction != MenuAction.None)
@@ -133,6 +146,17 @@ namespace GameHub.Common
 
             repeatTimer = RepeatInterval;
             return Apply(direction);
+        }
+
+        private MenuAction ReadGaze()
+        {
+            return EyeControl.Take() switch
+            {
+                GazeAction.Previous => Move(-1),
+                GazeAction.Next => Move(1),
+                GazeAction.Open when items.Count > 0 => MenuAction.Confirmed,
+                _ => MenuAction.None,
+            };
         }
 
         private MenuAction Move(int step)

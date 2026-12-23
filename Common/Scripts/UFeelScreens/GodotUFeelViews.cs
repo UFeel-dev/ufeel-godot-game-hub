@@ -24,5 +24,7 @@ namespace GameHub.Common
         public IEmotionCalibrationView EmotionCalibration() => new EmotionCalibrationView(kit, canvas);
 
         public IUiLayer HandLayer() => new GodotUiLayer(kit, canvas, "HandControl", UiLayerOrder.Hands, false);
+
+        public IUiLayer EyeLayer() => new GodotUiLayer(kit, canvas, "EyeControl", UiLayerOrder.Hands, false);
     }
 }
