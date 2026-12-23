@@ -78,7 +78,7 @@ The game is engine-free code in `Shared/Survivor`, synced from the Unity hub (se
 | Tab | Content |
 | --- | --- |
 | Run | God mode, speed, time skips, boss warning, arena theme, end of the run |
-| Player | Level, health, combo, stats, gaze grid |
+| Player | Level, level gains, health, combo, stats, gaze grid |
 | Spells | Spell levels, evolutions, cooldowns |
 | Enemies | Spawns, elites, patterns, bosses, stage scaling |
 | Events | Wave events, pickups |
