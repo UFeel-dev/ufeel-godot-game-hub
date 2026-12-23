@@ -39,6 +39,7 @@
 - **Survivor**: a spell lights up again when its cooldown ends.
 - **Maze**: the camera no longer sees through the walls.
 - **Animals**: the player starts centered in front of the stage.
+- **Car**: it keeps its speed when the game resumes after a pause.
 
 ### Internal
 

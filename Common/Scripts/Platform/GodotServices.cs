@@ -48,7 +48,12 @@ namespace GameHub.Common
             public float TimeScale
             {
                 get => (float)Engine.TimeScale;
-                set => Engine.TimeScale = value;
+                set
+                {
+                    Engine.TimeScale = value;
+                    // ! at a time scale of 0 Godot still adds up forces on bodies and applies them all on resume
+                    PhysicsServer3D.SetActive(value > 0f);
+                }
             }
         }
 
