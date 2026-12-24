@@ -96,3 +96,29 @@ jobs:
             done <<< "$orphans"
             exit 1
           fi
+
+  shared-code:
+    name: Shared code
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # A change to both hubs uses the same branch name in each.
+      - name: Compare with the Unity hub
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          url="https://github.com/${{ github.repository_owner }}/ufeel-unity-game-hub"
+          export GIT_LFS_SKIP_SMUDGE=1
+          git ls-remote --exit-code --heads "$url" "refs/heads/$BRANCH" >/dev/null || BRANCH=main
+          echo "comparing with ufeel-unity-game-hub, branch $BRANCH"
+          git clone --quiet --depth 1 --branch "$BRANCH" "$url" "$RUNNER_TEMP/unity-hub"
+          tools/update-shared.sh "$RUNNER_TEMP/unity-hub"
+          changes="$(git status --porcelain Shared)"
+          if [[ -n "$changes" ]]; then
+            echo "$changes"
+            echo "::error::Shared differs from the Unity hub, change it there and run tools/update-shared.sh"
+            exit 1
+          fi
