@@ -219,8 +219,12 @@ namespace GameHub.Hub
 
             Resource? resource = ResourceLoader.LoadThreadedGet(scenePath);
             fetching.Remove(scenePath);
-            if (scenePath == prefetchPath)
-                prefetched = resource as PackedScene;
+            if (scenePath != prefetchPath)
+                return;
+
+            prefetched = resource as PackedScene;
+            if (prefetched == null)
+                prefetchPath = null;
         }
 
         private void OnCrossed(bool intoRoom)
