@@ -82,6 +82,10 @@ jobs:
         run: |
           mkdir -p "dist/$FOLDER"
           cp -a "build/${{ matrix.platform }}/." "dist/$FOLDER/"
+          cp LICENSE CREDITS.md DISCLAIMER.md PRIVACY.md "dist/$FOLDER/"
+          cp ThirdParty/BarlowSemiCondensed/OFL.txt "dist/$FOLDER/BarlowSemiCondensed-OFL.txt"
+          cp ThirdParty/Godot/LICENSE.txt "dist/$FOLDER/Godot-LICENSE.txt"
+          cp ThirdParty/Godot/COPYRIGHT.txt "dist/$FOLDER/Godot-COPYRIGHT.txt"
           (cd dist && zip -qr -y "$FOLDER.zip" "$FOLDER")
           unzip -l "dist/$FOLDER.zip" | tail -1
 
