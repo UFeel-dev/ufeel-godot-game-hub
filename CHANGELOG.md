@@ -43,12 +43,21 @@
 - **Maze**: the camera no longer sees through the walls.
 - **Animals**: the player starts centered in front of the stage.
 - **Car**: it keeps its speed when the game resumes after a pause.
+- **Survivor**: the third chill of a Blizzard freezes the enemy.
+- **Survivor**: leaving a run while the voice recognition loads no longer ends the next run.
+- **Survivor**: a voice recognition failure during a pause or an upgrade choice is reported.
+- **Survivor**: shuffling a chest keeps its spell levels.
+- **Maze**: in a hint room, a door asking for the same emotion no longer delays the hint.
+- **Animals**: no animal appears after the time is up.
+- **Rhythm Game**: after a retry, the average timing no longer counts the previous attempt.
 
 ### Internal
 
 - Shared screens draw meshes through `IUiLayer.Drawing`. `UiMeshBatch` keeps a drawing as a GPU mesh.
 - The Mobile renderer replaces Forward+.
 - `RoomExitTrigger` and the `RoomReturn` anchor are removed.
+- Shared members that neither hub used are removed.
+- The rules of every game, the hub door menu, the menu lists and the painted icons moved from engine scripts to the shared code, with tests.
 
 ## [2.3.0] - 2026-12-08
 
