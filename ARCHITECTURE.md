@@ -49,7 +49,7 @@ Never edit `Shared` here. Change it with its tests in the [Unity hub](https://gi
 
 ## UFeel
 
-`addons/ufeel` is a submodule of [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot). Its [API reference](addons/ufeel/API.md) lists what a game can read.
+`addons/ufeel` is a submodule of [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot). What a game can read is in its [API reference](addons/ufeel/API.md).
 
 - The hub needs the exact ufeel version named in `UFeelVersion.Required` (`Common/Scripts/Platform/UFeelVersion.cs`). With another one, UFeel does not start and the startup check says why.
 - Native calls run on the session thread only. Games read a snapshot and never wait.
@@ -106,3 +106,15 @@ The kit is in `Common/Scripts/UI/Kit`, and all UI is built in code.
 | `Scrim`, `Toast`, `TitleCard`, `Fader` | Dimmed background, short message, large title, fade |
 | `GazeMarker` | Ring that shows the gaze |
 | `WorldText` | Font and color of the texts in the 3D scene |
+
+| Screen | Class |
+| --- | --- |
+| Room menu and hub key hints | `DoorMenu`, shown by `DoorSelectionManager` and `DoorPicker` |
+| Pause menu, settings and controls | `PauseScreen`, `SettingsPanel` and `ControlsPanel`, run by `PauseMenu` |
+| Privacy, startup check, F1 to F5 panels and calibrations | `UFeelOverlay`, run by `UFeelScreens` |
+| Maze | `MazeLevelMenu`, `MazeHud` |
+| Animals, Car, Escape Room | `AnimalsHud`, `CarHud`, `EscapeHud` |
+| Fireflies, Semaphore | `FirefliesGame`, `SemaphoreGame` |
+| Rhythm Game | `RhythmStage`, `RhythmHud` |
+| Survivor | `SurvivorUi` |
+| Hush | `HushHud`, `HushOptionsScreen`, `HushEndScreen` |

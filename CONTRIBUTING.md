@@ -8,7 +8,7 @@ Bug fixes, tests, translations of the commands and documentation are welcome. Fo
 
 - The rules, menus and screens of the games are in `Shared`, a copy of the code of the [Unity hub](https://github.com/UFeel-dev/ufeel-unity-game-hub). Change them and their tests there, then run `tools/update-shared.sh <path to the Unity hub>` here. Use the same branch name in both, CI compares them.
 - UFeel itself is in [ufeel](https://github.com/UFeel-dev/ufeel), and its Godot addon in [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot). `addons/ufeel` is a submodule of it, moved to its latest commit with `git submodule update --remote addons/ufeel`.
-- [Architecture](ARCHITECTURE.md) describes the rest.
+- For the rest, see [Architecture](ARCHITECTURE.md).
 
 ## Test your change
 
@@ -31,6 +31,10 @@ To play without a camera, add `-- --ufeel-video <path>` to the command that star
 5. Update `Unreleased` in the [changelog](CHANGELOG.md) when players will notice the change.
 6. Open a pull request that says what changed and why.
 
-A pull request also checks the C# formatting and analyzers, exports the game for Linux and Windows, and starts the Linux export.
+A pull request to `main` runs three workflows:
+
+- **Lint**: C# formatting, analyzers, shell scripts, workflows, the same ufeel version in the hub, addon and adapter, leftover `.uid` and `.import` files, and `Shared` compared with the Unity hub.
+- **Test**: the smoke test, then a check that the Godot import created or changed no file.
+- **Build**: both exports. The Linux one then runs and must start UFeel.
 
 Only add pictures, models, music and fonts whose license allows us to share them, and keep that license next to them. Your contribution is licensed under [Apache 2.0](LICENSE), like the rest of the project.
