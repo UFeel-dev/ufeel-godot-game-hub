@@ -7,28 +7,23 @@ namespace GameHub.Hub
 {
     public sealed class HubStairs
     {
-        private const float StepSeconds = 0.35f;
-        private const float StepStagger = 0.05f;
-        private const float SinkMargin = 0.05f;
-        private const float CarryTolerance = 0.1f;
-        private const float RiderRadius = 0.25f;
-        private const float RiderHalfHeight = 0.5f;
+        private static readonly System.Numerics.Vector3 RiderSize = new(0.5f, 1f, 0.5f);
 
         private readonly List<Node3D> steps = new();
-        private readonly List<float> raisedHeights = new();
         private readonly List<CollisionShape3D> walkways = new();
+        private readonly StairsMotion motion;
+        private readonly StairsBox[] boxes;
         private readonly float[] previousTops;
-        private float progress;
-        private float target;
 
         public HubStairs(Node3D root)
         {
+            List<(float Raised, float Height)> sizes = new();
             foreach (Node child in root.GetChildren())
             {
                 if (child is MeshInstance3D step)
                 {
                     steps.Add(step);
-                    raisedHeights.Add(step.Position.Y);
+                    sizes.Add((step.Position.Y, step.Scale.Y));
                 }
                 else
                 {
@@ -36,88 +31,57 @@ namespace GameHub.Hub
                 }
             }
 
+            motion = new StairsMotion(sizes);
+            boxes = new StairsBox[steps.Count];
             previousTops = new float[steps.Count];
             Apply();
             SetWalkable(false);
         }
 
-        public bool IsHidden => progress <= 0f;
+        public bool IsHidden => motion.IsHidden;
 
-        public bool IsRaised => progress >= 1f && target >= 1f;
-
-        private float TotalSeconds => StepSeconds + (StepStagger * Mathf.Max(0, steps.Count - 1));
+        public bool IsRaised => motion.IsRaised;
 
         public void Tick(float deltaTime, Node3D? rider)
         {
-            if (Mathf.IsEqualApprox(progress, target))
+            if (!motion.Tick(deltaTime))
                 return;
 
             for (int i = 0; i < steps.Count; i++)
-                previousTops[i] = Top(steps[i]);
+                previousTops[i] = boxes[i].Max.Y;
 
-            progress = Mathf.MoveToward(progress, target, deltaTime / TotalSeconds);
             Apply();
             if (rider != null && NodeState.IsActive(rider))
-                Carry(rider);
+            {
+                float lift = StairsMotion.Lift(new StairsBox(ToShared(rider.GlobalPosition), RiderSize), boxes, previousTops);
+                if (lift > 0f)
+                    rider.GlobalPosition += Vector3.Up * lift;
+            }
 
-            if (progress >= 1f)
+            if (motion.IsRaised)
                 SetWalkable(true);
         }
 
-        public void Rise()
-        {
-            target = 1f;
-        }
+        public void Rise() => motion.Rise();
 
         public void Sink()
         {
-            target = 0f;
+            motion.Sink();
             SetWalkable(false);
         }
 
-        private static float Top(Node3D step)
-        {
-            return step.GlobalPosition.Y + (step.GlobalBasis.Scale.Y * 0.5f);
-        }
+        private static System.Numerics.Vector3 ToShared(Vector3 vector) => new(vector.X, vector.Y, vector.Z);
 
         private void Apply()
         {
-            float elapsed = progress * TotalSeconds;
             for (int i = 0; i < steps.Count; i++)
             {
                 Node3D step = steps[i];
-                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp((elapsed - (i * StepStagger)) / StepSeconds, 0f, 1f));
-                float hidden = raisedHeights[i] - step.Scale.Y - SinkMargin;
                 Vector3 position = step.Position;
-                step.Position = new Vector3(position.X, Mathf.Lerp(hidden, raisedHeights[i], t), position.Z);
-                NodeState.SetActive(step, t > 0f);
+                step.Position = new Vector3(position.X, motion.HeightOf(i), position.Z);
+                NodeState.SetActive(step, motion.IsShown(i));
+                boxes[i] = new StairsBox(ToShared(step.GlobalPosition), ToShared(step.GlobalBasis.Scale));
             }
-        }
-
-        private void Carry(Node3D rider)
-        {
-            Vector3 center = rider.GlobalPosition;
-            Vector3 min = center - new Vector3(RiderRadius, RiderHalfHeight, RiderRadius);
-            Vector3 max = center + new Vector3(RiderRadius, RiderHalfHeight, RiderRadius);
-            float foot = min.Y;
-            float lift = 0f;
-            for (int i = 0; i < steps.Count; i++)
-            {
-                Node3D step = steps[i];
-                if (!NodeState.IsActive(step))
-                    continue;
-
-                Vector3 stepCenter = step.GlobalPosition;
-                Vector3 half = step.GlobalBasis.Scale * 0.5f;
-                bool under = max.X > stepCenter.X - half.X && min.X < stepCenter.X + half.X
-                    && max.Z > stepCenter.Z - half.Z && min.Z < stepCenter.Z + half.Z;
-                float top = Top(step);
-                if (under && top > foot && foot >= previousTops[i] - CarryTolerance)
-                    lift = Mathf.Max(lift, top - foot);
-            }
-
-            if (lift > 0f)
-                rider.GlobalPosition += Vector3.Up * lift;
         }
 
         private void SetWalkable(bool walkable)

@@ -21,7 +21,6 @@ namespace GameHub.Hub
         private readonly ListScreen screen;
         private readonly KeyBar keys;
         private readonly DoorCarousel carousel;
-        private readonly List<KeyHint> hints = new();
 
         private (bool UsingMenu, bool InCategory, bool EyeControl, bool HandControl, string? EnterLabel, int KeysVersion)? shownHints;
         private string title = string.Empty;
@@ -69,31 +68,8 @@ namespace GameHub.Hub
                 return;
 
             shownHints = wanted;
-            hints.Clear();
-            if (enterLabel != null)
-                hints.Add(new KeyHint(enterLabel, 0, HintKey.Of(KeyAction.Interact)));
-
-            if (usingMenu)
-            {
-                hints.Add(new KeyHint("Select", 0, KeyHint.Up, KeyHint.Down));
-                hints.Add(new KeyHint(inCategory ? "Go" : "Open", 0, HintKey.Confirm));
-                if (inCategory)
-                    hints.Add(new KeyHint("Back", 0, HintKey.Back));
-                hints.Add(new KeyHint("Look around", 0, HintKey.Of(KeyAction.FreeMouse)));
-            }
-            else
-            {
-                hints.Add(new KeyHint("Use the menu", 0, HintKey.Of(KeyAction.FreeMouse)));
-            }
-
-            hints.Add(new KeyHint("Door number", 0, "0-9"));
-            hints.Add(new KeyHint($"Eye control {State(eyeControl)}", 0, HintKey.Of(KeyAction.EyeControl)));
-            hints.Add(new KeyHint($"Hand control {State(handControl)}", 0, HintKey.Of(KeyAction.HandControl)));
-            hints.Add(new KeyHint("Pause", 0, HintKey.Pause));
-            keys.Set(hints);
+            keys.Set(DoorHints.Build(usingMenu, inCategory, eyeControl, handControl, enterLabel, $"[color=#{UiTheme.Hex(UiTheme.Accent)}]on[/color]"));
         }
-
-        private static string State(bool on) => on ? $"[color=#{UiTheme.Hex(UiTheme.Accent)}]on[/color]" : "off";
 
         public void SetGaze(bool eyeControl, bool walking)
         {

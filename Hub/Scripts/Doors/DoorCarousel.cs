@@ -109,7 +109,7 @@ namespace GameHub.Hub
                 UiLayout.SetOffsets(zone, Vector2.Zero, Vector2.Zero);
 
                 Vector2 center = new(0.5f, 0.5f);
-                arrow = UiKit.NewImage("Arrow", zone, kit.Sprites.Triangle, UiTheme.TextDim);
+                arrow = UiKit.NewImage("Arrow", zone, kit.Sprites[UiIcon.Triangle], UiTheme.TextDim);
                 UiLayout.Place(arrow, center, new Vector2(0f, 48f), Vector2.One * ArrowSize);
                 UiLayout.SetRotation(arrow, angle);
                 label = kit.NewText("Label", zone, UiTheme.Heading, false, TextAlign.Top, UiTheme.TextDim);
