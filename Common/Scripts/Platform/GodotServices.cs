@@ -12,7 +12,7 @@ namespace GameHub.Common
             HubServices.Install(new Preferences(), new Clock(), new Log(), new UFeelPort(), new Sounds(), new Keys(), new Display(), new Flow());
         }
 
-        private sealed class Preferences : IPreferences
+        public sealed class Preferences : IPreferences
         {
             public bool Has(string key) => UserPrefs.HasKey(key);
 
@@ -99,9 +99,9 @@ namespace GameHub.Common
 
             public bool Down(MenuKey key)
             {
-                bool keyDown = key == MenuKey.Confirm
-                    ? FrameInput.KeyDown(Key.Enter) || FrameInput.KeyDown(Key.KpEnter)
-                    : FrameInput.KeyDown(Code(key));
+                bool keyDown = key is MenuKey.Reset or MenuKey.Options
+                    ? FrameInput.LabelDown(Code(key))
+                    : FrameInput.KeyDown(Code(key)) || FrameInput.KeyDown(SecondCode(key));
                 return keyDown || (Button(key) is PadButton button && PadInput.Down(button)) || (key == MenuKey.Back && PadInput.Down(PadBindings.Pause));
             }
 
@@ -138,7 +138,26 @@ namespace GameHub.Common
                     MenuKey.Tab => Key.Tab,
                     MenuKey.Space => Key.Space,
                     MenuKey.Reset => Key.R,
-                    _ => Key.Shift,
+                    MenuKey.Options => Key.O,
+                    MenuKey.Clear => Key.Backspace,
+                    MenuKey.PageUp => Key.Pageup,
+                    MenuKey.PageDown => Key.Pagedown,
+                    MenuKey.Minus => Key.Minus,
+                    MenuKey.Plus => Key.Equal,
+                    MenuKey.Shift => Key.Shift,
+                    _ => Key.None,
+                };
+            }
+
+            private static Key SecondCode(MenuKey key)
+            {
+                return key switch
+                {
+                    MenuKey.Confirm => Key.KpEnter,
+                    MenuKey.Clear => Key.Delete,
+                    MenuKey.Minus => Key.KpSubtract,
+                    MenuKey.Plus => Key.KpAdd,
+                    _ => Key.None,
                 };
             }
 
@@ -156,6 +175,9 @@ namespace GameHub.Common
                     MenuKey.Shift => PadBindings.Fine,
                     MenuKey.Reset => PadBindings.Reset,
                     MenuKey.Tab => PadBindings.NextTab,
+                    MenuKey.PreviousTab => PadBindings.PreviousTab,
+                    MenuKey.Options => PadBindings.Options,
+                    MenuKey.Clear => PadBindings.Clear,
                     _ => null,
                 };
             }

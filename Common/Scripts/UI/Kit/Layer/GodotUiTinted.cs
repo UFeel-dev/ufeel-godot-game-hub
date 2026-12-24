@@ -90,7 +90,7 @@ namespace GameHub.Common
             set
             {
                 icon = value;
-                ((TextureRect)Control).Texture = sprites?.Icon(value);
+                ((TextureRect)Control).Texture = sprites?[value];
             }
         }
 

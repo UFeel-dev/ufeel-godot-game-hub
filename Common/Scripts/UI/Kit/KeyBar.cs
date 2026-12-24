@@ -186,7 +186,7 @@ namespace GameHub.Common
 
         private float BuildRoundButton(Control item, HintCap cap, float x, float size)
         {
-            TextureRect button = UiKit.NewImage("Button", item, kit.Sprites.Circle, UiTheme.Fade(UiTheme.Text, 0.16f));
+            TextureRect button = UiKit.NewImage("Button", item, kit.Sprites[UiIcon.Circle], UiTheme.Fade(UiTheme.Text, 0.16f));
             AddText(button, cap.Text);
             UiLayout.Place(button, Vector2.Zero, Vector2.Zero, new Vector2(x, (CapHeight - size) / 2f), new Vector2(size, size));
             return size;
@@ -194,7 +194,7 @@ namespace GameHub.Common
 
         private float BuildShoulder(Control item, HintCap cap, float x)
         {
-            TextureRect shoulder = UiKit.NewImage("Shoulder", item, kit.Sprites.Pill, UiTheme.Fade(UiTheme.Text, 0.16f));
+            TextureRect shoulder = UiKit.NewImage("Shoulder", item, kit.Sprites[UiIcon.Pill], UiTheme.Fade(UiTheme.Text, 0.16f));
             float width = Mathf.Max(ShoulderWidth, AddText(shoulder, cap.Text, TriggerBarRoom) + (2f * CapPadding));
             AddTriggerBar(shoulder, width - ShoulderHeight);
             UiLayout.Place(shoulder, Vector2.Zero, Vector2.Zero, new Vector2(x, (CapHeight - ShoulderHeight) / 2f), new Vector2(width, ShoulderHeight));
@@ -212,10 +212,10 @@ namespace GameHub.Common
 
         private float BuildStick(Control item, HintCap cap, float x)
         {
-            TextureRect stick = UiKit.NewImage("Stick", item, kit.Sprites.Circle, UiTheme.Fade(UiTheme.Text, 0.16f));
-            TextureRect ring = UiKit.NewImage("Ring", stick, kit.Sprites.Ring, UiTheme.Fade(UiTheme.Text, 0.4f));
+            TextureRect stick = UiKit.NewImage("Stick", item, kit.Sprites[UiIcon.Circle], UiTheme.Fade(UiTheme.Text, 0.16f));
+            TextureRect ring = UiKit.NewImage("Ring", stick, kit.Sprites[UiIcon.Ring], UiTheme.Fade(UiTheme.Text, 0.4f));
             UiLayout.Stretch(ring);
-            TextureRect thumb = UiKit.NewImage("Thumb", stick, kit.Sprites.Circle, UiTheme.Text);
+            TextureRect thumb = UiKit.NewImage("Thumb", stick, kit.Sprites[UiIcon.Circle], UiTheme.Text);
             UiLayout.Place(thumb, new Vector2(0.5f, 0.5f), Vector2.Zero, new Vector2(StickThumbSize, StickThumbSize));
             AddArrows(stick, cap.Directions, StickArrowOffset);
             UiLayout.Place(stick, Vector2.Zero, Vector2.Zero, new Vector2(x, 0f), new Vector2(CapHeight, CapHeight));
@@ -260,7 +260,7 @@ namespace GameHub.Common
 
         private void AddArrow(Control cap, CapDirections direction, Vector2 position, float size)
         {
-            TextureRect arrow = UiKit.NewImage("Arrow", cap, kit.Sprites.Triangle, UiTheme.Text);
+            TextureRect arrow = UiKit.NewImage("Arrow", cap, kit.Sprites[UiIcon.Triangle], UiTheme.Text);
             UiLayout.Place(arrow, new Vector2(0.5f, 0.5f), position, new Vector2(size, size));
             UiLayout.SetRotation(arrow, ArrowAngle(direction));
         }

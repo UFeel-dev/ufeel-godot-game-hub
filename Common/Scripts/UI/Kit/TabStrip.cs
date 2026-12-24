@@ -62,9 +62,9 @@ namespace GameHub.Common
         public bool HandleInput(PointerInput mouse)
         {
             int next = Selected;
-            bool previous = PadInput.Down(PadBindings.PreviousTab) || (FrameInput.KeyDown(Key.Tab) && FrameInput.KeyHeld(Key.Shift));
-            if (previous || FrameInput.KeyDown(Key.Tab) || PadInput.Down(PadBindings.NextTab))
-                next = (Selected + (previous ? labels.Count - 1 : 1)) % labels.Count;
+            int step = MenuKeys.TabStep();
+            if (step != 0)
+                next = (Selected + step + labels.Count) % labels.Count;
             else if (mouse.Pressed)
                 next = Pick(mouse);
 

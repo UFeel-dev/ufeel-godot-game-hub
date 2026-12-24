@@ -42,7 +42,7 @@ namespace GameHub.Common
 
         public IUiIcon Icon(UiRect rect, UiIcon icon, Rgba color, IUiNode? parent = null)
         {
-            TextureRect image = UiKit.NewImage("Icon", Parent(Canvas, parent), kit.Sprites.Icon(icon)!, color.ToColor());
+            TextureRect image = UiKit.NewImage("Icon", Parent(Canvas, parent), kit.Sprites[icon], color.ToColor());
             return new GodotUiTinted(image, rect, kit.Sprites, icon);
         }
 
