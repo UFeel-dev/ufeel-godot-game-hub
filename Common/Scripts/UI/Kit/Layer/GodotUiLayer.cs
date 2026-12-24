@@ -52,7 +52,7 @@ namespace GameHub.Common
         {
             Control area = UiKit.NewRect("List", Canvas);
             UiBox.Set(area, rect.ToRect2());
-            return new GodotUiMenuList(new MenuList(kit, area, visibleRows, rowHeight, labelSize));
+            return new GodotUiMenuList(area, new MenuList(kit, area, visibleRows, rowHeight, labelSize));
         }
 
         public IUiGazeMarker GazeMarker() => new GodotUiGazeMarker(new GazeMarker(kit, Canvas));
