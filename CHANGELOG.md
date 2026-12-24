@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Breaking
+
+- **Calibration**: players calibrate their eyes and emotions once more, older calibrations no longer load.
+
 ### Added
 
 - **Hush**: a horror demo that follows the heart rate, stress and face. It replaces the Heart Rate - Horror door. The house reacts to a startle, a laugh or an unhappy face.
@@ -12,7 +16,7 @@
 - **Hand control** (**X**): move in every menu with a hand. Point with the palm, pinch to select, close the fist to go back. A corner view shows the hand and where to move it.
 - **Hands-free hub**: a room picked with the eyes or a hand is entered without the keyboard, up the stairs and through the door. In a room, a held fist or eyes closed for 1.5 s pause the game.
 - **Players**: **Settings > Sensors > Players** recognizes the players who ask to be remembered and gives each one a name and their own calibrations. Off by default. See [Privacy](PRIVACY.md).
-- **Survivor**: Mend, a spell that restores 1 health.
+- **Survivor**: Mend, a spell that restores health.
 - **Survivor**: the debug menu sets the level and turns level gains off.
 - **Escape Room**: a trail of the six objects shows progress, and the end screen shows the time spent on each.
 - **Settings**: key bindings are grouped in tabs by game.
@@ -23,7 +27,7 @@
 - **Interface**: Survivor, Maze, Car, Rhythm Game, Escape Room and Animals each have a redesigned interface with less text.
 - **Hub**: the room menu shows each door as a plate with its color and number.
 - **Eye control** (**N**): works in every list menu and stays on at the next launch. Blinking twice selects, closing the eyes for 1.5 s goes back.
-- **Rooms**: you walk through the door both ways, without reloading the hub, for rooms that supports it.
+- **Rooms**: you walk through the door both ways, without reloading the hub, for rooms that support it.
 - **Survivor**: each stage has its own floor, generated again for every run and without edges. Enemies left far behind come back around the player.
 - **Survivor, Maze and Hush**: the entry that leaves the game is named Lobby.
 - **Survivor**: with French speech, only the spells, the level-up cards and the words to say are in French.
@@ -34,8 +38,8 @@
 - **Camera**: the picture is mirrored.
 - **Performance**: the hub and the 3D rooms run smoother, Car most of all.
 - **F1 panel**: a two-column table, with the tracked hands and body drawn on the camera picture.
-- **Eye tracking**: calibrations succeed more often, and the calibrated gaze is steadier and more accurate. Players calibrate once more, older calibrations no longer load.
-- **Emotions**: a new emotion model, for non-commercial use only. Players calibrate their emotions once more, older calibrations no longer load.
+- **Eye tracking**: calibrations succeed more often, and the calibrated gaze is steadier and more accurate.
+- **Emotions**: a new emotion model, for non-commercial use only.
 
 ### Fixed
 
@@ -50,7 +54,15 @@
 - **Maze**: in a hint room, a door asking for the same emotion no longer delays the hint.
 - **Animals**: no animal appears after the time is up.
 - **Rhythm Game**: after a retry, the average timing no longer counts the previous attempt.
-- **Microphone**: speech works when a microphone is plugged in after the start, or again after it was lost.
+- **Microphone**: speech works when a microphone is plugged in after the start, or again after it was lost or the sound system restarted.
+- **Heart rate**: it comes back after Bluetooth restarts.
+- **Pause**: the game stops while the startup check, privacy, microphone, camera or players screen is open.
+- **Car**: it no longer drives on under an open screen, its engine is silent during a pause, and the finish line counts once.
+- **Escape Room**: the key to listen again does nothing while a menu is open.
+- **Hub**: the pause menu no longer offers the lobby while a door is open, and the welcome screen hides under another screen.
+- **Hub**: a room that failed to load can be opened again.
+- **Settings**: a damaged settings file no longer loses its content. The game keeps it aside and starts with the defaults.
+- **Exit**: the game no longer crashes when it closes.
 
 ### Internal
 
@@ -58,15 +70,17 @@
 - The Mobile renderer replaces Forward+.
 - `RoomExitTrigger` and the `RoomReturn` anchor are removed.
 - Shared members that neither hub used are removed.
-- The rules of every game, the hub door menu, the menu lists and the painted icons moved from engine scripts to the shared code, with tests.
+- The smoke test walks through every door, and uses no device or saved settings.
+- CI checks that `Shared` matches the Unity hub.
+- The rules of every game, the hub door menu, the welcome screen, the key bindings, the menu lists and the painted icons moved from engine scripts to the shared code, with tests.
 
 ## [2.3.0] - 2026-12-08
 
 ### Breaking
 
-- Players calibrate eye tracking again. Calibrations from UFeel 2.0 no longer load.
-- The watch app needs the pairing code shown in the F1 panel and the startup check.
-- The UFeel addon is now the [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot) submodule. Clone with `--recurse-submodules`.
+- **Eye tracking**: players calibrate again. Calibrations from UFeel 2.0 no longer load.
+- **Watch**: the app needs the pairing code shown in the F1 panel and the startup check.
+- **Addon**: UFeel is now the [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot) submodule. Clone with `--recurse-submodules`.
 
 ### Added
 
@@ -76,9 +90,9 @@
 - **Privacy**: a consent screen at the first launch, before any camera or microphone opens. See [Privacy](PRIVACY.md).
 - **Startup check** (**F5**): tests the camera, face, lighting, microphone and heart rate, with a fix for each.
 - **Speech language**: French or English, in **Settings > Audio**.
-- **Camera choice**: in **Settings > Sensors** and the startup check, with an optional 1280x720 mode.
+- **Camera choice**: in **Settings > Sensors** and the startup check, with an optional higher resolution.
 - **Heart rate**: Bluetooth straps and watches, with heart-rate variability and `UFeelAPI.HeartRate.Stress`.
-- **Hub**: jump with **Space**. Eye control (**N**) changes room with a side glance and opens it when the eyes stay closed for 1 s, without calibration.
+- **Hub**: jump with **Space**. Eye control (**N**) changes room with a side glance and opens it when the eyes stay closed, without calibration.
 - **Car**: **R** puts an overturned car back on its wheels.
 - **Demo mode**: `--ufeel-video PATH` or `UFEEL_VIDEO=PATH` plays a video instead of the camera.
 - **F1 panel**: processing times, and why the camera is unavailable.
@@ -89,7 +103,7 @@
 - **Car**: it only turns when the player looks far left or far right.
 - **Pause**: losing the window focus opens the game's own pause menu when it has one.
 - **Camera**: an unplugged or busy camera reopens without restarting the game.
-- **Speech**: a voice command ends 0.4 to 0.6 s after its last word.
+- **Speech**: a voice command ends sooner after its last word.
 
 ### Fixed
 
@@ -118,7 +132,7 @@
 
 ### Internal
 
-- UFeel 2.0 ships only the French speech model, 116 MB instead of 417 MB.
+- UFeel 2.0 ships only the French speech model, which makes the game much smaller.
 - `UFeelAPI.SpeechToText` adds `SetVocabulary`, `ClearVocabulary` and `SetClearDelay`.
 - An exception in a `SnapshotPublished` handler no longer stops the UFeel thread.
 - Pull requests build, export and run every scene headless.
@@ -129,15 +143,13 @@ First release, a Godot 4.7.2 .NET port of the [Unity game hub](https://github.co
 
 ### Added
 
-- The hub, Maze, Animals, Car, Rhythm Game and Escape Room, with the UFeel screens, pause menu and settings.
-- `addons/ufeel` runs UFeel. Exports copy its library and models to `ufeel/` next to the executable.
-- **Project > Tools** bakes the sounds and adds Rhythm Game songs.
+- **Games**: the hub, Maze, Animals, Car, Rhythm Game and Escape Room, with the UFeel screens, pause menu and settings.
+- **Editor**: **Project > Tools** bakes the sounds and adds Rhythm Game songs.
+
+### Internal
+
+- Exports copy the UFeel library and models to `ufeel/` next to the executable.
 - Pushing to `release` publishes the version in `VERSION` ([Versioning](VERSIONING.md)).
-
-### Differences from Unity
-
-- The carousel is built at runtime from `Hub/CarouselLayout.tres`, and the Car terrain from its heightmap.
-- Rhythm Game songs start on the next audio mix, and charts can differ slightly.
 
 [Unreleased]: https://github.com/UFeel-dev/ufeel-godot-game-hub/compare/v2.3.0...HEAD
 [2.3.0]: https://github.com/UFeel-dev/ufeel-godot-game-hub/compare/v2.0.0...v2.3.0
