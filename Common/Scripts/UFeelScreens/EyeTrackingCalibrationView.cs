@@ -27,7 +27,7 @@ namespace GameHub.Common
 
             Vector2 center = new(0.5f, 0.5f);
             Label title = kit.NewText("Title", root, UiTheme.Title, true, TextAlign.Center, UiTheme.Text);
-            UiLayout.Place(title, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -UiTheme.Margin), new Vector2(1200f, 60f));
+            UiLayout.Place(title, center, new Vector2(0f, 110f), new Vector2(1200f, 60f));
             title.Text = "Eye-tracking calibration";
 
             instruction = kit.NewText("Instruction", root, UiTheme.Body, false, TextAlign.Center, UiTheme.Text);
@@ -44,7 +44,9 @@ namespace GameHub.Common
             TextureRect core = UiKit.NewImage("Core", target, kit.Sprites[UiIcon.Circle], UiTheme.Text);
             UiLayout.Place(core, center, Vector2.Zero, Vector2.One * CoreSize);
 
-            KeyBar keys = new(kit, root);
+            Control bottom = UiKit.NewRect("Keys", root);
+            UiLayout.Place(bottom, center, new Vector2(-130f, -270f), Vector2.Zero);
+            KeyBar keys = new(kit, bottom);
             keys.Set(Hints);
         }
 
