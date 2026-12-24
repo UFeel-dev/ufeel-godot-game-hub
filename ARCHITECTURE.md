@@ -2,7 +2,7 @@
 
 > [<- Back to README](README.md)
 
-The hub is a lobby that loads nine games. The rules, menus and most screens are plain C# in `Shared`, used by both the Unity and Godot hubs. The Godot side draws, plays sounds and reads the scenes. The UFeel addon reads the camera, the microphone and the heart rate.
+The hub is a lobby that loads nine games. The rules, menus and most screens are plain C# in `Shared`, used by both the Unity and Godot hubs. The drawing, the sounds and the scenes are on the Godot side. The camera, the microphone and the heart rate come from the UFeel addon.
 
 ```mermaid
 graph TD
@@ -66,6 +66,13 @@ Never edit `Shared` here. Change it with its tests in the [Unity hub](https://gi
 `DoorWalk` finds the way into a room for a player who uses no keyboard, and `RoomWalk` moves the player along it. A room with a place to reach, such as the seat of the car, sets `RoomArrival.Target`.
 
 A door shows "In progress" when it is marked so in `Hub/CarouselLayout.tres`, or when its scene does not exist.
+
+## Add a game
+
+1. Add the rules and the screens to the [Unity hub](https://github.com/UFeel-dev/ufeel-unity-game-hub), then copy them with `tools/update-shared.sh`.
+2. Create `Games/<Category>/<Game>` with the scene and the scripts that need Godot.
+3. Set the scene as the `TargetScene` of a door in `Hub/CarouselLayout.tres`.
+4. Describe the game in `Documentation/<Category>/<Game>/README.md` and in the main [README](README.md).
 
 ## Time and menus
 
