@@ -1,43 +1,29 @@
 # Maze
 
-> [<- Scene Reference](../../GameHub/Scenes.md)
+> [<- Back to README](../../../README.md)
 
 ![Maze](../../Assets/maze.png)
 
-## Role
+Find the way out of a maze whose doors open to emotions.
 
-Emotion-driven labyrinth experience.
+- The closest door is outlined, with the emotion it asks for. Hold that emotion for about two seconds and the fog clears.
+- Some doors close behind you, and some only open from one side.
+- A **Hint** room shows the way out, a **Bonus** room reveals the map around it, and a **Trap** room sends you back to the start.
+- The minimap fills in as you explore.
 
-## Gameplay
+Clearing a level unlocks the next one. After the last level comes **Unlimited**, an endless series of growing mazes. Every maze is generated again each time.
 
-- The Maze opens on a level select. Only Level 1 is unlocked at first. Clearing a level unlocks and starts the next one. Clearing the last level unlocks **Unlimited**, an endless series of growing mazes.
-- Each maze is randomly generated.
-- Each door asks for an emotion. The closest door is outlined. Hold its emotion for about two seconds and the fog clears so you can walk through.
-- Some doors close behind you or only open from one side.
-- Special rooms: **Hint** (shows the way out), **Bonus** (reveals the map around), **Trap** (back to the start).
-- The minimap (top left) fills in as you explore.
-- Sound: an ambient pad (Music volume), footsteps, door and special room sounds (Effects volume).
-
-| Key | Action |
-| --- | --- |
-| L (twice) | Back to the level select |
-| Esc | Pause |
-
-## Objective
-
-Reach the exit of each level.
+Press **L** twice to go back to the level select.
 
 ## Levels
 
-Levels are resources in `Games/Emotions/Maze/Levels`:
+The levels are resources in `Games/Emotions/Maze/Levels`.
 
-- `MazeCatalog`: the levels in play order, the available emotions with their door colour (Happy, Surprised, Sad, Angry, Fearful, Disgusted by default) and the Unlimited settings. It is assigned to `MazeManager` in the Maze scene.
-- `MazeLevelDefinition` (**New Resource > MazeLevelDefinition**): grid size, door emotions (among the catalog's), loop / closing / one-way door ratios, number of hint, trap and bonus rooms, and room shape weights.
+- `MazeCatalog` lists the levels in order, the emotions with their door color, and the Unlimited settings. `MazeManager` reads it.
+- `MazeLevelDefinition` (**New Resource > MazeLevelDefinition**) sets the size of the grid, the emotions, the share of loops, closing doors and one-way doors, the number of special rooms, and the room shapes.
 
-Progress is stored in `user://settings.cfg`. It can be reset from the level select or with the **Reset saved progress** button of `MazeCatalog`.
+Progress is saved in `user://settings.cfg`. Reset it from the level select, or with **Reset saved progress** in the inspector of `MazeCatalog`.
 
-The sounds are procedural and baked into `Games/Emotions/Maze/Audio`, referenced by the `MazeSounds` resource. After changing `MazeSynth` (`Shared/Common/Synth`), regenerate them with **Project > Tools > Bake Sounds**, which also bakes the shared music, footsteps and charge sound from `GameSynth`.
+## Sounds
 
-## Main Script
-
-`MazeManager`
+The sounds are generated and saved in `Games/Emotions/Maze/Audio`. After changing `MazeSynth` (`Shared/Common/Synth`), run **Project > Tools > Bake Sounds**.

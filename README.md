@@ -1,71 +1,53 @@
 # UFeel Game Hub
 
 [![Discord](https://img.shields.io/discord/1461581735631523900.svg)](https://discord.gg/TxYTDXMJkM)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
-![Godot](https://img.shields.io/badge/Godot-%23478CBF.svg?logo=godotengine&logoColor=white)
-![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black)
-![Windows](https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-![C++](https://img.shields.io/badge/c++-%2300599C.svg?style=for-the-badge&logo=c%2B%2B&logoColor=white)
-![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white)
-![Espressif](https://img.shields.io/badge/espressif-E7352C.svg?style=for-the-badge&logo=espressif&logoColor=white)
+Nine games you play with your face, eyes, hands, arms, voice and heartbeat, made with Godot and [UFeel](https://github.com/UFeel-dev/ufeel). The [Unity hub](https://github.com/UFeel-dev/ufeel-unity-game-hub) has the same games, and [ufeel.guitt.re](https://ufeel.guitt.re) presents the project.
 
-A Godot project demonstrating the [UFeel](addons/ufeel) library - emotion detection, eye tracking, hand tracking, body tracking, face recognition, speech recognition, and heart rate sensing as gameplay inputs.
+![Game Hub](Documentation/Assets/game_hub.png)
 
-Website: [ufeel.guitt.re](https://ufeel.guitt.re).
-
-## Documentation
-
-| Document | Description |
+| Game | How you play |
 | --- | --- |
-| [Architecture](ARCHITECTURE.md) | System architecture and component overview |
-| [API Reference](addons/ufeel/API.md) | UFeel Godot API usage guide |
-| [Game Hub](Documentation/GameHub/README.md) | Game Hub overview and controls |
-| [Scene Reference](Documentation/GameHub/Scenes.md) | Scene-by-scene breakdown |
-| [Testing & Debugging](Documentation/GameHub/TestingTips.md) | Testing and debugging guide |
-| [Changelog](CHANGELOG.md) | Release history |
-| [Versioning](VERSIONING.md) | Version numbers and publishing a release |
-| [Contributing](CONTRIBUTING.md) | Contribution guidelines |
-| [Privacy](PRIVACY.md) | Camera, microphone and heart-rate data |
-| [Disclaimer](DISCLAIMER.md) | Limitations and prohibited use |
+| [Maze](Documentation/Emotions/Maze/README.md) | Show the emotion a door asks for to open it |
+| [Animals](Documentation/Emotions/Animals/README.md) | Remember which emotion goes with each animal |
+| [Car](Documentation/EyeTracking/Car/README.md) | Drive with your eyes |
+| [Fireflies](Documentation/HandTracking/Fireflies/README.md) | Pinch fireflies and carry them to their lantern |
+| [Semaphore](Documentation/BodyTracking/Semaphore/README.md) | Hold your arms like signal flags to guide ships |
+| [Escape Room](Documentation/SpeechToText/EscapeRoom/README.md) | Say what to do to get out |
+| [Rhythm Game](Documentation/HeartRate/RhythmGame/README.md) | Hit the notes, your heart rate sets the difficulty |
+| [Survivor](Documentation/Mixed/Survivor/README.md) | Move with your eyes and cast spells by voice |
+| [Hush](Documentation/Mixed/Horror/README.md) | Stay calm, the monster hears your heartbeat |
 
-## Quick Start
 
-Needs Linux x86_64 or Windows x86_64, Godot 4.7.2 .NET, the .NET 8 SDK, Git LFS (native libraries and models), a webcam, and a microphone for the speech games.
+## Run it
 
-1. Clone the [repository](https://github.com/UFeel-dev/ufeel-godot-game-hub) with Git LFS and its submodule: `git clone --recurse-submodules https://github.com/UFeel-dev/ufeel-godot-game-hub.git` (or `git submodule update --init` in an existing clone).
-2. Open `project.godot` in Godot 4.7.2 .NET.
-3. Press Play. The main scene is `Hub/Scenes/GameHub.tscn`.
+You need Linux or Windows (x86_64), a webcam, Godot 4.7.2 .NET, the .NET 8 SDK and Git LFS. The speech games need a microphone. A Bluetooth heart-rate strap or watch, or the [UFeel watch app](https://github.com/UFeel-dev/ufeel-watch), gives the heart rate.
 
-The UFeel addon is the [ufeel-godot](https://github.com/UFeel-dev/ufeel-godot) repository, a Git submodule in `addons/ufeel`. `git submodule update --remote addons/ufeel` moves it to its latest commit, which is then committed here.
+1. Run `git clone --recurse-submodules https://github.com/UFeel-dev/ufeel-godot-game-hub.git`. In a clone without the submodule, run `git submodule update --init`.
+2. Open `project.godot` in Godot.
+3. Press Play.
 
-## Export
+The [controls](Documentation/GameHub/README.md) page lists the keys, the gamepad buttons and how to play without a keyboard. If something does not work, see [testing and troubleshooting](Documentation/GameHub/TestingTips.md).
+
+## Export it
 
 ```sh
 GODOT=/path/to/Godot_v4.7.2-stable_mono_linux.x86_64 tools/export.sh linux   # or windows
 ```
 
-This exports the build of the platform to `build/linux/` or `build/windows/`, with the UFeel native library and models in `ufeel/`. The game runs from `GameHub.x86_64` or `GameHub.exe` and needs the rest of the folder next to it. Both exports run on Linux.
+The game goes to `build/linux/` or `build/windows/`. Keep the whole folder, since `ufeel/` holds the native library and the models. Both exports run on Linux.
 
-`tools/smoke-test.sh` (same `GODOT`) runs every scene headless and fails on a crash or a C# error.
+## Work on it
 
-Pull requests to `main` run three workflows:
+- [Contributing](CONTRIBUTING.md) explains the checks to run.
+- [Architecture](ARCHITECTURE.md) explains how the hub is built.
+- [UFeel API](addons/ufeel/API.md) documents the addon the games use.
+- [Versioning](VERSIONING.md) explains how a release is published.
+- [Changelog](CHANGELOG.md) lists what changed.
 
-- Lint: C# formatting, C# analyzers with warnings as errors, shell scripts, workflows, the UFeel version of the hub, addon and adapter, and leftover `.uid` and `.import` files.
-- Test: the smoke test, then a check that the Godot import created or changed no file.
-- Build: both exports, then the Linux export runs headless and must start UFeel. The release workflow reuses it.
+## Before you use it
 
-Releases: [Versioning](VERSIONING.md).
+Nothing leaves the computer, and [Privacy](PRIVACY.md) lists what is stored on it. The readings are estimates, not medical data, as the [disclaimer](DISCLAIMER.md) explains.
 
-## Vulkan Issues
-
-Godot renders with Vulkan by default. If the game or the editor does not start, crashes or renders incorrectly, run it with OpenGL (Compatibility renderer):
-
-```sh
-build/GameHub.x86_64 --rendering-driver opengl3
-godot --path . -e --rendering-driver opengl3
-```
-
-## License
-
-Apache 2.0 License - see [LICENSE](LICENSE). The UFeel emotion model is for non-commercial use only.
+The code is under the [Apache 2.0 license](LICENSE). The emotion model of UFeel is for non-commercial use only.
