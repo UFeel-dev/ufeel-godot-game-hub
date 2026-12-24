@@ -30,7 +30,6 @@ script = ExtResource("5")
 roomPrefab = ExtResource("2")
 catalog = ExtResource("3")
 sounds = ExtResource("4")
-roomSpacing = 20.0
 player = NodePath("../Adventurer")
 
 [node name="FlashLight" parent="Adventurer/CameraRoot" index="1"]

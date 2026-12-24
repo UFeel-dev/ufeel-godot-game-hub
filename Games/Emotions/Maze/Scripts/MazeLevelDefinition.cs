@@ -24,31 +24,20 @@ namespace GameHub.Maze
         [Export] private float circleWeight;
         [Export] private float triangleWeight;
 
-        public int Size => size;
-
-        public float LoopRatio => loopRatio;
-
-        public float ClosingChance => closingChance;
-
-        public float OneWayChance => oneWayChance;
-
-        public int HintRooms => hintRooms;
-
-        public int TrapRooms => trapRooms;
-
-        public int BonusRooms => bonusRooms;
-
-        public bool Uses(EmotionType emotion) => emotions.Contains(emotion);
-
-        public float WeightOf(RoomShape shape)
+        public MazeRules ToRules() => new()
         {
-            return shape switch
-            {
-                RoomShape.Rectangle => rectangleWeight,
-                RoomShape.Circle => circleWeight,
-                RoomShape.Triangle => triangleWeight,
-                _ => squareWeight,
-            };
-        }
+            Size = size,
+            Emotions = emotions,
+            LoopRatio = loopRatio,
+            ClosingChance = closingChance,
+            OneWayChance = oneWayChance,
+            HintRooms = hintRooms,
+            TrapRooms = trapRooms,
+            BonusRooms = bonusRooms,
+            SquareWeight = squareWeight,
+            RectangleWeight = rectangleWeight,
+            CircleWeight = circleWeight,
+            TriangleWeight = triangleWeight,
+        };
     }
 }

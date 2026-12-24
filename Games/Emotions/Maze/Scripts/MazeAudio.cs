@@ -55,13 +55,15 @@ namespace GameHub.Maze
 
         public void DoorClosed(Vector3 position) => PlayAt(sounds.DoorClose, position, DoorVolume);
 
-        public void Hint() => cues.Play(sounds.Hint, CueVolume);
+        public void Play(MazeCue cue) => cues.Play(ClipOf(cue), CueVolume);
 
-        public void Bonus() => cues.Play(sounds.Bonus, CueVolume);
-
-        public void Trap() => cues.Play(sounds.Trap, CueVolume);
-
-        public void Win() => cues.Play(sounds.Win, CueVolume);
+        private AudioStream? ClipOf(MazeCue cue) => cue switch
+        {
+            MazeCue.Hint => sounds.Hint,
+            MazeCue.Bonus => sounds.Bonus,
+            MazeCue.Trap => sounds.Trap,
+            _ => sounds.Win,
+        };
 
         private static AudioStreamPlayer3D CreateSpatial(Node parent, string name)
         {

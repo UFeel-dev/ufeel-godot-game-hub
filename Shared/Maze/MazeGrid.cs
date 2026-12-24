@@ -1,6 +1,7 @@
+using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using Godot;
+using System.Numerics;
+using UFeel;
 
 namespace GameHub.Maze
 {
@@ -10,19 +11,21 @@ namespace GameHub.Maze
 
         private static readonly RoomShape[] Shapes = { RoomShape.Square, RoomShape.Rectangle, RoomShape.Circle, RoomShape.Triangle };
 
-        private readonly MazeLevelDefinition level;
-        private readonly IReadOnlyList<EmotionInfo> emotions;
+        private readonly MazeRules rules;
+        private readonly IReadOnlyList<MazeEmotion> emotions;
+        private readonly Random random;
         private readonly Passage?[,,] passages;
         private readonly RoomKind[,] kinds;
         private readonly RoomLayout[,] layouts;
         private readonly List<Passage> all = new();
-        private readonly Dictionary<Vector2I, EmotionInfo> hints = new();
+        private readonly Dictionary<MazeRoom, MazeEmotion> hints = new();
         private int[,] distancesToExit = new int[0, 0];
 
-        private MazeGrid(MazeLevelDefinition level, int size, IReadOnlyList<EmotionInfo> emotions)
+        private MazeGrid(MazeRules rules, int size, IReadOnlyList<MazeEmotion> emotions, Random random)
         {
-            this.level = level;
+            this.rules = rules;
             this.emotions = emotions;
+            this.random = random;
             Size = size;
             passages = new Passage?[Size, Size, Directions.Length];
             kinds = new RoomKind[Size, Size];
@@ -31,15 +34,15 @@ namespace GameHub.Maze
 
         public int Size { get; }
 
-        public Vector2I Start { get; private set; }
+        public MazeRoom Start { get; private set; }
 
-        public Vector2I Exit { get; private set; }
+        public MazeRoom Exit { get; private set; }
 
         public IReadOnlyList<Passage> Passages => all;
 
-        public static MazeGrid Generate(MazeLevelDefinition level, int size, IReadOnlyList<EmotionInfo> emotions)
+        public static MazeGrid Generate(MazeRules rules, int size, IReadOnlyList<MazeEmotion> emotions, Random random)
         {
-            MazeGrid grid = new(level, size, emotions);
+            MazeGrid grid = new(rules, size, emotions, random);
             grid.CarveTree();
             grid.Start = grid.RandomRoom();
             grid.Exit = grid.Farthest(grid.Start);
@@ -51,20 +54,9 @@ namespace GameHub.Maze
             return grid;
         }
 
-        public RoomLayout LayoutOf(Vector2I room)
+        public RoomLayout LayoutOf(MazeRoom room)
         {
             return layouts[room.X, room.Y];
-        }
-
-        public static Vector2I OffsetOf(Direction direction)
-        {
-            return direction switch
-            {
-                Direction.North => new Vector2I(0, 1),
-                Direction.South => new Vector2I(0, -1),
-                Direction.East => new Vector2I(1, 0),
-                _ => new Vector2I(-1, 0),
-            };
         }
 
         public static Direction Opposite(Direction direction)
@@ -78,39 +70,43 @@ namespace GameHub.Maze
             };
         }
 
-        public bool IsInside(Vector2I room)
+        public bool IsInside(MazeRoom room)
         {
             return room.X >= 0 && room.X < Size && room.Y >= 0 && room.Y < Size;
         }
 
-        public Passage? PassageAt(Vector2I room, Direction direction)
+        public MazeRoom RoomAt(Vector2 position)
+        {
+            int x = (int)MathF.Round(position.X / RoomGeometry.Spacing);
+            int y = (int)MathF.Round(position.Y / RoomGeometry.Spacing);
+            return new MazeRoom(Math.Clamp(x, 0, Size - 1), Math.Clamp(y, 0, Size - 1));
+        }
+
+        public Passage? PassageAt(MazeRoom room, Direction direction)
         {
             return passages[room.X, room.Y, (int)direction];
         }
 
-        public RoomKind KindOf(Vector2I room)
+        public RoomKind KindOf(MazeRoom room)
         {
             return kinds[room.X, room.Y];
         }
 
-        public bool TryGetHint(Vector2I room, [MaybeNullWhen(false)] out EmotionInfo emotion)
-        {
-            return hints.TryGetValue(room, out emotion);
-        }
+        public MazeEmotion? HintAt(MazeRoom room) => hints.TryGetValue(room, out MazeEmotion? hint) ? hint : null;
 
-        public List<Vector2I> PathToExit(Vector2I room)
+        public List<MazeRoom> PathToExit(MazeRoom room)
         {
-            List<Vector2I> path = new();
+            List<MazeRoom> path = new();
             while (room != Exit)
             {
-                room += OffsetOf(DirectionToExit(room));
+                room = room.Next(DirectionToExit(room));
                 path.Add(room);
             }
 
             return path;
         }
 
-        public Direction DirectionToExit(Vector2I room)
+        public Direction DirectionToExit(MazeRoom room)
         {
             int distance = distancesToExit[room.X, room.Y];
             foreach (Direction direction in Directions)
@@ -119,46 +115,46 @@ namespace GameHub.Maze
                 if (passage == null || !passage.CanTraverseFrom(room))
                     continue;
 
-                Vector2I next = passage.Other(room);
+                MazeRoom next = passage.Other(room);
                 if (distancesToExit[next.X, next.Y] == distance - 1)
                     return direction;
             }
 
-            throw new System.InvalidOperationException($"No way to the exit from room {room}.");
+            throw new InvalidOperationException($"No way to the exit from room {room}.");
         }
 
-        private static void Shuffle<T>(List<T> items)
+        private void Shuffle<T>(List<T> items)
         {
             for (int i = items.Count - 1; i > 0; i--)
             {
-                int j = GD.RandRange(0, i + 1 - 1);
+                int j = random.Next(i + 1);
                 (items[i], items[j]) = (items[j], items[i]);
             }
         }
 
-        private Vector2I RandomRoom()
+        private MazeRoom RandomRoom()
         {
-            return new Vector2I(GD.RandRange(0, Size - 1), GD.RandRange(0, Size - 1));
+            return new MazeRoom(random.Next(Size), random.Next(Size));
         }
 
-        private IEnumerable<Vector2I> Rooms()
+        public IEnumerable<MazeRoom> Rooms()
         {
             for (int x = 0; x < Size; x++)
             {
                 for (int y = 0; y < Size; y++)
-                    yield return new Vector2I(x, y);
+                    yield return new MazeRoom(x, y);
             }
         }
 
-        private void Connect(Vector2I from, Direction side, PassageKind kind)
+        private void Connect(MazeRoom from, Direction side, PassageKind kind)
         {
-            Passage passage = new(from, side, EmotionInfo.Random(emotions), kind);
+            Passage passage = new(from, side, MazeEmotion.Pick(emotions, random), kind);
             passages[from.X, from.Y, (int)side] = passage;
             passages[passage.To.X, passage.To.Y, (int)Opposite(side)] = passage;
             all.Add(passage);
         }
 
-        private int DegreeOf(Vector2I room)
+        private int DegreeOf(MazeRoom room)
         {
             int degree = 0;
             foreach (Direction direction in Directions)
@@ -173,19 +169,19 @@ namespace GameHub.Maze
         private void CarveTree()
         {
             bool[,] visited = new bool[Size, Size];
-            Stack<Vector2I> stack = new();
+            Stack<MazeRoom> stack = new();
             List<Direction> open = new(Directions.Length);
-            Vector2I first = RandomRoom();
+            MazeRoom first = RandomRoom();
             visited[first.X, first.Y] = true;
             stack.Push(first);
 
             while (stack.Count > 0)
             {
-                Vector2I current = stack.Peek();
+                MazeRoom current = stack.Peek();
                 open.Clear();
                 foreach (Direction direction in Directions)
                 {
-                    Vector2I next = current + OffsetOf(direction);
+                    MazeRoom next = current.Next(direction);
                     if (IsInside(next) && !visited[next.X, next.Y])
                         open.Add(direction);
                 }
@@ -196,16 +192,16 @@ namespace GameHub.Maze
                     continue;
                 }
 
-                Direction side = open[GD.RandRange(0, open.Count - 1)];
-                bool closes = GD.Randf() < level.ClosingChance;
+                Direction side = open[random.Next(open.Count)];
+                bool closes = random.NextDouble() < rules.ClosingChance;
                 Connect(current, side, closes ? PassageKind.ClosesBehind : PassageKind.Open);
-                Vector2I target = current + OffsetOf(side);
+                MazeRoom target = current.Next(side);
                 visited[target.X, target.Y] = true;
                 stack.Push(target);
             }
         }
 
-        private int[,] DistancesTo(Vector2I target)
+        private int[,] DistancesTo(MazeRoom target)
         {
             int[,] distances = new int[Size, Size];
             for (int x = 0; x < Size; x++)
@@ -214,19 +210,19 @@ namespace GameHub.Maze
                     distances[x, y] = -1;
             }
 
-            Queue<Vector2I> queue = new();
+            Queue<MazeRoom> queue = new();
             distances[target.X, target.Y] = 0;
             queue.Enqueue(target);
             while (queue.Count > 0)
             {
-                Vector2I current = queue.Dequeue();
+                MazeRoom current = queue.Dequeue();
                 foreach (Direction direction in Directions)
                 {
                     Passage? passage = PassageAt(current, direction);
                     if (passage == null)
                         continue;
 
-                    Vector2I previous = passage.Other(current);
+                    MazeRoom previous = passage.Other(current);
                     if (distances[previous.X, previous.Y] >= 0 || !passage.CanTraverseFrom(previous))
                         continue;
 
@@ -238,11 +234,11 @@ namespace GameHub.Maze
             return distances;
         }
 
-        private Vector2I Farthest(Vector2I from)
+        private MazeRoom Farthest(MazeRoom from)
         {
             int[,] distances = DistancesTo(from);
-            Vector2I farthest = from;
-            foreach (Vector2I room in Rooms())
+            MazeRoom farthest = from;
+            foreach (MazeRoom room in Rooms())
             {
                 if (distances[room.X, room.Y] > distances[farthest.X, farthest.Y])
                     farthest = room;
@@ -253,8 +249,8 @@ namespace GameHub.Maze
 
         private void AddLoops()
         {
-            List<(Vector2I Room, Direction Side)> candidates = new();
-            foreach (Vector2I room in Rooms())
+            List<(MazeRoom Room, Direction Side)> candidates = new();
+            foreach (MazeRoom room in Rooms())
             {
                 if (room.X < Size - 1 && PassageAt(room, Direction.East) == null)
                     candidates.Add((room, Direction.East));
@@ -263,27 +259,27 @@ namespace GameHub.Maze
             }
 
             Shuffle(candidates);
-            int count = Mathf.RoundToInt(candidates.Count * level.LoopRatio);
+            int count = (int)MathF.Round(candidates.Count * rules.LoopRatio);
             for (int i = 0; i < count; i++)
             {
-                (Vector2I room, Direction side) = candidates[i];
-                if (GD.Randf() >= level.OneWayChance)
+                (MazeRoom room, Direction side) = candidates[i];
+                if (random.NextDouble() >= rules.OneWayChance)
                 {
                     Connect(room, side, PassageKind.Open);
                     continue;
                 }
 
-                if (GD.Randf() < 0.5f)
+                if (random.NextDouble() < 0.5f)
                     Connect(room, side, PassageKind.OneWay);
                 else
-                    Connect(room + OffsetOf(side), Opposite(side), PassageKind.OneWay);
+                    Connect(room.Next(side), Opposite(side), PassageKind.OneWay);
             }
         }
 
         private void VaryEmotions()
         {
             List<Passage> roomPassages = new(Directions.Length);
-            foreach (Vector2I room in Rooms())
+            foreach (MazeRoom room in Rooms())
             {
                 roomPassages.Clear();
                 foreach (Direction direction in Directions)
@@ -296,9 +292,9 @@ namespace GameHub.Maze
                 if (roomPassages.Count < 2)
                     continue;
 
-                UFeel.EmotionType first = roomPassages[0].Emotion.Emotion;
-                if (roomPassages.TrueForAll(passage => passage.Emotion.Emotion == first))
-                    roomPassages[GD.RandRange(0, roomPassages.Count - 1)].Emotion = EmotionInfo.RandomExcept(emotions, first);
+                EmotionType first = roomPassages[0].Emotion.Type;
+                if (roomPassages.TrueForAll(passage => passage.Emotion.Type == first))
+                    roomPassages[random.Next(roomPassages.Count)].Emotion = MazeEmotion.PickExcept(emotions, first, random);
             }
         }
 
@@ -307,32 +303,32 @@ namespace GameHub.Maze
             kinds[Start.X, Start.Y] = RoomKind.Start;
             kinds[Exit.X, Exit.Y] = RoomKind.Exit;
 
-            List<Vector2I> deadEnds = new();
-            foreach (Vector2I room in Rooms())
+            List<MazeRoom> deadEnds = new();
+            foreach (MazeRoom room in Rooms())
             {
                 if (kinds[room.X, room.Y] == RoomKind.Normal && DegreeOf(room) == 1)
                     deadEnds.Add(room);
             }
 
             Shuffle(deadEnds);
-            int traps = Mathf.Min(deadEnds.Count, level.TrapRooms);
+            int traps = Math.Min(deadEnds.Count, rules.TrapRooms);
             for (int i = 0; i < traps; i++)
                 kinds[deadEnds[i].X, deadEnds[i].Y] = RoomKind.Trap;
 
-            List<Vector2I> free = new();
-            foreach (Vector2I room in Rooms())
+            List<MazeRoom> free = new();
+            foreach (MazeRoom room in Rooms())
             {
                 if (kinds[room.X, room.Y] == RoomKind.Normal)
                     free.Add(room);
             }
 
             Shuffle(free);
-            int hintCount = Mathf.Min(free.Count, level.HintRooms);
-            int bonusCount = Mathf.Min(free.Count - hintCount, level.BonusRooms);
+            int hintCount = Math.Min(free.Count, rules.HintRooms);
+            int bonusCount = Math.Min(free.Count - hintCount, rules.BonusRooms);
             for (int i = 0; i < hintCount; i++)
             {
                 kinds[free[i].X, free[i].Y] = RoomKind.Hint;
-                hints[free[i]] = EmotionInfo.Random(emotions);
+                hints[free[i]] = MazeEmotion.Pick(emotions, random);
             }
 
             for (int i = hintCount; i < hintCount + bonusCount; i++)
@@ -343,15 +339,15 @@ namespace GameHub.Maze
         {
             float total = 0f;
             foreach (RoomShape shape in Shapes)
-                total += level.WeightOf(shape);
+                total += rules.WeightOf(shape);
             if (total <= 0f)
                 return;
 
             List<Direction> closed = new(Directions.Length);
-            foreach (Vector2I room in Rooms())
+            foreach (MazeRoom room in Rooms())
             {
                 RoomShape shape = PickShape(total);
-                Direction orientation = Directions[GD.RandRange(0, Directions.Length - 1)];
+                Direction orientation = Directions[random.Next(Directions.Length)];
                 if (shape == RoomShape.Triangle)
                 {
                     closed.Clear();
@@ -363,7 +359,7 @@ namespace GameHub.Maze
 
                     if (closed.Count == 0)
                         continue;
-                    orientation = closed[GD.RandRange(0, closed.Count - 1)];
+                    orientation = closed[random.Next(closed.Count)];
                 }
 
                 layouts[room.X, room.Y] = new RoomLayout(shape, orientation);
@@ -372,10 +368,10 @@ namespace GameHub.Maze
 
         private RoomShape PickShape(float total)
         {
-            float pick = GD.Randf() * total;
+            double pick = random.NextDouble() * total;
             foreach (RoomShape shape in Shapes)
             {
-                pick -= level.WeightOf(shape);
+                pick -= rules.WeightOf(shape);
                 if (pick < 0f)
                     return shape;
             }

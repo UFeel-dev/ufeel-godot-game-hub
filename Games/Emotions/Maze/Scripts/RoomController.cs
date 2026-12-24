@@ -6,19 +6,6 @@ namespace GameHub.Maze
 {
     public partial class RoomController : Node3D
     {
-        private const float DoorHalfWidth = 2f;
-        private const float WallThickness = 0.5f;
-
-        private const float OpeningMargin = 0.2f;
-        private const float CorridorOverlap = 0.3f;
-        private const float MinWallLength = 0.05f;
-
-        private const float CornerColumn = 0.8f;
-        private const float JambColumn = 0.6f;
-        private const float JambLead = 0.08f;
-        private const float JambInset = 0.05f;
-        private const float JambOffset = DoorHalfWidth + (JambColumn / 2f) + JambInset;
-
         private const float FloorTint = 0.2f;
         private const float EmblemSize = 5f;
         private const float EmblemLift = 0.02f;
@@ -50,7 +37,7 @@ namespace GameHub.Maze
 
         private float CeilingBottom => roof.Position.Y - (roof.Scale.Y / 2f);
 
-        public void Setup(MazeGrid grid, Vector2I coordinates, MazeIcons iconSet, MazeLook roomLook)
+        public void Setup(MazeGrid grid, MazeRoom coordinates, MazeIcons iconSet, MazeLook roomLook)
         {
             icons = iconSet;
             look = roomLook;
@@ -80,7 +67,7 @@ namespace GameHub.Maze
 
         public void ShowKind(RoomKind kind)
         {
-            Color? tint = RoomKindStyle.ColorOf(kind);
+            Color? tint = RoomKindStyle.ColorOf(kind).ToColor();
             Color floorTint = tint.HasValue ? Colors.White.Lerp(tint.Value, FloorTint) : Colors.White;
             MazeLook.Paint(floor, look.Floor, Tiling(floor.Scale.X, floor.Scale.Z, MazeLook.FloorTile), floorTint);
 
@@ -113,11 +100,6 @@ namespace GameHub.Maze
         private static Vector2 Tiling(float width, float height, float tile)
         {
             return new Vector2(width / tile, height / tile);
-        }
-
-        private static float AngleOf(Vector2 along)
-        {
-            return Mathf.Atan2(along.Y, along.X);
         }
 
         private MeshInstance3D CreateEmblem()
@@ -163,62 +145,20 @@ namespace GameHub.Maze
 
         private void BuildWalls(RoomLayout layout, List<Direction> doorways)
         {
-            MeshInstance3D template = northWall;
             foreach (MeshInstance3D wall in new[] { northWall, southWall, eastWall, westWall })
                 NodeState.SetActive(wall, false);
 
-            List<Vector2> outline = RoomGeometry.Outline(layout);
-            List<(Vector2 A, Vector2 B)> segments = new(outline.Count);
-            for (int i = 0; i < outline.Count; i++)
+            foreach (RoomBlock shape in RoomWalls.Build(layout, doorways))
             {
-                Vector2 a = outline[i];
-                Vector2 b = outline[(i + 1) % outline.Count];
-                Vector2 extension = (b - a).Normalized() * (WallThickness / 2f);
-                segments.Add((a - extension, b + extension));
-                if (layout.Shape != RoomShape.Circle)
-                    AddBlock(template, a, AngleOf(b - a), CornerColumn, CornerColumn, ColumnTint);
+                MeshInstance3D block = (MeshInstance3D)northWall.Duplicate();
+                block.Name = "Wall";
+                AddChild(block);
+                NodeState.SetActive(block, true);
+                block.Transform = new Transform3D(
+                    new Basis(Vector3.Up, shape.Angle) * Basis.FromScale(new Vector3(shape.Length, northWall.Scale.Y, shape.Depth)),
+                    new Vector3(shape.Center.X, northWall.Position.Y, -shape.Center.Y));
+                MazeLook.Paint(block, look.Wall, new Vector2(shape.Length / MazeLook.WallTile, 1f), shape.IsColumn ? ColumnTint : Colors.White);
             }
-
-            foreach (Direction direction in doorways)
-                RoomGeometry.CutDoorway(segments, direction, DoorHalfWidth + OpeningMargin);
-            foreach ((Vector2 a, Vector2 b) in segments)
-                AddWall(template, a, b);
-
-            foreach (Direction direction in doorways)
-            {
-                Vector2 forward = RoomGeometry.Forward(direction);
-                Vector2 side = RoomGeometry.Lateral(direction);
-                foreach (float sign in new[] { 1f, -1f })
-                {
-                    Vector2 lane = side * (sign * (DoorHalfWidth + (WallThickness / 2f)));
-                    float start = RoomGeometry.DistanceToOutline(outline, lane, forward) - CorridorOverlap;
-                    AddWall(template, lane + (forward * start), lane + (forward * RoomGeometry.CellHalf));
-
-                    Vector2 jamb = side * (sign * JambOffset);
-                    float jambDistance = start - JambLead + (JambColumn / 2f);
-                    AddBlock(template, jamb + (forward * jambDistance), AngleOf(forward), JambColumn, JambColumn, ColumnTint);
-                }
-            }
-        }
-
-        private void AddWall(MeshInstance3D template, Vector2 a, Vector2 b)
-        {
-            Vector2 along = b - a;
-            float length = along.Length();
-            if (length >= MinWallLength)
-                AddBlock(template, (a + b) / 2f, AngleOf(along), length, WallThickness, Colors.White);
-        }
-
-        private void AddBlock(MeshInstance3D template, Vector2 center, float angle, float length, float depth, Color tint)
-        {
-            MeshInstance3D block = (MeshInstance3D)template.Duplicate();
-            block.Name = "Wall";
-            AddChild(block);
-            NodeState.SetActive(block, true);
-            block.Transform = new Transform3D(
-                new Basis(Vector3.Up, angle) * Basis.FromScale(new Vector3(length, template.Scale.Y, depth)),
-                new Vector3(center.X, template.Position.Y, -center.Y));
-            MazeLook.Paint(block, look.Wall, new Vector2(length / MazeLook.WallTile, 1f), tint);
         }
     }
 }

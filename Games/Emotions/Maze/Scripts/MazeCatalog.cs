@@ -1,4 +1,5 @@
-using System.Collections.Generic;
+using System.Linq;
+using GameHub.Common;
 using Godot;
 using Godot.Collections;
 
@@ -17,38 +18,16 @@ namespace GameHub.Maze
         [ExportToolButton("Reset saved progress")]
         public Callable ResetProgress => Callable.From(ResetSavedProgress);
 
-        public IReadOnlyList<MazeLevelDefinition> Levels => levels;
-
-        public IReadOnlyList<EmotionInfo> Emotions => emotions;
-
-        public MazeLevelDefinition Unlimited => unlimited;
-
-        public int UnlimitedSize(int round)
-        {
-            return Mathf.Min(unlimitedStartSize + round, Mathf.Max(unlimitedStartSize, unlimitedMaxSize));
-        }
-
-        public List<EmotionInfo> EmotionsOf(MazeLevelDefinition level)
-        {
-            List<EmotionInfo> result = new();
-            foreach (EmotionInfo info in emotions)
-            {
-                if (level.Uses(info.Emotion) && !result.Exists(item => item.Emotion == info.Emotion))
-                    result.Add(info);
-            }
-
-            if (result.Count == 0 && emotions.Count > 0)
-            {
-                GD.PushError($"Maze level {level.ResourcePath} uses no emotion of the catalog, using {emotions[0].Emotion}.");
-                result.Add(emotions[0]);
-            }
-
-            return result;
-        }
+        public MazeLevels ToShared() => new(
+            levels.Select(level => level.ToRules()).ToArray(),
+            unlimited.ToRules(),
+            emotions.Select(emotion => emotion.ToShared()).ToArray(),
+            unlimitedStartSize,
+            unlimitedMaxSize);
 
         private void ResetSavedProgress()
         {
-            MazeSave.Reset();
+            MazeSave.Reset(new GodotServices.Preferences());
             NotifyPropertyListChanged();
         }
     }
