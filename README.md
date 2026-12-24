@@ -28,7 +28,7 @@ You need Linux or Windows (x86_64), a webcam, Godot 4.7.2 .NET, the .NET 8 SDK a
 2. Open `project.godot` in Godot.
 3. Press Play.
 
-The [controls](Documentation/GameHub/README.md) page lists the keys, the gamepad buttons and how to play without a keyboard. If something does not work, see [testing and troubleshooting](Documentation/GameHub/TestingTips.md).
+The [controls](Documentation/GameHub/README.md) page lists the keys, the gamepad buttons and how to play without a keyboard. If something does not work, see [troubleshooting](Documentation/GameHub/Troubleshooting.md).
 
 ## Export it
 

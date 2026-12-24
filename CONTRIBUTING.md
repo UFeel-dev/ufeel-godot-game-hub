@@ -12,7 +12,6 @@ Bug fixes, tests, translations of the commands and documentation are welcome. Fo
 
 ## Test your change
 
-
 ```sh
 tools/smoke-test.sh
 ```
@@ -20,6 +19,8 @@ tools/smoke-test.sh
 It builds the project, runs every scene with and without UFeel, and walks through the doors of the hub. It fails on any error in the log. It opens no window, camera or microphone, and leaves your settings alone. Set `GODOT` if `godot` is not Godot 4.7.2 .NET.
 
 The game rules have their own tests in the Unity hub.
+
+To play without a camera, add `-- --ufeel-video <path>` to the command that starts the game. It plays an MJPEG `.avi` video instead.
 
 ## Send it
 
