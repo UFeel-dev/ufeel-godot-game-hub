@@ -27,7 +27,6 @@ namespace GameHub.Horror
         private bool lanternWasOn;
         private bool navigationBaked;
         private bool cursorShown;
-        private bool wasCapturing;
 
         public NumericsVector3 PlayerFeet => (player.GlobalPosition - (Vector3.Up * FeetOffset)).ToNumerics();
 
@@ -37,8 +36,7 @@ namespace GameHub.Horror
 
         public override void _Ready()
         {
-            wasCapturing = HubServices.UFeel.IsCapturingCamera;
-            HubServices.UFeel.IsCapturingCamera = true;
+            CameraCapture.Set(this, true);
 
             HushLevel level = HushLevel.House;
             house = new HushHouse(this, level);
@@ -59,7 +57,7 @@ namespace GameHub.Horror
 
         public override void _ExitTree()
         {
-            HubServices.UFeel.IsCapturingCamera = wasCapturing;
+            CameraCapture.Set(this, false);
             play.Close();
         }
 

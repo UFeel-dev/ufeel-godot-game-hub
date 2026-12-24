@@ -63,6 +63,7 @@ namespace GameHub.Car
 
         public override void _Process(double delta)
         {
+            engine.StreamPaused = !UiFocus.IsFree;
             if (!driving || !UiFocus.IsFree)
             {
                 controls.Pause();

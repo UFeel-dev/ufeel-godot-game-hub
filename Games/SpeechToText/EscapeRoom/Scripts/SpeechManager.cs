@@ -51,7 +51,7 @@ namespace GameHub.EscapeRoom
         public override void _Process(double delta)
         {
             game.Tick((float)delta);
-            if (KeyBinds.Up(KeyAction.RestartListening))
+            if (UiFocus.IsFree && KeyBinds.Up(KeyAction.RestartListening))
                 UFeelAPI.SpeechToText.StartDetection();
         }
 
@@ -195,17 +195,18 @@ namespace GameHub.EscapeRoom
         private async void FadeInText(Label3D text, float duration)
         {
             await Wait.Seconds(TextFadeDelay);
+            if (!IsInstanceValid(this))
+                return;
+
             for (float time = 0f; time < duration; time += (float)GetProcessDeltaTime())
             {
-                if (!IsInstanceValid(this))
-                    return;
-
                 text.Modulate = UiTheme.Fade(text.Modulate, time / duration);
                 await Wait.Frame();
+                if (!IsInstanceValid(this))
+                    return;
             }
 
-            if (IsInstanceValid(this))
-                text.Modulate = UiTheme.Fade(text.Modulate, 1f);
+            text.Modulate = UiTheme.Fade(text.Modulate, 1f);
         }
 
         private async void RevealWindowHint()
@@ -231,17 +232,15 @@ namespace GameHub.EscapeRoom
 
             for (float time = 0f; time < duration; time += (float)GetProcessDeltaTime())
             {
-                if (!IsInstanceValid(this))
-                    return;
-
                 Color color = Colors.Black.Lerp(Colors.White, time / duration);
                 material.AlbedoColor = color;
                 material.Emission = color;
                 await Wait.Frame();
+                if (!IsInstanceValid(this))
+                    return;
             }
 
-            if (IsInstanceValid(this))
-                tvAudio.Play();
+            tvAudio.Play();
         }
     }
 }
