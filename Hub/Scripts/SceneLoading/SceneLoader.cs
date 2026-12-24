@@ -259,13 +259,13 @@ namespace GameHub.Hub
             }
             else if (!inRoom && roomEntered)
             {
-                HubServices.UFeel.StopSpeech();
                 UnloadRoom();
             }
         }
 
         private void UnloadRoom()
         {
+            HubServices.UFeel.StopSpeech();
             Node root = room!;
             Action? unloaded = onRoomUnloaded;
             portal.Close();
