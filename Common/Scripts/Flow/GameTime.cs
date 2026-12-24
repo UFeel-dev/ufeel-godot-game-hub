@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace GameHub.Common
@@ -21,6 +22,13 @@ namespace GameHub.Common
             GodotServices.Install();
             ProcessMode = ProcessModeEnum.Always;
             ProcessPriority = int.MinValue;
+        }
+
+        public override void _ExitTree()
+        {
+            // ! Godot crashes on quit when .NET finalizes its objects while the engine shuts down
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
         }
 
         public override void _Process(double delta)

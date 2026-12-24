@@ -123,9 +123,9 @@ namespace GameHub.Common
 
             float feet = GlobalPosition.Y - footOffset;
             Vector3 probe = GlobalPosition + (motion.Normalized() * (footRadius + StepProbe));
-            PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(
+            using PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(
                 new Vector3(probe.X, feet + StepHeight, probe.Z), new Vector3(probe.X, feet, probe.Z), CollisionMask, new Godot.Collections.Array<Rid> { GetRid() });
-            Godot.Collections.Dictionary hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+            using Godot.Collections.Dictionary hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
             if (hit.Count == 0)
                 return;
 
