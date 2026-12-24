@@ -68,4 +68,4 @@ godot --path . -e --rendering-driver opengl3
 
 ## License
 
-Apache 2.0 License - see [LICENSE](LICENSE).
+Apache 2.0 License - see [LICENSE](LICENSE). The UFeel emotion model is for non-commercial use only.
