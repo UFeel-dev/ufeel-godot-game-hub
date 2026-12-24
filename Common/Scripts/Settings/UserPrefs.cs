@@ -5,6 +5,8 @@ namespace GameHub.Common
     public static class UserPrefs
     {
         private const string Path = "user://settings.cfg";
+        private const string TemporaryPath = Path + ".tmp";
+        private const string DamagedPath = Path + ".damaged";
         private const string Section = "prefs";
 
         private static ConfigFile? file;
@@ -42,7 +44,15 @@ namespace GameHub.Common
             if (!dirty)
                 return;
 
-            File.Save(Path);
+            Error error = File.Save(TemporaryPath);
+            if (error == Error.Ok)
+                error = DirAccess.RenameAbsolute(TemporaryPath, Path);
+            if (error != Error.Ok)
+            {
+                GD.PushWarning($"The settings could not be saved ({error}).");
+                return;
+            }
+
             dirty = false;
         }
 
@@ -54,7 +64,13 @@ namespace GameHub.Common
                     return file;
 
                 file = new ConfigFile();
-                file.Load(Path);
+                Error error = file.Load(Path);
+                if (error is not (Error.Ok or Error.FileNotFound))
+                {
+                    GD.PushWarning($"Some settings could not be read ({error}). The file is kept as {DamagedPath}.");
+                    DirAccess.CopyAbsolute(Path, DamagedPath);
+                }
+
                 return file;
             }
         }
