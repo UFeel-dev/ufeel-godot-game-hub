@@ -1,4 +1,4 @@
-[gd_scene load_steps=59 format=3]
+[gd_scene load_steps=51 format=3]
 
 [ext_resource type="Script" path="res://Games/SpeechToText/EscapeRoom/Scripts/TextHalf.cs" id="1"]
 [ext_resource type="Material" path="res://Games/SpeechToText/EscapeRoom/Materials/Ground.tres" id="2"]
@@ -12,31 +12,23 @@
 [ext_resource type="Script" path="res://Games/SpeechToText/EscapeRoom/Scripts/VoiceDoorController.cs" id="10"]
 [ext_resource type="Material" path="res://Games/SpeechToText/EscapeRoom/Materials/BlackColor.tres" id="11"]
 [ext_resource type="AudioStream" path="res://Games/SpeechToText/EscapeRoom/Audio/Tv.wav" id="12"]
-[ext_resource type="PackedScene" path="res://ThirdParty/Tables and Chairs/Prefabs/Table4.tscn" id="13"]
-[ext_resource type="Material" path="res://ThirdParty/Tables and Chairs/Texture Maps/table4material/New Material.tres" id="14"]
-[ext_resource type="PackedScene" path="res://ThirdParty/QA_Books/Prefabs/Books_27.tscn" id="15"]
-[ext_resource type="Material" path="res://ThirdParty/QA_Books/Textures/BookMaterial.tres" id="16"]
-[ext_resource type="PackedScene" path="res://ThirdParty/QA_Books/Prefabs/Books_29.tscn" id="17"]
-[ext_resource type="PackedScene" path="res://ThirdParty/QA_Books/Prefabs/BookOpen_02.tscn" id="18"]
-[ext_resource type="PackedScene" path="res://ThirdParty/Gogo Casual Pack/Lamp/Prefabs/Decoration_Light_TableLamp_01_01.tscn" id="19"]
-[ext_resource type="PackedScene" path="res://ThirdParty/Old_Radio/Prefab/Radio.tscn" id="20"]
-[ext_resource type="Material" path="res://ThirdParty/Old_Radio/Textures/New Material.tres" id="21"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/CoffeeTable.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/BookPile.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/BookStack.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/OpenBook.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/DeskLamp.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/Radio.tscn" id="20"]
 [ext_resource type="AudioStream" path="res://Games/SpeechToText/EscapeRoom/Audio/Radio.wav" id="22"]
-[ext_resource type="PackedScene" path="res://ThirdParty/Tables and Chairs/Prefabs/Table5.tscn" id="23"]
-[ext_resource type="Material" path="res://ThirdParty/Tables and Chairs/Texture Maps/table5material/Table5.tres" id="24"]
-[ext_resource type="PackedScene" path="res://ThirdParty/Clock/Prefabs/Clock.tscn" id="25"]
-[ext_resource type="Material" path="res://ThirdParty/Clock/Textures/New Material.tres" id="26"]
-[ext_resource type="PackedScene" path="res://ThirdParty/Gogo Casual Pack/Lamp/Prefabs/Decoration_Light_FanLamp_01.tscn" id="27"]
-[ext_resource type="PackedScene" path="res://ThirdParty/Sofa/Prefabs/Sofa_1.tscn" id="28"]
-[ext_resource type="Material" path="res://ThirdParty/Sofa/Textures/sofa.tres" id="29"]
-[ext_resource type="ArrayMesh" path="res://ThirdParty/Gogo Casual Pack/Plant/FBX/Decoration_Vase_07_02.res" id="30"]
-[ext_resource type="Material" path="res://ThirdParty/Gogo Casual Pack/Plant/Materials/New Material.tres" id="31"]
-[ext_resource type="PackedScene" path="res://ThirdParty/Gogo Casual Pack/Lamp/Prefabs/Decoration_Light_WallLamp_02_01.tscn" id="32"]
-[ext_resource type="PackedScene" path="res://ThirdParty/Gogo Casual Pack/Door/Prefabs/Door_01.tscn" id="33"]
-[ext_resource type="PackedScene" path="res://ThirdParty/Gogo Casual Pack/Plant/Prefabs/Decoration_Plant_04_03.tscn" id="34"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/SideTable.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/Clock.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/CeilingFan.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/Sofa.tscn" id="28"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/PlantPot.tscn" id="30"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/WallLamp.tscn" id="32"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/Door.tscn" id="33"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/Monstera.tscn" id="34"]
 [ext_resource type="Script" path="res://Games/SpeechToText/EscapeRoom/Scripts/SpeechManager.cs" id="35"]
 [ext_resource type="Script" path="res://Common/Scripts/Physics/MeshCollider.cs" id="36"]
-[ext_resource type="ArrayMesh" path="res://ThirdParty/Sofa/Meshes/Sofa_1.res" id="37"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.318, 0.404, 0.537, 1)
@@ -448,7 +440,7 @@ shape = SubResource("BoxShape3D_16")
 [node name="DoorRotation" type="Node3D" parent="." node_paths=PackedStringArray("leaf")]
 transform = Transform3D(0.186, 0, 0, 0, 0.186, 0, 0, 0, 0.186, -0.49476, 0.93186, -21.88232)
 script = ExtResource("10")
-leaf = NodePath("Door_01/Door_01/Door_Interactable")
+leaf = NodePath("Door_01/Model/DoorLeaf")
 
 [node name="Tv" type="MeshInstance3D" parent="Content"]
 mesh = ExtResource("3")
@@ -482,28 +474,14 @@ modulate = Color(0.6784314, 0.6235294, 0.6235294, 0)
 [node name="BookTable" parent="Content" instance=ExtResource("13")]
 transform = Transform3D(0, 0, -1.5, 0, 0.75, 0, 1.5, 0, 0, 30.18, -0.04209322, -17.11)
 
-[node name="Mesh" parent="Content/BookTable"]
-surface_material_override/0 = ExtResource("14")
-
 [node name="Books" parent="Content/BookTable" instance=ExtResource("15")]
 transform = Transform3D(0, 0, 1, 0, 2, 0, -1, 0, 0, -0.3550005, 1.033454, -0.3283336)
-
-[node name="Mesh" parent="Content/BookTable/Books"]
-surface_material_override/0 = ExtResource("16")
-surface_material_override/1 = ExtResource("16")
 
 [node name="Books_29" parent="Content/BookTable/Books" instance=ExtResource("17")]
 transform = Transform3D(0, 0, -1.166666, 0, 1.166667, 0, 1.166666, 0, 0, -0.1650004, 0, 0.6800001)
 
-[node name="Mesh" parent="Content/BookTable/Books/Books_29"]
-surface_material_override/0 = ExtResource("16")
-surface_material_override/1 = ExtResource("16")
-
 [node name="OpennedBook" parent="Content/BookTable/Books" instance=ExtResource("18")]
 transform = Transform3D(-0.5833333, 0, -1.010363, 0, 1.166667, 0, 1.010363, 0, -0.5833333, -0.6168335, 0, 0.2923335)
-
-[node name="Mesh" parent="Content/BookTable/Books/OpennedBook"]
-surface_material_override/0 = ExtResource("16")
 
 [node name="BookHint" type="Label3D" parent="Content/BookTable/Books"]
 transform = Transform3D(-0.08333332, 0.1443375, 0, 0, 0, 0.1666667, 0.1443375, 0.08333333, 0, -1.765011, 0.05195522, 1.423333)
@@ -532,9 +510,6 @@ visible = false
 [node name="Radio" parent="Content" instance=ExtResource("20")]
 transform = Transform3D(0, 0, -6, 0, 4.6, 0, 4, 0, 0, -2.84, 2.09, -31.26)
 
-[node name="Mesh" parent="Content/Radio"]
-surface_material_override/0 = ExtResource("21")
-
 [node name="Audio" type="AudioStreamPlayer" parent="Content/Radio"]
 stream = ExtResource("22")
 volume_db = -9.118639
@@ -543,26 +518,8 @@ bus = &"Effects"
 [node name="RadioTable" parent="Content" instance=ExtResource("23")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2.5, -2.85, -0.0469979, -31.21)
 
-[node name="Mesh" parent="Content/RadioTable"]
-surface_material_override/0 = ExtResource("24")
-
 [node name="Clock" parent="Content" instance=ExtResource("25")]
 transform = Transform3D(0, 0, -7, 0, 7, 0, 7, 0, 0, -4.32, 9.48, -45.37)
-
-[node name="MinuteHand" parent="Content/Clock/Arrow"]
-surface_material_override/0 = ExtResource("26")
-
-[node name="HourHand" parent="Content/Clock/Arrow"]
-surface_material_override/0 = ExtResource("26")
-
-[node name="Nail" parent="Content/Clock/Arrow"]
-surface_material_override/0 = ExtResource("26")
-
-[node name="SecondHand" parent="Content/Clock/Arrow"]
-surface_material_override/0 = ExtResource("26")
-
-[node name="Face" parent="Content/Clock"]
-surface_material_override/0 = ExtResource("26")
 
 [node name="Decoration_Light_FanLamp_01" parent="Content" instance=ExtResource("27")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 12.9, 13.68, -31.08)
@@ -570,15 +527,8 @@ transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 12.9, 13.68, -31.08)
 [node name="Sofa" parent="Content" instance=ExtResource("28")]
 transform = Transform3D(0, 0, 3, 0, 3, 0, -3, 0, 0, 22.96, -0.03112711, -29.12)
 
-[node name="Mesh" parent="Content/Sofa"]
-surface_material_override/0 = ExtResource("29")
-surface_material_override/1 = ExtResource("5")
-surface_material_override/2 = ExtResource("5")
-
-[node name="Decoration_Vase_07_02" type="MeshInstance3D" parent="Content"]
-transform = Transform3D(-10, 0, 0, 0, 10, 0, 0, 0, -10, 32.13, -0.07, -48.35)
-mesh = ExtResource("30")
-material_override = ExtResource("31")
+[node name="PlantPot" parent="Content" instance=ExtResource("30")]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 32.13, -0.07, -48.35)
 
 [node name="LightWall" parent="Content" instance=ExtResource("32")]
 transform = Transform3D(0, 0, 5, 0, 5, 0, -5, 0, 0, 34.5, 9.94714, -40)
@@ -592,17 +542,4 @@ transform = Transform3D(6.7018, 0, 0, 0, 5.1530, 0, 0, 0, 5, 2.66, -5.01, 10.19)
 [node name="Decoration_Plant_04_03" parent="Content/Plant" instance=ExtResource("34")]
 transform = Transform3D(0.4545454, 0, 0, 0, 0.5, 0, 0, 0, 0.4545454, 0.00401758, 0.166, -0.025)
 
-[node name="Body" type="StaticBody3D" parent="Content/Sofa/Mesh"]
-
-[node name="MeshShape" type="CollisionShape3D" parent="Content/Sofa/Mesh/Body"]
-script = ExtResource("36")
-mesh = ExtResource("37")
-
-[editable path="Content/BookTable"]
-[editable path="Content/BookTable/Books"]
-[editable path="Content/BookTable/Books/Books_29"]
-[editable path="Content/BookTable/Books/OpennedBook"]
-[editable path="Content/Radio"]
-[editable path="Content/RadioTable"]
-[editable path="Content/Clock"]
-[editable path="Content/Sofa"]
+[editable path="DoorRotation/Door_01"]

@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Models/Sofa.fbx" id="1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(9.84, 1.26, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(9.84, 1.14, 0.93)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(3, 1.26, 3.33)
+
+[node name="Sofa" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape1" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0.333333, 0, 0, 0, 0.333333, 0, 0, 0, 0.333333, 0.13, 0.21, -0.14)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0.333333, 0, 0, 0, 0.333333, 0, 0, 0, 0.333333, 0.13, 0.61, -0.485)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Shape3" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0.333333, 0, 0, 0, 0.333333, 0, 0, 0, 0.333333, 1.27, 0.21, 0.915)
+shape = SubResource("BoxShape3D_3")
