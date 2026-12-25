@@ -1,13 +1,10 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=13 format=3]
 
-[ext_resource type="ArrayMesh" path="res://ThirdParty/Doors/Mesh/Door.res" id="1"]
-[ext_resource type="Material" path="res://ThirdParty/Doors/Materials/Door_2_White.tres" id="2"]
-[ext_resource type="ArrayMesh" path="res://ThirdParty/Doors/Mesh/Knob.res" id="3"]
-[ext_resource type="Material" path="res://ThirdParty/Doors/Materials/Copper.tres" id="4"]
-[ext_resource type="ArrayMesh" path="res://ThirdParty/Doors/Mesh/Frame.res" id="5"]
-[ext_resource type="Script" path="res://Common/Scripts/Physics/MeshCollider.cs" id="6"]
-[ext_resource type="AudioStream" path="res://ThirdParty/Doors/Audio/Door_Open.wav" id="7"]
-[ext_resource type="AudioStream" path="res://ThirdParty/Doors/Audio/Door_Close.wav" id="8"]
+[ext_resource type="PackedScene" path="res://Hub/Models/Door.fbx" id="1"]
+[ext_resource type="Material" path="res://Common/Materials/WhitePaint.tres" id="2"]
+[ext_resource type="PackedScene" path="res://Hub/Models/DoorFrame.fbx" id="3"]
+[ext_resource type="AudioStream" path="res://Hub/Audio/DoorOpen.wav" id="7"]
+[ext_resource type="AudioStream" path="res://Hub/Audio/DoorClose.wav" id="8"]
 [ext_resource type="Script" path="res://Hub/Scripts/Doors/Door.cs" id="9"]
 [ext_resource type="Script" path="res://Hub/Scripts/Doors/DoorTrigger.cs" id="10"]
 [ext_resource type="Script" path="res://Hub/Scripts/Doors/DoorController.cs" id="11"]
@@ -17,6 +14,12 @@ size = Vector3(1, 2.1, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2"]
 size = Vector3(1, 2.1, 0.035)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(0.057, 2.157, 0.126)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+size = Vector3(1.01, 0.057, 0.126)
 
 [node name="DoorContainer" type="Node3D"]
 
@@ -28,30 +31,32 @@ closeClip = ExtResource("8")
 audioSource = NodePath("Audio")
 leafShape = NodePath("Body/Shape")
 
-[node name="Mesh" type="MeshInstance3D" parent="Door"]
+[node name="Model" parent="Door" instance=ExtResource("1")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
-mesh = ExtResource("1")
+
+[node name="Door" parent="Door/Model" index="0"]
 surface_material_override/0 = ExtResource("2")
 
 [node name="Audio" type="AudioStreamPlayer" parent="Door"]
 volume_db = 0
 bus = &"Effects"
 
-[node name="Knob" type="MeshInstance3D" parent="Door"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
-transform = Transform3D(-1, 0, 0, 0, 1, -1.629207e-07, 0, -1.629207e-07, -1, -0.767, 0.8838403, -0.1554)
-
-[node name="Frame" type="MeshInstance3D" parent="."]
-mesh = ExtResource("5")
-surface_material_override/0 = ExtResource("2")
-transform = Transform3D(-1, 0, 0, 0, 1, -4.371139e-08, 0, -4.371139e-08, -1, 0, 1.078276, 0)
+[node name="Frame" parent="." instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.078276, 0)
 
 [node name="Body" type="StaticBody3D" parent="Frame"]
 
-[node name="MeshShape" type="CollisionShape3D" parent="Frame/Body"]
-script = ExtResource("6")
-mesh = ExtResource("5")
+[node name="Left" type="CollisionShape3D" parent="Frame/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5335, 0, 0)
+shape = SubResource("BoxShape3D_3")
+
+[node name="Right" type="CollisionShape3D" parent="Frame/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5335, 0, 0)
+shape = SubResource("BoxShape3D_3")
+
+[node name="Top" type="CollisionShape3D" parent="Frame/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("BoxShape3D_4")
 
 [node name="Body" type="StaticBody3D" parent="Door"]
 
@@ -70,4 +75,6 @@ shape = SubResource("BoxShape3D_1")
 [node name="Controller" type="Node" parent="." node_paths=PackedStringArray("door", "doorMesh")]
 script = ExtResource("11")
 door = NodePath("../Door")
-doorMesh = NodePath("../Door/Mesh")
+doorMesh = NodePath("../Door/Model/Door")
+
+[editable path="Door/Model"]

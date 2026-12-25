@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ug6wvbfrlaw6"
-path="res://.godot/imported/Wood_Door.FBX-eb003b8e4a9c6f8be74b483350939687.scn"
+uid="uid://kixlukb8cq0u"
+path="res://.godot/imported/DoorFrame.fbx-a898085696f84a0102d7ea4e1e782e27.scn"
 
 [deps]
 
-source_file="res://ThirdParty/Doors/Mesh/Wood_Door.FBX"
-dest_files=["res://.godot/imported/Wood_Door.FBX-eb003b8e4a9c6f8be74b483350939687.scn"]
+source_file="res://Hub/Models/DoorFrame.fbx"
+dest_files=["res://.godot/imported/DoorFrame.fbx-a898085696f84a0102d7ea4e1e782e27.scn"]
 
 [params]
 
@@ -40,24 +40,11 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={
-"meshes": {
-"Door": {
-"generate/lightmap_uv": 0,
-"generate/lods": 0,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://ThirdParty/Doors/Mesh/Door.res",
-"save_to_file/path": "uid://6egr5cw50koj"
-},
-"Frame": {
-"generate/lightmap_uv": 0,
-"generate/lods": 0,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://ThirdParty/Doors/Mesh/Frame.res",
-"save_to_file/path": "uid://xdnxqx5tlwuh"
+"materials": {
+"WhitePaint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Common/Materials/WhitePaint.tres",
+"use_external/path": "res://Common/Materials/WhitePaint.tres"
 }
 }
 }

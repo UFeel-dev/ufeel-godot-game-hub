@@ -34,7 +34,7 @@ namespace GameHub.Hub
 
         public void ShowStatusLabel(string text)
         {
-            Aabb bounds = doorMesh.Transform * doorMesh.GetAabb();
+            Aabb bounds = door.GlobalTransform.AffineInverse() * doorMesh.GlobalTransform * doorMesh.GetAabb();
             Vector3 extents = bounds.Size / 2f;
             Vector3 center = bounds.GetCenter();
             bool depthIsX = extents.X < extents.Z;

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bwqyy6kh1h7iy"
-path="res://.godot/imported/Knob_3.FBX-683118c57fb0a221ffe8f9a6402016e7.scn"
+uid="uid://cbwc62mvxssvk"
+path="res://.godot/imported/Door.fbx-8bbf83bfe07d037278ac49ef1954814d.scn"
 
 [deps]
 
-source_file="res://ThirdParty/Doors/Mesh/Knob_3.FBX"
-dest_files=["res://.godot/imported/Knob_3.FBX-683118c57fb0a221ffe8f9a6402016e7.scn"]
+source_file="res://Hub/Models/Door.fbx"
+dest_files=["res://.godot/imported/Door.fbx-8bbf83bfe07d037278ac49ef1954814d.scn"]
 
 [params]
 
@@ -40,15 +40,21 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={
-"meshes": {
-"Knob": {
-"generate/lightmap_uv": 0,
-"generate/lods": 0,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://ThirdParty/Doors/Mesh/Knob.res",
-"save_to_file/path": "uid://dgnn4lrar4nrk"
+"materials": {
+"Rubber": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Common/Materials/Rubber.tres",
+"use_external/path": "res://Common/Materials/Rubber.tres"
+},
+"Steel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Common/Materials/Steel.tres",
+"use_external/path": "res://Common/Materials/Steel.tres"
+},
+"WhitePaint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Common/Materials/WhitePaint.tres",
+"use_external/path": "res://Common/Materials/WhitePaint.tres"
 }
 }
 }
