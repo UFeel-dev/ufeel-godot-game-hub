@@ -3,10 +3,10 @@
 [ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/TerrainDetail.cs" id="1"]
 [ext_resource type="Material" path="res://Games/EyeTracking/Car/Terrain/DetailGrass.tres" id="2"]
 [ext_resource type="Image" path="res://Games/EyeTracking/Car/Terrain/CarTerrainDetail0.png" id="3"]
-[ext_resource type="ArrayMesh" path="res://ThirdParty/TerrainSampleAssets/Models/Bush_A.obj" id="4"]
+[ext_resource type="ArrayMesh" path="res://Games/EyeTracking/Car/Models/Bush_A.obj" id="4"]
 [ext_resource type="Material" path="res://Games/EyeTracking/Car/Terrain/Bush.tres" id="5"]
 [ext_resource type="Image" path="res://Games/EyeTracking/Car/Terrain/CarTerrainDetail1.png" id="6"]
-[ext_resource type="ArrayMesh" path="res://ThirdParty/TerrainSampleAssets/Models/Bush_B.obj" id="7"]
+[ext_resource type="ArrayMesh" path="res://Games/EyeTracking/Car/Models/Bush_B.obj" id="7"]
 [ext_resource type="Image" path="res://Games/EyeTracking/Car/Terrain/CarTerrainDetail2.png" id="8"]
 [ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/CarTerrain.cs" id="9"]
 [ext_resource type="Material" path="res://Games/EyeTracking/Car/Terrain/CarTerrainMaterial.tres" id="10"]
@@ -16,7 +16,7 @@
 [ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/VehicleEntryTrigger.cs" id="14"]
 [ext_resource type="Script" path="res://Common/Scripts/Physics/InterpolatedVisual.cs" id="15"]
 [ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/FinishLine.cs" id="16"]
-[ext_resource type="PackedScene" path="res://Games/EyeTracking/Car/Models/RightArrow.fbx" id="17"]
+[ext_resource type="PackedScene" path="res://Games/EyeTracking/Car/Models/DirectionArrow.fbx" id="17"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.318, 0.404, 0.537, 1)
