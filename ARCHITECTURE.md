@@ -22,7 +22,7 @@ graph TD
 | `Common` | The Godot side shared by the hub and the games: UI kit, input, settings, player, sounds |
 | `Games/<Category>/<Game>` | One folder per game, with its scenes, scripts and assets |
 | `Shared` | The code copied from the Unity hub |
-| `ThirdParty` | Imported assets as distributed, with one `.tscn` per original prefab |
+| `ThirdParty` | Fonts and models of other authors, as distributed, and the license of Godot |
 | `addons/gamehub_tools` | The entries of **Project > Tools**. Their code is in the `Editor` folder of each feature, behind `#if TOOLS` |
 | `tools` | Export, smoke test and update of the shared code |
 

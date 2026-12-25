@@ -28,6 +28,7 @@
 
 - **Interface**: Survivor, Maze, Car, Rhythm Game, Escape Room and Animals each have a redesigned interface with less text.
 - **Hub**: the room menu shows each door as a plate with its color and number.
+- **Hub**: new doors, with new sounds.
 - **Eye control** (**N**): works in every list menu and stays on at the next launch. Blinking twice selects, closing the eyes for 1.5 s goes back.
 - **Rooms**: you walk through the door both ways, without reloading the hub, for rooms that support it.
 - **Survivor**: each stage has its own floor, generated again for every run and without edges. Enemies left far behind come back around the player.
@@ -35,7 +36,9 @@
 - **Survivor**: with French speech, only the spells, the level-up cards and the words to say are in French.
 - **Maze**: the level menu is a map with the best time of each level.
 - **Car**: the path on the ground shows driving, braking and reversing by color, and replaces the gear pad. The car tilts less.
-- **Car**: a new car model.
+- **Car**: a new car model, bushes, ground and direction arrow.
+- **Escape Room**: new furniture and a new floor.
+- **Animals**: new animals, which move while they wait, and a new stage.
 - **Car**: blinking twice stops the car or starts it again. Closing the eyes no longer stops it.
 - **Rhythm Game**: two new songs, High-Energy Adventure Theme and Flying Temple, replace Wolves.
 - **Rhythm Game**: a heart monitor look, with the Standard skin in the options. Song select draws the difficulty against the heart rate, and results draw the run.
@@ -75,6 +78,8 @@
 - The Mobile renderer replaces Forward+.
 - `RoomExitTrigger` and the `RoomReturn` anchor are removed.
 - Shared members that neither hub used are removed.
+- `GAMEHUB_AUTOMATED=1` runs the hub for a script. See [Contributing](CONTRIBUTING.md).
+- The assets of the Unity Asset Store are removed.
 - The smoke test walks through every door, and uses no device or saved settings.
 - CI checks that `Shared` matches the Unity hub.
 - The rules of every game, the hub door menu, the welcome screen, the key bindings, the menu lists and the painted icons moved from engine scripts to the shared code, with tests.
