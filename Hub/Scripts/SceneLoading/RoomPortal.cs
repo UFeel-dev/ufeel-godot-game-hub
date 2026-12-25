@@ -7,7 +7,7 @@ namespace GameHub.Hub
 {
     public partial class RoomPortal : MeshInstance3D
     {
-        private const uint HubLayer = 1u << 1;
+        public const uint HubLayer = 1u << 1;
         private const float SettleDistance = 1.2f;
         private const float CrossMargin = 0.03f;
         private const float ScreenDepth = 0.5f;
@@ -38,6 +38,8 @@ namespace GameHub.Hub
         public Vector3 RoomOffset => InRoom ? offset : Vector3.Zero;
 
         public Node3D HubRoot => hubRoot;
+
+        public ShaderMaterial Screen => screen;
 
         public override void _Ready()
         {

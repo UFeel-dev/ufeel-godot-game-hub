@@ -17,6 +17,13 @@
 [ext_resource type="Script" path="res://Common/Scripts/Physics/InterpolatedVisual.cs" id="15"]
 [ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/FinishLine.cs" id="16"]
 [ext_resource type="PackedScene" path="res://Games/EyeTracking/Car/Models/DirectionArrow.fbx" id="17"]
+[ext_resource type="PackedScene" path="res://Hub/Models/Door.fbx" id="18"]
+[ext_resource type="PackedScene" path="res://Hub/Models/DoorFrame.fbx" id="19"]
+[ext_resource type="Material" path="res://Games/EyeTracking/Car/Materials/FinishDoor.tres" id="20"]
+[ext_resource type="Material" path="res://Games/EyeTracking/Car/Materials/FinishLight.tres" id="21"]
+[ext_resource type="PackedScene" path="res://Games/EyeTracking/Car/Models/FinishStrip.fbx" id="22"]
+[ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/FinishDoor.cs" id="23"]
+[ext_resource type="AudioStream" path="res://Hub/Audio/DoorOpen.wav" id="24"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.318, 0.404, 0.537, 1)
@@ -109,9 +116,9 @@ size = Vector3(1.5, 0.5, 3)
 [sub_resource type="BoxShape3D" id="BoxShape3D_13"]
 size = Vector3(3, 1, 6)
 
-[sub_resource type="BoxMesh" id="BoxMesh_14"]
-material = SubResource("StandardMaterial3D_9")
-size = Vector3(0.01, 50, 50)
+[sub_resource type="QuadMesh" id="QuadMesh_14"]
+material = ExtResource("21")
+size = Vector2(1, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_15"]
 size = Vector3(1, 50, 50)
@@ -216,14 +223,57 @@ far = 1000.0
 [node name="FinishLine" type="Node3D" parent="Root/Environment"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -115, 0, 280)
 
-[node name="Placeholder" type="Area3D" parent="Root/Environment/FinishLine"]
+[node name="Trigger" type="Area3D" parent="Root/Environment/FinishLine"]
 script = ExtResource("16")
 
-[node name="Mesh" type="MeshInstance3D" parent="Root/Environment/FinishLine/Placeholder"]
-mesh = SubResource("BoxMesh_14")
-
-[node name="Shape" type="CollisionShape3D" parent="Root/Environment/FinishLine/Placeholder"]
+[node name="Shape" type="CollisionShape3D" parent="Root/Environment/FinishLine/Trigger"]
 shape = SubResource("BoxShape3D_15")
+
+[node name="Door" type="Node3D" parent="Root/Environment/FinishLine" node_paths=PackedStringArray("leaf", "screen", "vehicle", "glow", "sound")]
+transform = Transform3D(0, 0, -12, 0, 12, 0, 12, 0, 0, 0, 0, -3)
+script = ExtResource("23")
+leaf = NodePath("Leaf")
+screen = NodePath("View")
+vehicle = NodePath("../../Vehicle")
+glow = NodePath("../Glow")
+sound = NodePath("Sound")
+
+[node name="Leaf" type="Node3D" parent="Root/Environment/FinishLine/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -0.004845)
+
+[node name="Model" parent="Root/Environment/FinishLine/Door/Leaf" instance=ExtResource("18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Door" parent="Root/Environment/FinishLine/Door/Leaf/Model" index="0"]
+surface_material_override/0 = ExtResource("20")
+
+[node name="Frame" parent="Root/Environment/FinishLine/Door" instance=ExtResource("19")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.078276, 0)
+
+[node name="View" type="MeshInstance3D" parent="Root/Environment/FinishLine/Door"]
+transform = Transform3D(1, 0, 0, 0, 2.1, 0, 0, 0, 1, 0, 1.05, -0.055)
+mesh = SubResource("QuadMesh_14")
+
+[node name="Sound" type="AudioStreamPlayer" parent="Root/Environment/FinishLine/Door"]
+stream = ExtResource("24")
+pitch_scale = 0.6
+bus = &"Effects"
+
+[node name="Strip" parent="Root/Environment/FinishLine" instance=ExtResource("22")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4, 0, -3)
+
+[node name="Glow" type="OmniLight3D" parent="Root/Environment/FinishLine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 9, -3)
+light_color = Color(0.86, 0.9, 1, 1)
+light_energy = 2.0
+omni_range = 35.0
+
+[node name="Lamp" type="SpotLight3D" parent="Root/Environment/FinishLine"]
+transform = Transform3D(0, 0.564, -0.826, 0, 0.826, 0.564, 1, 0, 0, -22, 26, -3)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 6.0
+spot_range = 60.0
+spot_angle = 32.0
 
 [node name="3D RightArrow" parent="Root/Environment" instance=ExtResource("17")]
 transform = Transform3D(0, 0, 2, -2, 0, 0, 0, -2, 0, -0.227962, 10.22966, 10.173266)

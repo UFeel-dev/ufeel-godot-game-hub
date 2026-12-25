@@ -24,6 +24,7 @@ namespace GameHub.Hub
         private Environment? roomEnvironment;
         private Environment? hubEnvironmentResource;
         private Node? room;
+        private LobbyView? lobbyView;
         private Action? onRoomUnloaded;
         private bool roomEntered;
         private bool loadCancelled;
@@ -80,6 +81,7 @@ namespace GameHub.Hub
         public override void _Process(double delta)
         {
             walk.Tick((float)delta, Room, roomEntered, portal.RoomOffset);
+            UpdateLobbyView();
         }
 
         public void WalkIn(FirstPersonController player, DoorTrigger door, Func<bool> stairsReady) => walk.Start(player, door, stairsReady);
@@ -145,6 +147,20 @@ namespace GameHub.Hub
 
             foreach (Node child in node.GetChildren())
                 Shift(child, offset);
+        }
+
+        private void UpdateLobbyView()
+        {
+            MeshInstance3D? screen = roomEntered && IsInstanceValid(HubView.Screen) ? HubView.Screen : null;
+            if (screen == lobbyView?.Screen)
+                return;
+
+            lobbyView?.QueueFree();
+            lobbyView = screen == null ? null : new LobbyView(screen, portal.Screen, RoomPortal.HubLayer, hubEnvironmentResource);
+            if (roomEntered)
+                NodeState.SetActive(portal.HubRoot, screen != null);
+            if (lobbyView != null)
+                AddChild(lobbyView);
         }
 
         private void HideHub()
