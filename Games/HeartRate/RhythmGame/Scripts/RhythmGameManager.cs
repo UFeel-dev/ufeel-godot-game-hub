@@ -10,12 +10,10 @@ namespace GameHub.RhythmGame
         [ExportGroup("Songs")]
         [Export] private RhythmSongLibrary? library;
 
-        [ExportGroup("Audio")]
-        [Export] private AudioStream? ecgBeepClip;
-
         private readonly Dictionary<SongInfo, AudioStream> streams = [];
         private readonly PointerInput mouse = new();
 
+        private AudioStream beepClip = null!;
         private AudioStream flatlineClip = null!;
         private OneShotAudio effects = null!;
         private BackdropView backdrop = null!;
@@ -38,11 +36,7 @@ namespace GameHub.RhythmGame
 
         public ISongSamples Samples(SongInfo song) => new SongSamples(streams[song]);
 
-        public void Beep(float pitch, float volume)
-        {
-            if (ecgBeepClip != null)
-                effects.Play(ecgBeepClip, volume, pitch);
-        }
+        public void Beep(float pitch, float volume) => effects.Play(beepClip, volume, pitch);
 
         public void Flatline(float volume) => effects.Play(flatlineClip, volume);
 
@@ -52,6 +46,7 @@ namespace GameHub.RhythmGame
 
         public override void _Ready()
         {
+            beepClip = ToneFactory.ToStream(RhythmTones.Beep(), 1);
             flatlineClip = ToneFactory.ToStream(RhythmTones.Flatline(), 1);
             effects = OneShotAudio.Create(this, AudioChannel.Effects);
             backdrop = new BackdropView(UiCanvas.Create("RhythmBackdrop", this, UiCanvas.GameOrder - 2), UiKit.Shared.Sprites);
