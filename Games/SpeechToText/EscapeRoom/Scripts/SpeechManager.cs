@@ -9,6 +9,10 @@ namespace GameHub.EscapeRoom
     {
         private const float TextFadeDelay = 3f;
         private const float CommandVolume = 0.5f;
+        private const int ScreenColumns = 17;
+        private const float BoardWidth = 4.5f;
+
+        private static readonly Color ScreenColor = new(0.04f, 0.1f, 0.45f);
 
         [ExportGroup("Scene References")]
         [Export] private VoiceDoorController doorController = null!;
@@ -25,7 +29,6 @@ namespace GameHub.EscapeRoom
 
         [ExportGroup("Scene Hints")]
         [Export] private Label3D radioHintText = null!;
-        [Export] private Label3D windowHintText = null!;
         [Export] private Label3D windowHintTextLeft = null!;
         [Export] private Label3D windowHintTextRight = null!;
         [Export] private Label3D tvHintText = null!;
@@ -37,20 +40,25 @@ namespace GameHub.EscapeRoom
         private EscapeGame game = null!;
         private EscapeStep anchorStep = EscapeStep.Finished;
         private Vector3? anchorPoint;
+        private ScreenTyping tvClue = null!;
+        private float? tvTime;
 
         public float? DistanceInside => GetViewport().GetCamera3D() is { } camera ? doorController.DistanceInside(camera.GlobalPosition) : null;
 
         public override void _Ready()
         {
-            foreach (Label3D sceneHint in new[] { radioHintText, windowHintText, windowHintTextLeft, windowHintTextRight, tvHintText, bookHintText })
-                WorldText.Style(sceneHint, false, sceneHint.Modulate);
-
             game = new EscapeGame(this, new GodotUiLayers(UiKit.Shared, this));
         }
 
         public override void _Process(double delta)
         {
             game.Tick((float)delta);
+            if (tvTime is { } time)
+            {
+                tvHintText.Text = tvClue.At(time);
+                tvTime = time + (float)delta;
+            }
+
             if (UiFocus.IsFree && KeyBinds.Up(KeyAction.RestartListening))
                 UFeelAPI.SpeechToText.StartDetection();
         }
@@ -75,12 +83,10 @@ namespace GameHub.EscapeRoom
 
         public void SetClues(EscapeRoomTexts texts)
         {
-            SetText(radioHintText, texts.RadioClue);
-            SetText(windowHintText, texts.WindowClue);
-            SetText(windowHintTextLeft, texts.WindowClue);
-            SetText(windowHintTextRight, texts.WindowClue);
-            SetText(tvHintText, texts.TvClue);
-            SetText(bookHintText, texts.BookClue);
+            radioHintText.Text = texts.RadioClue;
+            (windowHintTextLeft.Text, windowHintTextRight.Text) = BoardWriting.Split(texts.WindowClue, BoardWidth, WidthOnBoard);
+            tvClue = new ScreenTyping(texts.TvClue, ScreenColumns);
+            bookHintText.Text = texts.BookClue;
         }
 
         public void Play(EscapeStep step)
@@ -120,34 +126,30 @@ namespace GameHub.EscapeRoom
             return (float)radioAudio.Stream.GetLength();
         }
 
-        private static void SetText(Label3D label, string value)
+        private float WidthOnBoard(string text)
         {
-            if (label is TextHalf half)
-                half.ChangeText(value);
-            else
-                label.Text = value;
+            Label3D label = windowHintTextLeft;
+            return label.Font.GetStringSize(text, HorizontalAlignment.Left, -1f, label.FontSize).X * label.PixelSize;
+        }
+
+        private static void SetAlpha(Label3D text, float alpha)
+        {
+            text.Modulate = UiTheme.Fade(text.Modulate, alpha);
+            text.OutlineModulate = UiTheme.Fade(text.OutlineModulate, alpha);
         }
 
         private void TurnOnLight()
         {
             roomLight.Visible = true;
             dummyLight.Visible = true;
-            radioHintText.Visible = true;
-            windowHintTextLeft.Visible = true;
-            windowHintTextRight.Visible = true;
         }
 
-        private void TurnOffRadio()
-        {
-            radioAudio.Stop();
-            radioHintText.Visible = false;
-        }
+        private void TurnOffRadio() => radioAudio.Stop();
 
         private void CloseWindow()
         {
             windowController.Close();
-            RevealWindowHint();
-            windAudio.Stop();
+            StopWindOnceShut();
         }
 
         private void TurnOnBlueLight()
@@ -155,7 +157,6 @@ namespace GameHub.EscapeRoom
             roomLight.Visible = false;
             dummyLight.Visible = false;
             blueLight.Visible = true;
-            windowHintText.Visible = false;
             FadeInText(bookHintText, 3f);
         }
 
@@ -164,7 +165,6 @@ namespace GameHub.EscapeRoom
             blueLight.Visible = false;
             bookHintText.Visible = false;
             FadeInTv(1.5f);
-            FadeInText(tvHintText, 3f);
         }
 
         private void OpenDoor()
@@ -200,27 +200,25 @@ namespace GameHub.EscapeRoom
 
             for (float time = 0f; time < duration; time += (float)GetProcessDeltaTime())
             {
-                text.Modulate = UiTheme.Fade(text.Modulate, time / duration);
+                SetAlpha(text, time / duration);
                 await Wait.Frame();
                 if (!IsInstanceValid(this))
                     return;
             }
 
-            text.Modulate = UiTheme.Fade(text.Modulate, 1f);
+            SetAlpha(text, 1f);
         }
 
-        private async void RevealWindowHint()
+        private async void StopWindOnceShut()
         {
-            while (!windowController.IsClosed)
+            while (!windowController.AreCasementsShut)
             {
                 await Wait.Frame();
                 if (!IsInstanceValid(this))
                     return;
             }
 
-            windowHintTextLeft.Visible = false;
-            windowHintTextRight.Visible = false;
-            windowHintText.Modulate = UiTheme.Fade(windowHintText.Modulate, 1f);
+            windAudio.Stop();
         }
 
         private async void FadeInTv(float duration)
@@ -232,7 +230,7 @@ namespace GameHub.EscapeRoom
 
             for (float time = 0f; time < duration; time += (float)GetProcessDeltaTime())
             {
-                Color color = Colors.Black.Lerp(Colors.White, time / duration);
+                Color color = Colors.Black.Lerp(ScreenColor, time / duration);
                 material.AlbedoColor = color;
                 material.Emission = color;
                 await Wait.Frame();
@@ -241,6 +239,7 @@ namespace GameHub.EscapeRoom
             }
 
             tvAudio.Play();
+            tvTime = 0f;
         }
     }
 }

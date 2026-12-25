@@ -2,7 +2,8 @@
 
 [resource]
 resource_name = "Window_Glass"
-albedo_color = Color(0, 1, 0.990566, 0.596078)
+albedo_color = Color(0.78, 0.88, 0.92, 0.12)
 metallic = 0
-roughness = 0.321
+roughness = 0.08
 transparency = 1
+cull_mode = 2

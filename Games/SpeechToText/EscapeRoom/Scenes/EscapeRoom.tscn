@@ -1,13 +1,10 @@
-[gd_scene load_steps=51 format=3]
+[gd_scene load_steps=53 format=3]
 
-[ext_resource type="Script" path="res://Games/SpeechToText/EscapeRoom/Scripts/TextHalf.cs" id="1"]
 [ext_resource type="Material" path="res://Games/SpeechToText/EscapeRoom/Materials/Ground.tres" id="2"]
 [ext_resource type="ArrayMesh" path="res://Common/Meshes/Cube.obj" id="3"]
-[ext_resource type="Material" path="res://Games/SpeechToText/EscapeRoom/Materials/WallColor.tres" id="4"]
-[ext_resource type="Material" path="res://Games/SpeechToText/EscapeRoom/Materials/Window_Glass.tres" id="5"]
+[ext_resource type="Material" path="res://Games/SpeechToText/EscapeRoom/Materials/CeilingColor.tres" id="4"]
 [ext_resource type="Script" path="res://Games/SpeechToText/EscapeRoom/Scripts/VoiceWindowController.cs" id="6"]
 [ext_resource type="AudioStream" path="res://Games/SpeechToText/EscapeRoom/Audio/Wind.wav" id="7"]
-[ext_resource type="Material" path="res://Games/SpeechToText/EscapeRoom/Materials/DoorColor.tres" id="8"]
 [ext_resource type="Material" path="res://Games/SpeechToText/EscapeRoom/Materials/FloorColor.tres" id="9"]
 [ext_resource type="Script" path="res://Games/SpeechToText/EscapeRoom/Scripts/VoiceDoorController.cs" id="10"]
 [ext_resource type="Material" path="res://Games/SpeechToText/EscapeRoom/Materials/BlackColor.tres" id="11"]
@@ -29,13 +26,21 @@
 [ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/Monstera.tscn" id="34"]
 [ext_resource type="Script" path="res://Games/SpeechToText/EscapeRoom/Scripts/SpeechManager.cs" id="35"]
 [ext_resource type="Script" path="res://Common/Scripts/Physics/MeshCollider.cs" id="36"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/Walls.tscn" id="37"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/Window.tscn" id="38"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/Shutter.tscn" id="39"]
+[ext_resource type="PackedScene" path="res://Games/SpeechToText/EscapeRoom/Prefabs/Note.tscn" id="40"]
+[ext_resource type="FontFile" path="res://ThirdParty/ReenieBeanie/ReenieBeanie-Regular.ttf" id="41"]
+[ext_resource type="FontFile" path="res://ThirdParty/RockSalt/RockSalt-Regular.ttf" id="42"]
+[ext_resource type="FontFile" path="res://ThirdParty/VT323/VT323-Regular.ttf" id="43"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.318, 0.404, 0.537, 1)
 sky_horizon_color = Color(0.75, 0.8, 0.88, 1)
 sky_curve = 0.08
-ground_bottom_color = Color(0.6, 0.57, 0.55, 1)
-ground_horizon_color = Color(0.6, 0.57, 0.55, 1)
+ground_bottom_color = Color(0.2, 0.24, 0.2, 1)
+ground_horizon_color = Color(0.62, 0.68, 0.74, 1)
+ground_curve = 0.05
 
 [sub_resource type="Sky" id="Sky_2"]
 sky_material = SubResource("ProceduralSkyMaterial_1")
@@ -84,7 +89,7 @@ size = Vector3(27, 14, 2)
 size = Vector2(1, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_13"]
-size = Vector3(5, 6, 0.05)
+size = Vector3(5, 6, 0.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_14"]
 size = Vector3(40, 0.5, 40)
@@ -109,24 +114,6 @@ transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -3.01800, 0.02400, -12.
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_3")
 
-[node name="WindowHintLeft" type="Label3D" parent="Content"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.51, 7.86, -51.61)
-offset = Vector2(-665.9916, 100.1029)
-text = "Les traces les plus discrètes ne se révèlent qu'à la lumière violette."
-font_size = 64
-pixel_size = 0.015625
-width = 573.7412
-autowrap_mode = 3
-outline_size = 0
-vertical_alignment = 0
-horizontal_alignment = 0
-modulate = Color(1, 1, 1, 1)
-visible = false
-process_mode = 4
-script = ExtResource("1")
-splitX = -6.16
-keepRight = false
-
 [node name="Root" type="Node3D" parent="."]
 
 [node name="Ground" type="MeshInstance3D" parent="Root"]
@@ -143,9 +130,7 @@ mesh = SubResource("PlaneMesh_4")
 [node name="Wall" type="Node3D" parent="Content"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.04029, 9.977606, -27.49063)
 
-[node name="Wall1" type="MeshInstance3D" parent="Content/Wall"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="Wall1" type="Node3D" parent="Content/Wall"]
 transform = Transform3D(15, 0, 0, 0, 14, 0, 0, 0, 0.5, 8.459709, -2.977606, -24.50937)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall1"]
@@ -154,9 +139,7 @@ transform = Transform3D(15, 0, 0, 0, 14, 0, 0, 0, 0.5, 8.459709, -2.977606, -24.
 transform = Transform3D(0.06666667, 0, 0, 0, 0.07142857, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_5")
 
-[node name="Wall1_3" type="MeshInstance3D" parent="Content/Wall/Wall1"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="Wall1_3" type="Node3D" parent="Content/Wall/Wall1"]
 transform = Transform3D(0.6666667, 0, 0, 0, 0.2857143, 0, 0, 0, 1, -0.8333334, -0.355, 0)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall1/Wall1_3"]
@@ -165,9 +148,7 @@ transform = Transform3D(0.6666667, 0, 0, 0, 0.2857143, 0, 0, 0, 1, -0.8333334, -
 transform = Transform3D(0.1, 0, 0, 0, 0.25, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_6")
 
-[node name="Wall1_4" type="MeshInstance3D" parent="Content/Wall/Wall1"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="Wall1_4" type="Node3D" parent="Content/Wall/Wall1"]
 transform = Transform3D(0.6666667, 0, 0, 0, 0.2857143, 0, 0, 0, 1, -0.8333334, 0.3564285, 0)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall1/Wall1_4"]
@@ -176,9 +157,7 @@ transform = Transform3D(0.6666667, 0, 0, 0, 0.2857143, 0, 0, 0, 1, -0.8333334, 0
 transform = Transform3D(0.09090909, 0, 0, 0, 0.25, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_7")
 
-[node name="Wall1_2" type="MeshInstance3D" parent="Content/Wall/Wall1"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="Wall1_2" type="Node3D" parent="Content/Wall/Wall1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6666667, 0, 0)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall1/Wall1_2"]
@@ -187,9 +166,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6666667, 0, 0)
 transform = Transform3D(0.06666667, 0, 0, 0, 0.07142857, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_5")
 
-[node name="Wall2" type="MeshInstance3D" parent="Content/Wall"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="Wall2" type="Node3D" parent="Content/Wall"]
 transform = Transform3D(0.5, 0, 0, 0, 14, 0, 0, 0, 40, 15.70971, -2.977606, -4.509373)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall2"]
@@ -198,9 +175,7 @@ transform = Transform3D(0.5, 0, 0, 0, 14, 0, 0, 0, 40, 15.70971, -2.977606, -4.5
 transform = Transform3D(2, 0, 0, 0, 0.07142857, 0, 0, 0, 0.025, 0, 0, 0)
 shape = SubResource("BoxShape3D_8")
 
-[node name="Wall3" type="MeshInstance3D" parent="Content/Wall"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="Wall3" type="Node3D" parent="Content/Wall"]
 transform = Transform3D(0.5, 0, 0, 0, 14, 0, 0, 0, 40, -23.79029, -2.977606, -4.509373)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall3"]
@@ -209,9 +184,7 @@ transform = Transform3D(0.5, 0, 0, 0, 14, 0, 0, 0, 40, -23.79029, -2.977606, -4.
 transform = Transform3D(2, 0, 0, 0, 0.07142857, 0, 0, 0, 0.025, 0, 0, 0)
 shape = SubResource("BoxShape3D_8")
 
-[node name="Wall4" type="MeshInstance3D" parent="Content/Wall"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="Wall4" type="Node3D" parent="Content/Wall"]
 transform = Transform3D(7, 0, 0, 0, 14, 0, 0, 0, 0.5, -20.54029, -2.977606, 15.53063)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4"]
@@ -220,9 +193,7 @@ transform = Transform3D(7, 0, 0, 0, 14, 0, 0, 0, 0.5, -20.54029, -2.977606, 15.5
 transform = Transform3D(0.1428571, 0, 0, 0, 0.07142857, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_9")
 
-[node name="Wall4_2" type="MeshInstance3D" parent="Content/Wall/Wall4"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="Wall4_2" type="Node3D" parent="Content/Wall/Wall4"]
 transform = Transform3D(0.8571428, 0, 0, 0, 0.2714286, 0, 0, 0, 1, 0.9285713, 0.3642857, 0)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4/Wall4_2"]
@@ -231,9 +202,7 @@ transform = Transform3D(0.8571428, 0, 0, 0, 0.2714286, 0, 0, 0, 1, 0.9285713, 0.
 transform = Transform3D(0.1666667, 0, 0, 0, 0.2631579, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_10")
 
-[node name="Wall4_3" type="MeshInstance3D" parent="Content/Wall/Wall4"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="Wall4_3" type="Node3D" parent="Content/Wall/Wall4"]
 transform = Transform3D(3.857143, 0, 0, 0, 1, 0, 0, 0, 1, 3.285714, 0, 0)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4/Wall4_3"]
@@ -242,9 +211,7 @@ transform = Transform3D(3.857143, 0, 0, 0, 1, 0, 0, 0, 1, 3.285714, 0, 0)
 transform = Transform3D(0.03703704, 0, 0, 0, 0.07142857, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_11")
 
-[node name="DoorWallLeft" type="MeshInstance3D" parent="Content/Wall/Wall4"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="DoorWallLeft" type="Node3D" parent="Content/Wall/Wall4"]
 transform = Transform3D(0.3019116, 0, 0, 0, 0.7314286, 0, 0, 0, 1, 0.6509558, -0.1371429, 0)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4/DoorWallLeft"]
@@ -253,9 +220,7 @@ transform = Transform3D(0.3019116, 0, 0, 0, 0.7314286, 0, 0, 0, 1, 0.6509558, -0
 transform = Transform3D(0.4731754, 0, 0, 0, 0.0976563, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_door0")
 
-[node name="DoorWallRight" type="MeshInstance3D" parent="Content/Wall/Wall4"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="DoorWallRight" type="Node3D" parent="Content/Wall/Wall4"]
 transform = Transform3D(0.2933402, 0, 0, 0, 0.7314286, 0, 0, 0, 1, 1.2104728, -0.1371429, 0)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4/DoorWallRight"]
@@ -264,9 +229,7 @@ transform = Transform3D(0.2933402, 0, 0, 0, 0.7314286, 0, 0, 0, 1, 1.2104728, -0
 transform = Transform3D(0.4870016, 0, 0, 0, 0.0976563, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_door1")
 
-[node name="DoorWallTop" type="MeshInstance3D" parent="Content/Wall/Wall4"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("4")
+[node name="DoorWallTop" type="Node3D" parent="Content/Wall/Wall4"]
 transform = Transform3D(0.2618911, 0, 0, 0, 0.4761247, 0, 0, 0, 1, 0.9328571, -0.0094909, 0)
 
 [node name="Body" type="StaticBody3D" parent="Content/Wall/Wall4/DoorWallTop"]
@@ -275,22 +238,13 @@ transform = Transform3D(0.2618911, 0, 0, 0, 0.4761247, 0, 0, 0, 1, 0.9328571, -0
 transform = Transform3D(0.5454831, 0, 0, 0, 0.1500207, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("BoxShape3D_door2")
 
-[node name="WindowHint" type="Label3D" parent="Content"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.16, 7.86, -51.61)
-offset = Vector2(-665.9916, 100.1029)
-text = "Les traces les plus discrètes ne se révèlent qu'à la lumière violette."
-font_size = 64
-pixel_size = 0.015625
-width = 573.7412
-autowrap_mode = 3
-outline_size = 0
-vertical_alignment = 0
-horizontal_alignment = 0
-modulate = Color(1, 1, 1, 0)
+[node name="Walls" parent="Content" instance=ExtResource("37")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 15, 0, -32)
 
-[node name="WindowOutside" type="MeshInstance3D" parent="Content"]
-mesh = SubResource("QuadMesh_12")
-surface_material_override/0 = ExtResource("5")
+[node name="Window" parent="Content" instance=ExtResource("38")]
+transform = Transform3D(-2, 0, 0, 0, 2, 0, 0, 0, -2, 15, 0, -51.75)
+
+[node name="WindowOutside" type="Node3D" parent="Content"]
 transform = Transform3D(10, 0, 0, 0, -6, 0, 0, 0, -5, 14.98, 6.98, -52.045)
 
 [node name="Body" type="StaticBody3D" parent="Content/WindowOutside"]
@@ -301,7 +255,7 @@ mesh = SubResource("QuadMesh_12")
 
 [node name="RoomLight" type="SpotLight3D" parent="Content"]
 light_color = Color(1, 0.9490196, 0.8, 1)
-light_energy = 36
+light_energy = 120
 spot_range = 120
 spot_attenuation = 2.0
 spot_angle = 89.5
@@ -316,46 +270,33 @@ omni_attenuation = 2.0
 visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.47)
 
+[node name="Note" parent="Content" instance=ExtResource("40")]
+transform = Transform3D(0, 0, -2, 0, 2, 0, 2, 0, 0, -4.49, 4.65, -31.26)
+
 [node name="RadioHint" type="Label3D" parent="Content"]
-transform = Transform3D(-0.01745257, 0, 0.9998477, 0, 1, 0, -0.9998477, 0, -0.01745257, -4.11, 3.9, -31.26)
+transform = Transform3D(0, 0, 1, 0.052336, 0.998630, 0, -0.998630, 0.052336, 0, -4.42, 4.62, -31.26)
 offset = Vector2(0, 0)
 text = "Faites-la taire"
-font_size = 64
-pixel_size = 0.01875
-width = 440.6039
+font = ExtResource("41")
+font_size = 128
+pixel_size = 0.0045
+width = 380
 autowrap_mode = 3
-outline_size = 0
-vertical_alignment = 2
+line_spacing = -36
+outline_size = 3
+outline_modulate = Color(0.09, 0.1, 0.16, 1)
+vertical_alignment = 1
 horizontal_alignment = 1
-modulate = Color(1, 1, 1, 1)
-visible = false
-process_mode = 4
+modulate = Color(0.09, 0.1, 0.16, 1)
+shaded = true
 
-[node name="WindowHintRight" type="Label3D" parent="Content"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.01, 7.86, -51.61)
-offset = Vector2(-665.9916, 100.1029)
-text = "Les traces les plus discrètes ne se révèlent qu'à la lumière violette."
-font_size = 64
-pixel_size = 0.015625
-width = 573.7412
-autowrap_mode = 3
-outline_size = 0
-vertical_alignment = 0
-horizontal_alignment = 0
-modulate = Color(1, 1, 1, 1)
-visible = false
-process_mode = 4
-script = ExtResource("1")
-splitX = -6.16
-keepRight = true
-
-[node name="WindowsShutters" type="Node3D" parent="Content" node_paths=PackedStringArray("leftShutter", "rightShutter", "leftShutterText", "rightShutterText")]
+[node name="WindowsShutters" type="Node3D" parent="Content" node_paths=PackedStringArray("leftShutter", "rightShutter", "leftCasement", "rightCasement")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.35, 6.582, -47.52505)
 script = ExtResource("6")
 leftShutter = NodePath("ShutterLeft")
 rightShutter = NodePath("ShutterRight")
-leftShutterText = NodePath("../WindowHintLeft")
-rightShutterText = NodePath("../WindowHintRight")
+leftCasement = NodePath("../Window/Model/CasementLeft")
+rightCasement = NodePath("../Window/Model/CasementRight")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="Content/WindowsShutters"]
 stream = ExtResource("7")
@@ -365,27 +306,51 @@ bus = &"Effects"
 max_distance = 500
 unit_size = 2.0779
 
-[node name="ShutterRight" type="MeshInstance3D" parent="Content/WindowsShutters"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("8")
-transform = Transform3D(5, 0, 0, 0, 6, 0, 0, 0, 0.05, 7, 0.3980002, -4.224953)
+[node name="ShutterRight" type="Node3D" parent="Content/WindowsShutters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.3980002, -4.104953)
+
+[node name="Model" parent="Content/WindowsShutters/ShutterRight" instance=ExtResource("39")]
+transform = Transform3D(-2, 0, 0, 0, 2, 0, 0, 0, -2, 0, 0, 0)
 
 [node name="Body" type="StaticBody3D" parent="Content/WindowsShutters/ShutterRight"]
 
 [node name="Shape" type="CollisionShape3D" parent="Content/WindowsShutters/ShutterRight/Body"]
-transform = Transform3D(0.2, 0, 0, 0, 0.1666667, 0, 0, 0, 20, 0, 0, 0)
 shape = SubResource("BoxShape3D_13")
 
-[node name="ShutterLeft" type="MeshInstance3D" parent="Content/WindowsShutters"]
-mesh = ExtResource("3")
-surface_material_override/0 = ExtResource("8")
-transform = Transform3D(5, 0, 0, 0, 6, 0, 0, 0, 0.05, -7.5, 0.3980002, -4.224953)
+[node name="WindowHint" type="Label3D" parent="Content/WindowsShutters/ShutterRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 0, 0.11)
+font = ExtResource("42")
+font_size = 72
+pixel_size = 0.0078125
+line_spacing = 0
+outline_size = 0
+vertical_alignment = 1
+horizontal_alignment = 0
+modulate = Color(0.93, 0.92, 0.88, 0.88)
+shaded = true
+
+[node name="ShutterLeft" type="Node3D" parent="Content/WindowsShutters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.3980002, -4.104953)
+
+[node name="Model" parent="Content/WindowsShutters/ShutterLeft" instance=ExtResource("39")]
+transform = Transform3D(-2, 0, 0, 0, 2, 0, 0, 0, -2, 0, 0, 0)
 
 [node name="Body" type="StaticBody3D" parent="Content/WindowsShutters/ShutterLeft"]
 
 [node name="Shape" type="CollisionShape3D" parent="Content/WindowsShutters/ShutterLeft/Body"]
-transform = Transform3D(0.2, 0, 0, 0, 0.1666667, 0, 0, 0, 20, 0, 0, 0)
 shape = SubResource("BoxShape3D_13")
+
+[node name="WindowHint" type="Label3D" parent="Content/WindowsShutters/ShutterLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 0, 0.11)
+font = ExtResource("42")
+font_size = 72
+pixel_size = 0.0078125
+line_spacing = 0
+outline_size = 0
+vertical_alignment = 1
+horizontal_alignment = 2
+modulate = Color(0.93, 0.92, 0.88, 0.88)
+shaded = true
 
 [node name="Floor" type="MeshInstance3D" parent="Content"]
 mesh = ExtResource("3")
@@ -409,7 +374,7 @@ transform = Transform3D(42, 0, 0, 0, 0.5, 0, 0, 0, 42, 15.35, 13.93, -32)
 transform = Transform3D(0.02380952, 0, 0, 0, 2, 0, 0, 0, 0.02380952, 0, 0, 0)
 shape = SubResource("BoxShape3D_15")
 
-[node name="SpeechManager" type="Node" parent="Content" node_paths=PackedStringArray("doorController", "windowController", "radioAudio", "windAudio", "tvAudio", "roomLight", "dummyLight", "blueLight", "tvRenderer", "radioHintText", "windowHintText", "windowHintTextLeft", "windowHintTextRight", "tvHintText", "bookHintText", "stepAnchors")]
+[node name="SpeechManager" type="Node" parent="Content" node_paths=PackedStringArray("doorController", "windowController", "radioAudio", "windAudio", "tvAudio", "roomLight", "dummyLight", "blueLight", "tvRenderer", "radioHintText", "windowHintTextLeft", "windowHintTextRight", "tvHintText", "bookHintText", "stepAnchors")]
 script = ExtResource("35")
 doorController = NodePath("../../DoorRotation")
 windowController = NodePath("../WindowsShutters")
@@ -421,12 +386,11 @@ dummyLight = NodePath("../RoomLight/RoomLightRoof")
 blueLight = NodePath("../BookTable/BlueLightLamp")
 tvRenderer = NodePath("../Tv")
 radioHintText = NodePath("../RadioHint")
-windowHintText = NodePath("../WindowHint")
-windowHintTextLeft = NodePath("../WindowHintLeft")
-windowHintTextRight = NodePath("../WindowHintRight")
+windowHintTextLeft = NodePath("../WindowsShutters/ShutterLeft/WindowHint")
+windowHintTextRight = NodePath("../WindowsShutters/ShutterRight/WindowHint")
 tvHintText = NodePath("../Tv/TvHint")
 bookHintText = NodePath("../BookTable/Books/BookHint")
-stepAnchors = [NodePath("../Decoration_Light_FanLamp_01"), NodePath("../Radio"), NodePath("../WindowOutside"), NodePath("../BookTable/TableLamp"), NodePath("../Tv"), NodePath("../../DoorRotation")]
+stepAnchors = [NodePath("../Decoration_Light_FanLamp_01"), NodePath("../Radio"), NodePath("../Window"), NodePath("../BookTable/TableLamp"), NodePath("../Tv"), NodePath("../../DoorRotation")]
 
 [node name="Plant" type="Node3D" parent="Content"]
 transform = Transform3D(11, 0, 0, 0, 10, 0, 0, 0, 11, 32.11, -0.03999996, -48.1)
@@ -460,16 +424,16 @@ bus = &"Effects"
 
 [node name="TvHint" type="Label3D" parent="Content/Tv"]
 transform = Transform3D(0.0909091, 0, 0, 0, 0.1666667, 0, 0, 0, 3.333333, 0.5472717, 0.126667, 0.5999978)
-offset = Vector2(-533.3333, 83.41909)
-text = "Les mots justes ouvrent les portes"
-font_size = 64
-pixel_size = 0.01875
-width = 440.6039
-autowrap_mode = 3
+offset = Vector2(-800, 125.1)
+font = ExtResource("43")
+text = ""
+font_size = 96
+pixel_size = 0.0125
+width = 660.9
 outline_size = 0
 vertical_alignment = 0
 horizontal_alignment = 0
-modulate = Color(0.6784314, 0.6235294, 0.6235294, 0)
+modulate = Color(0.86, 0.92, 1, 1)
 
 [node name="BookTable" parent="Content" instance=ExtResource("13")]
 transform = Transform3D(0, 0, -1.5, 0, 0.75, 0, 1.5, 0, 0, 30.18, -0.04209322, -17.11)
@@ -481,19 +445,22 @@ transform = Transform3D(0, 0, 1, 0, 2, 0, -1, 0, 0, -0.3550005, 1.033454, -0.328
 transform = Transform3D(0, 0, -1.166666, 0, 1.166667, 0, 1.166666, 0, 0, -0.1650004, 0, 0.6800001)
 
 [node name="OpennedBook" parent="Content/BookTable/Books" instance=ExtResource("18")]
-transform = Transform3D(-0.5833333, 0, -1.010363, 0, 1.166667, 0, 1.010363, 0, -0.5833333, -0.6168335, 0, 0.2923335)
+transform = Transform3D(0.5833333, 0, 1.010363, 0, 1.166667, 0, -1.010363, 0, 0.5833333, -0.8262912, 0, 0.1767916)
 
 [node name="BookHint" type="Label3D" parent="Content/BookTable/Books"]
-transform = Transform3D(-0.08333332, 0.1443375, 0, 0, 0, 0.1666667, 0.1443375, 0.08333333, 0, -1.765011, 0.05195522, 1.423333)
-offset = Vector2(-1280, 240.0872)
-text = "Ecran"
-font_size = 64
-pixel_size = 0.0078125
-width = 181.7894
+transform = Transform3D(-0.418096, 1.089177, 0.000000, 0.000000, 0.000000, 1.166667, 1.089177, 0.418096, 0.000000, -0.766672, 0.028000, 0.306861)
+offset = Vector2(0, 0)
+text = "Écran"
+font = ExtResource("41")
+font_size = 128
+pixel_size = 0.00043
+width = 300
 autowrap_mode = 3
-outline_size = 0
-vertical_alignment = 0
-horizontal_alignment = 0
+line_spacing = 0
+outline_size = 6
+outline_modulate = Color(0.8304989, 0.1745283, 1, 0)
+vertical_alignment = 1
+horizontal_alignment = 1
 modulate = Color(0.8304989, 0.1745283, 1, 0)
 
 [node name="TableLamp" parent="Content/BookTable" instance=ExtResource("19")]
@@ -508,7 +475,7 @@ omni_attenuation = 2.0
 visible = false
 
 [node name="Radio" parent="Content" instance=ExtResource("20")]
-transform = Transform3D(0, 0, -6, 0, 4.6, 0, 4, 0, 0, -2.84, 2.09, -31.26)
+transform = Transform3D(0, 0, -6, 0, 4.6, 0, 4, 0, 0, -2.84, 2.027, -31.26)
 
 [node name="Audio" type="AudioStreamPlayer" parent="Content/Radio"]
 stream = ExtResource("22")
