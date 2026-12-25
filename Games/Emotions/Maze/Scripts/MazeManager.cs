@@ -56,7 +56,7 @@ namespace GameHub.Maze
 
         public void ShowCursor()
         {
-            if (Input.MouseMode != Input.MouseModeEnum.Visible)
+            if (CursorState.Current != Input.MouseModeEnum.Visible)
                 PointerInput.ShowCursor(true);
         }
 
@@ -64,7 +64,7 @@ namespace GameHub.Maze
         {
             player.SetProcess(walking);
             if (walking)
-                Input.MouseMode = Input.MouseModeEnum.Captured;
+                CursorState.Current = Input.MouseModeEnum.Captured;
         }
 
         public void Teleport(System.Numerics.Vector2 position) => player.Teleport(World(position));

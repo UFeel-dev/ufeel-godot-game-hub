@@ -10,6 +10,8 @@ namespace GameHub.Common
         public static void Install()
         {
             HubServices.Install(new Preferences(), new Clock(), new Log(), new UFeelPort(), new Sounds(), new Keys(), new Display(), new Flow());
+            if (AutomatedRun.IsOn)
+                DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, true);
         }
 
         public sealed class Preferences : IPreferences

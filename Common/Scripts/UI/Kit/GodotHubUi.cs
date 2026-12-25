@@ -43,11 +43,11 @@ namespace GameHub.Common
 
         public object CaptureCursor()
         {
-            Input.MouseModeEnum previous = Input.MouseMode;
+            Input.MouseModeEnum previous = CursorState.Current;
             PointerInput.ShowCursor(true);
             return previous;
         }
 
-        public void RestoreCursor(object state) => Input.MouseMode = (Input.MouseModeEnum)state;
+        public void RestoreCursor(object state) => CursorState.Current = (Input.MouseModeEnum)state;
     }
 }

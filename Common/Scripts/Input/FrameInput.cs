@@ -59,6 +59,9 @@ namespace GameHub.Common
 
         public override void _Input(InputEvent inputEvent)
         {
+            if (AutomatedRun.IsOn && inputEvent is InputEventMouse)
+                return;
+
             if (inputEvent is InputEventKey { Pressed: true } typed)
                 AddText(typed);
 
@@ -115,7 +118,7 @@ namespace GameHub.Common
 
             Scroll = pendingScroll;
             MousePressed = pendingClick;
-            MousePosition = GetViewport().GetMousePosition();
+            MousePosition = AutomatedRun.IsOn ? Vector2.Zero : GetViewport().GetMousePosition();
             ViewSize = GetViewport().GetVisibleRect().Size;
             pendingFirstKey = Key.None;
             pendingMotion = Vector2.Zero;

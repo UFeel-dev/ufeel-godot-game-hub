@@ -22,6 +22,8 @@ The game rules have their own tests in the Unity hub.
 
 To play without a camera, add `-- --ufeel-video <path>` to the command that starts the game. It plays an MJPEG `.avi` video instead.
 
+To run the hub from a script, set `GAMEHUB_AUTOMATED=1`. The startup check and the welcome screen are skipped, the game goes on without focus, and the mouse stays free.
+
 ## Send it
 
 1. Fork the repository and create a branch from `main`.

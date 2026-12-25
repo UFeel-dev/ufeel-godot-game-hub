@@ -22,19 +22,19 @@ namespace GameHub.Common
 
         public static void ShowCursor(bool visible)
         {
-            Input.MouseMode = visible ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Hidden;
+            CursorState.Current = visible ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Hidden;
         }
 
         public void Tick()
         {
-            if (Input.MouseMode == Input.MouseModeEnum.Visible)
+            if (CursorState.Current == Input.MouseModeEnum.Visible)
                 HandControl.Listen();
 
             Vector2 position = FrameInput.MousePosition;
             Moved = (position - Screen).LengthSquared() > MoveThreshold * MoveThreshold;
             Screen = position;
             Pressed = FrameInput.MousePressed;
-            Held = Input.IsMouseButtonPressed(MouseButton.Left);
+            Held = !AutomatedRun.IsOn && Input.IsMouseButtonPressed(MouseButton.Left);
             Scroll = FrameInput.Scroll;
             if (Pressed || Scroll != 0f || (mousePosition is { } previous && (position - previous).LengthSquared() > MoveThreshold * MoveThreshold))
                 HandControl.YieldToMouse();
@@ -55,7 +55,7 @@ namespace GameHub.Common
             return rect.IsVisibleInTree() && rect.GetGlobalRect().HasPoint(Screen);
         }
 
-        public bool CursorVisible => Input.MouseMode == Input.MouseModeEnum.Visible || HandControl.Point != null;
+        public bool CursorVisible => CursorState.Current == Input.MouseModeEnum.Visible || HandControl.Point != null;
 
         public bool IsOver(IUiNode node) => node is GodotUiNode target && IsOver(target.Control);
 

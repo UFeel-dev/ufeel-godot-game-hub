@@ -50,7 +50,7 @@ namespace GameHub.Common
                 return;
 
             UpdateFlashlight();
-            if (isMouseLookEnabled && GetWindow().HasFocus() && Input.MouseMode != Input.MouseModeEnum.Captured)
+            if (isMouseLookEnabled && (GetWindow().HasFocus() || AutomatedRun.IsOn) && CursorState.Current != Input.MouseModeEnum.Captured)
                 SetCursorLocked(true);
 
             if (isMouseLookEnabled || Heading != null)
@@ -84,7 +84,7 @@ namespace GameHub.Common
 
         private static void SetCursorLocked(bool locked)
         {
-            Input.MouseMode = locked ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
+            CursorState.Current = locked ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
         }
 
         private void UpdateFlashlight()
