@@ -69,6 +69,7 @@
 - **Escape Room**: the voice and the keys to listen again or get a hint do nothing while a menu is open.
 - **Hub**: the pause menu no longer offers the lobby while a door is open, and the welcome screen hides under another screen.
 - **Hub**: a room that failed to load can be opened again.
+- **Hub**: moving the mouse while the game starts no longer turns the player.
 - **Settings**: a damaged settings file no longer loses its content. The game keeps it aside and starts with the defaults.
 - **Exit**: the game no longer crashes when it closes.
 

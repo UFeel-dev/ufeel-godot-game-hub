@@ -50,7 +50,8 @@ namespace GameHub.Common
                 return;
 
             UpdateFlashlight();
-            if (isMouseLookEnabled && (GetWindow().HasFocus() || AutomatedRun.IsOn) && CursorState.Current != Input.MouseModeEnum.Captured)
+            bool mouseCaptured = CursorState.Current == Input.MouseModeEnum.Captured;
+            if (isMouseLookEnabled && (GetWindow().HasFocus() || AutomatedRun.IsOn) && !mouseCaptured)
                 SetCursorLocked(true);
 
             if (isMouseLookEnabled || Heading != null)
@@ -59,7 +60,7 @@ namespace GameHub.Common
                 if (Heading is { } heading)
                     Face(heading, (float)delta);
                 else
-                    Look((float)delta);
+                    Look((float)delta, mouseCaptured);
             }
 
             if (KeyBinds.Down(KeyAction.FreeMouse))
@@ -145,9 +146,10 @@ namespace GameHub.Common
                 Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, Mathf.Atan2(-heading.X, -heading.Z), blend), 0f);
         }
 
-        private void Look(float deltaTime)
+        private void Look(float deltaTime, bool mouseCaptured)
         {
-            Vector2 mouse = (FrameInput.MouseDelta * MouseScale) + (new Vector2(PadInput.Look.X, -PadInput.Look.Y) * (PadLookDegreesPerSecond * deltaTime));
+            Vector2 mouseDelta = mouseCaptured ? FrameInput.MouseDelta : Vector2.Zero;
+            Vector2 mouse = (mouseDelta * MouseScale) + (new Vector2(PadInput.Look.X, -PadInput.Look.Y) * (PadLookDegreesPerSecond * deltaTime));
             Vector2 delta = new Vector2(mouse.X, GameSettings.InvertLook ? mouse.Y : -mouse.Y) * (mouseSensitivity * GameSettings.LookMultiplier);
 
             pitch = Mathf.Clamp(pitch - delta.Y, -MaxPitch, MaxPitch);
