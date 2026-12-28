@@ -16,7 +16,8 @@ namespace GameHub.Horror
             Root = new Node3D { Name = name };
             Dictionary<HushFigureMaterial, StandardMaterial3D> materials = new()
             {
-                [HushFigureMaterial.Cloak] = new StandardMaterial3D { AlbedoColor = HushPalette.Figure(HushFigureMaterial.Cloak).ToColor(), Roughness = 1f, MetallicSpecular = 0f },
+                [HushFigureMaterial.Cloak] = Cloth(HushFigureMaterial.Cloak),
+                [HushFigureMaterial.Lining] = Cloth(HushFigureMaterial.Lining),
                 [HushFigureMaterial.Void] = new StandardMaterial3D { AlbedoColor = Colors.Black, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
                 [HushFigureMaterial.Skin] = Lit(HushFigureMaterial.Skin, 0.6f),
                 [HushFigureMaterial.Claw] = Lit(HushFigureMaterial.Claw, 0.4f),
@@ -30,29 +31,8 @@ namespace GameHub.Horror
                 (i == 0 ? Root : joints[joint.Parent]).AddChild(joints[i]);
             }
 
-            Dictionary<HushShape, Mesh> meshes = new()
-            {
-                [HushShape.Box] = new BoxMesh { Size = Vector3.One },
-                [HushShape.Sphere] = new SphereMesh { Radius = 0.5f, Height = 1f, RadialSegments = 16, Rings = 8 },
-                [HushShape.Capsule] = new CapsuleMesh { Radius = 0.5f, Height = 2f, RadialSegments = 16, Rings = 4 },
-                [HushShape.Cylinder] = new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 2f, RadialSegments = 12 },
-            };
-
             foreach (HushFigurePart part in HushFigure.Parts)
-            {
-                Vector3 size = part.Size.ToGodot();
-                if (part.Shape is HushShape.Capsule or HushShape.Cylinder)
-                    size.Y /= 2f;
-
-                joints[part.Joint].AddChild(new MeshInstance3D
-                {
-                    Mesh = meshes[part.Shape],
-                    MaterialOverride = materials[part.Material],
-                    Position = part.Center.ToGodot(),
-                    Rotation = part.Rotation.ToGodot(),
-                    Scale = size,
-                });
-            }
+                joints[part.Joint].AddSolid(part.Mesh, materials[part.Material]);
 
             joints[HushFigure.Head].AddChild(new OmniLight3D
             {
@@ -72,6 +52,11 @@ namespace GameHub.Horror
         {
             for (int i = 0; i < joints.Length; i++)
                 joints[i].Rotation = pose[i].ToGodot();
+        }
+
+        private static StandardMaterial3D Cloth(HushFigureMaterial material)
+        {
+            return new StandardMaterial3D { AlbedoColor = HushPalette.Figure(material).ToColor(), Roughness = 1f, MetallicSpecular = 0f };
         }
 
         private static StandardMaterial3D Lit(HushFigureMaterial material, float roughness)

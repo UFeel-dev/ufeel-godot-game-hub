@@ -42,7 +42,7 @@ namespace GameHub.Common
 
         public IUiIcon Icon(UiRect rect, UiIcon icon, Rgba color, IUiNode? parent = null)
         {
-            TextureRect image = UiKit.NewImage("Icon", Parent(Canvas, parent), kit.Sprites.Icon(icon)!, color.ToColor());
+            TextureRect image = UiKit.NewImage("Icon", Parent(Canvas, parent), kit.Sprites[icon], color.ToColor());
             return new GodotUiTinted(image, rect, kit.Sprites, icon);
         }
 
@@ -52,7 +52,7 @@ namespace GameHub.Common
         {
             Control area = UiKit.NewRect("List", Canvas);
             UiBox.Set(area, rect.ToRect2());
-            return new GodotUiMenuList(new MenuList(kit, area, visibleRows, rowHeight, labelSize));
+            return new GodotUiMenuList(area, new MenuList(kit, area, visibleRows, rowHeight, labelSize));
         }
 
         public IUiGazeMarker GazeMarker() => new GodotUiGazeMarker(new GazeMarker(kit, Canvas));
@@ -70,6 +70,7 @@ namespace GameHub.Common
             UiLayerOrder.Screen => UiCanvas.FullScreenGameOrder,
             UiLayerOrder.Gaze => UiCanvas.FullScreenGameOrder + 1,
             UiLayerOrder.Overlay => UiCanvas.FullScreenGameOrder + 2,
+            UiLayerOrder.Hands => UiCanvas.SystemOrder + 1,
             _ => UiCanvas.PauseOrder,
         };
     }

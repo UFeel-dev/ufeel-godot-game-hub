@@ -32,7 +32,7 @@ namespace GameHub.Hub
             if (!welcomeChecked && !UFeelOverlay.IsShowingStartup)
             {
                 welcomeChecked = true;
-                welcome = HubWelcome.ShowOnFirstVisit(UiKit.Shared, this);
+                welcome = HubWelcome.ShowOnFirstVisit(new GodotUiLayers(UiKit.Shared, this));
             }
 
             if (welcome != null && welcome.Tick(GameTime.UnscaledDelta))

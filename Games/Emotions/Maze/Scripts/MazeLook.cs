@@ -1,3 +1,4 @@
+using GameHub.Common;
 using Godot;
 
 namespace GameHub.Maze
@@ -14,9 +15,9 @@ namespace GameHub.Maze
         public MazeLook()
         {
             Shader surface = GD.Load<Shader>(SurfaceShader);
-            Floor = Build(surface, MazeTextures.Floor(), 0.35f);
-            Wall = Build(surface, MazeTextures.Wall(), 0.12f);
-            Ceiling = Build(surface, MazeTextures.Ceiling(), 0.05f);
+            Floor = Build(surface, Pixels.ToTexture(MazeSurfaces.Floor()), 0.35f);
+            Wall = Build(surface, Pixels.ToTexture(MazeSurfaces.Wall()), 0.12f);
+            Ceiling = Build(surface, Pixels.ToTexture(MazeSurfaces.Ceiling()), 0.05f);
             Lamp = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = LampColor };
         }
 

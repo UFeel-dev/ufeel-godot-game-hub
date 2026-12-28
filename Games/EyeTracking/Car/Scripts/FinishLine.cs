@@ -5,16 +5,19 @@ namespace GameHub.Car
 {
     public partial class FinishLine : Area3D
     {
+        private bool finished;
+
         public override void _Ready()
         {
-            BodyEntered += OnBodyEntered;
+            Connect(SignalName.BodyEntered, Callable.From<Node3D>(OnBodyEntered), (uint)ConnectFlags.Deferred);
         }
 
-        private static void OnBodyEntered(Node3D body)
+        private void OnBodyEntered(Node3D body)
         {
-            if (!body.IsInGroup(Groups.Vehicle))
+            if (finished || !body.IsInGroup(Groups.Vehicle))
                 return;
 
+            finished = true;
             GameSounds.Play(SoundCue.Win);
             GameFlow.ReturnToHub();
         }

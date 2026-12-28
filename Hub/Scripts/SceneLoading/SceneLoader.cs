@@ -20,9 +20,11 @@ namespace GameHub.Hub
 
         private readonly List<Camera3D> deferredCameras = new();
         private readonly HashSet<string> fetching = new();
+        private readonly RoomWalk walk = new();
         private Environment? roomEnvironment;
         private Environment? hubEnvironmentResource;
         private Node? room;
+        private LobbyView? lobbyView;
         private Action? onRoomUnloaded;
         private bool roomEntered;
         private bool loadCancelled;
@@ -37,6 +39,18 @@ namespace GameHub.Hub
         public bool IsLoading { get; private set; }
 
         public bool HasPendingRoom => room != null;
+
+        public bool IsWalkingIn => walk.IsWalking;
+
+        private RoomState Room
+        {
+            get
+            {
+                if (IsLoading)
+                    return RoomState.Loading;
+                return HasPendingRoom ? RoomState.Open : RoomState.Closed;
+            }
+        }
 
         public override void _EnterTree()
         {
@@ -63,6 +77,16 @@ namespace GameHub.Hub
                 GameFlow.WayBack = null;
             PlayerScene.Pinned = null;
         }
+
+        public override void _Process(double delta)
+        {
+            walk.Tick((float)delta, Room, roomEntered, portal.RoomOffset);
+            UpdateLobbyView();
+        }
+
+        public void WalkIn(FirstPersonController player, DoorTrigger door, Func<bool> stairsReady) => walk.Start(player, door, stairsReady);
+
+        public void StopWalking() => walk.Stop();
 
         public void LoadAdditiveSceneAtPosition(string scenePath, Vector3 position, Action? onLoaded = null, Action? onUnloaded = null)
         {
@@ -123,6 +147,20 @@ namespace GameHub.Hub
 
             foreach (Node child in node.GetChildren())
                 Shift(child, offset);
+        }
+
+        private void UpdateLobbyView()
+        {
+            MeshInstance3D? screen = roomEntered && IsInstanceValid(HubView.Screen) ? HubView.Screen : null;
+            if (screen == lobbyView?.Screen)
+                return;
+
+            lobbyView?.QueueFree();
+            lobbyView = screen == null ? null : new LobbyView(screen, portal.Screen, RoomPortal.HubLayer, hubEnvironmentResource);
+            if (roomEntered)
+                NodeState.SetActive(portal.HubRoot, screen != null);
+            if (lobbyView != null)
+                AddChild(lobbyView);
         }
 
         private void HideHub()
@@ -197,8 +235,12 @@ namespace GameHub.Hub
 
             Resource? resource = ResourceLoader.LoadThreadedGet(scenePath);
             fetching.Remove(scenePath);
-            if (scenePath == prefetchPath)
-                prefetched = resource as PackedScene;
+            if (scenePath != prefetchPath)
+                return;
+
+            prefetched = resource as PackedScene;
+            if (prefetched == null)
+                prefetchPath = null;
         }
 
         private void OnCrossed(bool intoRoom)
@@ -233,13 +275,13 @@ namespace GameHub.Hub
             }
             else if (!inRoom && roomEntered)
             {
-                HubServices.UFeel.StopSpeech();
                 UnloadRoom();
             }
         }
 
         private void UnloadRoom()
         {
+            HubServices.UFeel.StopSpeech();
             Node root = room!;
             Action? unloaded = onRoomUnloaded;
             portal.Close();

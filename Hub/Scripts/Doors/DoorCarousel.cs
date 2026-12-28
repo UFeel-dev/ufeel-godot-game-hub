@@ -16,7 +16,7 @@ namespace GameHub.Hub
         private const float TitleHeight = 90f;
         private const float PlateGap = 24f;
         private static readonly Vector2 PlateSize = new(48f, 66f);
-        private const string Instructions = "Glance at a side and back to change room, close your eyes for 1 s to open it";
+        private const string Instructions = "Glance aside and back to change room, blink twice to open it, close your eyes for 1.5 s to go back";
 
         private readonly Control root;
         private readonly Label heading;
@@ -109,7 +109,7 @@ namespace GameHub.Hub
                 UiLayout.SetOffsets(zone, Vector2.Zero, Vector2.Zero);
 
                 Vector2 center = new(0.5f, 0.5f);
-                arrow = UiKit.NewImage("Arrow", zone, kit.Sprites.Triangle, UiTheme.TextDim);
+                arrow = UiKit.NewImage("Arrow", zone, kit.Sprites[UiIcon.Triangle], UiTheme.TextDim);
                 UiLayout.Place(arrow, center, new Vector2(0f, 48f), Vector2.One * ArrowSize);
                 UiLayout.SetRotation(arrow, angle);
                 label = kit.NewText("Label", zone, UiTheme.Heading, false, TextAlign.Top, UiTheme.TextDim);

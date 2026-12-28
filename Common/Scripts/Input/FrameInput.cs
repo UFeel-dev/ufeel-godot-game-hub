@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using Godot;
 
 namespace GameHub.Common
@@ -14,6 +15,8 @@ namespace GameHub.Common
         private static readonly HashSet<Key> PendingReleased = new();
         private static readonly HashSet<Key> PendingLabels = new();
 
+        private static readonly StringBuilder PendingText = new();
+
         private static Key pendingFirstKey = Key.None;
         private static Vector2 pendingMotion;
         private static float pendingScroll;
@@ -23,11 +26,15 @@ namespace GameHub.Common
 
         public static Vector2 MousePosition { get; private set; }
 
+        public static Vector2 ViewSize { get; private set; }
+
         public static float Scroll { get; private set; }
 
         public static bool MousePressed { get; private set; }
 
         public static Key FirstKeyDown { get; private set; } = Key.None;
+
+        public static string TypedText { get; private set; } = string.Empty;
 
         public static bool KeyDown(Key key) => Pressed.Contains(key);
 
@@ -52,6 +59,12 @@ namespace GameHub.Common
 
         public override void _Input(InputEvent inputEvent)
         {
+            if (AutomatedRun.IsOn && inputEvent is InputEventMouse)
+                return;
+
+            if (inputEvent is InputEventKey { Pressed: true } typed)
+                AddText(typed);
+
             switch (inputEvent)
             {
                 case InputEventKey { Echo: false } key:
@@ -97,18 +110,29 @@ namespace GameHub.Common
             Swap(Released, PendingReleased);
             Swap(Labels, PendingLabels);
             FirstKeyDown = pendingFirstKey;
+            TypedText = PendingText.ToString();
+            PendingText.Clear();
             MouseDelta = pendingMotion;
             if (pendingMotion.LengthSquared() > MouseSwitchDistance * MouseSwitchDistance)
                 PadInput.SetActive(false);
 
             Scroll = pendingScroll;
             MousePressed = pendingClick;
-            MousePosition = GetViewport().GetMousePosition();
+            MousePosition = AutomatedRun.IsOn ? Vector2.Zero : GetViewport().GetMousePosition();
+            ViewSize = GetViewport().GetVisibleRect().Size;
             pendingFirstKey = Key.None;
             pendingMotion = Vector2.Zero;
             pendingScroll = 0f;
             pendingClick = false;
             PadInput.Poll();
+        }
+
+        private static void AddText(InputEventKey key)
+        {
+            if (key.Keycode == Key.Backspace)
+                PendingText.Append('\b');
+            else if (key.Unicode is > 0 and <= char.MaxValue)
+                PendingText.Append((char)key.Unicode);
         }
 
         private static void OnJoyConnectionChanged(long device, bool connected)

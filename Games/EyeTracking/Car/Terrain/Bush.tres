@@ -1,9 +1,9 @@
 [gd_resource type="ShaderMaterial" load_steps=5 format=3]
 
 [ext_resource type="Shader" path="res://Games/EyeTracking/Car/Shaders/DetailMesh.gdshader" id="1"]
-[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Details/Bush_A_BaseColor.png" id="2"]
-[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Details/Bush_A_Normal.png" id="3"]
-[ext_resource type="Texture2D" path="res://ThirdParty/TerrainSampleAssets/Textures/Details/Bush_A_MaskMap.png" id="4"]
+[ext_resource type="Texture2D" path="res://Games/EyeTracking/Car/Terrain/Textures/Bush_BaseColor.png" id="2"]
+[ext_resource type="Texture2D" path="res://Games/EyeTracking/Car/Terrain/Textures/Bush_Normal.png" id="3"]
+[ext_resource type="Texture2D" path="res://Games/EyeTracking/Car/Terrain/Textures/Bush_MaskMap.png" id="4"]
 
 [resource]
 shader = ExtResource("1")

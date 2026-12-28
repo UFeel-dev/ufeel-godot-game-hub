@@ -16,6 +16,13 @@ namespace GameHub.Car
             player = GetTree().GetFirstNodeInGroup(Groups.Player);
             Connect(SignalName.BodyEntered, Callable.From<Node3D>(OnBodyEntered), (uint)ConnectFlags.Deferred);
             SetVehicleActive(false);
+            RoomArrival.Target = this;
+        }
+
+        public override void _ExitTree()
+        {
+            if (RoomArrival.Target == this)
+                RoomArrival.Target = null;
         }
 
         private void OnBodyEntered(Node3D body)

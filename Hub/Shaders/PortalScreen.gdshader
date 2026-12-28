@@ -1,8 +1,9 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode unshaded, cull_disabled, fog_disabled;
 
 uniform sampler2D view : source_color, filter_linear;
 uniform bool screen_space;
+uniform float brightness = 1.0;
 
 varying vec3 local_position;
 varying vec3 local_eye;
@@ -19,5 +20,5 @@ void fragment() {
 		vec3 hit = local_eye - ray * (local_eye.z / ray.z);
 		uv = vec2(hit.x + 0.5, 0.5 - hit.y);
 	}
-	ALBEDO = texture(view, uv).rgb;
+	ALBEDO = texture(view, uv).rgb * brightness;
 }
