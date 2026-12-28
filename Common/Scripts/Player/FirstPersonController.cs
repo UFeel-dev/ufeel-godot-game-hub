@@ -70,7 +70,6 @@ namespace GameHub.Common
             }
         }
 
-        /// <summary>The way to walk by itself, up to a length of 1. Null gives control back to the player.</summary>
         public Vector3? Heading { get; set; }
 
         public float FootHeight => GlobalPosition.Y - footOffset;

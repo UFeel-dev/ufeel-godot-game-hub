@@ -21,7 +21,6 @@ export WORK="$work"
 trap 'rm -rf "$work"' EXIT
 cp addons/ufeel/tests/face.jpg "$work/face_000.jpg"
 
-# keeps the camera, microphone, Bluetooth and settings of the computer out of the test
 export UFEEL_VIDEO="$work/face_%03d.jpg"
 export PULSE_SERVER=unix:/nonexistent
 export ALSA_CONFIG_PATH=/dev/null
