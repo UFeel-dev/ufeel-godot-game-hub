@@ -35,11 +35,11 @@ namespace GameHub.Animals
             kit.NewShade("TopShade", canvas, Side.Top, TopShadeDepth, ShadeOpacity);
             kit.NewShade("BottomShade", canvas, Side.Bottom, BottomShadeDepth, ShadeOpacity);
 
-            score = new StatView(kit, canvas, "Score", true, UiTheme.Title);
+            score = new StatView(kit, canvas, "matched", true, UiTheme.Title);
             UiLayout.Place(score.Root, Vector2.One, Vector2.One, new Vector2(-UiTheme.Margin, -StatTop), new Vector2(StatWidth, score.Height));
-            time = new StatView(kit, canvas, "Time", true);
+            time = new StatView(kit, canvas, string.Empty, true);
             UiLayout.Place(time.Root, Vector2.One, Vector2.One, new Vector2(-UiTheme.Margin, -(StatTop + score.Height + StatGap)), new Vector2(StatWidth, time.Height));
-            level = new StatView(kit, canvas, "Level", false, UiTheme.Title);
+            level = new StatView(kit, canvas, "Level", false, UiTheme.Title, true);
             UiLayout.Place(level.Root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(UiTheme.Margin, -StatTop), new Vector2(StatWidth, level.Height));
 
             meter = new MeterView(kit, canvas, MeterWidth, 200f, 90f);

@@ -15,9 +15,9 @@ namespace GameHub.Common
 
         public GazeMarker(UiKit kit, Control canvas)
         {
-            ring = UiKit.NewImage("Gaze", canvas, kit.Sprites.Ring, UiTheme.Fade(UiTheme.Accent, Opacity));
+            ring = UiKit.NewImage("Gaze", canvas, kit.Sprites[UiIcon.Ring], UiTheme.Fade(UiTheme.Accent, Opacity));
             UiLayout.SetSize(ring, Vector2.One * Size);
-            fill = UiKit.NewImage("Fill", ring, kit.Sprites.Circle, UiTheme.Fade(UiTheme.Accent, Opacity));
+            fill = UiKit.NewImage("Fill", ring, kit.Sprites[UiIcon.Circle], UiTheme.Fade(UiTheme.Accent, Opacity));
             UiLayout.Place(fill, new Vector2(0.5f, 0.5f), Vector2.Zero, Vector2.One * Size);
             ring.Visible = false;
         }

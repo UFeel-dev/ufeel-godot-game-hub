@@ -10,9 +10,11 @@ namespace GameHub.Common
         public static void Install()
         {
             HubServices.Install(new Preferences(), new Clock(), new Log(), new UFeelPort(), new Sounds(), new Keys(), new Display(), new Flow());
+            if (AutomatedRun.IsOn)
+                DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, true);
         }
 
-        private sealed class Preferences : IPreferences
+        public sealed class Preferences : IPreferences
         {
             public bool Has(string key) => UserPrefs.HasKey(key);
 
@@ -48,7 +50,12 @@ namespace GameHub.Common
             public float TimeScale
             {
                 get => (float)Engine.TimeScale;
-                set => Engine.TimeScale = value;
+                set
+                {
+                    Engine.TimeScale = value;
+                    // ! at a time scale of 0 Godot still adds up forces on bodies and applies them all on resume
+                    PhysicsServer3D.SetActive(value > 0f);
+                }
             }
         }
 
@@ -94,15 +101,17 @@ namespace GameHub.Common
 
             public bool Down(MenuKey key)
             {
-                bool keyDown = key == MenuKey.Confirm
-                    ? FrameInput.KeyDown(Key.Enter) || FrameInput.KeyDown(Key.KpEnter)
-                    : FrameInput.KeyDown(Code(key));
+                bool keyDown = key is MenuKey.Reset or MenuKey.Options
+                    ? FrameInput.LabelDown(Code(key))
+                    : FrameInput.KeyDown(Code(key)) || FrameInput.KeyDown(SecondCode(key));
                 return keyDown || (Button(key) is PadButton button && PadInput.Down(button)) || (key == MenuKey.Back && PadInput.Down(PadBindings.Pause));
             }
 
             public bool Held(MenuKey key) => FrameInput.KeyHeld(Code(key)) || (Button(key) is PadButton button && PadInput.Held(button));
 
             public bool LetterDown(char letter) => FrameInput.LabelDown((Key)char.ToUpperInvariant(letter));
+
+            public string TypedText => FrameInput.TypedText;
 
             public KeyBindResult? BindPressedKey(KeyAction action)
             {
@@ -130,7 +139,27 @@ namespace GameHub.Common
                     MenuKey.Debug => Key.F9,
                     MenuKey.Tab => Key.Tab,
                     MenuKey.Space => Key.Space,
-                    _ => Key.Shift,
+                    MenuKey.Reset => Key.R,
+                    MenuKey.Options => Key.O,
+                    MenuKey.Clear => Key.Backspace,
+                    MenuKey.PageUp => Key.Pageup,
+                    MenuKey.PageDown => Key.Pagedown,
+                    MenuKey.Minus => Key.Minus,
+                    MenuKey.Plus => Key.Equal,
+                    MenuKey.Shift => Key.Shift,
+                    _ => Key.None,
+                };
+            }
+
+            private static Key SecondCode(MenuKey key)
+            {
+                return key switch
+                {
+                    MenuKey.Confirm => Key.KpEnter,
+                    MenuKey.Clear => Key.Delete,
+                    MenuKey.Minus => Key.KpSubtract,
+                    MenuKey.Plus => Key.KpAdd,
+                    _ => Key.None,
                 };
             }
 
@@ -146,7 +175,11 @@ namespace GameHub.Common
                     MenuKey.Left => PadButton.Left,
                     MenuKey.Right => PadButton.Right,
                     MenuKey.Shift => PadBindings.Fine,
+                    MenuKey.Reset => PadBindings.Reset,
                     MenuKey.Tab => PadBindings.NextTab,
+                    MenuKey.PreviousTab => PadBindings.PreviousTab,
+                    MenuKey.Options => PadBindings.Options,
+                    MenuKey.Clear => PadBindings.Clear,
                     _ => null,
                 };
             }

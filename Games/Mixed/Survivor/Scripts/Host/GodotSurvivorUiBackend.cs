@@ -18,12 +18,6 @@ namespace GameHub.Survivor
 
         public IUiLayer Layer(string name, UiLayerOrder order, bool hideUnderMenus = true) => new GodotUiLayer(kit, owner, name, order, hideUnderMenus);
 
-        public ISurvivorDrawing Drawing(IUiLayer layer, UiRect rect, IUiNode? parent = null)
-        {
-            Control control = UiKit.NewRect("Drawing", GodotUiLayer.Parent(((GodotUiLayer)layer).Canvas, parent));
-            return new GodotSurvivorDrawing(control, rect, kit);
-        }
-
         public IEnumerable<string> EngineLines()
         {
             CultureInfo c = CultureInfo.InvariantCulture;

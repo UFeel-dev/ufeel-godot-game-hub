@@ -7,6 +7,7 @@ namespace GameHub.Common
         private const float MaxPitch = 89f;
         private const float MouseScale = 0.07f;
         private const float PadLookDegreesPerSecond = 70f;
+        private const float TurnRate = 4f;
         private const float StepHeight = 0.3f;
         private const float StepProbe = 0.05f;
         private const float StepClearance = 0.01f;
@@ -49,13 +50,17 @@ namespace GameHub.Common
                 return;
 
             UpdateFlashlight();
-            if (isMouseLookEnabled && GetWindow().HasFocus() && Input.MouseMode != Input.MouseModeEnum.Captured)
+            bool mouseCaptured = CursorState.Current == Input.MouseModeEnum.Captured;
+            if (isMouseLookEnabled && (GetWindow().HasFocus() || AutomatedRun.IsOn) && !mouseCaptured)
                 SetCursorLocked(true);
 
-            if (isMouseLookEnabled)
+            if (isMouseLookEnabled || Heading != null)
             {
                 Move((float)delta);
-                Look((float)delta);
+                if (Heading is { } heading)
+                    Face(heading, (float)delta);
+                else
+                    Look((float)delta, mouseCaptured);
             }
 
             if (KeyBinds.Down(KeyAction.FreeMouse))
@@ -65,6 +70,12 @@ namespace GameHub.Common
             }
         }
 
+        public Vector3? Heading { get; set; }
+
+        public float FootHeight => GlobalPosition.Y - footOffset;
+
+        public SpotLight3D? Flashlight => flashlight;
+
         public void Teleport(Vector3 position)
         {
             GlobalPosition = position;
@@ -73,7 +84,7 @@ namespace GameHub.Common
 
         private static void SetCursorLocked(bool locked)
         {
-            Input.MouseMode = locked ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
+            CursorState.Current = locked ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
         }
 
         private void UpdateFlashlight()
@@ -89,7 +100,7 @@ namespace GameHub.Common
 
         private void Move(float deltaTime)
         {
-            Vector3 move = (GlobalBasis.X * KeyBinds.HorizontalAxis()) - (GlobalBasis.Z * KeyBinds.VerticalAxis());
+            Vector3 move = Heading ?? ((GlobalBasis.X * KeyBinds.HorizontalAxis()) - (GlobalBasis.Z * KeyBinds.VerticalAxis()));
             verticalVelocity += gravity * deltaTime;
             if (jumpHeight > 0f && IsOnFloor() && KeyBinds.Down(KeyAction.Jump))
                 verticalVelocity = Mathf.Sqrt(2f * -gravity * jumpHeight / moveSpeed);
@@ -112,9 +123,9 @@ namespace GameHub.Common
 
             float feet = GlobalPosition.Y - footOffset;
             Vector3 probe = GlobalPosition + (motion.Normalized() * (footRadius + StepProbe));
-            PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(
+            using PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(
                 new Vector3(probe.X, feet + StepHeight, probe.Z), new Vector3(probe.X, feet, probe.Z), CollisionMask, new Godot.Collections.Array<Rid> { GetRid() });
-            Godot.Collections.Dictionary hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+            using Godot.Collections.Dictionary hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
             if (hit.Count == 0)
                 return;
 
@@ -125,9 +136,19 @@ namespace GameHub.Common
             GlobalPosition += Vector3.Up * rise;
         }
 
-        private void Look(float deltaTime)
+        private void Face(Vector3 heading, float deltaTime)
         {
-            Vector2 mouse = (FrameInput.MouseDelta * MouseScale) + (new Vector2(PadInput.Look.X, -PadInput.Look.Y) * (PadLookDegreesPerSecond * deltaTime));
+            float blend = 1f - Mathf.Exp(-TurnRate * deltaTime);
+            pitch = Mathf.Lerp(pitch, 0f, blend);
+            cameraRoot.RotationDegrees = new Vector3(-pitch, 0f, 0f);
+            if (heading != Vector3.Zero)
+                Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, Mathf.Atan2(-heading.X, -heading.Z), blend), 0f);
+        }
+
+        private void Look(float deltaTime, bool mouseCaptured)
+        {
+            Vector2 mouseDelta = mouseCaptured ? FrameInput.MouseDelta : Vector2.Zero;
+            Vector2 mouse = (mouseDelta * MouseScale) + (new Vector2(PadInput.Look.X, -PadInput.Look.Y) * (PadLookDegreesPerSecond * deltaTime));
             Vector2 delta = new Vector2(mouse.X, GameSettings.InvertLook ? mouse.Y : -mouse.Y) * (mouseSensitivity * GameSettings.LookMultiplier);
 
             pitch = Mathf.Clamp(pitch - delta.Y, -MaxPitch, MaxPitch);

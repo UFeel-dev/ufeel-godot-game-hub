@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://Common/Materials/Textures/LeafAlbedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://Common/Materials/Textures/LeafNormal.jpg" id="2"]
+
+[resource]
+albedo_texture = ExtResource("1")
+roughness = 0.45
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("2")
+cull_mode = 2

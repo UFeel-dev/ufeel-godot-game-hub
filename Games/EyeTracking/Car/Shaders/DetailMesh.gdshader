@@ -2,8 +2,8 @@ shader_type spatial;
 render_mode cull_disabled, world_vertex_coords;
 
 uniform sampler2D base_map : source_color, filter_linear_mipmap_anisotropic;
-uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic;
-uniform sampler2D mask_map : hint_default_white, filter_linear_mipmap_anisotropic;
+uniform sampler2D normal_map : hint_normal, filter_linear_mipmap;
+uniform sampler2D mask_map : hint_default_white, filter_linear_mipmap;
 uniform float alpha_clip = 0.5;
 uniform float normal_scale = 1.0;
 uniform float ao_scale = 0.5;
@@ -35,10 +35,12 @@ void fragment() {
 	}
 
 	vec4 base = texture(base_map, UV);
+	if (base.a < alpha_clip) {
+		discard;
+	}
+
 	vec4 surface = texture(mask_map, UV);
 	ALBEDO = base.rgb;
-	ALPHA = base.a;
-	ALPHA_SCISSOR_THRESHOLD = alpha_clip;
 	NORMAL_MAP = texture(normal_map, UV).rgb;
 	NORMAL_MAP_DEPTH = normal_scale;
 	AO = mix(1.0, surface.g, ao_scale);

@@ -6,7 +6,7 @@ namespace GameHub.Common
     {
         public const float Height = 40f;
 
-        private const float TrackThickness = 4f;
+        private const float TrackThickness = 6f;
         private const float Gap = 16f;
         private const float AnimationSpeed = 12f;
 
@@ -27,7 +27,7 @@ namespace GameHub.Common
             label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             UiLayout.Place(label, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.Zero, new Vector2(labelWidth - Gap, Height));
 
-            TextureRect track = kit.NewSolid("Track", Root, UiTheme.Line);
+            TextureRect track = kit.NewSolid("Track", Root, UiTheme.Fade(UiTheme.Text, 0.2f));
             UiLayout.Place(track, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(labelWidth, 0f), new Vector2(width - labelWidth - valueWidth - Gap, TrackThickness));
             fill = kit.NewSolid("Fill", track, UiTheme.Accent);
             UiLayout.Stretch(fill);

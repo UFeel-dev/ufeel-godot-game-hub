@@ -15,6 +15,8 @@ namespace GameHub.Hub
         [Export] private Door door = null!;
         [Export] private MeshInstance3D doorMesh = null!;
 
+        public Color DoorColor { get; private set; } = Colors.White;
+
         public void ToggleDoor()
         {
             door.Toggle();
@@ -22,6 +24,7 @@ namespace GameHub.Hub
 
         public void SetDoorColor(Color color)
         {
+            DoorColor = color;
             if (doorMesh.GetSurfaceOverrideMaterial(0)?.Duplicate() is not BaseMaterial3D material)
                 return;
 
@@ -31,7 +34,7 @@ namespace GameHub.Hub
 
         public void ShowStatusLabel(string text)
         {
-            Aabb bounds = doorMesh.Transform * doorMesh.GetAabb();
+            Aabb bounds = door.GlobalTransform.AffineInverse() * doorMesh.GlobalTransform * doorMesh.GetAabb();
             Vector3 extents = bounds.Size / 2f;
             Vector3 center = bounds.GetCenter();
             bool depthIsX = extents.X < extents.Z;

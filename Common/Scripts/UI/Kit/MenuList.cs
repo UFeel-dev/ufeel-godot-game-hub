@@ -3,214 +3,87 @@ using Godot;
 
 namespace GameHub.Common
 {
-    public sealed class MenuList : IMenuList
+    public sealed class MenuList : IMenuList, IMenuListView
     {
-        private const float RepeatDelay = 0.35f;
-        private const float RepeatInterval = 0.07f;
         private const float AnimationSpeed = 18f;
-        private const float BarWidth = 3f;
+        private const float CursorSize = 22f;
         private const float TextInset = 22f;
         private const float SelectedShift = 6f;
         private const float LineHeight = 1.25f;
         private const float IconSize = 26f;
         private const float IconGap = 12f;
         private const float RightColumn = 140f;
+        private static readonly Vector2 PlateSize = new(36f, 50f);
 
         private readonly Control area;
         private readonly List<Row> rows = new();
-        private readonly List<MenuEntry> items = new();
-
-        private int windowStart;
-        private int repeatDirection;
-        private float repeatTimer;
+        private readonly MenuListState state;
 
         public MenuList(UiKit kit, Control area, int visibleRows, float rowHeight, float labelSize)
         {
             this.area = area;
             for (int i = 0; i < visibleRows; i++)
                 rows.Add(new Row(kit, area, i, rowHeight, labelSize));
+            state = new MenuListState(this, visibleRows);
         }
 
-        public int Selected { get; private set; }
+        public int Selected => state.Selected;
 
-        public bool UseVerticalKeys { get; set; } = true;
+        public bool UseVerticalKeys { get => state.UseVerticalKeys; set => state.UseVerticalKeys = value; }
 
-        public bool AllowBack { get; set; } = true;
+        public bool UseGaze { get => state.UseGaze; set => state.UseGaze = value; }
 
-        public bool PlaysSounds { get; set; } = true;
+        public bool AllowBack { get => state.AllowBack; set => state.AllowBack = value; }
 
-        public void SetItems(IReadOnlyList<MenuEntry> source, int selection)
-        {
-            items.Clear();
-            for (int i = 0; i < source.Count; i++)
-                items.Add(source[i]);
-            Selected = items.Count == 0 ? 0 : Mathf.Clamp(selection, 0, items.Count - 1);
-            windowStart = 0;
-            Refresh(true);
-        }
+        public bool PlaysSounds { get => state.PlaysSounds; set => state.PlaysSounds = value; }
 
-        public void SetItem(int index, MenuEntry item)
-        {
-            items[index] = item;
-            Refresh(false);
-        }
+        public UiSkin? Skin { get; set; }
 
-        MenuAction IMenuList.HandleInput(float deltaTime, IPointer mouse) => HandleInput(deltaTime, (PointerInput)mouse);
+        private UiSkin ActiveSkin => Skin ?? UiSkin.Current;
 
-        public MenuAction HandleInput(float deltaTime, PointerInput mouse)
-        {
-            MenuAction action = ReadInput(deltaTime, mouse);
-            Feedback(action);
-            return action;
-        }
+        public void SetItems(IReadOnlyList<MenuEntry> source, int selection) => state.SetItems(source, selection);
 
-        public void Select(int index)
-        {
-            if (items.Count == 0)
-                return;
+        public void SetItem(int index, MenuEntry item) => state.SetItem(index, item);
 
-            Selected = Mathf.Clamp(index, 0, items.Count - 1);
-            Refresh(false);
-        }
+        public MenuAction HandleInput(float deltaTime, IPointer mouse) => state.HandleInput(deltaTime, mouse);
 
-        public MenuAction Step(int step)
-        {
-            MenuAction action = Move(step);
-            Feedback(action);
-            return action;
-        }
+        public MenuAction HandlePointerInput(float deltaTime, IPointer mouse) => state.HandlePointerInput(deltaTime, mouse);
+
+        public MenuAction HandleGazeInput() => state.HandleGazeInput();
+
+        public void Select(int index) => state.Select(index);
+
+        public MenuAction Step(int step) => state.Step(step);
 
         public void Tick(float deltaTime)
         {
             float blend = 1f - Mathf.Exp(-AnimationSpeed * deltaTime);
             for (int i = 0; i < rows.Count; i++)
-                rows[i].Animate(windowStart + i == Selected, blend);
+                rows[i].Animate(state.First + i == Selected, blend, ActiveSkin);
         }
 
-        private MenuAction ReadInput(float deltaTime, PointerInput mouse)
+        bool IMenuListView.IsUnder(IPointer mouse) => ((PointerInput)mouse).IsOver(area);
+
+        float IMenuListView.DistanceTo(int row, IPointer mouse) => ((PointerInput)mouse).DistanceTo(rows[row].Rect);
+
+        (bool Above, bool Below) IMenuListView.PointsBeyond(IPointer mouse)
         {
-            if (AllowBack && MenuKeys.Back())
-                return MenuAction.Back;
-            if (MenuKeys.Confirm() || FrameInput.KeyDown(Key.Space))
-                return items.Count > 0 ? MenuAction.Confirmed : MenuAction.None;
+            Vector2 size = area.Size;
+            float rowHeight = size.Y / rows.Count;
+            Vector2 local = ((PointerInput)mouse).LocalIn(area);
+            if (!area.IsVisibleInTree() || local.X < 0f || local.X > size.X)
+                return default;
 
-            MenuAction pointerAction = HandlePointer(mouse);
-            if (pointerAction != MenuAction.None)
-                return pointerAction;
-
-            int direction = Direction();
-            if (direction == 0)
-            {
-                repeatDirection = 0;
-                return MenuAction.None;
-            }
-
-            if (direction != repeatDirection)
-            {
-                repeatDirection = direction;
-                repeatTimer = RepeatDelay;
-                return Apply(direction);
-            }
-
-            repeatTimer -= deltaTime;
-            if (repeatTimer > 0f)
-                return MenuAction.None;
-
-            repeatTimer = RepeatInterval;
-            return Apply(direction);
+            return (local.Y < 0f && local.Y > -rowHeight, local.Y > size.Y && local.Y < size.Y + rowHeight);
         }
 
-        private MenuAction Move(int step)
+        void IMenuListView.Refresh(bool snap)
         {
-            if (items.Count < 2)
-                return MenuAction.None;
-
-            Selected = (Selected + step + items.Count) % items.Count;
-            Refresh(false);
-            return MenuAction.Moved;
-        }
-
-        private void Feedback(MenuAction action)
-        {
-            if (!PlaysSounds)
-                return;
-
-            switch (action)
-            {
-                case MenuAction.Moved:
-                case MenuAction.Decrease:
-                case MenuAction.Increase:
-                    GameSounds.Play(SoundCue.MenuMove);
-                    break;
-                case MenuAction.Confirmed:
-                    GameSounds.Play(SoundCue.MenuConfirm);
-                    break;
-                case MenuAction.Back:
-                    GameSounds.Play(SoundCue.MenuBack);
-                    break;
-            }
-        }
-
-        private int Direction()
-        {
-            if (UseVerticalKeys && MenuKeys.Up(true))
-                return 1;
-            if (UseVerticalKeys && MenuKeys.Down(true))
-                return 2;
-            if (MenuKeys.Left(true))
-                return 3;
-            return MenuKeys.Right(true) ? 4 : 0;
-        }
-
-        private MenuAction Apply(int direction)
-        {
-            return direction switch
-            {
-                1 => Move(-1),
-                2 => Move(1),
-                3 => MenuAction.Decrease,
-                _ => MenuAction.Increase,
-            };
-        }
-
-        private MenuAction HandlePointer(PointerInput mouse)
-        {
-            if (mouse.Scroll != 0f && mouse.IsOver(area))
-                return Move(mouse.Scroll > 0f ? -1 : 1);
-
-            for (int i = 0; i < rows.Count && windowStart + i < items.Count; i++)
-            {
-                if (!mouse.IsOver(rows[i].Rect))
-                    continue;
-
-                if (mouse.Pressed)
-                {
-                    Selected = windowStart + i;
-                    return MenuAction.Confirmed;
-                }
-
-                if (mouse.Moved && Selected != windowStart + i)
-                {
-                    Selected = windowStart + i;
-                    return MenuAction.Moved;
-                }
-            }
-            return MenuAction.None;
-        }
-
-        private void Refresh(bool snap)
-        {
-            if (Selected < windowStart)
-                windowStart = Selected;
-            else if (Selected >= windowStart + rows.Count)
-                windowStart = Selected - rows.Count + 1;
-
             for (int i = 0; i < rows.Count; i++)
             {
-                int index = windowStart + i;
-                rows[i].Bind(index < items.Count ? items[index] : null);
+                rows[i].Bind(state.EntryAt(i));
                 if (snap)
-                    rows[i].Animate(index == Selected, 1f);
+                    rows[i].Animate(state.First + i == Selected, 1f, ActiveSkin);
             }
         }
 
@@ -223,23 +96,31 @@ namespace GameHub.Common
             private readonly Label caption;
             private readonly RichTextLabel detail;
             private readonly TextureRect icon;
+            private readonly TextureRect plate;
+            private readonly Label plateNumber;
+            private readonly SpriteLibrary sprites;
             private readonly float height;
             private readonly float labelSize;
 
             private float selection;
             private bool isEnabled = true;
+            private Color plateColor;
+            private UiIcon marker;
 
             public Row(UiKit kit, Control parent, int index, float height, float labelSize)
             {
                 this.height = height;
                 this.labelSize = labelSize;
+                sprites = kit.Sprites;
                 Rect = UiKit.NewRect("Row", parent);
                 UiLayout.Row(Rect, index * height, height);
 
                 highlight = kit.NewSolid("Highlight", Rect, UiTheme.Clear);
                 UiLayout.Stretch(highlight);
-                bar = kit.NewSolid("Bar", Rect, UiTheme.Accent);
-                UiLayout.Place(bar, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.Zero, new Vector2(BarWidth, height - 16f));
+                marker = UiSkin.Current.MarkerIcon;
+                bar = UiKit.NewImage("Cursor", Rect, kit.Sprites[marker == UiIcon.None ? UiIcon.Play : marker], UiTheme.Accent);
+                UiLayout.Place(bar, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.Zero, new Vector2(CursorSize, CursorSize));
+                bar.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
 
                 content = UiKit.NewRect("Content", Rect);
                 UiLayout.Stretch(content);
@@ -254,6 +135,10 @@ namespace GameHub.Common
                 icon = UiKit.NewImage("Icon", content, kit.Sprites.Solid, UiTheme.TextDim);
                 UiLayout.Place(icon, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.Zero, new Vector2(IconSize, IconSize));
                 icon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+                plate = UiKit.NewImage("Plate", content, kit.Sprites.Solid, Colors.White);
+                UiLayout.Place(plate, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.Zero, PlateSize);
+                plateNumber = kit.NewText("Number", plate, UiTheme.Body, true, TextAlign.Center, UiTheme.Backdrop);
+                UiLayout.Stretch(plateNumber);
             }
 
             public Control Rect { get; }
@@ -268,7 +153,17 @@ namespace GameHub.Common
                 isEnabled = item.Value.IsEnabled;
                 label.Text = item.Value.Label;
                 caption.Text = item.Value.Caption;
-                detail.Text = item.Value.Detail;
+                bool hasPlate = item.Value.Plate.HasValue;
+                detail.Text = hasPlate ? string.Empty : item.Value.Detail;
+                plate.Visible = hasPlate;
+                if (hasPlate)
+                {
+                    plateColor = item.Value.Plate!.Value.ToColor();
+                    plate.SelfModulate = plateColor;
+                    plateNumber.Text = item.Value.Detail;
+                    plateNumber.SelfModulate = plateColor.Luminance * plateColor.A < 0.35f ? UiTheme.Text : UiTheme.Backdrop;
+                }
+
                 icon.Visible = item.Value.Icon != null;
                 if (item.Value.Icon != null)
                     icon.Texture = (Texture2D)item.Value.Icon;
@@ -282,15 +177,21 @@ namespace GameHub.Common
                     UiLayout.SetOffsetMin(label, new Vector2(0f, Mathf.Min(height * 0.48f, height - (labelSize * LineHeight))));
                     UiLayout.SetOffsetMax(caption, new Vector2(0f, -height * 0.56f));
                 }
-                bool hasRight = !string.IsNullOrEmpty(item.Value.Detail) || item.Value.Icon != null;
+                bool hasRight = !string.IsNullOrEmpty(item.Value.Detail) || item.Value.Icon != null || hasPlate;
                 label.OffsetRight = hasRight ? -RightColumn : 0f;
             }
 
-            public void Animate(bool isSelected, float blend)
+            public void Animate(bool isSelected, float blend, UiSkin skin)
             {
                 selection = Mathf.Lerp(selection, isSelected ? 1f : 0f, blend);
-                Color accent = isEnabled ? UiTheme.Accent : UiTheme.TextFaint;
-                highlight.SelfModulate = UiTheme.Fade(accent, 0.06f * selection);
+                if (skin.MarkerIcon != marker)
+                {
+                    marker = skin.MarkerIcon;
+                    bar.Texture = sprites[marker == UiIcon.None ? UiIcon.Play : marker];
+                }
+
+                Color accent = isEnabled ? skin.Accent.ToColor() : UiTheme.TextFaint;
+                highlight.SelfModulate = UiTheme.Fade(accent, (skin.Panel == UiPanelShape.Chamfered ? 0.2f : 0.05f) * selection);
                 bar.SelfModulate = UiTheme.Fade(accent, selection);
                 label.SelfModulate = isEnabled ? UiTheme.TextDim.Lerp(UiTheme.Text, selection) : UiTheme.TextFaint.Lerp(UiTheme.TextDim, selection * 0.5f);
                 caption.SelfModulate = UiTheme.TextFaint.Lerp(UiTheme.TextDim, selection);

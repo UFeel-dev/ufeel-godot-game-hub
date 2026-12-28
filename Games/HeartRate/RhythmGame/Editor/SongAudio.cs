@@ -17,16 +17,16 @@ namespace GameHub.RhythmGame.Editor
         public static SongDetection Detect(AudioStream clip)
         {
             double length = clip.GetLength();
-            int frames = (int)(length * OnsetAnalyzer.SampleRate);
+            int frames = (int)(length * SongSamples.StandardRate);
             float[] samples = Samples(clip, 0d, frames);
-            OnsetCore core = new(OnsetAnalyzer.SampleRate, frames);
+            OnsetCore core = new(SongSamples.StandardRate, frames);
             core.Feed(samples, frames, Channels);
             return SongDetector.Detect(core.Curves(), length);
         }
 
         public static AudioStreamWav PreviewWithClicks(AudioStream clip, double start, double bpm, double firstBeat, double seconds)
         {
-            const int frequency = OnsetAnalyzer.SampleRate;
+            const int frequency = SongSamples.StandardRate;
             int total = (int)(clip.GetLength() * frequency);
             int offset = Math.Clamp((int)(start * frequency), 0, total - 1);
             int frames = Math.Min((int)(seconds * frequency), total - offset);
@@ -53,7 +53,7 @@ namespace GameHub.RhythmGame.Editor
             float[] data = new float[frames * Channels];
             for (int read = 0; read < frames; read += ChunkFrames)
             {
-                Vector2[] mixed = OnsetAnalyzer.Decode(playback, Math.Min(ChunkFrames, frames - read));
+                Vector2[] mixed = SongSamples.Decode(playback, Math.Min(ChunkFrames, frames - read));
                 for (int i = 0; i < mixed.Length; i++)
                 {
                     data[(read + i) * Channels] = mixed[i].X;

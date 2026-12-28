@@ -6,8 +6,8 @@ uniform sampler2D splat_0 : hint_default_black, filter_linear_mipmap, repeat_dis
 uniform sampler2D splat_1 : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform vec2 splat_size = vec2(512.0);
 uniform sampler2D albedo[LAYERS] : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D normal[LAYERS] : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D mask[LAYERS] : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D normal[LAYERS] : filter_linear_mipmap, repeat_enable;
+uniform sampler2D mask[LAYERS] : filter_linear_mipmap, repeat_enable;
 uniform float tile_size[LAYERS];
 uniform vec3 diffuse_scale[LAYERS];
 uniform float normal_scale[LAYERS];
@@ -30,12 +30,20 @@ void fragment() {
 	vec2 bump = vec2(0.0);
 	vec4 surface = vec4(0.0);
 	float total = 0.0;
+	vec2 ground_x = dFdx(ground);
+	vec2 ground_y = dFdy(ground);
 	for (int i = 0; i < LAYERS; i++) {
-		vec2 uv = ground / tile_size[i];
 		float weight = weights[i];
-		color += texture(albedo[i], uv).rgb * diffuse_scale[i] * weight;
-		bump += (texture(normal[i], uv).xy * 2.0 - 1.0) * normal_scale[i] * weight;
-		surface += mix(mask_min[i], mask_max[i], texture(mask[i], uv)) * weight;
+		if (weight < 0.02) {
+			continue;
+		}
+
+		vec2 uv = ground / tile_size[i];
+		vec2 uv_x = ground_x / tile_size[i];
+		vec2 uv_y = ground_y / tile_size[i];
+		color += textureGrad(albedo[i], uv, uv_x, uv_y).rgb * diffuse_scale[i] * weight;
+		bump += (textureGrad(normal[i], uv, uv_x, uv_y).xy * 2.0 - 1.0) * normal_scale[i] * weight;
+		surface += mix(mask_min[i], mask_max[i], textureGrad(mask[i], uv, uv_x, uv_y)) * weight;
 		total += weight;
 	}
 

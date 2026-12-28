@@ -10,7 +10,7 @@ namespace GameHub.Hub
 
         [Export] public int DoorCount { get; set; } = 44;
 
-        [Export] public float Radius { get; set; } = 19.7f;
+        [Export] public float Radius { get; set; } = 20.29f;
 
         [Export] public Array<CarouselDoor> SpecialDoors { get; private set; } = new();
 

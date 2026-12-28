@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://Common/Materials/Textures/LinenAlbedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://Common/Materials/Textures/LinenNormal.jpg" id="2"]
+
+[resource]
+albedo_color = Color(0.48, 0.12, 0.12, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("2")

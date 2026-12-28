@@ -1,23 +1,18 @@
-using System.Collections.Generic;
+using System;
 using GameHub.Common;
-using GameHub.Speech;
 using Godot;
 using UFeel;
 
 namespace GameHub.EscapeRoom
 {
-    public partial class SpeechManager : Node
+    public partial class SpeechManager : Node, IEscapeStage
     {
-        private const int MaxExtraWords = 2;
-        private const float EndSilenceSeconds = 0.3f;
         private const float TextFadeDelay = 3f;
-        private const float HintOffset = 120f;
         private const float CommandVolume = 0.5f;
-        private const float EndOpacity = 0.92f;
-        private const float HintDelay = 60f;
-        private const float RadioPause = 5f;
-        private const float EndScreenDelay = 2f;
-        private const float ReturnToHubDelay = 5f;
+        private const int ScreenColumns = 17;
+        private const float BoardWidth = 4.5f;
+
+        private static readonly Color ScreenColor = new(0.04f, 0.1f, 0.45f);
 
         [ExportGroup("Scene References")]
         [Export] private VoiceDoorController doorController = null!;
@@ -34,135 +29,70 @@ namespace GameHub.EscapeRoom
 
         [ExportGroup("Scene Hints")]
         [Export] private Label3D radioHintText = null!;
-        [Export] private Label3D windowHintText = null!;
         [Export] private Label3D windowHintTextLeft = null!;
         [Export] private Label3D windowHintTextRight = null!;
         [Export] private Label3D tvHintText = null!;
         [Export] private Label3D bookHintText = null!;
 
-        [ExportGroup("End Game")]
-        [Export] private float fadeDuration = 5f;
+        [ExportGroup("Prompt")]
+        [Export] private Node3D[] stepAnchors = Array.Empty<Node3D>();
 
-        private readonly VoiceMatchSettings voiceSettings = new() { MaxExtraWords = MaxExtraWords };
-        private readonly List<string> voiceActions = new();
+        private EscapeGame game = null!;
+        private EscapeStep anchorStep = EscapeStep.Finished;
+        private Vector3? anchorPoint;
+        private ScreenTyping tvClue = null!;
+        private float? tvTime;
 
-        private EscapeRoomTexts texts = EscapeRoomTexts.French;
-        private EscapeStep currentStep;
-        private int hintRun;
-        private int radioRun;
-        private VoiceListener listener = null!;
-        private bool started;
-        private Toast hint = null!;
-        private TitleCard endCard = null!;
+        public float? DistanceInside => GetViewport().GetCamera3D() is { } camera ? doorController.DistanceInside(camera.GlobalPosition) : null;
 
         public override void _Ready()
         {
-            UiKit kit = UiKit.Shared;
-            Control canvas = UiCanvas.Create("EscapeRoomHud", this, UiCanvas.GameOrder);
-            hint = new Toast(kit, canvas, new Vector2(0.5f, 0f), HintOffset, UiTheme.Heading);
-            endCard = new TitleCard(kit, canvas, EndOpacity);
-
-            foreach (Label3D sceneHint in new[] { radioHintText, windowHintText, windowHintTextLeft, windowHintTextRight, tvHintText, bookHintText })
-                WorldText.Style(sceneHint, false, sceneHint.Modulate);
-
-            ApplyLanguage();
-            UFeelAPI.SpeechToText.LanguageChanged += OnLanguageChanged;
-        }
-
-        public override void _ExitTree()
-        {
-            UFeelAPI.SpeechToText.LanguageChanged -= OnLanguageChanged;
-            UFeelAPI.SpeechToText.ClearVocabulary();
+            game = new EscapeGame(this, new GodotUiLayers(UiKit.Shared, this));
         }
 
         public override void _Process(double delta)
         {
-            if (!started)
+            game.Tick((float)delta);
+            if (tvTime is { } time)
             {
-                if (PlayerScene.Name == SceneNames.Hub)
-                    return;
-
-                Begin();
+                tvHintText.Text = tvClue.At(time);
+                tvTime = time + (float)delta;
             }
 
-            hint.Tick((float)delta);
-            endCard.Tick((float)delta);
-
-            if (KeyBinds.Up(KeyAction.RestartListening))
+            if (UiFocus.IsFree && KeyBinds.Up(KeyAction.RestartListening))
                 UFeelAPI.SpeechToText.StartDetection();
+        }
 
-            if (KeyBinds.Down(KeyAction.Hint))
-                ShowHint(texts.Hint(currentStep));
+        public override void _ExitTree() => game.Close();
 
-            voiceActions.Clear();
-            while (UFeelAPI.SpeechToText.TryDequeueUtterance(out SpeechUtterance? utterance))
-                listener.Process(utterance, GameTime.ScaledTime, voiceActions);
+        public System.Numerics.Vector2? Project(EscapeStep step)
+        {
+            if (anchorStep != step)
+            {
+                anchorStep = step;
+                int index = (int)step;
+                anchorPoint = index < stepAnchors.Length ? BoundsCenter(stepAnchors[index]) : null;
+            }
 
-            string? expected = texts.CommandId(currentStep);
-            if (expected == null || !voiceActions.Contains(expected))
-                return;
+            Camera3D? camera = GetViewport().GetCamera3D();
+            if (anchorPoint is not Vector3 target || camera == null || camera.IsPositionBehind(target))
+                return null;
 
+            return (camera.UnprojectPosition(target) / GetViewport().GetVisibleRect().Size).ToNumerics();
+        }
+
+        public void SetClues(EscapeRoomTexts texts)
+        {
+            radioHintText.Text = texts.RadioClue;
+            (windowHintTextLeft.Text, windowHintTextRight.Text) = BoardWriting.Split(texts.WindowClue, BoardWidth, WidthOnBoard);
+            tvClue = new ScreenTyping(texts.TvClue, ScreenColumns);
+            bookHintText.Text = texts.BookClue;
+        }
+
+        public void Play(EscapeStep step)
+        {
             GameSounds.Play(SoundCue.MenuConfirm, CommandVolume);
-            ExecuteCurrentStep();
-        }
-
-        private static void SetText(Label3D label, string value)
-        {
-            if (label is TextHalf half)
-                half.ChangeText(value);
-            else
-                label.Text = value;
-        }
-
-        private void ApplyLanguage()
-        {
-            texts = EscapeRoomTexts.For(UFeelAPI.SpeechToText.Language);
-            listener = new VoiceListener(texts.Voice, voiceSettings);
-            SetText(radioHintText, texts.RadioClue);
-            SetText(windowHintText, texts.WindowClue);
-            SetText(windowHintTextLeft, texts.WindowClue);
-            SetText(windowHintTextRight, texts.WindowClue);
-            SetText(tvHintText, texts.TvClue);
-            SetText(bookHintText, texts.BookClue);
-        }
-
-        private void OnLanguageChanged()
-        {
-            ApplyLanguage();
-            if (!started)
-                return;
-
-            UFeelAPI.SpeechToText.SetVocabulary(texts.Vocabulary);
-            HideHint();
-            SetStep(currentStep);
-        }
-
-        private void Begin()
-        {
-            started = true;
-            UFeelAPI.SpeechToText.SetVocabulary(texts.Vocabulary);
-            UFeelAPI.SpeechToText.SetEndpointer(new SpeechEndpointer(SpeechEndpointerMode.Fast, EndSilenceSeconds));
-            UFeelAPI.SpeechToText.StartDetection();
-            LoopRadio();
-            SetStep(EscapeStep.Light);
-        }
-
-        private void SetStep(EscapeStep step)
-        {
-            currentStep = step;
-            if (texts.CommandId(step) == null)
-                return;
-
-            listener.Reset();
-            UFeelAPI.SpeechToText.ClearUtterances();
-            ShowHintAfterDelay(step);
-        }
-
-        private void ExecuteCurrentStep()
-        {
-            HideHint();
-
-            switch (currentStep)
+            switch (step)
             {
                 case EscapeStep.Light:
                     TurnOnLight();
@@ -185,30 +115,41 @@ namespace GameHub.EscapeRoom
             }
         }
 
+        public void ShutDoor() => doorController.Close();
+
+        public float PlayRadio()
+        {
+            if (radioAudio.Stream == null)
+                return 0f;
+
+            radioAudio.Play();
+            return (float)radioAudio.Stream.GetLength();
+        }
+
+        private float WidthOnBoard(string text)
+        {
+            Label3D label = windowHintTextLeft;
+            return label.Font.GetStringSize(text, HorizontalAlignment.Left, -1f, label.FontSize).X * label.PixelSize;
+        }
+
+        private static void SetAlpha(Label3D text, float alpha)
+        {
+            text.Modulate = UiTheme.Fade(text.Modulate, alpha);
+            text.OutlineModulate = UiTheme.Fade(text.OutlineModulate, alpha);
+        }
+
         private void TurnOnLight()
         {
             roomLight.Visible = true;
             dummyLight.Visible = true;
-            radioHintText.Visible = true;
-            windowHintTextLeft.Visible = true;
-            windowHintTextRight.Visible = true;
-            SetStep(EscapeStep.Radio);
         }
 
-        private void TurnOffRadio()
-        {
-            radioRun++;
-            radioAudio.Stop();
-            radioHintText.Visible = false;
-            SetStep(EscapeStep.Window);
-        }
+        private void TurnOffRadio() => radioAudio.Stop();
 
         private void CloseWindow()
         {
             windowController.Close();
-            RevealWindowHint();
-            windAudio.Stop();
-            SetStep(EscapeStep.BlueLight);
+            StopWindOnceShut();
         }
 
         private void TurnOnBlueLight()
@@ -216,9 +157,7 @@ namespace GameHub.EscapeRoom
             roomLight.Visible = false;
             dummyLight.Visible = false;
             blueLight.Visible = true;
-            windowHintText.Visible = false;
             FadeInText(bookHintText, 3f);
-            SetStep(EscapeStep.Tv);
         }
 
         private void TurnOnTv()
@@ -226,66 +165,60 @@ namespace GameHub.EscapeRoom
             blueLight.Visible = false;
             bookHintText.Visible = false;
             FadeInTv(1.5f);
-            FadeInText(tvHintText, 3f);
-            SetStep(EscapeStep.Door);
         }
 
         private void OpenDoor()
         {
             doorController.Open();
             roomLight.Visible = true;
-            SetStep(EscapeStep.Finished);
-            ShowEndScreen();
         }
 
-        private void ShowHint(string text)
+        private static Vector3? BoundsCenter(Node3D root)
         {
-            if (!string.IsNullOrEmpty(text))
-                hint.Show(text, float.PositiveInfinity);
-        }
+            Aabb? bounds = null;
+            foreach (Node node in root.FindChildren("*", nameof(MeshInstance3D), true, false))
+            {
+                MeshInstance3D mesh = (MeshInstance3D)node;
+                Aabb box = mesh.GlobalTransform * mesh.GetAabb();
+                bounds = bounds?.Merge(box) ?? box;
+            }
 
-        private void HideHint()
-        {
-            hintRun++;
-            hint.Hide();
-        }
+            if (root is MeshInstance3D own)
+            {
+                Aabb box = own.GlobalTransform * own.GetAabb();
+                bounds = bounds?.Merge(box) ?? box;
+            }
 
-        private async void ShowHintAfterDelay(EscapeStep step)
-        {
-            int run = ++hintRun;
-            await Wait.Seconds(HintDelay);
-            if (run == hintRun && IsInstanceValid(this))
-                ShowHint(texts.Hint(step));
+            return bounds?.GetCenter();
         }
 
         private async void FadeInText(Label3D text, float duration)
         {
             await Wait.Seconds(TextFadeDelay);
+            if (!IsInstanceValid(this))
+                return;
+
             for (float time = 0f; time < duration; time += (float)GetProcessDeltaTime())
             {
+                SetAlpha(text, time / duration);
+                await Wait.Frame();
                 if (!IsInstanceValid(this))
                     return;
-
-                text.Modulate = UiTheme.Fade(text.Modulate, time / duration);
-                await Wait.Frame();
             }
 
-            if (IsInstanceValid(this))
-                text.Modulate = UiTheme.Fade(text.Modulate, 1f);
+            SetAlpha(text, 1f);
         }
 
-        private async void RevealWindowHint()
+        private async void StopWindOnceShut()
         {
-            while (!windowController.IsClosed)
+            while (!windowController.AreCasementsShut)
             {
                 await Wait.Frame();
                 if (!IsInstanceValid(this))
                     return;
             }
 
-            windowHintTextLeft.Visible = false;
-            windowHintTextRight.Visible = false;
-            windowHintText.Modulate = UiTheme.Fade(windowHintText.Modulate, 1f);
+            windAudio.Stop();
         }
 
         private async void FadeInTv(float duration)
@@ -297,50 +230,16 @@ namespace GameHub.EscapeRoom
 
             for (float time = 0f; time < duration; time += (float)GetProcessDeltaTime())
             {
-                if (!IsInstanceValid(this))
-                    return;
-
-                Color color = Colors.Black.Lerp(Colors.White, time / duration);
+                Color color = Colors.Black.Lerp(ScreenColor, time / duration);
                 material.AlbedoColor = color;
                 material.Emission = color;
                 await Wait.Frame();
-            }
-
-            if (IsInstanceValid(this))
-                tvAudio.Play();
-        }
-
-        private async void ShowEndScreen()
-        {
-            await Wait.Seconds(EndScreenDelay);
-            if (!IsInstanceValid(this))
-                return;
-
-            GameSounds.Play(SoundCue.Win);
-            endCard.Show(texts.EndTitle, texts.EndSubtitle, UiTheme.Accent, fadeDuration);
-            await Wait.Seconds(fadeDuration);
-            await Wait.Seconds(ReturnToHubDelay);
-            if (IsInstanceValid(this))
-                GameFlow.ReturnToHub();
-        }
-
-        private async void LoopRadio()
-        {
-            int run = radioRun;
-            while (currentStep is EscapeStep.Light or EscapeStep.Radio)
-            {
-                if (radioAudio.Stream != null)
-                {
-                    radioAudio.Play();
-                    await Wait.Seconds((float)radioAudio.Stream.GetLength());
-                    if (run != radioRun || !IsInstanceValid(this))
-                        return;
-                }
-
-                await Wait.Seconds(RadioPause);
-                if (run != radioRun || !IsInstanceValid(this))
+                if (!IsInstanceValid(this))
                     return;
             }
+
+            tvAudio.Play();
+            tvTime = 0f;
         }
     }
 }

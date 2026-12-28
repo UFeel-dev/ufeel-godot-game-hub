@@ -4,6 +4,9 @@
 
 set -euo pipefail
 
+TEMPLATES_VERSION="4.7.2"
+TEMPLATES_SHA512="bb5c41d72370ed743660361f6228006f808ab04ca33abdc545d740b044f3fe057f32ae8cb7873a1bc86ddcd82ae683b9f6dfdfe4179852f2c0f1acde2ff6bd5a"
+
 error() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
 (($# == 1)) || error "usage: $0 <linux|windows>"
@@ -30,11 +33,13 @@ version="$("$godot" --headless --version | grep -oE '^[0-9]+\.[0-9]+(\.[0-9]+)?'
 templates="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/$version.stable.mono"
 
 if [[ ! -f "$templates/linux_release.x86_64" || ! -f "$templates/windows_release_x86_64.exe" ]]; then
+    [[ "$version" == "$TEMPLATES_VERSION" ]] || error "install the export templates of Godot $version in the editor, this script only knows those of $TEMPLATES_VERSION"
     archive="$(mktemp -d)"
     trap 'rm -rf "$archive"' EXIT
     url="https://github.com/godotengine/godot/releases/download/$version-stable/Godot_v$version-stable_mono_export_templates.tpz"
     printf 'downloading the export templates for %s\n' "$version"
     curl -fL --progress-bar -o "$archive/templates.tpz" "$url"
+    printf '%s  %s\n' "$TEMPLATES_SHA512" "$archive/templates.tpz" | sha512sum --check --quiet || error "the export templates do not match their hash"
     unzip -q "$archive/templates.tpz" -d "$archive"
     mkdir -p "$(dirname "$templates")"
     rm -rf "$templates"

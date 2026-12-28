@@ -1,5 +1,6 @@
 #if TOOLS
 using GameHub.Common.Editor;
+using GameHub.Horror.Editor;
 using GameHub.RhythmGame.Editor;
 using GameHub.Survivor.Editor;
 using Godot;
@@ -13,6 +14,7 @@ namespace GameHub.Tools
         {
             ("Bake Sounds", GameSoundBaker.Bake),
             ("Bake Survivor Sounds", SurvivorSoundBaker.Bake),
+            ("Bake Hush Sounds", HorrorSoundBaker.Bake),
             ("Add Rhythm Song", AddSongWindow.Open),
         };
 

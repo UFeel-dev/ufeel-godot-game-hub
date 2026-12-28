@@ -1,423 +1,90 @@
-using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Linq;
 using GameHub.Common;
 using Godot;
 
 namespace GameHub.RhythmGame
 {
-    public sealed partial class RhythmGameManager : Node
+    public sealed partial class RhythmGameManager : Node, IRhythmHost
     {
-        private const float ResumeCountdown = 1.5f;
-        private const int ContinueAction = 1;
-        private const int RetryAction = 2;
-        private const int RetryRow = 1;
-        private const int SongListRow = 2;
-
-        private static readonly KeyHint[] PauseHints =
-        {
-            new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Confirm", 0, HintKey.Confirm),
-            new("Resume", 0, HintKey.Back),
-        };
-
-        private static readonly KeyHint[] ResultHints =
-        {
-            new("Continue", ContinueAction, HintKey.Confirm),
-            new("Retry", RetryAction, HintKey.Of("R", PadBindings.Reset)),
-        };
-
-        private static readonly MenuEntry[] PauseEntries =
-        {
-            new("Resume"),
-            new("Retry"),
-            new("Song list"),
-        };
-
         [ExportGroup("Songs")]
         [Export] private RhythmSongLibrary? library;
 
-        [ExportGroup("Audio")]
-        [Export] private AudioStream? ecgBeepClip;
+        private readonly Dictionary<SongInfo, AudioStream> streams = [];
+        private readonly PointerInput mouse = new();
 
-        private readonly Dictionary<RhythmSong, ChartSet> sets = new();
+        private AudioStream beepClip = null!;
+        private AudioStream flatlineClip = null!;
+        private OneShotAudio effects = null!;
+        private BackdropView backdrop = null!;
+        private KeyBar? keyBar;
+        private RhythmFlow flow = null!;
 
-        private PreviewPlayer preview = null!;
-        private SessionContext context = null!;
-        private SongSelectController songSelect = null!;
-        private OptionsController options = null!;
-        private KeyBindingController keys = null!;
-        private OffsetCalibrationController offsetCalibration = null!;
-        private HudLayoutController hudLayout = null!;
-        private FlatlineSequence flatline = null!;
-        private GameSession? session;
-        private RhythmState state;
-        private float countdown;
-        private int shownCountdown;
-        private float flash;
-        private bool focusLost;
+        public IUiLayers Layers { get; private set; } = null!;
 
-        private StageView Stage => context.Stage;
+        public IKeyBar KeyBar => keyBar ??= new KeyBar(UiKit.Shared, UiCanvas.Create("RhythmStage", this, UiCanvas.FullScreenGameOrder));
+
+        public IPointer Mouse => mouse;
+
+        public ISongAudio Music { get; private set; } = null!;
+
+        public IPreviewAudio Preview { get; private set; } = null!;
+
+        public IMetronome Metronome { get; private set; } = null!;
+
+        public ILaneKeys LaneKeys { get; } = new LaneKeys();
+
+        public ISongSamples Samples(SongInfo song) => new SongSamples(streams[song]);
+
+        public void Beep(float pitch, float volume) => effects.Play(beepClip, volume, pitch);
+
+        public void Flatline(float volume) => effects.Play(flatlineClip, volume);
+
+        public void ShowCursor(bool visible) => PointerInput.ShowCursor(visible);
+
+        public void PaintBackdrop(Rgba shade, Rgba vignette, Rgba flash) => backdrop.Paint(shade, vignette, flash);
 
         public override void _Ready()
         {
-            StageView stage = new(this, UiKit.Shared);
-            AudioStreamPlayer music = CreateSource("Music", AudioChannel.Music);
-            preview = new PreviewPlayer(CreateSource("Preview", AudioChannel.Music));
-            UiSounds sounds = new(OneShotAudio.Create(this, AudioChannel.Effects), ecgBeepClip, ToneFactory.CreateFlatline());
-            context = new SessionContext(stage, music, new HeartRateMonitor(), sounds);
-            songSelect = new SongSelectController(library != null ? library.Songs : Array.Empty<RhythmSong>(), context, preview, sets);
-            options = new OptionsController(context);
-            keys = new KeyBindingController(context);
-            offsetCalibration = new OffsetCalibrationController(context, CreateSource("Metronome", AudioChannel.Effects));
-            hudLayout = new HudLayoutController(context);
-            flatline = new FlatlineSequence(context);
-            GamePause.UseCustomPause(OnFocusLost);
-            EnterSongSelect();
+            beepClip = ToneFactory.ToStream(RhythmTones.Beep(), 1);
+            flatlineClip = ToneFactory.ToStream(RhythmTones.Flatline(), 1);
+            effects = OneShotAudio.Create(this, AudioChannel.Effects);
+            backdrop = new BackdropView(UiCanvas.Create("RhythmBackdrop", this, UiCanvas.GameOrder - 2), UiKit.Shared.Sprites);
+            Layers = new GodotUiLayers(UiKit.Shared, this);
+            Music = new MusicPlayer(CreateSource("Music", AudioChannel.Music), streams);
+            Preview = new PreviewPlayer(CreateSource("Preview", AudioChannel.Music), streams);
+            Metronome = new Metronome(CreateSource("Metronome", AudioChannel.Effects));
+            flow = new RhythmFlow(this, (library?.Songs ?? []).Select(ToShared).ToList());
+            GamePause.UseCustomPause(flow.LoseFocus);
         }
 
-        public override void _ExitTree()
-        {
-            GamePause.ReleaseCustomPause(OnFocusLost);
-        }
+        public override void _ExitTree() => GamePause.ReleaseCustomPause(flow.LoseFocus);
 
         public override void _Process(double delta)
         {
-            float deltaTime = GameTime.UnscaledDelta;
-            context.Monitor.Tick(deltaTime);
-            context.Mouse.Tick();
-            preview.Tick(deltaTime);
-            Stage.Tick(deltaTime, Tint(), context.Monitor.Pulse, FlashIntensity());
+            mouse.Tick();
+            flow.Tick(GameTime.UnscaledDelta);
+        }
 
-            if (!UiFocus.IsFree)
+        private SongInfo ToShared(RhythmSong song)
+        {
+            SongInfo info = new(song.Id, song.Title, song.Artist, song.Clip?.GetLength() ?? 0d)
             {
-                LoseFocus();
-                return;
-            }
-
-            if (focusLost)
-            {
-                focusLost = false;
-                PointerInput.ShowCursor(state is not (RhythmState.Playing or RhythmState.Resuming));
-            }
-
-            switch (state)
-            {
-                case RhythmState.SongSelect:
-                    Route(songSelect.Tick(deltaTime));
-                    break;
-                case RhythmState.Options:
-                    Route(options.Tick(deltaTime));
-                    break;
-                case RhythmState.Keys:
-                    Route(keys.Tick());
-                    break;
-                case RhythmState.OffsetCalibration:
-                    Route(offsetCalibration.Tick());
-                    break;
-                case RhythmState.HudLayout:
-                    Route(hudLayout.Tick(deltaTime));
-                    break;
-                default:
-                    UpdateRun(deltaTime);
-                    break;
-            }
-        }
-
-        private void OnFocusLost()
-        {
-            if (state is RhythmState.Playing or RhythmState.Resuming)
-                Pause();
-        }
-
-        private void LoseFocus()
-        {
-            focusLost = true;
-            if (state is RhythmState.Playing or RhythmState.Resuming)
-                Pause();
-        }
-
-        private Color Tint()
-        {
-            if (state == RhythmState.HudLayout)
-                return RhythmTheme.Level(HudLayoutController.DemoLevel);
-            if (session != null && state is RhythmState.Playing or RhythmState.Paused or RhythmState.Resuming or RhythmState.Flatline)
-                return RhythmTheme.Level(session.Level);
-            return UiTheme.Accent;
-        }
-
-        private float FlashIntensity()
-        {
-            bool flashing = state is RhythmState.Playing or RhythmState.Paused or RhythmState.Resuming or RhythmState.Flatline or RhythmState.HudLayout;
-            return flashing ? flash : 0f;
+                Bpm = song.Bpm,
+                FirstBeatOffset = song.FirstBeatOffset,
+                PreviewStart = song.PreviewStart,
+            };
+            if (song.Clip != null)
+                streams.Add(info, song.Clip);
+            return info;
         }
 
         private AudioStreamPlayer CreateSource(string sourceName, AudioChannel channel)
         {
             AudioStreamPlayer source = new() { Name = sourceName };
-            GameAudio.Route(source, channel);
             AddChild(source);
+            GameAudio.Route(source, channel);
             return source;
-        }
-
-        private void Route(Navigation navigation)
-        {
-            switch (navigation)
-            {
-                case Navigation.Play when songSelect.ChosenSong != null:
-                    songSelect.Leave();
-                    StartSession(songSelect.ChosenSong, sets[songSelect.ChosenSong], songSelect.ChosenSettings);
-                    break;
-                case Navigation.Options:
-                    LeaveCurrent();
-                    options.Enter();
-                    state = RhythmState.Options;
-                    break;
-                case Navigation.Keys:
-                    LeaveCurrent();
-                    keys.Enter();
-                    state = RhythmState.Keys;
-                    break;
-                case Navigation.OffsetCalibration:
-                    LeaveCurrent();
-                    preview.Suspend();
-                    offsetCalibration.Enter();
-                    state = RhythmState.OffsetCalibration;
-                    break;
-                case Navigation.HudLayout:
-                    LeaveCurrent();
-                    flash = RhythmSettings.FlashPercent / 100f;
-                    hudLayout.Enter();
-                    state = RhythmState.HudLayout;
-                    break;
-                case Navigation.Back:
-                    GoBack();
-                    break;
-            }
-        }
-
-        private void GoBack()
-        {
-            LeaveCurrent();
-            if (state == RhythmState.OffsetCalibration)
-                preview.Resume();
-
-            if (state == RhythmState.Options)
-            {
-                EnterSongSelect();
-                return;
-            }
-
-            options.Enter();
-            state = RhythmState.Options;
-        }
-
-        private void LeaveCurrent()
-        {
-            switch (state)
-            {
-                case RhythmState.SongSelect:
-                    songSelect.Leave();
-                    break;
-                case RhythmState.Options:
-                    options.Leave();
-                    break;
-                case RhythmState.Keys:
-                    keys.Leave();
-                    break;
-                case RhythmState.OffsetCalibration:
-                    offsetCalibration.Leave();
-                    break;
-                case RhythmState.HudLayout:
-                    hudLayout.Leave();
-                    break;
-            }
-        }
-
-        private void EnterSongSelect()
-        {
-            session?.End();
-            session = null;
-            Stage.HideScreens();
-            Stage.Overlay.SetHeadline(string.Empty, UiTheme.Clear);
-            Stage.ShowGameplay(false);
-            songSelect.Enter();
-            state = RhythmState.SongSelect;
-        }
-
-        private void StartSession(RhythmSong song, ChartSet set, RunSettings settings)
-        {
-            session?.End();
-            preview.Stop();
-            Stage.HideScreens();
-            Stage.Overlay.SetHeadline(string.Empty, UiTheme.Clear);
-            Stage.KeyBar.SetVisible(false);
-            flash = RhythmSettings.FlashPercent / 100f;
-            session = new GameSession(song, set, settings, context);
-            session.Begin();
-            state = RhythmState.Playing;
-        }
-
-        private void UpdateRun(float deltaTime)
-        {
-            switch (state)
-            {
-                case RhythmState.Playing:
-                    UpdatePlaying(deltaTime);
-                    break;
-                case RhythmState.Paused:
-                    UpdatePaused(deltaTime);
-                    break;
-                case RhythmState.Resuming:
-                    UpdateResuming(deltaTime);
-                    break;
-                case RhythmState.Flatline:
-                    if (flatline.Tick(deltaTime))
-                        Finish(true);
-                    break;
-                case RhythmState.Results:
-                    UpdateResults();
-                    break;
-            }
-        }
-
-        private void UpdatePlaying(float deltaTime)
-        {
-            if (session == null)
-                return;
-            if (MenuKeys.Pause())
-            {
-                Pause();
-                return;
-            }
-
-            switch (session.Tick(deltaTime))
-            {
-                case SessionStatus.Failed:
-                    flatline.Begin(session.Level);
-                    state = RhythmState.Flatline;
-                    break;
-                case SessionStatus.Completed:
-                    Finish(false);
-                    break;
-            }
-        }
-
-        private void Pause()
-        {
-            if (session == null)
-                return;
-
-            session.Pause();
-            Stage.Overlay.SetHeadline(string.Empty, UiTheme.Clear);
-            Stage.ShowScrim(true);
-            Stage.Pause.Show("Paused", PauseEntries, 0);
-            Stage.KeyBar.Set(PauseHints);
-            Stage.KeyBar.SetVisible(true);
-            PointerInput.ShowCursor(true);
-            context.Sounds.Back();
-            state = RhythmState.Paused;
-        }
-
-        private void UpdatePaused(float deltaTime)
-        {
-            switch (Stage.Pause.List.HandleInput(deltaTime, context.Mouse))
-            {
-                case MenuAction.Moved:
-                    context.Sounds.Move();
-                    break;
-                case MenuAction.Back:
-                    BeginResume();
-                    break;
-                case MenuAction.Confirmed when Stage.Pause.List.Selected == RetryRow:
-                    Retry();
-                    break;
-                case MenuAction.Confirmed when Stage.Pause.List.Selected == SongListRow:
-                    context.Sounds.Back();
-                    EnterSongSelect();
-                    break;
-                case MenuAction.Confirmed:
-                    BeginResume();
-                    break;
-            }
-        }
-
-        private void BeginResume()
-        {
-            context.Sounds.Confirm();
-            Stage.Pause.Hide();
-            Stage.ShowScrim(false);
-            Stage.KeyBar.SetVisible(false);
-            PointerInput.ShowCursor(false);
-            countdown = ResumeCountdown;
-            shownCountdown = -1;
-            state = RhythmState.Resuming;
-        }
-
-        private void UpdateResuming(float deltaTime)
-        {
-            if (MenuKeys.Pause())
-            {
-                Pause();
-                return;
-            }
-
-            countdown -= deltaTime;
-            int remaining = Mathf.CeilToInt(countdown);
-            if (remaining != shownCountdown)
-            {
-                shownCountdown = remaining;
-                Stage.Overlay.SetHeadline(remaining > 0 ? remaining.ToString(CultureInfo.InvariantCulture) : string.Empty, UiTheme.Text);
-            }
-
-            if (countdown > 0f || session == null)
-                return;
-
-            session.Resume();
-            state = RhythmState.Playing;
-        }
-
-        private void Finish(bool failed)
-        {
-            if (session == null)
-                return;
-
-            RunResult result = session.BuildResult(failed);
-            session.End();
-            if (failed)
-                flatline.End();
-
-            bool isNewBest = SongRecords.TrySaveBest(result);
-            Stage.Results.Show(result, isNewBest);
-            Stage.KeyBar.Set(ResultHints);
-            Stage.KeyBar.SetVisible(true);
-            PointerInput.ShowCursor(true);
-            state = RhythmState.Results;
-        }
-
-        private void UpdateResults()
-        {
-            int clicked = Stage.KeyBar.Clicked(context.Mouse);
-            if (clicked == RetryAction || FrameInput.LabelDown(Key.R) || PadInput.Down(PadBindings.Reset))
-            {
-                Retry();
-                return;
-            }
-
-            if (clicked != ContinueAction && !MenuKeys.Confirm() && !MenuKeys.Back())
-                return;
-
-            context.Sounds.Confirm();
-            EnterSongSelect();
-        }
-
-        private void Retry()
-        {
-            if (session == null)
-                return;
-
-            context.Sounds.Confirm();
-            StartSession(session.Song, session.Set, session.Settings);
         }
     }
 }

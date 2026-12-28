@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Games/Mixed/Horror/Scripts/Host/HorrorHost.cs" id="1_host"]
+[ext_resource type="PackedScene" path="res://Common/Player/Player.tscn" id="2_player"]
+
+[sub_resource type="Environment" id="Environment_dark"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.06, 0.05, 0.05, 1)
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.03, 0.03, 0.04, 1)
+fog_density = 0.04
+adjustment_enabled = true
+
+[node name="Horror" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_dark")
+
+[node name="Adventurer" parent="." groups=["Adventurer"] instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, 1.5)
+
+[node name="Host" type="Node3D" parent="." node_paths=PackedStringArray("player", "world")]
+script = ExtResource("1_host")
+player = NodePath("../Adventurer")
+world = NodePath("../WorldEnvironment")
+
+[node name="FlashLight" parent="Adventurer/CameraRoot" index="1"]
+light_color = Color(1, 0.85, 0.65, 1)
+light_energy = 4.0
+spot_angle = 35.0
+
+[editable path="Adventurer"]
