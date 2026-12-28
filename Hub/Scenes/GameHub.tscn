@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="PackedScene" path="res://Common/Player/Player.tscn" id="1"]
 [ext_resource type="Script" path="res://Common/Scripts/UI/PauseMenu.cs" id="2"]
@@ -18,6 +18,8 @@
 [ext_resource type="Script" path="res://Hub/Scripts/Atmosphere/HubAtmosphere.cs" id="16"]
 [ext_resource type="Shader" path="res://Hub/Shaders/PortalScreen.gdshader" id="18"]
 [ext_resource type="Script" path="res://Hub/Scripts/SceneLoading/RoomPortal.cs" id="19"]
+[ext_resource type="Script" path="res://Hub/Scripts/Console/ConsoleStand.cs" id="20"]
+[ext_resource type="Material" path="res://Hub/Materials/Console.tres" id="21"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -198,11 +200,17 @@ hubRoot = NodePath("../../..")
 
 [node name="HubRoom" parent="Environment/Room" instance=ExtResource("10")]
 
-[node name="DoorSelectionManager" type="Node" parent="Environment/CarouselSystem/Managers" node_paths=PackedStringArray("carouselRotator", "doorHoldersParent", "stairsRoot")]
+[node name="Console" type="Node3D" parent="Environment/Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.2)
+script = ExtResource("20")
+bodyMaterial = ExtResource("21")
+
+[node name="DoorSelectionManager" type="Node" parent="Environment/CarouselSystem/Managers" node_paths=PackedStringArray("carouselRotator", "doorHoldersParent", "stairsRoot", "console")]
 script = ExtResource("14")
 carouselRotator = NodePath("../../CarouselTop")
 doorHoldersParent = NodePath("../../CarouselTop/DoorHolders")
 stairsRoot = NodePath("../../../Room/HubRoom/Stairs")
+console = NodePath("../../../Room/Console")
 
 [node name="HubAtmosphere" type="Node" parent="Environment/CarouselSystem/Managers" node_paths=PackedStringArray("carousel")]
 script = ExtResource("16")

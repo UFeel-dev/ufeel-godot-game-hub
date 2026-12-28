@@ -82,6 +82,13 @@ namespace GameHub.Common
             footsteps.Reset(position);
         }
 
+        public void LookAhead()
+        {
+            pitch = 0f;
+            cameraRoot.Rotation = Vector3.Zero;
+            Rotation = Vector3.Zero;
+        }
+
         private static void SetCursorLocked(bool locked)
         {
             CursorState.Current = locked ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;

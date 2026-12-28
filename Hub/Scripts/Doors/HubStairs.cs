@@ -64,6 +64,12 @@ namespace GameHub.Hub
 
         public void Rise() => motion.Rise();
 
+        public void Place()
+        {
+            motion.Place();
+            SetWalkable(true);
+        }
+
         public void Sink()
         {
             motion.Sink();

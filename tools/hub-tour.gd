@@ -28,10 +28,22 @@ func _play() -> void:
 	var hub := current_scene
 	var loader := hub.get_node("SceneLoader")
 	var player: Node3D = get_first_node_in_group("Player")
-	for digit in str(door):
-		await _press(KEY_0 + digit.to_int())
+	await _type_door()
 	await _press(KEY_ENTER)
 	await _seconds(8.0)
+
+	_hold(KEY_D, true)
+	if not await _until(func() -> bool: return player.global_position.x > 1.6, "the player steps aside from the console"):
+		return
+	_hold(KEY_D, false)
+	_hold(KEY_W, true)
+	if not await _until(func() -> bool: return player.global_position.z < -4.0, "the player passes the console"):
+		return
+	_hold(KEY_W, false)
+	_hold(KEY_A, true)
+	if not await _until(func() -> bool: return player.global_position.x < 0.1, "the player faces the stairs"):
+		return
+	_hold(KEY_A, false)
 
 	_hold(KEY_W, true)
 	if not await _until(func() -> bool: return player.global_position.z < -19.0, "the player reaches the door"):
@@ -73,7 +85,21 @@ func _play() -> void:
 	if Engine.time_scale != 1.0:
 		_fail("the lobby is not running")
 		return
-	_done("door %d, the %s room and the way back" % [door, room])
+
+	hub = current_scene
+	loader = hub.get_node("SceneLoader")
+	portal = loader.get("portal")
+	await _type_door()
+	await _press(KEY_Q)
+	if not await _until(func() -> bool: return portal.get("InRoom") and not loader.get("IsEntering"), "the key enters the room directly"):
+		return
+	await _seconds(1.0)
+	_done("door %d, the %s room, the way back and the direct entry" % [door, room])
+
+
+func _type_door() -> void:
+	for digit in str(door):
+		await _press(KEY_0 + digit.to_int())
 
 
 func _game(hub: Node) -> Node:

@@ -21,6 +21,7 @@ namespace GameHub.Hub
         private readonly List<Camera3D> deferredCameras = new();
         private readonly HashSet<string> fetching = new();
         private readonly RoomWalk walk = new();
+        private readonly RoomSkip skip = new();
         private Environment? roomEnvironment;
         private Environment? hubEnvironmentResource;
         private Node? room;
@@ -41,6 +42,8 @@ namespace GameHub.Hub
         public bool HasPendingRoom => room != null;
 
         public bool IsWalkingIn => walk.IsWalking;
+
+        public bool IsEntering => skip.IsActive;
 
         private RoomState Room
         {
@@ -80,6 +83,7 @@ namespace GameHub.Hub
 
         public override void _Process(double delta)
         {
+            skip.Tick(GameTime.UnscaledDelta, Room, this);
             walk.Tick((float)delta, Room, roomEntered, portal.RoomOffset);
             UpdateLobbyView();
         }
@@ -87,6 +91,8 @@ namespace GameHub.Hub
         public void WalkIn(FirstPersonController player, DoorTrigger door, Func<bool> stairsReady) => walk.Start(player, door, stairsReady);
 
         public void StopWalking() => walk.Stop();
+
+        public void EnterNow(FirstPersonController player, DoorTrigger door, Action bringDoor) => skip.Start(player, door, bringDoor, this);
 
         public void LoadAdditiveSceneAtPosition(string scenePath, Vector3 position, Action? onLoaded = null, Action? onUnloaded = null)
         {
