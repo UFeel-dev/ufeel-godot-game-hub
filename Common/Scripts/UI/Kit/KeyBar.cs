@@ -85,7 +85,6 @@ namespace GameHub.Common
             };
         }
 
-        /// <summary>Gets the unit offset of a direction in <see cref="UiLayout"/> coordinates, where y points up.</summary>
         private static Vector2 DirectionOffset(CapDirections direction)
         {
             return direction switch
@@ -100,7 +99,6 @@ namespace GameHub.Common
         [GeneratedRegex(@"\[[^\]]*\]")]
         private static partial Regex BbcodeTag();
 
-        /// <summary>Lays out the hints again, labelled for the device used last.</summary>
         private void Build()
         {
             if (!GodotObject.IsInstanceValid(root))
@@ -146,7 +144,7 @@ namespace GameHub.Common
             return labelX + labelWidth;
         }
 
-        /// <summary>Measures with the font, since a hidden label reports no content width and the bar also rebuilds while hidden.</summary>
+        // A hidden label reports no content width.
         private float LabelWidth(string bbcode)
         {
             string text = BbcodeTag().Replace(bbcode, string.Empty);
@@ -239,7 +237,6 @@ namespace GameHub.Common
             UiLayout.Place(bar, new Vector2(0.5f, 1f), new Vector2(0f, -TriggerBarMargin), new Vector2(width, TriggerBarHeight));
         }
 
-        /// <summary>Adds the centred text of a cap below <paramref name="topInset"/> and returns its width.</summary>
         private float AddText(Control cap, string value, float topInset = 0f)
         {
             Label text = kit.NewText("Text", cap, UiTheme.Tiny, true, TextAlign.Center, UiTheme.Text);
