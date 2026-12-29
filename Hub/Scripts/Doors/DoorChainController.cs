@@ -19,7 +19,11 @@ namespace GameHub.Hub
 
         public override void _Process(double delta)
         {
-            float scaleDelta = chainExtensionSpeed * (float)delta * 0.5f;
+            Stretch(chainExtensionSpeed * (float)delta * 0.5f);
+        }
+
+        private void Stretch(float scaleDelta)
+        {
             Vector3 scale = chain.Scale;
             float targetScaleY = extended
                 ? Mathf.Min(scale.Y + scaleDelta, maxChainLength)
@@ -32,6 +36,12 @@ namespace GameHub.Hub
             chain.Scale = new Vector3(scale.X, targetScaleY, scale.Z);
             chain.GlobalPosition += Vector3.Down * appliedDelta;
             door.GlobalPosition += Vector3.Down * (appliedDelta * 2f);
+        }
+
+        public void Place()
+        {
+            extended = true;
+            Stretch(maxChainLength);
         }
 
         public void Extend()

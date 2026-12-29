@@ -6,7 +6,6 @@ namespace GameHub.Common
     {
         private static readonly KeyBindings Bindings = new(action => (int)Default(action), key => !IsReserved((Key)key));
 
-        /// <summary>Gets a number that changes with the bindings, the keyboard layout and the device used last.</summary>
         public static int Version => Bindings.Version + KeyLayout.Version + PadInput.ActiveVersion;
 
         public static bool IsCapturing { get; set; }
@@ -39,21 +38,18 @@ namespace GameHub.Common
             return (BoundKey(action) is Key key && FrameInput.KeyUp(key)) || (BoundButton(action) is PadButton button && PadInput.Up(button));
         }
 
-        /// <summary>Gets the sideways movement: -1 to 1 from the keys, or the gamepad's analog value when no key is held.</summary>
         public static float HorizontalAxis()
         {
             float keys = KeyAxis(KeyAction.MoveLeft, KeyAction.MoveRight, Key.Left, Key.Right);
             return keys != 0f || IsCapturing ? keys : PadInput.Move.X;
         }
 
-        /// <summary>Gets the forward movement: -1 to 1 from the keys, or the gamepad's analog value when no key is held.</summary>
         public static float VerticalAxis()
         {
             float keys = KeyAxis(KeyAction.MoveBack, KeyAction.MoveForward, Key.Down, Key.Up);
             return keys != 0f || IsCapturing ? keys : PadInput.Move.Y;
         }
 
-        /// <summary>Gets the label for the device used last: the gamepad button when bound, otherwise the key.</summary>
         public static string Label(KeyAction action)
         {
             return PadInput.IsActive && PadBindings.Of(action) is PadButton button ? PadInput.Label(button) : KeyLabel(action);
@@ -130,6 +126,7 @@ namespace GameHub.Common
                 KeyAction.EyeControl => Key.N,
                 KeyAction.HandControl => Key.X,
                 KeyAction.FastCarousel => Key.F,
+                KeyAction.EnterRoom => Key.Q,
                 KeyAction.LevelSelect => Key.L,
                 KeyAction.Hint => Key.H,
                 KeyAction.RestartListening => Key.V,

@@ -59,7 +59,6 @@ jobs:
       - name: Run the exported game
         if: matrix.platform == 'linux'
         run: |
-          # UFeel starts only once the player accepts the privacy screen, so accept it beforehand.
           user_dir=~/.local/share/godot/app_userdata/UFeelGameHub
           mkdir -p "$user_dir"
           printf '[UFeel]\n\nConsent="1"\n' > "$user_dir/ufeel.cfg"

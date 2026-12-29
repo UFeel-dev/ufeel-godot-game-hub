@@ -13,7 +13,6 @@ namespace GameHub.Hub
         private const float ShadeOpacity = 0.85f;
         private const float KeyShadeDepth = 150f;
         private const float KeyShadeOpacity = 0.6f;
-        private const float IdleAlpha = 0.55f;
         private const float FadeSpeed = 6f;
 
         private readonly Control canvas;
@@ -22,18 +21,19 @@ namespace GameHub.Hub
         private readonly KeyBar keys;
         private readonly DoorCarousel carousel;
 
-        private (bool UsingMenu, bool InCategory, bool EyeControl, bool HandControl, string? EnterLabel, int KeysVersion)? shownHints;
+        private (bool UsingMenu, bool InCategory, bool EyeControl, bool HandControl, string? EnterLabel, string? SkipLabel, int KeysVersion)? shownHints;
         private string title = string.Empty;
         private IReadOnlyList<MenuEntry> entries = new List<MenuEntry>();
 
         public DoorPicker(UiKit kit, Node owner, int rows)
         {
             canvas = UiCanvas.Create("DoorPicker", owner, UiCanvas.HubOrder);
-            kit.NewShade("Shade", canvas, Side.Left, ShadeDepth, ShadeOpacity);
             kit.NewShade("KeyShade", canvas, Side.Bottom, KeyShadeDepth, KeyShadeOpacity);
 
             menu = UiKit.NewRect("Menu", canvas);
             UiLayout.Stretch(menu);
+            menu.Modulate = Colors.Transparent;
+            kit.NewShade("Shade", menu, Side.Left, ShadeDepth, ShadeOpacity);
 
             screen = new ListScreen(kit, menu, "Doors", Mathf.Clamp(rows, 1, MaxRows), new Vector2(0f, 0.5f), new Vector2(UiTheme.Margin - 22f, 0f), Width, RowHeight);
             screen.List.Skin = UiSkin.Hub;
@@ -61,14 +61,14 @@ namespace GameHub.Hub
             screen.SetFooter(text);
         }
 
-        public void SetHints(bool usingMenu, bool inCategory, bool eyeControl, bool handControl, string? enterLabel)
+        public void SetHints(bool usingMenu, bool inCategory, bool eyeControl, bool handControl, string? enterLabel, string? skipLabel)
         {
-            (bool, bool, bool, bool, string?, int) wanted = (usingMenu, inCategory, eyeControl, handControl, enterLabel, KeyBinds.Version);
+            (bool, bool, bool, bool, string?, string?, int) wanted = (usingMenu, inCategory, eyeControl, handControl, enterLabel, skipLabel, KeyBinds.Version);
             if (shownHints == wanted)
                 return;
 
             shownHints = wanted;
-            keys.Set(DoorHints.Build(usingMenu, inCategory, eyeControl, handControl, enterLabel, $"[color=#{UiTheme.Hex(UiTheme.Accent)}]on[/color]"));
+            keys.Set(DoorHints.Build(usingMenu, inCategory, eyeControl, handControl, enterLabel, skipLabel, $"[color=#{UiTheme.Hex(UiTheme.Accent)}]on[/color]"));
         }
 
         public void SetGaze(bool eyeControl, bool walking)
@@ -83,7 +83,7 @@ namespace GameHub.Hub
         {
             screen.Tick(deltaTime);
             Color modulate = menu.Modulate;
-            modulate.A = Mathf.MoveToward(modulate.A, active ? 1f : IdleAlpha, FadeSpeed * deltaTime);
+            modulate.A = Mathf.MoveToward(modulate.A, active ? 1f : 0f, FadeSpeed * deltaTime);
             menu.Modulate = modulate;
         }
     }

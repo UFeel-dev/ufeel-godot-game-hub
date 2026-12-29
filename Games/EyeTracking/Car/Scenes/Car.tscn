@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://Games/EyeTracking/Car/Scripts/TerrainDetail.cs" id="1"]
 [ext_resource type="Material" path="res://Games/EyeTracking/Car/Terrain/DetailGrass.tres" id="2"]
@@ -101,9 +101,6 @@ material = SubResource("StandardMaterial3D_9")
 radius = 0.5
 height = 1.0
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_11"]
-radius = 0.5
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_bounds_x"]
 size = Vector3(10, 400, 1020)
 
@@ -172,15 +169,12 @@ shape = SubResource("BoxShape3D_bounds_z")
 
 [node name="Environment" type="Node3D" parent="Root"]
 
-[node name="FloatingObject" type="AnimatableBody3D" parent="Root/Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2)
+[node name="FloatingObject" type="Node3D" parent="Root/Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 2)
 script = ExtResource("12")
 
 [node name="Mesh" type="MeshInstance3D" parent="Root/Environment/FloatingObject"]
 mesh = SubResource("SphereMesh_10")
-
-[node name="Shape" type="CollisionShape3D" parent="Root/Environment/FloatingObject"]
-shape = SubResource("SphereShape3D_11")
 
 [node name="Vehicle" type="RigidBody3D" parent="Root/Environment" groups=["Vehicle"] node_paths=PackedStringArray("hull", "visual", "terrain")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 10)

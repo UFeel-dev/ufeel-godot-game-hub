@@ -4,7 +4,6 @@ using Godot;
 
 namespace GameHub.Common
 {
-    /// <summary>Gamepad state for the current frame, polled by <see cref="FrameInput"/> and merged across connected pads.</summary>
     public static class PadInput
     {
         private const float StickDeadZone = 0.2f;
@@ -18,20 +17,16 @@ namespace GameHub.Common
 
         public static bool IsConnected => Devices.Count > 0;
 
-        /// <summary>Gets whether the last input came from a gamepad rather than the keyboard or mouse.</summary>
         public static bool IsActive { get; private set; }
 
-        /// <summary>Gets a number that changes each time <see cref="IsActive"/> does, so labels know to refresh.</summary>
         public static int ActiveVersion { get; private set; }
 
         public static event Action? ActiveChanged;
 
         public static PadStyle Style { get; private set; }
 
-        /// <summary>Gets the movement, from the D-pad when pressed or else the left stick, with up as positive Y.</summary>
         public static Vector2 Move { get; private set; }
 
-        /// <summary>Gets the right stick, with up as positive Y.</summary>
         public static Vector2 Look { get; private set; }
 
         public static float LeftTrigger { get; private set; }
@@ -129,7 +124,7 @@ namespace GameHub.Common
             Current[(int)button] |= pressed;
         }
 
-        /// <summary>Gets the button at the label's place. SDL names buttons by position, so A is at the bottom.</summary>
+        // SDL names buttons by position, so A is at the bottom.
         private static JoyButton? JoyButtonOf(PadButton button, bool nintendo)
         {
             return button switch
