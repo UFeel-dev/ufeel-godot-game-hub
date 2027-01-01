@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using GameHub.Common;
 
@@ -8,16 +9,26 @@ namespace GameHub.Semaphore
     {
         private const float SailorScale = 0.3f;
 
-        public static StepsMenu Title(IUiLayers layers, int best)
+        private static readonly string[] Names = SemaphoreDifficulty.All.Select(difficulty => difficulty.Name).ToArray();
+
+        public static StepsMenu Title(IUiLayers layers)
         {
-            return new StepsMenu(layers, "Semaphore", best > 0 ? $"Best {best}" : string.Empty, "Play", ("Copy the flags", DrawCopy), ("Hold each letter", DrawHold), ("Finish before the rocks", DrawRocks));
+            return new StepsMenu(layers, "Semaphore", Best(), "Play", Option(), ("Copy the flags", DrawCopy), ("Hold each letter", DrawHold), ("Finish before the rocks", DrawRocks));
         }
 
         public static StepsMenu Results(IUiLayers layers, int docked, int best)
         {
             string saved = docked == 1 ? "1 ship saved" : $"{docked} ships saved";
-            return new StepsMenu(layers, saved, docked > best ? "New best" : $"Best {best}", "Play again");
+            return new StepsMenu(layers, saved, docked > best ? "New best" : $"Best {best}", "Play again", Option());
         }
+
+        public static string Best()
+        {
+            int best = SemaphoreDifficulty.All[SemaphoreDifficulty.Selected].Best;
+            return best > 0 ? $"Best {best}" : string.Empty;
+        }
+
+        private static StepsMenuOption Option() => new("Difficulty", Names, SemaphoreDifficulty.Selected);
 
         private static void DrawCopy(UiMeshCanvas canvas, Vector2 center, float phase)
         {

@@ -10,8 +10,6 @@ namespace GameHub.Semaphore
 {
     public sealed class SemaphoreGame
     {
-        public const string BestKey = "GameHub.Semaphore.Best";
-
         private const int MessageSize = 44;
 
         private readonly IUiLayers layers;
@@ -23,6 +21,7 @@ namespace GameHub.Semaphore
         private Vector2 size;
         private HarbourScene scene;
         private Harbour? harbour;
+        private SemaphoreDifficulty difficulty = SemaphoreDifficulty.Easy;
         private StepsMenu? menu;
         private string advice = string.Empty;
         private int seed;
@@ -38,10 +37,8 @@ namespace GameHub.Semaphore
             size = layer.Size;
             drawing = layer.Drawing(new UiRect(Vector2.Zero, size));
             scene = new HarbourScene(size);
-            ShowMenu(SemaphoreMenu.Title(layers, Best));
+            ShowMenu(SemaphoreMenu.Title(layers));
         }
-
-        public static int Best => HubServices.Preferences.GetInt(BestKey, 0);
 
         public bool IsPlaying => harbour is { IsOver: false };
 
@@ -97,11 +94,16 @@ namespace GameHub.Semaphore
                 case StepsMenuChoice.Play:
                     menu.Close();
                     menu = null;
-                    harbour = new Harbour(seed++);
+                    difficulty = SemaphoreDifficulty.All[SemaphoreDifficulty.Selected];
+                    harbour = new Harbour(seed++, difficulty);
                     HandControl.Release(this);
                     HandControl.Reserve(this);
                     showCursor(false);
                     HubServices.Sounds.Play(SoundCue.Start);
+                    break;
+                case StepsMenuChoice.OptionChanged:
+                    SemaphoreDifficulty.Select(menu.OptionSelected);
+                    menu.ShowDetail(SemaphoreMenu.Best());
                     break;
                 case StepsMenuChoice.Lobby:
                     GameFlow.ReturnToHub();
@@ -120,12 +122,9 @@ namespace GameHub.Semaphore
             if (!harbour.IsOver)
                 return;
 
-            int best = Best;
+            int best = difficulty.Best;
             if (harbour.Docked > best)
-            {
-                HubServices.Preferences.SetInt(BestKey, harbour.Docked);
-                HubServices.Preferences.Save();
-            }
+                difficulty.SaveBest(harbour.Docked);
 
             HubServices.Sounds.Play(SoundCue.Win);
             ShowMenu(SemaphoreMenu.Results(layers, harbour.Docked, best));

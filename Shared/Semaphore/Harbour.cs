@@ -13,14 +13,8 @@ namespace GameHub.Semaphore
         private const float AbsentSeconds = 1f;
         private const float NextShipSeconds = 1.4f;
         private const float SinkingSeconds = 1.8f;
-        private const float BasePatience = 5f;
-        private const float FirstLetterSeconds = 6.5f;
-        private const float LastLetterSeconds = 2.8f;
-        private const float HardestAfter = 18f;
-        private const int GuidedShips = 2;
-        private const float HintDelayStep = 0.3f;
-        private const float LongestHintDelay = 2.4f;
 
+        private readonly SemaphoreDifficulty difficulty;
         private readonly SignalWords words;
         private readonly List<Ship> ships = new();
         private readonly List<HarbourEvent> events = new();
@@ -28,8 +22,9 @@ namespace GameHub.Semaphore
         private float nextShip = 0.4f;
         private float letterAge;
 
-        public Harbour(int seed)
+        public Harbour(int seed, SemaphoreDifficulty difficulty)
         {
+            this.difficulty = difficulty;
             words = new SignalWords(new Random(seed));
         }
 
@@ -53,7 +48,7 @@ namespace GameHub.Semaphore
 
         public Signal? Target => Active is { } ship ? Signal.Of(ship.Word[ship.Sent]) : null;
 
-        public float HintDelay => Docked < GuidedShips ? 0f : MathF.Min(LongestHintDelay, (Docked - GuidedShips + 1) * HintDelayStep);
+        public float HintDelay => difficulty.HintDelay(Docked);
 
         public bool ShowsHint => Active != null && letterAge >= HintDelay;
 
@@ -128,9 +123,8 @@ namespace GameHub.Semaphore
             if (nextShip > 0f || Losses >= MaxLosses)
                 return;
 
-            string word = words.Next(Docked);
-            float perLetter = FirstLetterSeconds + ((LastLetterSeconds - FirstLetterSeconds) * MathF.Min(1f, Docked / HardestAfter));
-            Active = new Ship(word, BasePatience + (word.Length * perLetter));
+            string word = words.Next(Docked + difficulty.SkippedShips);
+            Active = new Ship(word, difficulty.Patience + (word.Length * difficulty.LetterSeconds(Docked)));
             ships.Add(Active);
             NextLetter();
         }

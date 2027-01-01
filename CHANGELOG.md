@@ -8,6 +8,7 @@
 
 - **Hub**: a console in front of the player lists the rooms and has a keypad. Aim at it and press **E**.
 - **Hub**: **Enter now** on the console, or **Q**, goes straight into the chosen room without the walk.
+- **Semaphore**: three difficulties, each with its own best score. Medium shows the flags late, Hard never shows them.
 
 ### Changed
 

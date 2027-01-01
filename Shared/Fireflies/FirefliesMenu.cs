@@ -8,13 +8,13 @@ namespace GameHub.Fireflies
     {
         public static StepsMenu Title(IUiLayers layers, int best)
         {
-            return new StepsMenu(layers, "Fireflies", best > 0 ? $"Best {best}" : string.Empty, "Play", ("Pinch to catch", DrawCatch), ("Open to let go", DrawLetGo), ("Wave moths away", DrawWave));
+            return new StepsMenu(layers, "Fireflies", best > 0 ? $"Best {best}" : string.Empty, "Play", null, ("Pinch to catch", DrawCatch), ("Open to let go", DrawLetGo), ("Wave moths away", DrawWave));
         }
 
         public static StepsMenu Results(IUiLayers layers, int score, int best)
         {
             string caught = score == 1 ? "1 firefly" : $"{score} fireflies";
-            return new StepsMenu(layers, caught, score > best ? "New best" : $"Best {best}", "Play again");
+            return new StepsMenu(layers, caught, score > best ? "New best" : $"Best {best}", "Play again", null);
         }
 
         private static void DrawCatch(UiMeshCanvas canvas, Vector2 center, float phase)

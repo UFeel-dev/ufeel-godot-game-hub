@@ -22,7 +22,7 @@ namespace GameHub.Semaphore
             "SEA", "BAY", "TUG", "NET", "KEY", "FAR", "MAP", "RAY", "JET", "CUT", "FUN",
             "MAST", "DECK", "SAND", "LAMP", "TUNA", "CRAB", "FLAG", "SALT", "RAFT", "KELP", "CLAM", "QUAY", "GULF", "SAFE", "CAPE", "SURF", "EAST", "LAND",
             "PEARL", "CABLE", "STERN", "CANAL", "PLANK", "BEARD", "STEAM", "BRAVE", "PLATE",
-            "TANKER", "PLANET", "DANGER", "MARBLE", "LANTERN",
+            "TANKER", "PLANET", "DANGER", "MARBLE", "SEABED", "SEAMAN", "STRAND", "LANTERN", "STEAMER", "DRAGNET",
         };
 
         public string Next(int docked)
