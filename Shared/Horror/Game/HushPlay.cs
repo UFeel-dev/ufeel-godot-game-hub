@@ -21,9 +21,12 @@ namespace GameHub.Horror
         private readonly HushDebugView debug;
         private readonly bool debugAvailable;
         private readonly HushPreview? preview;
+        private readonly IHushStage stage;
+        private StepsMenu? menu;
 
         public HushPlay(IHushStage stage, IUiLayers layers, IAffectSource live, IReadOnlyList<string> arguments, bool isDebugBuild)
         {
+            this.stage = stage;
             bool simulate = arguments.Contains(SimulateArgument);
             debugAvailable = isDebugBuild || arguments.Contains(DebugArgument);
             Game = new HushGame(stage, HushLevel.House, simulate ? simulated : live, new Random());
@@ -38,7 +41,14 @@ namespace GameHub.Horror
             if (previewScreen != null)
                 preview = new HushPreview(previewScreen.Substring(HushPreview.Argument.Length));
 
-            EyeControl.Reserve(this);
+            if (preview == null)
+            {
+                UiSkin.Current = UiSkin.Hush;
+                menu = HushMenu.Title(layers);
+                stage.FreezePlayer(true);
+                stage.ShowCursor(true);
+            }
+
             Game.Caught += hud.Flash;
             Game.Session.ScareMeasured += debug.Measured;
         }
@@ -56,6 +66,12 @@ namespace GameHub.Horror
             if (preview != null)
             {
                 preview.Show(hud, breathing, hiding, end, deltaTime);
+                return;
+            }
+
+            if (menu != null)
+            {
+                TickMenu(menu, deltaTime);
                 return;
             }
 
@@ -105,13 +121,14 @@ namespace GameHub.Horror
 
         public void UpdatePhysics(float deltaTime)
         {
-            if (!options.IsOpen && preview == null)
+            if (!options.IsOpen && preview == null && menu == null)
                 Game.TickMonster(deltaTime);
         }
 
         public void Close()
         {
             EyeControl.Unreserve(this);
+            CloseMenu();
             Game.Caught -= hud.Flash;
             Game.Session.ScareMeasured -= debug.Measured;
             hud.Close();
@@ -120,6 +137,36 @@ namespace GameHub.Horror
             end.Close();
             debug.Close();
             options.Close();
+        }
+
+        private void TickMenu(StepsMenu title, float deltaTime)
+        {
+            switch (title.Tick(deltaTime))
+            {
+                case StepsMenuChoice.Play:
+                    CloseMenu();
+                    Game.Session.FearLevel = FearLevel.All[FearLevel.Selected];
+                    EyeControl.Reserve(this);
+                    stage.ShowCursor(false);
+                    stage.FreezePlayer(false);
+                    break;
+                case StepsMenuChoice.OptionChanged:
+                    FearLevel.Select(title.OptionSelected);
+                    break;
+                case StepsMenuChoice.Lobby:
+                    GameFlow.ReturnToHub();
+                    break;
+            }
+        }
+
+        private void CloseMenu()
+        {
+            if (menu == null)
+                return;
+
+            menu.Close();
+            menu = null;
+            UiSkin.Current = UiSkin.Default;
         }
     }
 }

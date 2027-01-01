@@ -30,6 +30,8 @@ namespace GameHub.Horror
 
         public float? Arousal { get; }
 
+        public float Alarm => HorrorMath.Clamp01(Fearful + Surprised);
+
         public float Negative => Fearful + Sad + Disgusted + Angry;
     }
 }

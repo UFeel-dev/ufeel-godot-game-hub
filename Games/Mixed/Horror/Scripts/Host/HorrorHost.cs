@@ -113,6 +113,8 @@ namespace GameHub.Horror
             lantern.Visible = !frozen && lanternWasOn;
         }
 
+        public void ShowCursor(bool shown) => PointerInput.ShowCursor(shown);
+
         public void PlaceMonster(NumericsVector3 feet) => monster.Place(feet.ToGodot());
 
         public void DriveMonster(NumericsVector3 target, float speed, float deltaTime)

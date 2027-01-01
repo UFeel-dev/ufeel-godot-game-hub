@@ -19,6 +19,8 @@ namespace GameHub.Horror
 
         void FreezePlayer(bool frozen);
 
+        void ShowCursor(bool shown);
+
         void PlaceMonster(Vector3 feet);
 
         void DriveMonster(Vector3 target, float speed, float deltaTime);

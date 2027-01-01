@@ -67,10 +67,11 @@ namespace GameHub.Horror
             float rest = 1f - (surprise * 0.9f);
             float positive = MathF.Max(0f, valence) * 0.9f * rest;
             float negative = MathF.Max(0f, -valence) * 0.9f * rest;
+            float fearful = MathF.Max(negative * 0.55f, tension * AffectModel.FaceAlarmFull * (1f - positive) * rest);
             return new FaceReading(
                 positive,
                 surprise * 0.9f,
-                negative * 0.55f,
+                fearful,
                 negative * 0.2f,
                 negative * 0.15f,
                 negative * 0.1f,

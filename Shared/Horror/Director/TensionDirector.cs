@@ -13,7 +13,6 @@ namespace GameHub.Horror
         public const float BuildEndTension = 0.75f;
         public const float PeakTension = 0.85f;
         public const float ReliefTension = 0.15f;
-        public const float ScareMargin = 0.15f;
         public const float FirstScareDelay = 15f;
         public const float BuildScareCooldown = 20f;
         public const float PeakScareCooldown = 12f;
@@ -23,6 +22,8 @@ namespace GameHub.Horror
         public const float AmusedAggression = 0.3f;
 
         private float panicTime;
+
+        public FearLevel FearLevel { get; set; } = FearLevel.Low;
 
         public TensionPhase Phase { get; private set; } = TensionPhase.Build;
 
@@ -58,16 +59,16 @@ namespace GameHub.Horror
                 _ => ReliefAggression,
             };
             bool amused = affect.Mood == AffectMood.Amused;
-            Aggression = HorrorMath.Clamp01((affect.Arousal * phaseAggression) + (amused ? AmusedAggression : 0f));
+            Aggression = HorrorMath.Clamp01((HorrorMath.Lerp(FearLevel.LeastAggression, 1f, affect.Arousal) * phaseAggression) + (amused ? AmusedAggression : 0f));
 
             if (Phase == TensionPhase.Relief || ScareCooldown > 0f)
                 return false;
 
-            bool underTarget = affect.Arousal < TargetTension - ScareMargin || affect.Mood == AffectMood.Bored || amused;
+            bool underTarget = affect.Arousal < TargetTension - FearLevel.ScareMargin || affect.Mood == AffectMood.Bored || amused;
             if (!underTarget)
                 return false;
 
-            ScareCooldown = Phase == TensionPhase.Peak ? PeakScareCooldown : BuildScareCooldown;
+            ScareCooldown = FearLevel.ScareInterval * (Phase == TensionPhase.Peak ? PeakScareCooldown : BuildScareCooldown);
             return true;
         }
 

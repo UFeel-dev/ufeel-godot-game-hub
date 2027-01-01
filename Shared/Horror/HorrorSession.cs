@@ -38,6 +38,20 @@ namespace GameHub.Horror
 
         public BreathingGuide Breathing { get; } = new();
 
+        public FearLevel FearLevel
+        {
+            get
+            {
+                return Director.FearLevel;
+            }
+
+            set
+            {
+                Director.FearLevel = value;
+                Affect.HeartRange = value.HeartRange;
+            }
+        }
+
         public HorrorStage Stage { get; private set; }
 
         public float Time { get; private set; }
@@ -58,7 +72,7 @@ namespace GameHub.Horror
 
         public AffectState State => Affect.State;
 
-        public HorrorAtmosphere Atmosphere { get; private set; }
+        public HorrorAtmosphere Atmosphere { get; private set; } = AtmosphereMapper.Calibration(HeartBaseline.DefaultRestingBpm);
 
         public bool IsPlaying => Stage is HorrorStage.Explore or HorrorStage.Hunt or HorrorStage.Escape;
 
@@ -101,7 +115,7 @@ namespace GameHub.Horror
                 Direct(state, deltaTime);
 
             float bpm = Affect.Bpm ?? Baseline.RestingBpm;
-            Atmosphere = Stage == HorrorStage.Prologue ? AtmosphereMapper.Calibration(bpm) : AtmosphereMapper.Compose(state, Director.Aggression, bpm);
+            Atmosphere = Stage == HorrorStage.Prologue ? AtmosphereMapper.Calibration(bpm) : AtmosphereMapper.Compose(state, Director.Aggression, bpm, Director.TargetTension * FearLevel.TensionShare);
         }
 
         public void EndPrologue()

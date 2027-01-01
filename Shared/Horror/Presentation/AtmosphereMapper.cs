@@ -33,9 +33,9 @@ namespace GameHub.Horror
             };
         }
 
-        public static HorrorAtmosphere Compose(in AffectState affect, float aggression, float bpm)
+        public static HorrorAtmosphere Compose(in AffectState affect, float aggression, float bpm, float tension = 0f)
         {
-            float arousal = affect.Arousal;
+            float arousal = HorrorMath.Lerp(tension, 1f, affect.Arousal);
             float taunt = affect.Mood == AffectMood.Amused ? AmusedTint : 0f;
             float distress = HorrorMath.InverseLerp(UneasyValence, DistressedValence, affect.Valence);
             Rgba calm = Warm.Lerp(Cold, distress * DistressChill);

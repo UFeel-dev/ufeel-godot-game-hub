@@ -4,11 +4,12 @@ namespace GameHub.Horror
 {
     public sealed class AffectModel
     {
-        public const float HeartRange = 35f;
         public const float StressWeight = 0.35f;
         public const float FaceMaxWeight = 0.3f;
         public const float FaceArousalNoise = 0.1f;
-        public const float FaceArousalFull = 0.6f;
+        public const float FaceArousalFull = 0.4f;
+        public const float FaceAlarmFull = 0.5f;
+        public const float FaceAlarmTime = 0.25f;
         public const float PleasantValence = 0.1f;
         public const float SmilingValence = 0.5f;
         public const float StartleGain = 0.9f;
@@ -46,6 +47,7 @@ namespace GameHub.Horror
         private float confidence;
         private float heartAge;
         private float habitualFace;
+        private float alarm;
         private float faceAge = float.PositiveInfinity;
         private bool startleArmed = true;
         private float sinceStartle = StartleInterval;
@@ -58,6 +60,8 @@ namespace GameHub.Horror
             this.baseline = baseline;
             this.faceBaseline = faceBaseline ?? new FaceBaseline();
         }
+
+        public float HeartRange { get; set; } = FearLevel.Low.HeartRange;
 
         public AffectState State { get; private set; }
 
@@ -78,7 +82,7 @@ namespace GameHub.Horror
             float? heart = HeartArousal();
             float lighting = Lighting(sample.CameraBrightness);
             float faceWeight = sample.Face.HasValue ? FaceMaxWeight * lighting : 0f;
-            float? faceArousal = sample.Face is FaceReading reading ? FaceArousal(reading) : null;
+            float? faceArousal = sample.Face is FaceReading reading ? FaceArousal(reading, deltaTime) : null;
             float faceValence = sample.Face is FaceReading face ? FaceValence(face) : 0f;
             float surge = Surge(faceArousal, deltaTime) * lighting;
 
@@ -107,11 +111,15 @@ namespace GameHub.Horror
             return State;
         }
 
-        private float FaceArousal(in FaceReading face)
+        private float FaceArousal(in FaceReading face, float deltaTime)
         {
-            return face.Arousal is float read
-                ? HorrorMath.InverseLerp(FaceArousalNoise, FaceArousalFull, read - faceBaseline.RestingArousal)
-                : HorrorMath.Clamp01(face.Fearful + face.Surprised);
+            alarm = faceAge > FaceGapTime ? face.Alarm : HorrorMath.Approach(alarm, face.Alarm, FaceAlarmTime, deltaTime);
+            if (face.Arousal is not float read)
+                return alarm;
+
+            float fromArousal = HorrorMath.InverseLerp(FaceArousalNoise, FaceArousalFull, read - faceBaseline.RestingArousal);
+            float fromAlarm = HorrorMath.InverseLerp(FaceArousalNoise, FaceAlarmFull, alarm - faceBaseline.RestingAlarm);
+            return (fromArousal + fromAlarm) / 2f;
         }
 
         private float FaceValence(in FaceReading face)

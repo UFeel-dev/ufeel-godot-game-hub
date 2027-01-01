@@ -16,6 +16,19 @@ This game is meant to scare, see the [disclaimer](../../../DISCLAIMER.md).
 
 **E** takes fuses, enters and leaves a wardrobe, and uses the fuse box and the door. Being caught sends the player back to the start.
 
+## Fear level
+
+Chosen in the menu before the prologue and kept for the next run. Medium is the default.
+
+| | Low | Medium | High |
+| --- | --- | --- | --- |
+| Heart rate above rest for full arousal | 35 bpm | 25 bpm | 18 bpm |
+| House tension with a calm player | None | Half of the director target | 80% of the director target |
+| Monster aggression with a calm player | None | 35% | 70% |
+| Time between two scares | 100% | 80% | 55% |
+
+The values are in `FearLevel`.
+
 ## Monster
 
 `HushFigureShape` builds the meshes of the hooded figure, and `HushFigureAnimator` poses it each frame. It glides, stops at random, turns its head to watch the player, and lunges with its jaw open in a chase. Its breathing gets louder as it comes closer, and a low drone covers the music when it is near.
@@ -26,14 +39,14 @@ This game is meant to scare, see the [disclaimer](../../../DISCLAIMER.md).
 | --- | --- | --- |
 | Heart rate | Watch, relative to the prologue baseline | Arousal backbone. Readings are held for 8 s, since the watch app can send every 5 s. |
 | Stress | `UFeelAPI.HeartRate.Stress` | 35% of the heart arousal. Only in Bluetooth broadcast mode, not with the ufeel-watch Wi-Fi app. |
-| Face | Valence and arousal, relative to the resting face of the prologue | A sudden rise in arousal acts at once, before the heart rate follows. A steady one counts for 30% beside the heart rate. It never lowers the heart arousal. Ignored in a dark camera frame. Without valence and arousal, the emotion probabilities replace them. |
+| Face | Valence, and the average of the arousal and the fear and surprise probabilities, relative to the resting face of the prologue | A sudden rise in arousal acts at once, before the heart rate follows. A steady one counts for 30% beside the heart rate. It never lowers the heart arousal. Ignored in a dark camera frame. Without valence and arousal, the emotion probabilities replace them. |
 | Eyes closed | Blink detection | Meditation bonus |
 
 ## Affect model
 
 Arousal (0..1) and valence (-1..1) give a mood: Calm, Bored (calm for 40 s), Uneasy, Afraid, Panicked, or Amused (agitated and smiling). Arousal rises in about 1 s, faster on a startle, and falls in about 8 s.
 
-Arousal sets how strong the lights, music and heartbeat react. A negative valence turns the house colder and paler and brings in the strings, even when the player is calm. A smile is taken out of the fear, so a laugh is neither a startle nor a successful scare.
+Arousal sets how strong the lights, music and heartbeat react, above the tension of the fear level. A negative valence turns the house colder and paler and brings in the strings, even when the player is calm. A smile is taken out of the fear, so a laugh is neither a startle nor a successful scare.
 
 The director runs a Build (75 s), Peak (25 s) and Relief (30 s) cycle. It asks for a scare when the player is below the target tension or bored. Panic held for 8 s forces Relief. The scare selector measures the fear rise after each scare and favours what works on this player.
 

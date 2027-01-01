@@ -8,12 +8,14 @@
 
 - **Hub**: a console in front of the player lists the rooms and has a keypad. Aim at it and press **E**.
 - **Hub**: **Enter now** on the console, or **Q**, goes straight into the chosen room without the walk.
+- **Hush**: a start menu with a fear level. Medium and High keep the house tense and the monster dangerous when the player stays calm.
 - **Semaphore**: three difficulties, each with its own best score. Medium shows the flags late, Hard never shows them.
 
 ### Changed
 
 - **Hub**: the room menu on the left shows only when it is in use.
 - **Animals**: the tiger is smaller and looks closer to a real one.
+- **Hush**: a scared face has more effect, with or without a watch, and a laugh counts less.
 
 ### Fixed
 
