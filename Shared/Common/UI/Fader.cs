@@ -6,6 +6,9 @@ namespace GameHub.Common
     {
         public const float DefaultSeconds = 0.35f;
 
+        // Keep it below the fade of MenuCover, or the scene flashes behind the menu that leaves.
+        public const float OverMenuSeconds = 0.08f;
+
         private float target;
         private float seconds;
 

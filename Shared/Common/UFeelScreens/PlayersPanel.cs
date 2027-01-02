@@ -73,7 +73,7 @@ namespace GameHub.Common
             message = string.Empty;
             UiFocus.Capture(this);
             cursor = ui.CaptureCursor();
-            scrim.Show(true, Fader.DefaultSeconds);
+            scrim.Show(true, Fader.OverMenuSeconds);
             keys.SetVisible(true);
             Render(0);
         }

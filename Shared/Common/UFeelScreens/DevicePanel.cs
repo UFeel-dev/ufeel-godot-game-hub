@@ -66,7 +66,7 @@ namespace GameHub.Common
             IsVisible = true;
             UiFocus.Capture(this);
             cursor = ui.CaptureCursor();
-            scrim.Show(true, Fader.DefaultSeconds);
+            scrim.Show(true, Fader.OverMenuSeconds);
             keys.SetVisible(true);
             Render(true);
             Refresh();

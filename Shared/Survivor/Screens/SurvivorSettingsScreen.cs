@@ -11,7 +11,7 @@ namespace GameHub.Survivor
         {
             layer = layers.Layer("SurvivorSettingsMenu", UiLayerOrder.Pause);
             panel = new SettingsPanel(layer.Hub);
-            panel.Show();
+            panel.Show(0f);
         }
 
         public int? Tick(float deltaTime)

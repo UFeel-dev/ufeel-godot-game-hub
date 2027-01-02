@@ -6,6 +6,8 @@ namespace GameHub.Common
         private readonly float scrimOpacity;
         private IUiLayer? layer;
         private SettingsPanel? panel;
+        private float closingTime;
+        private float frameTime;
 
         public MenuSettings(IUiLayers layers, float scrimOpacity = SettingsPanel.DefaultScrimOpacity)
         {
@@ -15,20 +17,22 @@ namespace GameHub.Common
 
         public void Show()
         {
-            Close();
-            layer = layers.Layer(nameof(MenuSettings), UiLayerOrder.Pause);
-            panel = new SettingsPanel(layer.Hub, scrimOpacity);
+            layer ??= layers.Layer(nameof(MenuSettings), UiLayerOrder.Pause);
+            panel ??= new SettingsPanel(layer.Hub, scrimOpacity);
             panel.Show();
+            Tick(frameTime);
         }
 
         public void Tick(float deltaTime)
         {
+            frameTime = deltaTime;
             if (panel == null)
                 return;
 
             layer!.Mouse.Tick();
             panel.Tick(deltaTime, layer.Mouse);
-            if (!panel.IsVisible)
+            closingTime = panel.IsVisible ? 0f : closingTime + deltaTime;
+            if (closingTime > Fader.DefaultSeconds)
                 Close();
         }
 

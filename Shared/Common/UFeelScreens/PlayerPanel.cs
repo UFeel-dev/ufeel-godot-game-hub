@@ -59,7 +59,7 @@ namespace GameHub.Common
             player = shownPlayer;
             forgetArmed = false;
             UiFocus.Capture(this);
-            scrim.Show(true, Fader.DefaultSeconds);
+            scrim.Show(true, Fader.OverMenuSeconds);
             keys.SetHints(Hints);
             keys.SetVisible(true);
             ShowPlayer(string.Empty);

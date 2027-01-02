@@ -100,7 +100,7 @@ namespace GameHub.Common
 
         private Row Current => Categories[tabs.Selected][screen.List.Selected];
 
-        public void Show()
+        public void Show(float fadeSeconds = Fader.OverMenuSeconds)
         {
             if (IsVisible)
                 return;
@@ -108,7 +108,7 @@ namespace GameHub.Common
             IsVisible = true;
             resetArmed = false;
             UiFocus.Capture(this);
-            scrim.Show(true, Fader.DefaultSeconds);
+            scrim.Show(true, fadeSeconds);
             keys.SetVisible(true);
             tabs.SelectTab(0);
             ShowCategory();
