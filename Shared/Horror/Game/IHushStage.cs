@@ -44,5 +44,7 @@ namespace GameHub.Horror
         void Blackout(float seconds);
 
         void PowerOn();
+
+        void Restart();
     }
 }

@@ -75,7 +75,8 @@ Slider ranges, steps and the heart rate span: `DifficultySettings`.
 | **Shift** | Fine steps with **← →**, 0.1 on sliders and 1 elsewhere |
 | **Enter** | Play, confirm |
 | **O** | Options (**Tab** switches the category) |
-| **Escape** | Back, pause in game, the hub pause menu from the song select |
+| **F6** | Hub settings, from the song select |
+| **Escape** | Back, pause in game, the lobby from the song select |
 | **R** | Retry from the results |
 | **Page Down / Page Up** | Scroll slower / faster in game |
 | **- / =** or keypad **- / +** | Audio offset -5 / +5 ms in game |

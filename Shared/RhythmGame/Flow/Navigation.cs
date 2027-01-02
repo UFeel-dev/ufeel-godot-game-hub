@@ -9,5 +9,7 @@ namespace GameHub.RhythmGame
         Keys,
         OffsetCalibration,
         HudLayout,
+        Settings,
+        Lobby,
     }
 }

@@ -12,6 +12,7 @@ namespace GameHub.Common
         public const PadButton Reset = PadButton.X;
         public const PadButton Options = PadButton.Y;
         public const PadButton Clear = PadButton.Y;
+        public const PadButton Settings = PadButton.Select;
 
         public static PadButton? Of(KeyAction action)
         {

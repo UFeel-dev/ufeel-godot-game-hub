@@ -16,6 +16,7 @@ namespace GameHub.Horror
         [Export] private FirstPersonController player = null!;
         [Export] private WorldEnvironment world = null!;
 
+        private Node3D run = null!;
         private HushPlay play = null!;
         private HushHouse house = null!;
         private AtmosphereRig rig = null!;
@@ -23,6 +24,7 @@ namespace GameHub.Horror
         private MonsterBody monster = null!;
         private FigureRig apparition = null!;
         private Camera3D camera = null!;
+        private Godot.Environment environment = null!;
         private SpotLight3D? lantern;
         private bool lanternWasOn;
         private bool navigationBaked;
@@ -38,21 +40,11 @@ namespace GameHub.Horror
         {
             CameraCapture.Set(this, true);
 
-            HushLevel level = HushLevel.House;
-            house = new HushHouse(this, level);
-            sounds = new HushSounds(this);
-            monster = MonsterBody.Create(this, sounds, level.MonsterHome.ToGodot());
-            apparition = new FigureRig("Apparition");
-            apparition.Root.Visible = false;
-            AddChild(apparition.Root);
-
             camera = player.GetNode<Camera3D>("CameraRoot/Camera");
             camera.Near = NearClip;
             lantern = player.GetNodeOrNull<SpotLight3D>("CameraRoot/FlashLight");
-            rig = new AtmosphereRig(this, house.Lights, lantern, world.Environment, sounds.Get(HushCue.Dread));
-            MovePlayer(level.Spawn, level.SpawnYaw);
-
-            play = new HushPlay(this, new GodotUiLayers(UiKit.Shared, this), new LiveAffectSource(HubServices.UFeel), OS.GetCmdlineUserArgs(), OS.IsDebugBuild());
+            environment = world.Environment;
+            StartRun();
         }
 
         public override void _ExitTree()
@@ -154,6 +146,36 @@ namespace GameHub.Horror
         {
             rig.PowerOn();
             house.FuseBoxLight.LightColor = HushPalette.PowerOn.ToColor();
+        }
+
+        public void Restart()
+        {
+            play.Close();
+            run.QueueFree();
+            if (player.ProcessMode == ProcessModeEnum.Disabled)
+                FreezePlayer(false);
+            StartRun();
+        }
+
+        private void StartRun()
+        {
+            cursorShown = false;
+            navigationBaked = false;
+            run = new Node3D { Name = "Run" };
+            AddChild(run);
+
+            HushLevel level = HushLevel.House;
+            house = new HushHouse(run, level);
+            sounds = new HushSounds(run);
+            monster = MonsterBody.Create(run, sounds, level.MonsterHome.ToGodot());
+            apparition = new FigureRig("Apparition");
+            apparition.Root.Visible = false;
+            run.AddChild(apparition.Root);
+
+            rig = new AtmosphereRig(run, house.Lights, lantern, environment, sounds.Get(HushCue.Dread));
+            MovePlayer(level.Spawn, level.SpawnYaw);
+
+            play = new HushPlay(this, new GodotUiLayers(UiKit.Shared, run), new LiveAffectSource(HubServices.UFeel), OS.GetCmdlineUserArgs(), OS.IsDebugBuild());
         }
 
         private bool BakeNavigation()

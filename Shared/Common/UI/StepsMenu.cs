@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using GameHub.Platform;
 
 namespace GameHub.Common
 {
@@ -22,11 +23,27 @@ namespace GameHub.Common
         private const float OptionListWidth = 440f;
         private const float RowHeight = 60f;
         private const float StepLabel = 40f;
+        private const float HeaderHeight = 150f;
+        private const float TitleOnlyHeight = 108f;
         private const float StepSeconds = 2.4f;
         private const int OptionRow = 1;
+        private const int LobbyAction = 1;
 
-        private static readonly KeyHint[] OptionHints = { new("Change", 0, KeyHint.Left, KeyHint.Right) };
+        private static readonly KeyHint[] Hints =
+        {
+            new("Select", 0, KeyHint.Up, KeyHint.Down),
+            new("Confirm", 0, HintKey.Confirm),
+            new("Lobby", LobbyAction, HintKey.Back),
+        };
 
+        private static readonly KeyHint[] OptionHints =
+        {
+            new("Select", 0, KeyHint.Up, KeyHint.Down),
+            new("Change", 0, KeyHint.Left, KeyHint.Right),
+            new("Lobby", LobbyAction, HintKey.Back),
+        };
+
+        private readonly MenuSettings settings;
         private readonly IUiLayer layer;
         private readonly IUiMenuList list;
         private readonly (string Label, Action<UiMeshCanvas, Vector2, float> Draw)[] steps;
@@ -35,13 +52,15 @@ namespace GameHub.Common
         private readonly IUiText caption;
         private readonly IUiText[] labels;
         private readonly StepsMenuOption? option;
-        private readonly IKeyBar? optionKeys;
+        private readonly IKeyBar keys;
         private readonly int rows;
+        private bool onOption;
         private Vector2 laidOut;
         private float time;
 
         public StepsMenu(IUiLayers layers, string heading, string detail, string play, StepsMenuOption? option, params (string Label, Action<UiMeshCanvas, Vector2, float> Draw)[] steps)
         {
+            settings = new MenuSettings(layers);
             this.steps = steps;
             this.option = option;
             layer = layers.Layer(nameof(StepsMenu), UiLayerOrder.Screen);
@@ -62,17 +81,15 @@ namespace GameHub.Common
 
             List<MenuEntry> entries = new() { new(play) };
             if (option != null)
-            {
                 entries.Add(option.Entry);
-                optionKeys = layer.KeyBar();
-                optionKeys.SetHints(OptionHints);
-                optionKeys.SetVisible(false);
-            }
 
+            entries.Add(new MenuEntry("Settings"));
             entries.Add(new MenuEntry("Lobby"));
+            entries.Add(new MenuEntry("Exit"));
             rows = entries.Count;
+            keys = layer.KeyBar();
+            keys.SetHints(Hints);
             list = layer.MenuList(new UiRect(0f, 0f, ListWidth, rows * RowHeight), rows, RowHeight, UiType.Heading);
-            list.AllowBack = false;
             list.SetItems(entries, 0);
             Arrange();
         }
@@ -83,6 +100,8 @@ namespace GameHub.Common
 
         public StepsMenuChoice Tick(float deltaTime)
         {
+            GamePause.Hold();
+            settings.Tick(deltaTime);
             time += deltaTime;
             if (layer.Size != laidOut)
                 Arrange();
@@ -92,18 +111,54 @@ namespace GameHub.Common
             if (drawing != null)
                 DrawSteps(drawing.Canvas);
 
-            MenuAction action = UiFocus.IsFree ? list.HandleInput(deltaTime, layer.Mouse) : MenuAction.None;
-            bool onOption = option != null && list.Selected == OptionRow;
-            optionKeys?.SetVisible(onOption && UiFocus.IsFree);
-            if (onOption)
-                return ChangeOption(action);
-            if (action != MenuAction.Confirmed)
+            keys.SetVisible(!UiFocus.IsCaptured);
+            if (!UiFocus.IsFree)
                 return StepsMenuChoice.None;
 
-            return list.Selected == 0 ? StepsMenuChoice.Play : StepsMenuChoice.Lobby;
+            if (keys.Clicked(layer.Mouse) == LobbyAction)
+            {
+                HubServices.Sounds.Play(SoundCue.MenuBack);
+                return StepsMenuChoice.Lobby;
+            }
+
+            MenuAction action = list.HandleInput(deltaTime, layer.Mouse);
+            RefreshHints();
+            if (action == MenuAction.Back)
+                return StepsMenuChoice.Lobby;
+            if (onOption)
+                return ChangeOption(action);
+            return action == MenuAction.Confirmed ? Choose(list.Selected) : StepsMenuChoice.None;
         }
 
-        public void Close() => layer.Close();
+        public void Close()
+        {
+            settings.Close();
+            layer.Close();
+        }
+
+        private StepsMenuChoice Choose(int row)
+        {
+            if (row == 0)
+                return StepsMenuChoice.Play;
+            if (row == rows - 2)
+                return StepsMenuChoice.Lobby;
+
+            if (row == rows - 1)
+                GameFlow.Quit();
+            else
+                settings.Show();
+            return StepsMenuChoice.None;
+        }
+
+        private void RefreshHints()
+        {
+            bool shown = option != null && list.Selected == OptionRow;
+            if (shown == onOption)
+                return;
+
+            onOption = shown;
+            keys.SetHints(shown ? OptionHints : Hints);
+        }
 
         private StepsMenuChoice ChangeOption(MenuAction action)
         {
@@ -119,17 +174,18 @@ namespace GameHub.Common
         {
             laidOut = layer.Size;
             float stepsHeight = steps.Length > 0 ? StepHeight + StepLabel + 48f : 0f;
+            float header = steps.Length == 0 && caption.Text.Length == 0 ? TitleOnlyHeight : HeaderHeight;
             float left = (laidOut.X - Width) / 2f;
-            float top = (laidOut.Y - (150f + stepsHeight + (rows * RowHeight))) / 2f;
+            float top = (laidOut.Y - (header + stepsHeight + (rows * RowHeight))) / 2f;
             title.Rect = new UiRect(left, top, Width, 84f);
             caption.Rect = new UiRect(left, top + 88f, Width, 40f);
             float stepsLeft = (laidOut.X - (StepWidth * steps.Length)) / 2f;
             if (drawing != null)
-                drawing.Rect = new UiRect(stepsLeft, top + 150f, StepWidth * steps.Length, StepHeight);
+                drawing.Rect = new UiRect(stepsLeft, top + header, StepWidth * steps.Length, StepHeight);
             for (int i = 0; i < labels.Length; i++)
-                labels[i].Rect = new UiRect(stepsLeft + (i * StepWidth), top + 150f + StepHeight, StepWidth, StepLabel);
+                labels[i].Rect = new UiRect(stepsLeft + (i * StepWidth), top + header + StepHeight, StepWidth, StepLabel);
             float listWidth = option != null ? OptionListWidth : ListWidth;
-            list.Place(new UiRect((laidOut.X - listWidth) / 2f, top + 150f + stepsHeight, listWidth, rows * RowHeight));
+            list.Place(new UiRect((laidOut.X - listWidth) / 2f, top + header + stepsHeight, listWidth, rows * RowHeight));
         }
 
         private void DrawSteps(UiMeshCanvas canvas)

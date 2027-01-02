@@ -80,6 +80,8 @@ A door shows "In progress" when it is marked so in `Hub/CarouselLayout.tres`, or
 
 - `UiFocus` knows the open menus. Only the top one reads the input, and the ones below hide their list and key bar.
 - The pause menu, the calibrations and every UFeel panel but the camera one stop the game time outside the hub.
+- A game with its own menu sets `GameFlow.BackToMenu` during a round. The pause menu then offers **Menu** instead of **Lobby** and **Exit**.
+- `GamePause.Hold()` keeps the pause menu closed while a game shows its own menu, as `StepsMenu` does.
 - `MenuKeys.Back()` and `MenuKeys.Pause()` use up Escape for the frame. The pause menu runs last, so it opens only when nothing else used it.
 
 `UFeelOverlay` runs the privacy screen, the startup check, the panels and the calibrations.

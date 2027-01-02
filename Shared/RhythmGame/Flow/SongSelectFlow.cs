@@ -14,6 +14,8 @@ namespace GameHub.RhythmGame
         private const int PlayAction = 1;
         private const int OptionsAction = 2;
         private const int NextSongAction = 3;
+        private const int SettingsAction = 4;
+        private const int LobbyAction = 5;
 
         private static readonly KeyHint[] Hints =
         {
@@ -22,6 +24,8 @@ namespace GameHub.RhythmGame
             new("Adjust", 0, KeyHint.Left, KeyHint.Right),
             new("Play", PlayAction, HintKey.Confirm),
             new("Options", OptionsAction, HintKey.Of("O", PadBindings.Options)),
+            new("Settings", SettingsAction, HintKey.Settings),
+            new("Lobby", LobbyAction, HintKey.Back),
         };
 
         private readonly IReadOnlyList<SongInfo> songs;
@@ -101,6 +105,11 @@ namespace GameHub.RhythmGame
             if (clicked != Navigation.None)
                 return clicked;
 
+            if (MenuKeys.Back())
+                return Leave(Navigation.Lobby);
+            if (MenuKeys.Settings())
+                return Leave(Navigation.Settings);
+
             HandleSliderPointer();
             HandleFocusKeys();
             int songStep = MenuKeys.TabStep();
@@ -172,6 +181,10 @@ namespace GameHub.RhythmGame
                 case OptionsAction:
                     context.Sounds.Confirm();
                     return Navigation.Options;
+                case SettingsAction:
+                    return Leave(Navigation.Settings);
+                case LobbyAction:
+                    return Leave(Navigation.Lobby);
                 case NextSongAction:
                     if (View.Step(1))
                         OnMoved();
@@ -273,6 +286,15 @@ namespace GameHub.RhythmGame
             if (pending != null && failed.Contains(pending))
                 pending = null;
             return Navigation.None;
+        }
+
+        private Navigation Leave(Navigation target)
+        {
+            if (target == Navigation.Lobby)
+                context.Sounds.Back();
+            else
+                context.Sounds.Confirm();
+            return target;
         }
 
         private Navigation Confirm()

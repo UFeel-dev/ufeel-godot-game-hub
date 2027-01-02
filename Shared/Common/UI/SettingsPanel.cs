@@ -8,7 +8,8 @@ namespace GameHub.Common
 {
     public sealed class SettingsPanel
     {
-        private const float ScrimOpacity = 0.86f;
+        public const float DefaultScrimOpacity = 0.86f;
+
         private const float TabsHeight = 52f;
         private const int BackAction = 1;
 
@@ -45,10 +46,10 @@ namespace GameHub.Common
         private bool shownForGamepad;
         private Task<bool>? languageSwitch;
 
-        public SettingsPanel(IHubUi ui)
+        public SettingsPanel(IHubUi ui, float scrimOpacity = DefaultScrimOpacity)
         {
             this.ui = ui;
-            scrim = ui.Scrim(ScrimOpacity);
+            scrim = ui.Scrim(scrimOpacity);
             screen = ui.ListScreen("Settings", RowCount, headerHeight: TabsHeight);
             tabs = ui.TabStrip(screen, TabsHeight, CategoryNames);
             keys = ui.KeyBar();

@@ -1,3 +1,4 @@
+using System;
 using GameHub.Platform;
 
 namespace GameHub.Common
@@ -7,6 +8,8 @@ namespace GameHub.Common
         public static bool IsInHub => PlayerScene.Name == SceneNames.Hub;
 
         public static IWayBack? WayBack { get; set; }
+
+        public static Action? BackToMenu { get; set; }
 
         public static bool OpenWayBack() => !IsInHub && WayBack != null && WayBack.Open();
 

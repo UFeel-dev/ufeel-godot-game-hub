@@ -127,6 +127,7 @@ namespace GameHub.Horror
 
         public void Close()
         {
+            GameFlow.BackToMenu = null;
             EyeControl.Unreserve(this);
             CloseMenu();
             Game.Caught -= hud.Flash;
@@ -147,6 +148,7 @@ namespace GameHub.Horror
                     CloseMenu();
                     Game.Session.FearLevel = FearLevel.All[FearLevel.Selected];
                     EyeControl.Reserve(this);
+                    GameFlow.BackToMenu = stage.Restart;
                     stage.ShowCursor(false);
                     stage.FreezePlayer(false);
                     break;

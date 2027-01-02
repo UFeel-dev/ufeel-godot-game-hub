@@ -21,5 +21,6 @@ namespace GameHub.Common
         PageDown,
         Minus,
         Plus,
+        Settings,
     }
 }

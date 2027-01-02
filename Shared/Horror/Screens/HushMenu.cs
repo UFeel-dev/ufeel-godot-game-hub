@@ -9,7 +9,7 @@ namespace GameHub.Horror
 
         public static StepsMenu Title(IUiLayers layers)
         {
-            return new StepsMenu(layers, "Hush", "The monster hears your heartbeat", "Play", new StepsMenuOption("Fear", Names, FearLevel.Selected));
+            return new StepsMenu(layers, "Hush", string.Empty, "Play", new StepsMenuOption("Fear", Names, FearLevel.Selected));
         }
     }
 }

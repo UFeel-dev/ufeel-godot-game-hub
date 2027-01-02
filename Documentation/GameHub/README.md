@@ -30,8 +30,13 @@ These are the default keys. **Settings > Controls > Key bindings** changes them,
 | **F3** | Eye-tracking calibration |
 | **F4** | Microphone |
 | **F5** | Startup check, opens by itself at the first launch |
+| **F6** | Settings, in the menus of Maze and Rhythm Game |
 
-Esc, Enter, Backspace, the arrows, the digits and the debug key **F9** cannot be changed. Each game page lists its own keys.
+Esc, Enter, Backspace, the arrows, the digits, **F6** and the debug key **F9** cannot be changed. Each game page lists its own keys.
+
+## Leave a room
+
+Pause and pick **Lobby**. In a game with its own menu, pick **Menu** in the pause (**Song list** in Rhythm Game), then press **Esc**.
 
 ## Eye control
 
@@ -81,7 +86,7 @@ The buttons cannot be changed. They follow the printed labels, so A is on the ri
 | **L**, **R** | **LB**, **RB** | Change tab in the settings |
 | **ZL** | **LT** | Brake in Car, fine steps in menus |
 | **ZR** | **RT** | Enter the chosen room without walking in the hub, accelerate in Car |
-| **-** | **Select** | Switch between looking around and using the menus |
+| **-** | **Select** | Switch between looking around and using the menus. Settings in the menus of Maze and Rhythm Game |
 | **+** | **Start** | Pause menu, go back in menus |
 | **D-pad** left and right, **Y**, **A** | **D-pad** left and right, **X**, **B** | Lanes of Rhythm Game |
 

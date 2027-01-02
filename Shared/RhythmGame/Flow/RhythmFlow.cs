@@ -17,6 +17,7 @@ namespace GameHub.RhythmGame
         private readonly OffsetCalibrationFlow offsetCalibration;
         private readonly RhythmHudLayoutEditor hudLayout;
         private readonly FlatlineSequence flatline;
+        private readonly MenuSettings settings;
         private RhythmPause? pause;
         private RhythmResults? results;
         private GameSession? session;
@@ -35,6 +36,7 @@ namespace GameHub.RhythmGame
             offsetCalibration = new OffsetCalibrationFlow(context);
             hudLayout = new RhythmHudLayoutEditor(context.Stage, context.Monitor);
             flatline = new FlatlineSequence(context);
+            settings = new MenuSettings(host.Layers);
             EnterSongSelect();
         }
 
@@ -56,6 +58,7 @@ namespace GameHub.RhythmGame
             preview.Tick(deltaTime);
             context.Tick(deltaTime, Tint(), ShowsLevel || State == RhythmState.HudLayout ? flash : 0f);
 
+            settings.Tick(deltaTime);
             if (!UiFocus.IsFree)
             {
                 focusLost = true;
@@ -130,6 +133,13 @@ namespace GameHub.RhythmGame
                     context.KeyBar.SetVisible(false);
                     hudLayout.Enter(context.Bindings.ActiveLabels());
                     State = RhythmState.HudLayout;
+                    break;
+                case Navigation.Settings:
+                    settings.Show();
+                    break;
+                case Navigation.Lobby:
+                    songSelect.Leave();
+                    GameFlow.ReturnToHub();
                     break;
                 case Navigation.Back:
                     GoBack();

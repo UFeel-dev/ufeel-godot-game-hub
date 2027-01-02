@@ -141,6 +141,7 @@ namespace GameHub.Common
                     MenuKey.Space => Key.Space,
                     MenuKey.Reset => Key.R,
                     MenuKey.Options => Key.O,
+                    MenuKey.Settings => Key.F6,
                     MenuKey.Clear => Key.Backspace,
                     MenuKey.PageUp => Key.Pageup,
                     MenuKey.PageDown => Key.Pagedown,
@@ -179,6 +180,7 @@ namespace GameHub.Common
                     MenuKey.Tab => PadBindings.NextTab,
                     MenuKey.PreviousTab => PadBindings.PreviousTab,
                     MenuKey.Options => PadBindings.Options,
+                    MenuKey.Settings => PadBindings.Settings,
                     MenuKey.Clear => PadBindings.Clear,
                     _ => null,
                 };

@@ -13,6 +13,8 @@
 
 ### Changed
 
+- **Pause**: Maze, Fireflies, Semaphore and Hush go back to their own menu. The lobby is one step further.
+- **Game menus**: Fireflies, Semaphore and Hush have **Settings**, **Lobby** and **Exit** in their menu. In Maze and Rhythm Game, **F6** opens the settings. **Esc** goes to the lobby, and the pause menu no longer opens over these menus.
 - **Hub**: the room menu on the left shows only when it is in use.
 - **Animals**: the tiger is smaller and looks closer to a real one.
 - **Hush**: a scared face has more effect, with or without a watch, and a laugh counts less.

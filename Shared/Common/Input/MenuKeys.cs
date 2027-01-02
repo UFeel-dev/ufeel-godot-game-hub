@@ -16,6 +16,8 @@ namespace GameHub.Common
 
         public static bool Reset() => HubServices.Keys.Down(MenuKey.Reset);
 
+        public static bool Settings() => HubServices.Keys.Down(MenuKey.Settings);
+
         public static int TabStep()
         {
             if (HubServices.Keys.Down(MenuKey.PreviousTab))

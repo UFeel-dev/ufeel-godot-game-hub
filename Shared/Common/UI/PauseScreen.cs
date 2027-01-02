@@ -42,6 +42,7 @@ namespace GameHub.Common
         {
             Resume,
             Settings,
+            Menu,
             Lobby,
             Quit,
         }
@@ -153,6 +154,12 @@ namespace GameHub.Common
             actions.Clear();
             Add("Resume", PauseAction.Resume);
             Add("Settings", PauseAction.Settings);
+            if (!GameFlow.IsInHub && GameFlow.BackToMenu != null)
+            {
+                Add("Menu", PauseAction.Menu);
+                return;
+            }
+
             if (!GameFlow.IsInHub)
                 Add("Lobby", PauseAction.Lobby);
             Add("Exit", PauseAction.Quit);
@@ -173,6 +180,10 @@ namespace GameHub.Common
                     break;
                 case PauseAction.Settings:
                     settings.Show();
+                    break;
+                case PauseAction.Menu:
+                    Resume();
+                    GameFlow.BackToMenu?.Invoke();
                     break;
                 case PauseAction.Lobby:
                     Resume();

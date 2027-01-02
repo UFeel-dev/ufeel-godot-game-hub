@@ -44,7 +44,7 @@ namespace GameHub.Fireflies
             size = layer.Size;
             drawing = layer.Drawing(new UiRect(Vector2.Zero, size));
             scene = new PondScene(size);
-            ShowMenu(FirefliesMenu.Title(layers, Best));
+            ShowTitle();
         }
 
         public static int Best => HubServices.Preferences.GetInt(BestKey, 0);
@@ -73,6 +73,7 @@ namespace GameHub.Fireflies
         public void Close()
         {
             closed = true;
+            GameFlow.BackToMenu = null;
             HandControl.Release(this);
             UiSkin.Current = UiSkin.Default;
             menu?.Close();
@@ -110,6 +111,7 @@ namespace GameHub.Fireflies
                     menu.Close();
                     menu = null;
                     pond = new Pond(size, seed++);
+                    GameFlow.BackToMenu = ShowTitle;
                     showCursor(false);
                     HubServices.Sounds.Play(SoundCue.Start);
                     break;
@@ -152,8 +154,15 @@ namespace GameHub.Fireflies
                 hands.Add(mouse.Hand);
         }
 
+        private void ShowTitle()
+        {
+            pond = null;
+            ShowMenu(FirefliesMenu.Title(layers, Best));
+        }
+
         private void ShowMenu(StepsMenu shown)
         {
+            GameFlow.BackToMenu = null;
             menu = shown;
             hands.Clear();
             showCursor(true);

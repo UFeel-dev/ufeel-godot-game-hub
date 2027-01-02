@@ -34,6 +34,8 @@ namespace GameHub.Common
 
         public static HintKey Reset => new("R", PadBindings.Reset);
 
+        public static HintKey Settings => new("F6", PadBindings.Settings);
+
         public static HintKey Lanes => new("Lane keys", lanes: true);
 
         public CapDirections Direction => action == null && button == null && !lanes ? HintCap.DirectionOf(text) : CapDirections.None;

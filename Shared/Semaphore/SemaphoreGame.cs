@@ -37,7 +37,7 @@ namespace GameHub.Semaphore
             size = layer.Size;
             drawing = layer.Drawing(new UiRect(Vector2.Zero, size));
             scene = new HarbourScene(size);
-            ShowMenu(SemaphoreMenu.Title(layers));
+            ShowTitle();
         }
 
         public bool IsPlaying => harbour is { IsOver: false };
@@ -63,6 +63,7 @@ namespace GameHub.Semaphore
         public void Close()
         {
             closed = true;
+            GameFlow.BackToMenu = null;
             HandControl.Release(this);
             HandControl.Unreserve(this);
             UiSkin.Current = UiSkin.Default;
@@ -98,6 +99,7 @@ namespace GameHub.Semaphore
                     harbour = new Harbour(seed++, difficulty);
                     HandControl.Release(this);
                     HandControl.Reserve(this);
+                    GameFlow.BackToMenu = ShowTitle;
                     showCursor(false);
                     HubServices.Sounds.Play(SoundCue.Start);
                     break;
@@ -144,8 +146,15 @@ namespace GameHub.Semaphore
             return mouse.IsUsed ? mouse.Arms : null;
         }
 
+        private void ShowTitle()
+        {
+            harbour = null;
+            ShowMenu(SemaphoreMenu.Title(layers));
+        }
+
         private void ShowMenu(StepsMenu shown)
         {
+            GameFlow.BackToMenu = null;
             menu = shown;
             flags.Reset();
             advice = string.Empty;

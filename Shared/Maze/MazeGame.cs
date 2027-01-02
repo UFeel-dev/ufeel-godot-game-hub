@@ -89,6 +89,7 @@ namespace GameHub.Maze
             menu?.Close();
             menu = null;
             EndRun();
+            GameFlow.BackToMenu = LeaveRun;
             stage.SetWalking(true);
             MazeRules rules = levels.RulesOf(run);
             List<MazeEmotion> emotions = levels.EmotionsOf(rules);
@@ -102,8 +103,15 @@ namespace GameHub.Maze
                 walk.Hud.ShowIntro($"Level {run.LevelIndex + 1}", levels.Infos()[run.LevelIndex].Emotions, string.Empty);
         }
 
+        private void LeaveRun()
+        {
+            EndRun();
+            OpenMenu();
+        }
+
         private void EndRun()
         {
+            GameFlow.BackToMenu = null;
             if (walk == null)
                 return;
 
@@ -121,8 +129,7 @@ namespace GameHub.Maze
             {
                 if (current.LeaveSeconds > 0f)
                 {
-                    EndRun();
-                    OpenMenu();
+                    LeaveRun();
                     return;
                 }
 

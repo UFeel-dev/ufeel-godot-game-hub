@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Numerics;
 using GameHub.Common;
 using GameHub.Platform;
@@ -13,6 +14,7 @@ namespace GameHub.Maze
         private const int HubAction = 2;
         private const int ResetAction = 3;
         private const int SkipAction = 4;
+        private const int SettingsAction = 5;
         private const int MaxChips = 8;
         private const float FogCell = 0.42f;
         private const float CorridorCell = 0.5f;
@@ -30,6 +32,7 @@ namespace GameHub.Maze
         private const float ChipRow = 34f;
         private const float ChipSquare = 18f;
         private const float StopPixels = 0.3f;
+        private const float SettingsScrim = 0.55f;
 
         private static readonly Rgba Fog = new(UiPalette.Text, 0.04f);
         private static readonly Rgba Corridor = new(UiPalette.Text, 0.4f);
@@ -46,6 +49,8 @@ namespace GameHub.Maze
         private readonly IUiText newTag;
         private readonly IUiText[] chipNames = new IUiText[MaxChips];
         private readonly IKeyBar keys;
+        private readonly MenuSettings settings;
+        private readonly MazeMenuBackdrop backdrop;
         private readonly MazeRoute route;
         private readonly HashSet<(int, int)> onRoute = new();
         private IReadOnlyList<MazeLevelInfo> levels;
@@ -76,6 +81,8 @@ namespace GameHub.Maze
             foreach (MazeRouteCell cell in route.Cells)
                 onRoute.Add((cell.X, cell.Y));
 
+            List<Rgba> doors = levels.SelectMany(level => level.Emotions).Select(chip => chip.Color).Distinct().ToList();
+            backdrop = new MazeMenuBackdrop(layers, doors, new Random());
             layer = layers.Layer("MazeLevels", UiLayerOrder.Screen);
             layer.Solid(new UiRect(0f, 0f, 4096f, 4096f), UiPalette.Backdrop);
             drawing = layer.Drawing(default);
@@ -89,6 +96,7 @@ namespace GameHub.Maze
             newTag.Text = "new";
             notice = layer.Text(default, UiType.Body, false, TextAlign.Center, UiPalette.Text);
             keys = layer.KeyBar();
+            settings = new MenuSettings(layers, SettingsScrim);
             this.levels = levels;
             SetProgress(levels, unlocked, unlimitedBest);
             selected = stopAt = Math.Min(unlocked, route.LevelCount + 1) - 1;
@@ -119,10 +127,18 @@ namespace GameHub.Maze
             SetKeys(true);
         }
 
-        public void Close() => layer.Close();
+        public void Close()
+        {
+            settings.Close();
+            backdrop.Close();
+            layer.Close();
+        }
 
         public MazeMenuChoice? Tick(float deltaTime)
         {
+            GamePause.Hold();
+            settings.Tick(deltaTime);
+            backdrop.Tick(deltaTime);
             if (layer.Size != size)
                 Layout();
 
@@ -194,6 +210,13 @@ namespace GameHub.Maze
             {
                 HubServices.Sounds.Play(SoundCue.MenuBack);
                 return MazeMenuChoice.Hub;
+            }
+
+            if (clicked == SettingsAction || MenuKeys.Settings())
+            {
+                HubServices.Sounds.Play(SoundCue.MenuConfirm);
+                settings.Show();
+                return null;
             }
 
             if (clicked == ResetAction || MenuKeys.Reset())
@@ -301,6 +324,7 @@ namespace GameHub.Maze
                 {
                     new KeyHint("Choose", 0, KeyHint.Left, KeyHint.Right),
                     new KeyHint("Play", PlayAction, HintKey.Confirm),
+                    new KeyHint("Settings", SettingsAction, HintKey.Settings),
                     new KeyHint("Lobby", HubAction, HintKey.Back),
                     new KeyHint("Reset progress", ResetAction, HintKey.Reset),
                 });
