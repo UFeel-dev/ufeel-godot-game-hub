@@ -23,6 +23,7 @@
 
 - **Car**: the floating sphere is higher and no longer blocks the way to the car.
 - **Fireflies**: the number on each lantern is readable, the bar no longer crosses it.
+- **Rhythm Game**: the dark background stays behind the settings and the pause menu.
 
 ### Internal
 

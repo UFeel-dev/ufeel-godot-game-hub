@@ -49,7 +49,7 @@ namespace GameHub.RhythmGame
             beepClip = ToneFactory.ToStream(RhythmTones.Beep(), 1);
             flatlineClip = ToneFactory.ToStream(RhythmTones.Flatline(), 1);
             effects = OneShotAudio.Create(this, AudioChannel.Effects);
-            backdrop = new BackdropView(UiCanvas.Create("RhythmBackdrop", this, UiCanvas.GameOrder - 2), UiKit.Shared.Sprites);
+            backdrop = new BackdropView(UiCanvas.Create("RhythmBackdrop", this, UiCanvas.GameOrder - 2, false), UiKit.Shared.Sprites);
             Layers = new GodotUiLayers(UiKit.Shared, this);
             Music = new MusicPlayer(CreateSource("Music", AudioChannel.Music), streams);
             Preview = new PreviewPlayer(CreateSource("Preview", AudioChannel.Music), streams);
