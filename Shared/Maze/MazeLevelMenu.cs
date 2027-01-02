@@ -33,8 +33,11 @@ namespace GameHub.Maze
         private const float ChipSquare = 18f;
         private const float StopPixels = 0.3f;
         private const float SettingsScrim = 0.55f;
+        private const float FogOpacity = 0.035f;
+        private const float WaveOpacity = 0.045f;
+        private const float WaveSeconds = 9f;
+        private const float WaveCells = 14f;
 
-        private static readonly Rgba Fog = new(UiPalette.Text, 0.04f);
         private static readonly Rgba Corridor = new(UiPalette.Text, 0.4f);
         private static readonly Rgba LitStop = new(UiPalette.Text, 0.5f);
         private static readonly Rgba DimStop = new(UiPalette.Text, 0.1f);
@@ -64,6 +67,7 @@ namespace GameHub.Maze
         private int target;
         private int stopAt;
         private float restTime = HoldPause;
+        private float waveTime;
         private Direction heading = Direction.East;
         private int litUntil;
         private bool transition;
@@ -145,6 +149,7 @@ namespace GameHub.Maze
             layer.Mouse.Tick();
             noticeTime += deltaTime;
             resetTime += deltaTime;
+            waveTime = (waveTime + deltaTime) % WaveSeconds;
             Walk(deltaTime);
             MazeMenuChoice? choice = transition ? TickTransition(deltaTime) : TickBrowse();
             Refresh();
@@ -363,6 +368,13 @@ namespace GameHub.Maze
             return null;
         }
 
+        private Rgba FogAt(int x, int y)
+        {
+            float phase = (waveTime / WaveSeconds) - ((x + (y * 0.5f)) / WaveCells);
+            float crest = (1f + MathF.Cos(phase * MathF.PI * 2f)) / 2f;
+            return new Rgba(UiPalette.Text, FogOpacity + (WaveOpacity * crest * crest * crest));
+        }
+
         private Rgba SegmentColor(int segment)
         {
             if (segment >= route.LevelCount || levels[segment].NewEmotion is not MazeEmotionChip chip)
@@ -432,7 +444,7 @@ namespace GameHub.Maze
                 for (int y = 0; y < MazeRoute.Rows; y++)
                 {
                     if (!onRoute.Contains((x, y)))
-                        canvas.Rect(Square(CenterOf(x, y), pitch * FogCell), Fog);
+                        canvas.Rect(Square(CenterOf(x, y), pitch * FogCell), FogAt(x, y));
                 }
             }
 
@@ -458,7 +470,7 @@ namespace GameHub.Maze
                 if (!cell.IsStop)
                 {
                     float side = pitch * (lit ? CorridorCell : FogCell);
-                    canvas.Rect(Square(center, side), lit ? Corridor : Fog);
+                    canvas.Rect(Square(center, side), lit ? Corridor : FogAt(cell.X, cell.Y));
                     continue;
                 }
 
