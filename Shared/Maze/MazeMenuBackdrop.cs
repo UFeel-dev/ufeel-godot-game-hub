@@ -25,7 +25,6 @@ namespace GameHub.Maze
         private readonly IUiDrawing drawing;
         private readonly Rgba[,] east = new Rgba[Columns, Rows];
         private readonly Rgba[,] south = new Rgba[Columns, Rows];
-        private Vector2 size;
         private Vector2 offset;
 
         public MazeMenuBackdrop(IUiLayers layers, IReadOnlyList<Rgba> doors, Random random)
@@ -41,30 +40,33 @@ namespace GameHub.Maze
         {
             offset += Drift * deltaTime;
             offset = new Vector2(offset.X % Tile.X, offset.Y % Tile.Y);
-            bool resized = layer.Size != size;
-            size = layer.Size;
-            drawing.Rect = new UiRect(new Vector2(-offset.X, offset.Y - Tile.Y), size + Tile);
-            if (resized)
-                Draw();
+            drawing.Rect = new UiRect(Vector2.Zero, layer.Size);
+            Draw(layer.Size);
         }
 
         public void Close() => layer.Close();
 
         private static int Wrap(int value, int count) => ((value % count) + count) % count;
 
-        private void Draw()
+        // Keep the offset in the mesh, Godot snaps nodes to whole pixels.
+        private void Draw(Vector2 size)
         {
             UiMeshCanvas canvas = drawing.Canvas;
-            canvas.View = new UiRect(Vector2.Zero, size + Tile);
+            canvas.View = new UiRect(Vector2.Zero, size);
             canvas.Begin();
-            int columns = (int)MathF.Ceiling((size.X + Tile.X) / Cell);
-            int rows = (int)MathF.Ceiling((size.Y + Tile.Y) / Cell);
-            for (int x = 0; x < columns; x++)
+            Vector2 origin = new(offset.X, -offset.Y);
+            int left = (int)MathF.Floor(origin.X / Cell) - 1;
+            int top = (int)MathF.Floor(origin.Y / Cell) - 1;
+            int right = (int)MathF.Ceiling((origin.X + size.X) / Cell);
+            int bottom = (int)MathF.Ceiling((origin.Y + size.Y) / Cell);
+            for (int x = left; x < right; x++)
             {
-                for (int y = 0; y < rows; y++)
+                for (int y = top; y < bottom; y++)
                 {
-                    DrawEdge(canvas, new Vector2((x + 1) * Cell, y * Cell), true, east[x % Columns, y % Rows]);
-                    DrawEdge(canvas, new Vector2(x * Cell, (y + 1) * Cell), false, south[x % Columns, y % Rows]);
+                    int column = Wrap(x, Columns);
+                    int row = Wrap(y, Rows);
+                    DrawEdge(canvas, (new Vector2(x + 1, y) * Cell) - origin, true, east[column, row]);
+                    DrawEdge(canvas, (new Vector2(x, y + 1) * Cell) - origin, false, south[column, row]);
                 }
             }
 
@@ -79,7 +81,20 @@ namespace GameHub.Maze
             bool wall = color == Wall;
             float start = wall ? 0f : (Cell - DoorLength) / 2f;
             float length = wall ? Cell + WallWidth : DoorLength;
-            canvas.Rect(vertical ? new UiRect(corner.X, corner.Y + start, WallWidth, length) : new UiRect(corner.X + start, corner.Y, length, WallWidth), color);
+            Vector2 along = vertical ? Vector2.UnitY : Vector2.UnitX;
+            Vector2 middle = corner + ((Vector2.One - along) * (WallWidth / 2f));
+            Vector2 from = middle + (along * start);
+            Vector2 to = from + (along * length);
+            canvas.Line(from, to, color, WallWidth, true);
+            DrawTip(canvas, from, -along, color);
+            DrawTip(canvas, to, along, color);
+        }
+
+        private static void DrawTip(UiMeshCanvas canvas, Vector2 end, Vector2 outward, Rgba color)
+        {
+            Vector2 side = new Vector2(-outward.Y, outward.X) * (WallWidth / 2f);
+            Rgba clear = new(color, 0f);
+            canvas.Polygon(stackalloc[] { end - side, end + side, end + side + outward, end - side + outward }, stackalloc[] { color, color, clear, clear });
         }
 
         private void Carve(IReadOnlyList<Rgba> doors, Random random)
