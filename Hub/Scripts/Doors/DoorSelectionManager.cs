@@ -27,6 +27,8 @@ namespace GameHub.Hub
         private DoorTrigger? labelledTrigger;
         private string? enterLabel;
         private bool typedAway;
+        private bool usingMenu;
+        private bool menuShown;
 
         int IDoorMenuView.Selected => picker.List.Selected;
 
@@ -73,12 +75,17 @@ namespace GameHub.Hub
             mouse.Tick();
             bool skipping = SceneLoader.Instance?.IsEntering == true;
             bool walking = skipping || SceneLoader.Instance?.IsWalkingIn == true;
-            bool usingMenu = CursorState.Current != Input.MouseModeEnum.Captured;
+            if (!UiFocus.IsCaptured)
+            {
+                usingMenu = CursorState.Current != Input.MouseModeEnum.Captured;
+                menuShown = usingMenu || EyeControl.IsOn || HandControl.IsAwake || typedAway;
+            }
+
             console.Tick(UiFocus.IsFree && !walking && !usingMenu && !EyeControl.IsOn && !HandControl.IsAwake);
             HubDoor? target = walking ? null : (usingMenu ? menu.Highlighted : null) ?? menu.Target;
             picker.List.UseVerticalKeys = usingMenu;
             picker.List.UseGaze = !walking;
-            picker.Tick(deltaTime, usingMenu || EyeControl.IsOn || HandControl.IsAwake || typedAway);
+            picker.Tick(deltaTime, menuShown);
             picker.SetHints(usingMenu, menu.IsInCategory, EyeControl.IsOn, GameSettings.HandControl, console.Hint ?? CurrentEnterLabel(), console.Hint == target?.SkipLabel ? null : target?.SkipLabel);
             picker.SetGaze(EyeControl.IsOn, walking);
 
